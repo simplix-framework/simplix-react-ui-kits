@@ -144,8 +144,25 @@ function FieldBody({ field, value, onChange, error, errorsShown, serverError }: 
       return <RepeatField field={field} common={common} errorsShown={Boolean(errorsShown)} value={(value as readonly Record<string, unknown>[]) ?? []} onChange={onChange} />;
     case "password":
       return <FormFields.TextField {...common} type="password" value={(value as string) ?? ""} onChange={onChange} placeholder={field.placeholder} />;
-    default:
-      return <FormFields.TextField {...common} type={field.kind === "email" ? "email" : "text"} value={(value as string) ?? ""} onChange={onChange} placeholder={field.placeholder} />;
+    default: {
+      const offer = "offer" in field ? field.offer : undefined;
+      return (
+        <FormFields.TextField
+          {...common}
+          type={field.kind === "email" ? "email" : "text"}
+          value={(value as string) ?? ""}
+          onChange={onChange}
+          placeholder={field.placeholder}
+          suffixControl={
+            offer ? (
+              <Button type="button" size="sm" variant="outline" disabled={Boolean(field.disabled)} onClick={() => onChange(offer.value)}>
+                {offer.label}
+              </Button>
+            ) : undefined
+          }
+        />
+      );
+    }
   }
 }
 

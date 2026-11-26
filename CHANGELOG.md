@@ -11,6 +11,10 @@ version and date, then opens a fresh `Unreleased` section for the following deve
 
 ## [0.1.1] - Unreleased
 
+### Added
+
+- A `text` or `email` field of a record form takes an `offer`: a value the form already knows (the address the server sees the reader at), drawn as a button beside the input that writes it.
+
 ### Changed
 
 - The templates, the documents and the scripts of this repository name the command of `@simplix-react/cli` as `simplix-react`, the name it takes from simplix-react 0.3.13. A file generated from a template that names the command is reported by `simplix-react generated` until it is regenerated

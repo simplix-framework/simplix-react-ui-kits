@@ -35,6 +35,17 @@ export interface FieldCommon {
   readonly shownWhen?: { readonly field: string; readonly is: readonly string[] };
 }
 
+/**
+ * A value a form offers to write into a field, which the reader would otherwise have to look up
+ * and type (the address the server sees them at).
+ */
+export interface RecordFieldOffer {
+  /** The words of the button that writes it (「내 주소 입력」). */
+  readonly label: string;
+  /** What pressing the button writes into the field. */
+  readonly value: string;
+}
+
 /** How a signature was given: by the signer, by a delegate (drawn with 「代」), or by a proxy. */
 export type SignatureActing = "SELF" | "DELEGATED" | "PROXY";
 
@@ -97,7 +108,9 @@ export interface RangeValue {
 
 /** One field of a {@link RecordForm} or a {@link SettingsForm}, declared rather than drawn. */
 export type RecordFormField =
-  | ({ readonly kind: "text" | "email" | "textarea"; readonly value?: string } & FieldCommon)
+  /** `offer` draws a button beside the input that writes a value the form already knows. */
+  | ({ readonly kind: "text" | "email"; readonly value?: string; readonly offer?: RecordFieldOffer } & FieldCommon)
+  | ({ readonly kind: "textarea"; readonly value?: string } & FieldCommon)
   /** A value written and never read back: drawn as a password input, opened empty every time. */
   | ({ readonly kind: "password"; readonly value?: string } & FieldCommon)
   /** One text per content language, edited a language at a time; filled when any language is. */
