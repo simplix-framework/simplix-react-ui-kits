@@ -20,6 +20,11 @@ export interface LocalePickerProps {
    * ghost button's default hover paints the page's accent onto the sidebar surface.
    */
   className?: string;
+  /**
+   * Told the language the reader picked, after the screens changed to it: where an application
+   * keeps the choice with the account, it writes it there.
+   */
+  onChange?: (locale: string) => void;
 }
 
 /**
@@ -28,7 +33,7 @@ export interface LocalePickerProps {
  * <p>The choice is kept in the browser only. The license server holds no operator
  * profile to persist it against, so there is nowhere else to put it.
  */
-export function LocalePicker({ className }: LocalePickerProps) {
+export function LocalePicker({ className, onChange }: LocalePickerProps) {
   const { locale, locales, setLocale } = useLocalePicker();
   const { t } = useTranslation(PACKAGE_NAMESPACE + "/chrome");
 
@@ -47,7 +52,13 @@ export function LocalePicker({ className }: LocalePickerProps) {
       <DropdownMenuContent align="end">
         <DropdownMenuLabel>{t("theme.language")}</DropdownMenuLabel>
         <DropdownMenuSeparator />
-        <DropdownMenuRadioGroup value={locale} onValueChange={setLocale}>
+        <DropdownMenuRadioGroup
+          value={locale}
+          onValueChange={(next) => {
+            setLocale(next);
+            onChange?.(next);
+          }}
+        >
           {locales.map((item) => (
             <DropdownMenuRadioItem key={item.value} value={item.value}>
               {item.displayName}

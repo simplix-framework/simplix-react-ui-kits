@@ -22,6 +22,7 @@ import {
 } from "@simplix-react/ui";
 import { partAttributes, slotAttributes } from "@simplix-react/ui/design";
 import { InitialsAvatar } from "../identity/initials-avatar";
+import { UserAvatar } from "../identity/user-avatar";
 import { EllipsisText } from "../layout";
 import { UNBUILT, type ActionOrUnbuilt } from "../notice";
 import { ConsoleAreaSwitch, type ConsoleArea } from "./area-switch";
@@ -84,6 +85,8 @@ export interface ConsoleTopBarAccount {
   readonly name: string;
   /** The account's id, which seeds the avatar's tone so the reader has the colour every screen gives them. */
   readonly id?: string;
+  /** The address of the account's own picture; absent, or when it does not load, the letters of the name are drawn. */
+  readonly picture?: string;
   /** The role, under the name in the menu. */
   readonly role?: ReactNode;
   /** The menu's rows, as `DropdownMenuItem`s, under the name. */
@@ -278,7 +281,7 @@ export function ConsoleTopBar({
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <Button variant="ghost" size="sm" {...partAttributes(previewAccountStyle, {})}>
-                <InitialsAvatar name={account.name} seed={account.id ?? account.name} />
+                {account.picture ? <UserAvatar name={account.name} decorative userId={account.id} src={account.picture} /> : <InitialsAvatar name={account.name} seed={account.id ?? account.name} />}
                 <EllipsisText maxWidth="sm" {...partAttributes(previewAccountNameStyle, {})}>
                   {account.name}
                 </EllipsisText>
