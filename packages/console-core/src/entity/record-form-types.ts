@@ -2,6 +2,7 @@ import type { EntitySearch, LanguageSelectorPlacement } from "@simplix-react/ui"
 
 import type { EvidenceItem } from "../attachment";
 import type { RecordPlace } from "./record-place";
+import type { RecordTreeNode } from "./record-tree-choice";
 
 /** A choice a select or a multi-select offers. */
 export interface RecordOption {
@@ -131,6 +132,8 @@ export type RecordFormField =
   /** One choice of a few, every option visible at once as a row of radio buttons. */
   | ({ readonly kind: "radio"; readonly value?: string; readonly options: readonly RecordOption[] } & FieldCommon)
   | ({ readonly kind: "multi"; readonly value?: readonly string[]; readonly options: readonly RecordOption[] } & FieldCommon)
+  /** Several choices from a hierarchy, picked on its tree. `loading` holds the control while the tree is read. */
+  | ({ readonly kind: "treeMulti"; readonly value?: readonly string[]; readonly nodes: readonly RecordTreeNode[]; readonly loading?: boolean } & FieldCommon)
   | ({ readonly kind: "date"; readonly value?: string } & FieldCommon)
   /** A place picked on a map: its coordinates. A required one asks for a place other than zero and zero. */
   | ({ readonly kind: "place"; readonly value?: RecordPlace | null } & FieldCommon)

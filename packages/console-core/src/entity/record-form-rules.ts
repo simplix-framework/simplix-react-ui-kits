@@ -39,6 +39,7 @@ export function initialFieldValue(field: RecordFormField): unknown {
   switch (field.kind) {
     case "multi":
     case "referenceMulti":
+    case "treeMulti":
       return field.value ?? [];
     case "attachment":
       return field.value ?? [];

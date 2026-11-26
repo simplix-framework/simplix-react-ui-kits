@@ -13,6 +13,7 @@ import {
   stepReviewValueStyle,
 } from "./record-form-steps.style";
 import type { RecordFormField, RecordFormSection } from "./record-form-types";
+import { treeLabels } from "./record-tree-choice";
 
 /** What a stepped {@link RecordForm} takes besides its sections: each section is one step. */
 export interface RecordFormStepOptions {
@@ -75,6 +76,8 @@ export function reviewTextOf(
       return labelOf(field.options, value);
     case "multi":
       return (value as readonly string[]).map((one) => labelOf(field.options, one)).join(", ");
+    case "treeMulti":
+      return treeLabels(field.nodes, value as readonly string[]).join(", ");
     case "reference":
       return labelOf(field.search.options, value);
     case "referenceMulti":
