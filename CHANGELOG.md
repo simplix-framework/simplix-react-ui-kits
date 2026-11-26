@@ -13,6 +13,7 @@ version and date, then opens a fresh `Unreleased` section for the following deve
 
 ### Added
 
+- A row of `PermissionMatrix` takes an `action`: a verb of its own drawn after its cells, such as the way back from a row an account decides itself to one it leaves to its roles.
 - A record form takes a `phone` field: a number written with the calling code of a country the reader picks.
 - The `offer` of a text field takes a lookup as its value: the screen answers when the button is pressed (a postcode search in a dialog of its own), and an answer of nothing writes nothing. What the answer writes into other fields is the form's `derive`.
 - A record form takes a `treeMulti` field: several choices from a hierarchy (the organizations a person belongs to), picked on its tree, where a flat list of choices would lose which choice stands under which.

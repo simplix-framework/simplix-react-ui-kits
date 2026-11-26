@@ -1,5 +1,5 @@
 import { CheckIcon } from "lucide-react";
-import { Checkbox, EmptyValue, Flex, StatusBadge, Text, Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@simplix-react/ui";
+import { Button, Checkbox, EmptyValue, Flex, StatusBadge, Text, Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@simplix-react/ui";
 
 import { SizedHead } from "../layout/sized-head";
 import { TableCard } from "../layout/table-card";
@@ -22,7 +22,11 @@ export interface PermissionMatrixProps {
   /** What the rows are and what the columns are, in the corner. */
   readonly corner: string;
   readonly columns: readonly string[];
-  readonly rows: readonly { readonly key: string; readonly label: string; readonly cells: readonly PermissionCell[] }[];
+  /**
+   * A row's `action` is a verb of its own, drawn after its cells: the way back from a row the
+   * holder decides itself to one it leaves to something else. The column is drawn when any row has one.
+   */
+  readonly rows: readonly { readonly key: string; readonly label: string; readonly cells: readonly PermissionCell[]; readonly action?: { readonly label: string; readonly onClick: () => void } }[];
   /**
    * Makes every cell a checkbox: pressing one hands back the row and the column. A limited cell
    * stays checked and keeps its condition beside the box until it is turned off.
@@ -35,6 +39,7 @@ export interface PermissionMatrixProps {
  * limit named where it may only in part.
  */
 export function PermissionMatrix({ corner, columns, rows, onToggle }: PermissionMatrixProps) {
+  const hasActions = rows.some((row) => row.action !== undefined);
   return (
     <TableCard>
       {/* No cell wraps: a matrix too wide for its card scrolls sideways inside it rather than
@@ -48,6 +53,7 @@ export function PermissionMatrix({ corner, columns, rows, onToggle }: Permission
                 {column}
               </SizedHead>
             ))}
+            {hasActions ? <TableHead /> : null}
           </TableRow>
         </TableHeader>
         <TableBody>
@@ -78,6 +84,15 @@ export function PermissionMatrix({ corner, columns, rows, onToggle }: Permission
                   )}
                 </TableCell>
               ))}
+              {hasActions ? (
+                <TableCell>
+                  {row.action ? (
+                    <Button type="button" size="sm" variant="ghost" onClick={row.action.onClick}>
+                      {row.action.label}
+                    </Button>
+                  ) : null}
+                </TableCell>
+              ) : null}
             </TableRow>
           ))}
         </TableBody>

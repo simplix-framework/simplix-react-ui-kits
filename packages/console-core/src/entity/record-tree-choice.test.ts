@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
 
 import { initialFieldValue, validateField } from "./record-form-rules";
-import { treeLabels, type RecordTreeNode } from "./record-tree-choice";
+import { treeLabels, type RecordTreeChoice } from "./record-tree-choice";
 
-const nodes: readonly RecordTreeNode[] = [
+const nodes: readonly RecordTreeChoice[] = [
   { value: "hq", label: "Head office", children: [{ value: "hr", label: "Human resources" }, { value: "it", label: "IT", children: [{ value: "ops", label: "Operations" }] }] },
   { value: "plant", label: "Plant" },
 ];

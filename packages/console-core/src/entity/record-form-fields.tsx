@@ -36,7 +36,7 @@ import {
 } from "./record-form-field-parts";
 import { choicePrompt, encodeInstant, formatLocalDate, pad, parseTime } from "./record-form-field-values";
 import type { RecordPlace } from "./record-place";
-import type { RecordTreeNode } from "./record-tree-choice";
+import type { RecordTreeChoice } from "./record-tree-choice";
 
 /** Props for {@link RecordFieldView}. */
 export interface RecordFieldViewProps {
@@ -85,7 +85,7 @@ function FieldBody({ field, value, onChange, error, errorsShown, serverError }: 
       return <FormFields.MultiSelectField {...common} value={[...((value as string[]) ?? [])]} onChange={onChange} options={[...field.options]} placeholder={field.placeholder ?? choicePrompt(t, field.options)} />;
     case "treeMulti":
       return (
-        <TreeMultiSelectField<RecordTreeNode>
+        <TreeMultiSelectField<RecordTreeChoice>
           {...common}
           value={[...((value as string[]) ?? [])]}
           onChange={onChange}

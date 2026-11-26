@@ -1,8 +1,8 @@
 /** A choice of a hierarchy, with the choices under it. */
-export interface RecordTreeNode {
+export interface RecordTreeChoice {
   readonly value: string;
   readonly label: string;
-  readonly children?: readonly RecordTreeNode[];
+  readonly children?: readonly RecordTreeChoice[];
 }
 
 /**
@@ -12,9 +12,9 @@ export interface RecordTreeNode {
  * @param nodes the hierarchy
  * @param values the chosen values
  */
-export function treeLabels(nodes: readonly RecordTreeNode[], values: readonly string[]): string[] {
+export function treeLabels(nodes: readonly RecordTreeChoice[], values: readonly string[]): string[] {
   const labels = new Map<string, string>();
-  const collect = (level: readonly RecordTreeNode[]) => {
+  const collect = (level: readonly RecordTreeChoice[]) => {
     for (const node of level) {
       labels.set(node.value, node.label);
       if (node.children) collect(node.children);
