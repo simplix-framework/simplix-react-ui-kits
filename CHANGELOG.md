@@ -13,6 +13,8 @@ version and date, then opens a fresh `Unreleased` section for the following deve
 
 ### Added
 
+- A record form takes a `phone` field: a number written with the calling code of a country the reader picks.
+- The `offer` of a text field takes a lookup as its value: the screen answers when the button is pressed (a postcode search in a dialog of its own), and an answer of nothing writes nothing. What the answer writes into other fields is the form's `derive`.
 - A record form takes a `treeMulti` field: several choices from a hierarchy (the organizations a person belongs to), picked on its tree, where a flat list of choices would lose which choice stands under which.
 - A place on the map is a part of a record and of a form: the `place` value draws coordinates as a small map with a marker, and the `place` field picks them on a map. Coordinates of zero and zero are no place.
 - `RecordForm` takes `derive`: what a change of one field writes into others, such as a code and a name that follow a number until the reader writes their own, or a choice dropped when the record it depends on changes.

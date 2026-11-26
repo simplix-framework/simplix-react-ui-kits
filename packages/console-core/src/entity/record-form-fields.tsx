@@ -18,6 +18,7 @@ import type {
   VerdictChoice,
   VerdictValue,
 } from "./record-form-types";
+import { writeOffer } from "./record-form-types";
 import {
   AttachmentField,
   CheckPairField,
@@ -161,6 +162,8 @@ function FieldBody({ field, value, onChange, error, errorsShown, serverError }: 
       const place = (value ?? { latitude: 0, longitude: 0 }) as RecordPlace;
       return <FormFields.LocationPickerField {...common} latitude={place.latitude} longitude={place.longitude} onLocationChange={(latitude, longitude) => onChange({ latitude, longitude })} />;
     }
+    case "phone":
+      return <FormFields.PhoneField {...common} value={(value as string) ?? ""} onChange={onChange} defaultCountry={field.defaultCountry} placeholder={field.placeholder} />;
     case "password":
       return <FormFields.TextField {...common} type="password" value={(value as string) ?? ""} onChange={onChange} placeholder={field.placeholder} />;
     default: {
@@ -174,7 +177,7 @@ function FieldBody({ field, value, onChange, error, errorsShown, serverError }: 
           placeholder={field.placeholder}
           suffixControl={
             offer ? (
-              <Button type="button" size="sm" variant="outline" disabled={Boolean(field.disabled)} onClick={() => onChange(offer.value)}>
+              <Button type="button" size="sm" variant="outline" disabled={Boolean(field.disabled)} onClick={() => writeOffer(offer, onChange)}>
                 {offer.label}
               </Button>
             ) : undefined

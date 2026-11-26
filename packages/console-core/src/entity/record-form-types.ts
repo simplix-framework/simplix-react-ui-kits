@@ -44,8 +44,30 @@ export interface FieldCommon {
 export interface RecordFieldOffer {
   /** The words of the button that writes it (「내 주소 입력」). */
   readonly label: string;
-  /** What pressing the button writes into the field. */
-  readonly value: string;
+  /**
+   * What pressing the button writes into the field: a value the form already knows, or one the
+   * screen looks up when the button is pressed (a postcode search in a dialog of its own). A
+   * lookup that answers nothing, because the reader left it, writes nothing. What the answer
+   * writes into other fields is the form's `derive`.
+   */
+  readonly value: string | (() => string | undefined | Promise<string | undefined>);
+}
+
+/**
+ * Writes what an offer's button was pressed for: a value the form already knows at once, the
+ * answer of a lookup once the screen gives it, and nothing where the lookup answers nothing.
+ *
+ * @param offer the offer whose button was pressed
+ * @param write what writes a value into the field
+ */
+export function writeOffer(offer: RecordFieldOffer, write: (value: string) => void): void {
+  if (typeof offer.value !== "function") {
+    write(offer.value);
+    return;
+  }
+  void Promise.resolve(offer.value()).then((answer) => {
+    if (answer !== undefined) write(answer);
+  });
 }
 
 /** How a signature was given: by the signer, by a delegate (drawn with 「代」), or by a proxy. */
@@ -110,9 +132,11 @@ export interface RangeValue {
 
 /** One field of a {@link RecordForm} or a {@link SettingsForm}, declared rather than drawn. */
 export type RecordFormField =
-  /** `offer` draws a button beside the input that writes a value the form already knows. */
+  /** `offer` draws a button beside the input that writes a value the form already knows, or one the screen looks up. */
   | ({ readonly kind: "text" | "email"; readonly value?: string; readonly offer?: RecordFieldOffer } & FieldCommon)
   | ({ readonly kind: "textarea"; readonly value?: string } & FieldCommon)
+  /** A phone number, written with the calling code of a country the reader picks; `defaultCountry` is the one it opens on. */
+  | ({ readonly kind: "phone"; readonly value?: string; readonly defaultCountry?: string } & FieldCommon)
   /** A value written and never read back: drawn as a password input, opened empty every time. */
   | ({ readonly kind: "password"; readonly value?: string } & FieldCommon)
   /** One text per content language, edited a language at a time; filled when any language is. */
