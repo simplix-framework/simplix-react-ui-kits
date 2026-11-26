@@ -160,6 +160,7 @@ export function filterDef<Row>(filter: RecordFilter<Row>): FilterDef {
     label: filter.label,
     operators,
     defaultOperator: operators[0],
+    ...(filter.options ? { options: [...filter.options] } : {}),
   };
 }
 

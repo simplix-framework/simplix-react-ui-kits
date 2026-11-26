@@ -95,7 +95,10 @@ export function recordFilterOf<R>(
     case "text": {
       // An operator the filter bar does not know is dropped; a field left with none takes the default pair.
       const operators = knownFilterOperators(def.operators);
-      return operators.length > 0 ? { kind: "text", field, label, operators } : { kind: "text", field, label };
+      const enumName = def.enumName;
+      // A closed set of values is picked from, each under its enum's label.
+      const options = def.options ? { options: def.options.map((option) => ({ value: option, label: enumName ? enumLabel(enumName, option) : option })) } : {};
+      return operators.length > 0 ? { kind: "text", field, label, operators, ...options } : { kind: "text", field, label, ...options };
     }
     default:
       return { kind: def.kind, field, label };

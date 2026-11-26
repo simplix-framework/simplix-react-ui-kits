@@ -74,6 +74,8 @@ export type RecordFilter<Row> =
        * the search answers an empty page and no error. Absent, contains and equals.
        */
       readonly operators?: readonly SearchOperator[];
+      /** The values to pick from where the field holds a closed set; absent, the reader types. */
+      readonly options?: readonly { readonly value: string; readonly label: string }[];
     }
   | { readonly kind: "number"; readonly field: keyof Row & string; readonly label: string }
   /**

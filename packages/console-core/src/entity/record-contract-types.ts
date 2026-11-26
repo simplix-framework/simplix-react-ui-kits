@@ -168,7 +168,18 @@ export type ContractFilter =
    * them declares it. `operators` are the ones the endpoint accepts on the field, first one the
    * default (`["equals"]` for a field the server matches only whole); absent, contains and equals.
    */
-  | { readonly kind: "text"; readonly field: string; readonly operators?: readonly string[] }
+  | {
+      readonly kind: "text";
+      readonly field: string;
+      readonly operators?: readonly string[];
+      /**
+       * The values the field holds where they are a closed set (the constants a list column keeps):
+       * the reader picks one instead of typing it, and it is matched by the field's operator.
+       * `enumName` names the enum the values are labelled by.
+       */
+      readonly options?: readonly string[];
+      readonly enumName?: string;
+    }
   /** A figure; a `money` field also names its currency and scale, so the reader types currency units. */
   | { readonly kind: "number"; readonly field: string; readonly currency?: string; readonly scale?: number }
   | { readonly kind: "dateRange"; readonly field: string; readonly dateOnly?: boolean }
