@@ -199,4 +199,13 @@ describe("form.hbs for a tree", () => {
   it("takes no parent for an entity that is no tree", () => {
     expect(render("form.hbs", { ...context, hasTree: false })).not.toContain("parentId");
   });
+
+  it("reads a picker's stored key from the seed for a tree, and renders the line of every other form unchanged", () => {
+    const pickers = { formPickers: [{ field: "ownerId", hook: "useOwnerSearch" }], formPickerImports: [{ hooks: "useOwnerSearch", from: "@test/member-widgets" }] };
+    expect(render("form.hbs", { ...context, ...pickers })).toContain('const ownerIdSearch = useOwnerSearch(typeof (row ?? under)?.ownerId === "string" ? String((row ?? under)?.ownerId) : "");');
+    const plain = render("form.hbs", { ...context, ...pickers, hasTree: false });
+    expect(plain).toContain('const ownerIdSearch = useOwnerSearch(typeof row?.ownerId === "string" ? row.ownerId : "");');
+    expect(plain).toContain("const generated: RecordFormField[] = UnitFormFields.map((field) => contract.formField(field, row));");
+    expect(plain).not.toContain("under");
+  });
 });
