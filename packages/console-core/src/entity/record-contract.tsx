@@ -33,6 +33,7 @@ import {
   sortFieldOf,
   startingValue,
   textValueOf,
+  timeOfDayText,
   valueAtPath,
 } from "./record-contract-values";
 import type {
@@ -105,6 +106,8 @@ export function useRecordContract(entity: string, overrides: ContractOverrides =
           return zoneDateTimeText(zone, String(raw), locale);
         case "date":
           return calendarDayLabel(String(raw), locale, "iso") || String(raw);
+        case "time":
+          return timeOfDayText(raw, locale);
         case "number":
           return figureValue(field, raw, groupedNumber(raw, locale));
         case "money":

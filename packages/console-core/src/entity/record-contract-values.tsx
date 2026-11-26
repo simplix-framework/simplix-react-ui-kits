@@ -193,6 +193,21 @@ export function languageName(code: string, locale: string): string {
   }
 }
 
+/**
+ * A time of day (`HH:mm`, with or without seconds) as the locale writes an hour and a minute.
+ * A value in another shape is drawn as it came.
+ */
+export function timeOfDayText(raw: unknown, locale: string): string {
+  const text = String(raw).trim();
+  const parts = /^(\d{1,2}):(\d{2})(?::\d{2}(?:\.\d+)?)?$/.exec(text);
+  if (!parts) return text;
+  const hours = Number(parts[1]);
+  const minutes = Number(parts[2]);
+  if (hours > 23 || minutes > 59) return text;
+  // The hour is of no day and no zone: it is formatted in UTC from an instant built in UTC.
+  return new Intl.DateTimeFormat(locale, { timeStyle: "short", timeZone: "UTC" }).format(new Date(Date.UTC(2000, 0, 1, hours, minutes)));
+}
+
 /** A structured value as indented JSON, or the value itself where it is already text. */
 export function jsonText(raw: unknown): string {
   return typeof raw === "string" ? raw : JSON.stringify(raw, null, 2);
