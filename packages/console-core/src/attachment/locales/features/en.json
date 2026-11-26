@@ -8,5 +8,12 @@
       "failed": "Upload failed",
       "missing": "Required · not yet taken"
     }
+  },
+  "viewer": {
+    "loading": "Loading the file…",
+    "failed": "The file could not be loaded.",
+    "download": "Download",
+    "close": "Close",
+    "unsupported": "This format cannot be previewed. Download it to view it."
   }
 }

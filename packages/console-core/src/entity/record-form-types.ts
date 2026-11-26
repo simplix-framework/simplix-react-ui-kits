@@ -1,6 +1,7 @@
 import type { EntitySearch, LanguageSelectorPlacement } from "@simplix-react/ui";
 
 import type { EvidenceItem } from "../attachment";
+import type { RecordFileRule, RecordFileSource } from "./record-form-file";
 import type { RecordPlace } from "./record-place";
 import type { RecordTreeChoice } from "./record-tree-choice";
 
@@ -140,6 +141,11 @@ export type RecordFormField =
    * string, and an emptied document is `""`. `tools` is how much of the editor's toolbar is drawn,
    * and `height` the room it opens with, in pixels.
    */
+  /**
+   * One file kept with the record through its attachment endpoints (the PDF of a document): it is
+   * uploaded when picked, and the value is the file's id, `""` for none.
+   */
+  | ({ readonly kind: "file"; readonly value?: string; readonly source: RecordFileSource; readonly accept: RecordFileRule } & FieldCommon)
   | ({ readonly kind: "richText"; readonly value?: string; readonly tools?: "basic" | "standard" | "advanced"; readonly height?: number } & FieldCommon)
   /** A phone number, written with the calling code of a country the reader picks; `defaultCountry` is the one it opens on. */
   | ({ readonly kind: "phone"; readonly value?: string; readonly defaultCountry?: string } & FieldCommon)

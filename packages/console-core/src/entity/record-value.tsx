@@ -5,6 +5,7 @@ import { EyeOffIcon, Trash2Icon } from "lucide-react";
 import { slotAttributes } from "@simplix-react/ui/design";
 import { PlateViewer } from "@simplix-react/ui/plate-viewer";
 
+import { AttachmentViewerButton, type AttachmentAddress } from "../attachment/attachment-viewer";
 import { InitialsAvatar } from "../identity/initials-avatar";
 import { MonoBlock } from "../notice/mono-block";
 
@@ -28,6 +29,19 @@ export interface RecordBadge {
  * is the kit's empty mark, so a screen never draws its own placeholder.
  */
 export { isPlace, type RecordPlace } from "./record-place";
+
+/** A stored file a detail offers to open. */
+export interface RecordFileValue {
+  readonly address: AttachmentAddress;
+  /** The words of the button (「문서 보기」). */
+  readonly label: string;
+  /** The viewer's title, which names the file to the reader. */
+  readonly title: string;
+  /** The name the file is saved under. */
+  readonly downloadName?: string;
+  /** Off for a file the reader may read here and not take away. */
+  readonly allowDownload?: boolean;
+}
 
 export type RecordValue =
   | string
@@ -72,6 +86,8 @@ export type RecordValue =
   | { readonly meter: RecordMeterValue }
   /** A formatted document, as the editor stored it: drawn formatted, read-only. */
   | { readonly rich: string }
+  /** A stored file of the record: a button that opens it in the viewer, read when it opens. */
+  | { readonly file: RecordFileValue }
   /**
    * The name of another record. It is drawn in body colour: a name that carries no way to open its
    * record must not look pressable, and inside a clickable row it would compete with the row press.
@@ -173,6 +189,7 @@ export function RecordValueView({ value }: { readonly value: RecordValue }): Rea
   }
   if ("meter" in value) return <RecordMeter meter={value.meter} />;
   if ("rich" in value) return value.rich === "" ? <EmptyValue /> : <PlateViewer value={value.rich} />;
+  if ("file" in value) return <AttachmentViewerButton address={value.file.address} label={value.file.label} title={value.file.title} downloadName={value.file.downloadName} allowDownload={value.file.allowDownload} />;
   if ("place" in value) {
     return isPlace(value.place) ? <DetailFields.DetailLocationField latitude={value.place.latitude} longitude={value.place.longitude} /> : <EmptyValue />;
   }
