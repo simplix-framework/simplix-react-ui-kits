@@ -1,0 +1,252 @@
+/**
+ * @simplix-generated page/{{@kit.id}}-tree-crud-page
+ *
+ * Laid down from the {{@kit.label}} kit's `tree-crud-page.hbs` as the whole screen: its title and
+ * the description its catalog states, the tree with its row actions (a record added under a row, a
+ * row's place among its siblings, a row moved under another parent), the record, and the new and
+ * edit panels. The screen is customised here, in this file, by hand; a later template change is
+ * merged into it three ways.
+ *
+ * <p>What the page departs in and states apart (its own notices, row verbs and their dialogs, header
+ * actions that read the tree) lives in `./page.blocks.tsx`, whose
+ * `usePageBlocks` the page reads once here, typed by the kit's `CrudPageBlocks`. A key the blocks
+ * leave out keeps the generated shape; a `spec` key the blocks state wins over the generated one.
+ */
+import { {{#if hasCreate}}useState, type ReactNode{{else}}type ReactNode{{/if}} } from "react";
+import { useTranslation } from "@simplix-react/i18n/react";
+import { CrudPage, {{#if hasCreate}}PageAction, {{/if}}type ConsoleSearch, type CrudNavigateOptions, type CrudPageBlocks, useDetailPresentationSetting } from "{{@kit.package}}/page";
+import { {{#if (or hasCreate hasUpdate hasDelete)}}useAllowed, {{/if}}{{#if hasDelete}}useAnnounceOutcome, {{/if}}{{#if displayNameField}}useRecordContract, {{/if}}{{#if hasUpdate}}storedRecord, useRecordTreeMoves, {{else}}{{#if hookOrder}}useRecordTreeMoves, {{/if}}{{/if}}useScreenWords{{#if displayNameField}}, type ContractField{{/if}} } from "{{@kit.package}}/entity";
+import { {{#if hasDelete}}adaptOrvalDelete, useCrudDeleteWired, {{/if}}useInvalidateEntity } from "@simplix-react/ui";
+import { {{#if hasDelete}}{{hookDelete}}, {{/if}}{{#if hasUpdate}}{{hookUpdate}}, {{#if fetchGetForEdit}}{{fetchGetForEdit}}, {{/if}}{{/if}}{{#if hookOrder}}{{hookOrder}}, {{#if accessOrder}}{{accessOrder}}, {{/if}}{{/if}}{{#if entityPathExport}}{{entityPathExport}}{{/if}} } from "{{packageName}}";
+{{#if accessCreate}}
+import { {{accessCreate}} } from "{{packageName}}";
+{{/if}}
+{{#if accessUpdate}}
+import { {{accessUpdate}} } from "{{packageName}}";
+{{/if}}
+{{#if accessDelete}}
+import { {{accessDelete}} } from "{{packageName}}";
+{{/if}}
+
+import { {{EntityPascal}}Detail, {{#if hasForm}}{{EntityPascal}}Form, {{/if}}{{EntityPascal}}Tree, use{{EntityPascal}}Tree, type {{EntityPascal}}DetailProps, type {{EntityPascal}}Row, type {{EntityPascal}}TreeProps } from "../../widgets/{{entityKebab}}";
+import { usePageBlocks } from "./page.blocks";
+
+interface {{EntityPascal}}CrudPageProps {
+  readonly search: ConsoleSearch;
+  /** Moves the address; a change the reader makes while staying on the tree passes `{ replace: true }`. */
+  readonly onNavigate: (search: ConsoleSearch, options?: CrudNavigateOptions) => void;
+}
+
+/** {{EntityPascal}}: the tree, and the record it opens. */
+{{#if displayNameField}}
+/** The fields the record is named by, in order, each drawn by its kind. */
+const NAME_FIELDS: readonly ContractField[] = [
+{{#each nameContractFields}}
+  { name: "{{this.name}}", kind: "{{this.contractKind}}"{{#if this.money}}, currency: "{{this.money.currency}}", scale: {{this.money.scale}}{{/if}}{{#if this.enumTypeName}}, enumName: "{{this.enumTypeName}}"{{/if}}{{#if this.nameField}}, nameField: "{{this.nameField}}"{{/if}}{{#if this.isCode}}, code: true{{/if}} },
+{{/each}}
+];
+
+{{/if}}
+{{#if hasCreate}}
+/** The header's actions: the generated create action, then the ones the blocks draw over the tree. */
+function headerActions(create: ReactNode, own: ReactNode): ReactNode {
+  return create && own ? (
+    <>
+      {create}
+      {own}
+    </>
+  ) : (create ?? own);
+}
+
+{{/if}}
+export function {{EntityPascal}}CrudPage({ search, onNavigate }: {{EntityPascal}}CrudPageProps) {
+  const words = useScreenWords("{{entity}}");
+  // The line under the title is the screen's own, from its catalog; an empty value draws none.
+  const { t } = useTranslation("{{moduleNamespace}}/widgets");
+  // A key the catalog holds empty comes back as the key itself, and draws no line either.
+  const line = t("screen.{{entity}}.description");
+  const description = line && line !== "screen.{{entity}}.description" ? line : undefined;
+  // The page's own departures (./page.blocks.tsx), read once and typed by the kit's list of keys.
+  const blocks: ReturnType<typeof usePageBlocks> & CrudPageBlocks<{{EntityPascal}}Row, {{EntityPascal}}TreeProps, {{EntityPascal}}DetailProps, ReturnType<typeof use{{EntityPascal}}Tree>> = usePageBlocks({ search, onNavigate });
+  // The whole tree is one read: it has no pages, and the search box narrows what is already drawn.
+  const tree = use{{EntityPascal}}Tree();
+  const presentation = useDetailPresentationSetting();
+{{#if (or hasCreate hasUpdate hasDelete)}}
+  // Every control is gated on the rule its endpoint states, so none leads to a call the server refuses.
+{{/if}}
+{{#if hasCreate}}
+  const canCreate = useAllowed({{#if accessCreate}}{{accessCreate}}{{else}}undefined{{/if}});
+{{/if}}
+{{#if hasUpdate}}
+  const canEdit = useAllowed({{#if accessUpdate}}{{accessUpdate}}{{else}}undefined{{/if}});
+{{/if}}
+{{#if hasDelete}}
+  const canDelete = useAllowed({{#if accessDelete}}{{accessDelete}}{{else}}undefined{{/if}});
+{{/if}}
+{{#if displayNameField}}
+  // The record's name is every field its entity declares for it, each drawn by its kind, joined in order.
+  const contract = useRecordContract("{{entity}}");
+  const nameOf = (row: object) => contract.recordName(NAME_FIELDS, row as Readonly<Record<string, unknown>>);
+{{else}}
+  const nameOf = (row: { readonly {{rowIdField}}?: unknown }) => String(row.{{rowIdField}} ?? "");
+{{/if}}
+  // Every write takes back the tree and the open record.
+  const invalidate = useInvalidateEntity({{#if entityPathExport}}{{entityPathExport}}{{else}}"{{entityPath}}"{{/if}});
+{{#if hasCreate}}
+  // The row a new record is added under; none for one added from the header, which is a root.
+  const [parentId, setParentId] = useState<string | undefined>(undefined);
+{{/if}}
+{{#if hookOrder}}
+  // The contract has a reorder, so a reader its rule admits can change a row's place among its siblings.
+  const canOrder = useAllowed({{#if accessOrder}}{{accessOrder}}{{else}}undefined{{/if}});
+  const order = {{hookOrder}}({ mutation: { onSettled: invalidate } });
+{{/if}}
+{{#if hasUpdate}}
+  const update = {{hookUpdate}}({ mutation: { onSettled: invalidate } });
+{{/if}}
+{{#if (or hasUpdate hookOrder)}}
+  const moves = useRecordTreeMoves<{{EntityPascal}}Row>({
+    rows: tree.rows,
+    idField: "{{rowIdField}}",
+    childrenField: "children",
+    parentField: "{{treeParentIdField}}",
+{{#if hookOrder}}
+    orderField: "{{treeSortOrderField}}",
+    onReorder: canOrder ? (updates) => order.mutateAsync({ data: updates as never }) : undefined,
+{{/if}}
+{{#if hasUpdate}}
+{{#if fetchGetForEdit}}
+    // A move is an update of one field. The update takes the whole record back, so the edit read
+    // goes out again with the parent changed; a move to the root sends an explicit null.
+    onMove: canEdit
+      ? async (id, parent) => {
+          const record = storedRecord(await {{fetchGetForEdit}}(id));
+          await update.mutateAsync({ {{updateMutationKey}}: id, data: { ...record, {{treeParentIdField}}: parent } } as never);
+        }
+      : undefined,
+{{/if}}
+{{/if}}
+    nameOf: (row) => nameOf(row),
+    labels: { reorder: words.reorder, move: words.move },
+  });
+{{/if}}
+{{#if hasDelete}}
+  const announce = useAnnounceOutcome();
+  const { requestDelete, deleteDialog } = useCrudDeleteWired({
+    deleteMutation: adaptOrvalDelete({{hookDelete}}(), "{{#if deletePathParam}}{{deletePathParam}}{{else}}{{rowIdField}}{{/if}}", { onSettled: invalidate }),
+    labels: {
+      title: () => words.deleteTitle,
+      description: (target) => words.deleteDescription(target.name),
+      cancel: words.cancel,
+      delete: words.delete,
+      deleting: words.deleting,
+    },
+    onDeleted: () => {
+      announce({ message: words.deleted });
+      // Back to the tree the reader left: its tab stays, the record and the mode go.
+      onNavigate({ tab: search.tab });
+    },
+  });
+{{/if}}
+
+  return (
+    <>
+      <CrudPage
+        spec={{ldb}}
+          title: words.plural,
+          description,
+{{#if hasCreate}}
+          actions: headerActions(
+            canCreate ? (
+              <PageAction
+                kind="add"
+                label={words.add}
+                onClick={() => {
+                  setParentId(undefined);
+                  onNavigate({ ...search, mode: "new", id: undefined });
+                }}
+              />
+            ) : undefined,
+            blocks.headerActions?.(tree),
+          ),
+{{else}}
+          actions: blocks.headerActions?.(tree),
+{{/if}}
+          ...blocks.spec,
+        {{rdb}}
+        search={search}
+        onNavigate={onNavigate}
+        {...presentation}
+        // A tree whose read failed says so, rather than drawing a tree with nothing in it.
+        notices={[...(blocks.notices?.(tree) ?? []), { key: "tree-read-failed", kind: "danger" as const, title: words.readFailed, when: tree.isError }]}
+        detailWidth={blocks.detailWidth}
+        renderList={(nav) => (
+          <{{EntityPascal}}Tree
+            tree={tree}
+            activeRowId={nav.selectedId}
+            onRowClick={(row) => nav.showDetail(String(row.{{rowIdField}}))}
+            actions={[
+              { type: "view", label: words.view, onClick: (row) => nav.showDetail(String(row.{{rowIdField}})) },
+{{#if hasUpdate}}
+              ...(canEdit ? [{ type: "edit" as const, label: words.edit, disabled: blocks.editDisabled, onClick: (row: {{EntityPascal}}Row) => nav.showEdit(String(row.{{rowIdField}})) }] : []),
+{{/if}}
+{{#if hasCreate}}
+              ...(canCreate
+                ? [
+                    {
+                      type: "add-child" as const,
+                      label: words.addChild,
+                      onClick: (row: {{EntityPascal}}Row) => {
+                        setParentId(String(row.{{rowIdField}}));
+                        onNavigate({ ...search, mode: "new", id: undefined });
+                      },
+                    },
+                  ]
+                : []),
+{{/if}}
+{{#if (or hasUpdate hookOrder)}}
+              ...moves.actions,
+{{/if}}
+              ...(blocks.rowActions?.(nav) ?? []),
+{{#if hasDelete}}
+              ...(canDelete ? [{ type: "delete" as const, label: words.delete, disabled: blocks.deleteDisabled, onClick: (row: {{EntityPascal}}Row) => requestDelete({ id: String(row.{{rowIdField}}), name: nameOf(row) }) }] : []),
+{{/if}}
+            ]}
+            {...blocks.listProps?.(nav)}
+          />
+        )}
+        renderDetail={(id, nav) => (
+          <{{EntityPascal}}Detail
+            {{entity}}Id={id}
+            onClose={nav.closePanel}
+{{#if hasUpdate}}
+            onEdit={canEdit ? () => nav.showEdit(id) : undefined}
+{{/if}}
+{{#if hasDelete}}
+            onDelete={canDelete ? (name) => requestDelete({ id, name }) : undefined}
+            onDeleted={nav.showList}
+{{/if}}
+            {...blocks.detailProps?.(id, nav)}
+          />
+        )}
+{{#if hasCreate}}
+        // Keyed by the parent, so a form opened under another row starts from that row.
+        renderNew={(nav) => <{{EntityPascal}}Form key={parentId ?? "root"} parentId={parentId} onClose={nav.closePanel} onSuccess={nav.showList} onCancel={nav.showList} />}
+{{/if}}
+{{#if hasUpdate}}
+        renderEdit={(id, nav) => (
+          <{{EntityPascal}}Form {{entity}}Id={id} onClose={nav.closePanel} onSuccess={() => nav.showDetail(id)} onCancel={() => nav.showDetail(id)} />
+        )}
+{{/if}}
+      />
+{{#if hasDelete}}
+      {deleteDialog}
+{{/if}}
+{{#if (or hasUpdate hookOrder)}}
+      {moves.dialogs}
+{{/if}}
+      {blocks.dialogs}
+    </>
+  );
+}
+

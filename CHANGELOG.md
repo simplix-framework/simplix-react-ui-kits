@@ -13,6 +13,7 @@ version and date, then opens a fresh `Unreleased` section for the following deve
 
 ### Added
 
+- An entity whose records stand under one another is generated as a tree. `tree.hbs` lays down the tree with its columns, its search and the parameters its read is asked with, and `tree-crud-page.hbs` the screen around it: a record added under a row (the form opens with that row as the parent), a row's place among its siblings where the contract has an order operation, a row moved under another parent or to the root, the record and its panels. `RecordTree` says that it is loading and what an empty tree means, `useRecordTreeMoves` holds the two dialogs, and `storedRecord` hands an edit read back as an update takes it.
 - A row of `PermissionMatrix` takes an `action`: a verb of its own drawn after its cells, such as the way back from a row an account decides itself to one it leaves to its roles.
 - A record form takes a `phone` field: a number written with the calling code of a country the reader picks.
 - The `offer` of a text field takes a lookup as its value: the screen answers when the button is pressed (a postcode search in a dialog of its own), and an answer of nothing writes nothing. What the answer writes into other fields is the form's `derive`.

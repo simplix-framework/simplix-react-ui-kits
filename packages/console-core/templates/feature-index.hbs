@@ -1,8 +1,13 @@
 // {{EntityPascal}} widgets, laid down from the {{@kit.label}} kit.
 
+{{#if hasTree}}
+export { {{EntityPascal}}Tree, use{{EntityPascal}}Columns, use{{EntityPascal}}Tree } from "./tree";
+export type { {{EntityPascal}}TreeProps, {{EntityPascal}}Row } from "./tree";
+{{else}}
 {{#if hasList}}
 export { {{EntityPascal}}List, {{EntityPascal}}ListAddress, use{{EntityPascal}}Columns, use{{EntityPascal}}List } from "./list";
 export type { {{EntityPascal}}ListProps, {{EntityPascal}}Row } from "./list";
+{{/if}}
 {{/if}}
 {{#if hasForm}}
 export { {{EntityPascal}}Form } from "./form";

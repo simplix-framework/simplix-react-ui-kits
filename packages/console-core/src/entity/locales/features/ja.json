@@ -118,7 +118,10 @@
     "saved": "{{entity}}を保存しました",
     "deleted": "{{entity}}を削除しました",
     "view": "表示",
-    "readFailed": "この項目を読み込めませんでした。しばらくしてからもう一度お試しください。"
+    "readFailed": "この項目を読み込めませんでした。しばらくしてからもう一度お試しください。",
+    "addChild": "下位の{{entity}}を追加",
+    "reorder": "順序を変更",
+    "move": "移動"
   },
   "exportAction": {
     "label": "エクスポート",

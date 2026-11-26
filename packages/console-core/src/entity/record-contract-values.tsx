@@ -212,6 +212,20 @@ export function enumValueOf(raw: unknown): string {
   return String(resolveBootEnum(raw as never) || "");
 }
 
+/**
+ * A record as an update takes it back: a constant the server sent with its label (`{ value, label }`)
+ * goes back as the constant alone, and every other value as it came. A write outside a form (a
+ * row moved under another parent) sends the whole edit read through this, since a body that
+ * leaves a field out clears it.
+ *
+ * @param row the record as it was read, or nothing
+ */
+export function storedRecord(row: object | undefined): Record<string, unknown> {
+  const labelled = (value: unknown): value is { readonly value: unknown; readonly label: unknown } =>
+    typeof value === "object" && value !== null && !Array.isArray(value) && Object.keys(value).length === 2 && "value" in value && "label" in value;
+  return Object.fromEntries(Object.entries(row ?? {}).map(([key, value]) => [key, labelled(value) ? value.value : value]));
+}
+
 /** The value at a dotted path (`position.name`), or `undefined` where any step is absent. */
 export function valueAtPath(row: Row | undefined, path: string): unknown {
   let at: unknown = row;

@@ -1,5 +1,5 @@
 import { useMemo, type ReactNode } from "react";
-import { ChipFilter, CrudTree, useFilterBarState, type RowActionDef } from "@simplix-react/ui";
+import { ChipFilter, CrudTree, EmptyState, useFilterBarState, type RowActionDef } from "@simplix-react/ui";
 
 import { toRowAction, type RecordAction, type RecordColumn } from "./record-list";
 import { RecordValueView } from "./record-value";
@@ -39,6 +39,10 @@ export interface RecordTreeProps<Row> {
   readonly initialExpandedDepth?: number;
   readonly features?: RecordTreeFeatures;
   readonly leading?: ReactNode;
+  /** Whether the rows are still being read: the table says so instead of drawing an empty tree. */
+  readonly isLoading?: boolean;
+  /** What a tree with no row says, once the read has answered. */
+  readonly empty?: { readonly title: string; readonly description?: string };
 }
 
 const CHIP_FIELD = "recordTree.chip";
@@ -71,6 +75,8 @@ export function RecordTree<Row>({
   initialExpandedDepth = 2,
   features = {},
   leading,
+  isLoading,
+  empty,
 }: RecordTreeProps<Row>) {
   const on = (feature: keyof RecordTreeFeatures) => features[feature] !== false;
   const chipState = useFilterBarState();
@@ -112,6 +118,7 @@ export function RecordTree<Row>({
       <CrudTree.TableCard fill>
         <CrudTree.Table<Row>
           data={shown}
+          isLoading={isLoading}
           tree={{ idField, childrenField, initialExpandedDepth }}
           searchFields={searchFields ? [...searchFields] : undefined}
           density="compact"
@@ -126,6 +133,7 @@ export function RecordTree<Row>({
           ))}
         </CrudTree.Table>
       </CrudTree.TableCard>
+      {empty && rows.length === 0 && !isLoading ? <EmptyState title={empty.title} description={empty.description} /> : null}
     </CrudTree>
   );
 }

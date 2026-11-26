@@ -118,7 +118,10 @@
     "saved": "{{entity, josa(을/를)}} 저장했습니다",
     "deleted": "{{entity, josa(을/를)}} 삭제했습니다",
     "view": "보기",
-    "readFailed": "이 항목을 불러오지 못했습니다. 잠시 후 다시 시도해 주세요."
+    "readFailed": "이 항목을 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.",
+    "addChild": "하위 {{entity}} 추가",
+    "reorder": "순서 변경",
+    "move": "이동"
   },
   "exportAction": {
     "label": "내보내기",

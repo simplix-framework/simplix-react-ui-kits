@@ -24,6 +24,10 @@ export interface {{EntityPascal}}FormProps {
 {{#if hasUpdate}}
   readonly {{entity}}Id?: string;
 {{/if}}
+{{#if hasTree}}
+  /** The record a new one is added under; the form opens with it as the parent. */
+  readonly parentId?: string;
+{{/if}}
   readonly onClose?: () => void;
   readonly onSuccess?: () => void;
   readonly onCancel?: () => void;
@@ -54,14 +58,14 @@ export function {{EntityPascal}}Form(props: {{EntityPascal}}FormProps) {
 {{/if}}
   const record = editing ? data ?? undefined : undefined;
 {{#if formPickers.length}}
-  const row = record as Readonly<Record<string, unknown>> | undefined;
+  const row = {{#if hasTree}}(record ?? (props.parentId ? { {{treeParentIdField}}: props.parentId } : undefined)){{else}}record{{/if}} as Readonly<Record<string, unknown>> | undefined;
 {{#each formPickers}}
   const {{this.field}}Search = {{this.hook}}(typeof row?.{{this.field}} === "string" ? row.{{this.field}} : "");
 {{/each}}
   const contract = useRecordContract("{{entity}}", { searches: { {{#each formPickers}}{{this.field}}: {{this.field}}Search{{#unless @last}}, {{/unless}}{{/each}} } });
 {{else}}
   const contract = useRecordContract("{{entity}}");
-  const row = record as Readonly<Record<string, unknown>> | undefined;
+  const row = {{#if hasTree}}(record ?? (props.parentId ? { {{treeParentIdField}}: props.parentId } : undefined)){{else}}record{{/if}} as Readonly<Record<string, unknown>> | undefined;
 {{/if}}
   const generated: RecordFormField[] = {{EntityPascal}}FormFields.map((field) => contract.formField(field, row));
   if (editing && (isLoading || !data)) return <QueryFallback isLoading={isLoading} />;

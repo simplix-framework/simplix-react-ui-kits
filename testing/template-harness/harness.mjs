@@ -164,12 +164,13 @@ export default defineConfig({
     defaultSortFields: ["createdAt"],
     referencePickers: {
       userAccount: { hook: "useUserAccountSearch", from: "@fixture/pickers", facetFor: "createUserFacet" },
+      noteFolder: { hook: "useNoteFolderSearch", from: "@fixture/pickers", facetFor: "createNoteFolderFacet" },
     },
   },${routes}
   openapi: [
     {
       profile: "simplix-boot",
-      domains: { note: ["user.admin.UserNote"] },
+      domains: { note: ["user.admin.UserNote", "user.admin.NoteFolder"] },
       meta: { source: "openapi/meta.json", snapshot: "openapi/meta.json" },
     },
   ],
@@ -184,7 +185,8 @@ function commandsFor(plan) {
     commands.push(["add-domain", "note", "-y"], ["meta", "--offline"]);
   }
   commands.push(["add-module", "admin/note", "-y"]);
-  if (plan.scaffold) commands.push(["scaffold", "UserNote", "--module", "admin/note"]);
+  // A paged entity renders the list and its page; one whose records stand under one another renders the tree and its page.
+  if (plan.scaffold) commands.push(["scaffold", "UserNote", "--module", "admin/note"], ["scaffold", "NoteFolder", "--module", "admin/note"]);
   for (const page of plan.pages) {
     const name = `${page.kind}-${page.variant ?? "default"}`;
     const variant = page.variant ? ["--variant", page.variant] : [];

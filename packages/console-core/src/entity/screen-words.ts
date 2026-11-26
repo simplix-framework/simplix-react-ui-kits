@@ -27,6 +27,12 @@ export interface ScreenWords {
   readonly add: string;
   /** The edit form's title, naming the entity. */
   readonly editTitle: string;
+  /** The row verb of a tree that adds a record under the row, naming the entity. */
+  readonly addChild: string;
+  /** The row verb of a tree that changes a row's place among its siblings. */
+  readonly reorder: string;
+  /** The row verb of a tree that moves a row under another parent. */
+  readonly move: string;
   readonly emptyTitle: string;
   /** The empty list's title where nobody adds rows on this screen, without saying that any were registered. */
   readonly emptyTitleRecorded: string;
@@ -80,6 +86,9 @@ export function useScreenWords(entity: string): ScreenWords {
       // file") reads "Add release file", as the plural does in the empty title.
       add: t("screen.add", { entity: inSentence(label) }),
       editTitle: t("screen.editTitle", { entity: inSentence(label) }),
+      addChild: t("screen.addChild", { entity: inSentence(label) }),
+      reorder: t("screen.reorder"),
+      move: t("screen.move"),
       emptyTitle: t("screen.emptyTitle", { entities: inSentence(plural) }),
       emptyTitleRecorded: t("screen.emptyTitleRecorded", { entities: inSentence(plural) }),
       emptyDescription: t("screen.emptyDescription"),

@@ -1,0 +1,138 @@
+/**
+ * @simplix-generated widget/{{@kit.id}}-tree
+ *
+ * Laid down from the {{@kit.label}} kit's `tree.hbs` and rewritten while its fingerprint
+ * matches. It is the tree's start: its columns, the request it reads with and its empty state are
+ * customised here, in this file, and a later template change is merged into it three ways.
+ */
+import { pickFields, RECORD_READ_META, RecordTree, useRecordContract, useScreenWords, type ContractField, type ContractOverrides, type RecordAction, type RecordColumn } from "{{@kit.package}}/entity";
+
+import { {{hookTree}}, type {{#if treeRowType}}{{treeRowType}}{{else}}{{listRowType}}{{/if}} } from "{{packageName}}";
+
+export type {{EntityPascal}}Row = {{#if treeRowType}}{{treeRowType}}{{else}}{{listRowType}}{{/if}};
+
+/** The field a row's children stand under. */
+const CHILDREN_FIELD = "children";
+{{#if treeTakesParams}}
+
+/**
+ * What the tree read is asked with. The parameters are the endpoint's own (how deep it answers,
+ * where it starts), so the screen states them here; left empty, the endpoint answers with its defaults.
+ */
+const TREE_PARAMS = {} as NonNullable<Parameters<typeof {{hookTree}}>[0]>;
+{{/if}}
+
+/**
+ * The {{entity}} tree as the server answers it: its roots, each with the rows under it. A failed
+ * read is told by the page's own notice, so the error dialog leaves it alone.
+ */
+export function use{{EntityPascal}}Tree() {
+  const { data, isLoading, isError } = {{hookTree}}({{#if treeTakesParams}}TREE_PARAMS, {{/if}}{ query: { meta: RECORD_READ_META } });
+  return { rows: (data ?? []) as readonly {{EntityPascal}}Row[], isLoading, isError };
+}
+
+export interface {{EntityPascal}}TreeProps {
+  readonly tree: ReturnType<typeof use{{EntityPascal}}Tree>;
+  readonly activeRowId?: string | null;
+  readonly onRowClick?: (row: {{EntityPascal}}Row) => void;
+  readonly actions?: readonly RecordAction<{{EntityPascal}}Row>[];
+}
+
+/**
+ * The fields a row carries, each drawn by its contract kind. Not exported: nothing but this file
+ * imported by this file, so it takes the table as the `fields` argument of its hook and imports
+ * only types back from here (a value import back is a module cycle, and a cycle turns every edit
+ * of either file into a full page reload).
+ */
+const {{EntityPascal}}ColumnFields: readonly ContractField[] = [
+{{#each listFields}}
+{{#unless this.isI18nPair}}
+{{#unless this.baseFieldName}}
+{{#unless this.isSystemField}}
+{{#unless this.isReferenceName}}
+{{#unless this.isAuditField}}
+{{#unless this.isUnmasked}}
+{{#unless this.isOpaqueId}}
+{{#unless this.hideInList}}
+{{#unless this.isIdentifier}}
+  { name: "{{this.name}}", kind: "{{this.contractKind}}"{{#if this.money}}, currency: "{{this.money.currency}}", scale: {{this.money.scale}}{{/if}}{{#if this.enumTypeName}}, enumName: "{{this.enumTypeName}}"{{/if}}{{#if this.options.length}}, options: [{{#each this.options}}"{{this}}"{{#unless @last}}, {{/unless}}{{/each}}]{{/if}}{{#if this.peekKind}}, peekKind: "{{this.peekKind}}"{{/if}}{{#if this.peekKinds}}, peekKinds: { field: "{{this.peekKinds.field}}", kinds: { {{#each this.peekKinds.kinds}}{{this.value}}: "{{this.peekKind}}"{{#unless @last}}, {{/unless}}{{/each}} } }{{/if}}{{#if this.nameField}}, nameField: "{{this.nameField}}"{{/if}}{{#if this.peekBy}}, peekBy: "{{this.peekBy}}"{{/if}}{{#if (eq this.sortable true)}}, sortable: true{{/if}}{{#if (eq this.sortable false)}}, sortable: false{{/if}}{{#if this.isIdentifier}}, identifier: true{{/if}}{{#if this.isCode}}, code: true{{/if}}{{#if this.sortAlias}}, sortAlias: { {{#each this.sortAlias}}{{@key}}: "{{this}}"{{#unless @last}}, {{/unless}}{{/each}} }{{/if}}{{#if this.signed}}, signed: true{{/if}}{{#if this.tones}}, tones: { {{#each this.tones}}"{{@key}}": "{{this}}"{{#unless @last}}, {{/unless}}{{/each}} }{{/if}} },
+{{/unless}}
+{{/unless}}
+{{/unless}}
+{{/unless}}
+{{/unless}}
+{{/unless}}
+{{/unless}}
+{{/unless}}
+{{/unless}}
+{{/each}}
+];
+
+/**
+ * The columns the tree draws, in the order it draws them: the generator writes every field in the
+ * order it arrives, and the screen reorders or trims this list by hand; the first one carries the tree's indent. A name the table lacks is
+ * skipped, so a field the backend drops leaves the list instead of breaking it.
+ */
+const COLUMNS: readonly string[] = [
+{{#if columns}}
+{{#each columns}}
+  "{{this}}",
+{{/each}}
+{{else}}
+{{#each listFields}}
+{{#unless this.isI18nPair}}
+{{#unless this.baseFieldName}}
+{{#unless this.isSystemField}}
+{{#unless this.isReferenceName}}
+{{#unless this.isAuditField}}
+{{#unless this.isUnmasked}}
+{{#unless this.isOpaqueId}}
+{{#unless this.hideInList}}
+{{#unless this.isIdentifier}}
+  "{{this.name}}",
+{{/unless}}
+{{/unless}}
+{{/unless}}
+{{/unless}}
+{{/unless}}
+{{/unless}}
+{{/unless}}
+{{/unless}}
+{{/unless}}
+{{/each}}
+{{/if}}
+];
+
+/** The text columns the search box looks in. */
+const SEARCH_FIELDS = COLUMNS.filter((name) => {{EntityPascal}}ColumnFields.some((field) => field.name === name && field.kind === "text")) as (keyof {{EntityPascal}}Row & string)[];
+
+/**
+ * The tree's columns, in the order {@link COLUMNS} names them. Another screen that lists these
+ * records draws the same columns through this hook, leaving out with `omit` the field that only
+ * repeats the record it stands on.
+ */
+export function use{{EntityPascal}}Columns(overrides?: ContractOverrides, options: { readonly omit?: readonly string[] } = {}): RecordColumn<{{EntityPascal}}Row>[] {
+  const contract = useRecordContract("{{entity}}", overrides);
+  const omit = options.omit ?? [];
+  return contract.columns<{{EntityPascal}}Row>(pickFields({{EntityPascal}}ColumnFields, COLUMNS.filter((name) => !omit.includes(name))));
+}
+
+/** The {{entity}} records, drawn by the kit's tree. */
+export function {{EntityPascal}}Tree({ tree, activeRowId, onRowClick, actions }: {{EntityPascal}}TreeProps) {
+  const words = useScreenWords("{{entity}}");
+  const generated = use{{EntityPascal}}Columns();
+  return (
+    <RecordTree<{{EntityPascal}}Row>
+      rows={tree.rows}
+      isLoading={tree.isLoading}
+      columns={generated}
+      idField="{{rowIdField}}"
+      childrenField={CHILDREN_FIELD}
+      searchFields={SEARCH_FIELDS}
+      actions={actions}
+      activeRowId={activeRowId}
+      onRowClick={onRowClick}
+      empty={ { {{#if hasCreate}}title: words.emptyTitle, description: words.emptyDescription{{else}}title: words.emptyTitleRecorded, description: words.emptyDescriptionRecorded{{/if}} } }
+    />
+  );
+}

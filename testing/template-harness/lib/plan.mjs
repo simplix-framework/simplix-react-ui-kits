@@ -7,8 +7,11 @@
  * `unrendered`, so a template nobody can generate fails the harness instead of passing untested.
  */
 
-/** The templates a CRUD scaffold renders: the page, its blocks, its widgets and their index, its board frame. */
-export const SCAFFOLD_TEMPLATES = new Set(["crud-page", "crud-page.stories", "page.blocks", "list", "detail", "form", "feature-index"]);
+/**
+ * The templates a CRUD scaffold renders: the page, its blocks, its widgets and their index, its board
+ * frame, and for an entity whose records stand under one another the tree and its page.
+ */
+export const SCAFFOLD_TEMPLATES = new Set(["crud-page", "crud-page.stories", "page.blocks", "list", "detail", "form", "feature-index", "tree", "tree-crud-page"]);
 
 /** The page kinds `simplix-react add-page` takes, as the CLI's `PAGE_KINDS` lists them. */
 export const PAGE_KINDS = ["record-page", "dashboard-page", "static-page", "error-page", "auth-page", "app-shell"];

@@ -756,6 +756,535 @@
      "nullable": true
     }
    ]
+  },
+  "NoteFolderListDTO": {
+   "javaClass": "com.example.fixture.web.admin.user.dto.NoteFolderDTOs$NoteFolderListDTO",
+   "typeParams": [],
+   "fields": [
+    {
+     "name": "folderId",
+     "type": {
+      "kind": "string"
+     },
+     "required": false,
+     "nullable": true,
+     "description": "Unique folder identifier",
+     "labelKey": "entities.NoteFolder.folderId",
+     "labels": {
+      "en": "Folder ID",
+      "ko": "폴더 ID"
+     }
+    },
+    {
+     "name": "name",
+     "type": {
+      "kind": "string"
+     },
+     "required": true,
+     "nullable": false,
+     "description": "Folder name",
+     "labelKey": "entities.NoteFolder.name",
+     "labels": {
+      "en": "Name",
+      "ko": "이름"
+     },
+     "constraints": [
+      {
+       "kind": "notBlank"
+      },
+      {
+       "kind": "maxLength",
+       "value": 100
+      }
+     ]
+    },
+    {
+     "name": "parentFolderId",
+     "type": {
+      "kind": "string"
+     },
+     "required": false,
+     "nullable": true,
+     "description": "The folder this one stands under; a root has none",
+     "labelKey": "entities.NoteFolder.parentFolderId",
+     "labels": {
+      "en": "Parent folder",
+      "ko": "상위 폴더"
+     },
+     "reference": {
+      "entity": "NoteFolder",
+      "idField": "folderId",
+      "many": false
+     }
+    },
+    {
+     "name": "sortOrder",
+     "type": {
+      "kind": "number",
+      "integral": true
+     },
+     "required": false,
+     "nullable": true,
+     "description": "Place among the folders of the same parent",
+     "labelKey": "entities.NoteFolder.sortOrder",
+     "labels": {
+      "en": "Order",
+      "ko": "순서"
+     },
+     "defaultValue": 999999
+    },
+    {
+     "name": "children",
+     "type": {
+      "kind": "container",
+      "name": "List",
+      "args": [
+       {
+        "kind": "ref",
+        "name": "NoteFolderListDTO"
+       }
+      ]
+     },
+     "required": false,
+     "nullable": true,
+     "description": "Child nodes in tree hierarchy"
+    },
+    {
+     "name": "createdBy",
+     "type": {
+      "kind": "string"
+     },
+     "required": false,
+     "nullable": true,
+     "description": "Created by"
+    },
+    {
+     "name": "createdAt",
+     "type": {
+      "kind": "instant"
+     },
+     "required": false,
+     "nullable": true,
+     "description": "Created at"
+    },
+    {
+     "name": "updatedBy",
+     "type": {
+      "kind": "string"
+     },
+     "required": false,
+     "nullable": true,
+     "description": "Updated by"
+    },
+    {
+     "name": "updatedAt",
+     "type": {
+      "kind": "instant"
+     },
+     "required": false,
+     "nullable": true,
+     "description": "Updated at"
+    }
+   ]
+  },
+  "NoteFolderDetailDTO": {
+   "javaClass": "com.example.fixture.web.admin.user.dto.NoteFolderDTOs$NoteFolderDetailDTO",
+   "typeParams": [],
+   "fields": [
+    {
+     "name": "folderId",
+     "type": {
+      "kind": "string"
+     },
+     "required": false,
+     "nullable": true,
+     "description": "Unique folder identifier",
+     "labelKey": "entities.NoteFolder.folderId",
+     "labels": {
+      "en": "Folder ID",
+      "ko": "폴더 ID"
+     }
+    },
+    {
+     "name": "name",
+     "type": {
+      "kind": "string"
+     },
+     "required": true,
+     "nullable": false,
+     "description": "Folder name",
+     "labelKey": "entities.NoteFolder.name",
+     "labels": {
+      "en": "Name",
+      "ko": "이름"
+     },
+     "constraints": [
+      {
+       "kind": "notBlank"
+      },
+      {
+       "kind": "maxLength",
+       "value": 100
+      }
+     ]
+    },
+    {
+     "name": "parentFolderId",
+     "type": {
+      "kind": "string"
+     },
+     "required": false,
+     "nullable": true,
+     "description": "The folder this one stands under; a root has none",
+     "labelKey": "entities.NoteFolder.parentFolderId",
+     "labels": {
+      "en": "Parent folder",
+      "ko": "상위 폴더"
+     },
+     "reference": {
+      "entity": "NoteFolder",
+      "idField": "folderId",
+      "many": false
+     }
+    },
+    {
+     "name": "sortOrder",
+     "type": {
+      "kind": "number",
+      "integral": true
+     },
+     "required": false,
+     "nullable": true,
+     "description": "Place among the folders of the same parent",
+     "labelKey": "entities.NoteFolder.sortOrder",
+     "labels": {
+      "en": "Order",
+      "ko": "순서"
+     },
+     "defaultValue": 999999
+    },
+    {
+     "name": "createdBy",
+     "type": {
+      "kind": "string"
+     },
+     "required": false,
+     "nullable": true,
+     "description": "Created by"
+    },
+    {
+     "name": "createdAt",
+     "type": {
+      "kind": "instant"
+     },
+     "required": false,
+     "nullable": true,
+     "description": "Created at"
+    },
+    {
+     "name": "updatedBy",
+     "type": {
+      "kind": "string"
+     },
+     "required": false,
+     "nullable": true,
+     "description": "Updated by"
+    },
+    {
+     "name": "updatedAt",
+     "type": {
+      "kind": "instant"
+     },
+     "required": false,
+     "nullable": true,
+     "description": "Updated at"
+    }
+   ]
+  },
+  "NoteFolderCreateDTO": {
+   "javaClass": "com.example.fixture.web.admin.user.dto.NoteFolderDTOs$NoteFolderCreateDTO",
+   "typeParams": [],
+   "fields": [
+    {
+     "name": "name",
+     "type": {
+      "kind": "string"
+     },
+     "required": true,
+     "nullable": false,
+     "description": "Folder name",
+     "labelKey": "entities.NoteFolder.name",
+     "labels": {
+      "en": "Name",
+      "ko": "이름"
+     },
+     "constraints": [
+      {
+       "kind": "notBlank"
+      },
+      {
+       "kind": "maxLength",
+       "value": 100
+      }
+     ]
+    },
+    {
+     "name": "parentFolderId",
+     "type": {
+      "kind": "string"
+     },
+     "required": false,
+     "nullable": true,
+     "description": "The folder this one stands under; a root has none",
+     "labelKey": "entities.NoteFolder.parentFolderId",
+     "labels": {
+      "en": "Parent folder",
+      "ko": "상위 폴더"
+     },
+     "reference": {
+      "entity": "NoteFolder",
+      "idField": "folderId",
+      "many": false
+     }
+    }
+   ]
+  },
+  "NoteFolderUpdateDTO": {
+   "javaClass": "com.example.fixture.web.admin.user.dto.NoteFolderDTOs$NoteFolderUpdateDTO",
+   "typeParams": [],
+   "fields": [
+    {
+     "name": "folderId",
+     "type": {
+      "kind": "string"
+     },
+     "required": true,
+     "nullable": false,
+     "description": "Unique folder identifier",
+     "labelKey": "entities.NoteFolder.folderId",
+     "labels": {
+      "en": "Folder ID",
+      "ko": "폴더 ID"
+     }
+    },
+    {
+     "name": "name",
+     "type": {
+      "kind": "string"
+     },
+     "required": true,
+     "nullable": false,
+     "description": "Folder name",
+     "labelKey": "entities.NoteFolder.name",
+     "labels": {
+      "en": "Name",
+      "ko": "이름"
+     },
+     "constraints": [
+      {
+       "kind": "notBlank"
+      },
+      {
+       "kind": "maxLength",
+       "value": 100
+      }
+     ]
+    },
+    {
+     "name": "parentFolderId",
+     "type": {
+      "kind": "string"
+     },
+     "required": false,
+     "nullable": true,
+     "description": "The folder this one stands under; a root has none",
+     "labelKey": "entities.NoteFolder.parentFolderId",
+     "labels": {
+      "en": "Parent folder",
+      "ko": "상위 폴더"
+     },
+     "reference": {
+      "entity": "NoteFolder",
+      "idField": "folderId",
+      "many": false
+     }
+    },
+    {
+     "name": "sortOrder",
+     "type": {
+      "kind": "number",
+      "integral": true
+     },
+     "required": false,
+     "nullable": true,
+     "description": "Place among the folders of the same parent",
+     "labelKey": "entities.NoteFolder.sortOrder",
+     "labels": {
+      "en": "Order",
+      "ko": "순서"
+     },
+     "defaultValue": 999999
+    }
+   ]
+  },
+  "NoteFolderUpdateFormDTO": {
+   "javaClass": "com.example.fixture.web.admin.user.dto.NoteFolderDTOs$NoteFolderUpdateFormDTO",
+   "typeParams": [],
+   "fields": [
+    {
+     "name": "createdBy",
+     "type": {
+      "kind": "string"
+     },
+     "required": false,
+     "nullable": true,
+     "description": "Created by"
+    },
+    {
+     "name": "createdAt",
+     "type": {
+      "kind": "instant"
+     },
+     "required": false,
+     "nullable": true,
+     "description": "Created at"
+    },
+    {
+     "name": "updatedBy",
+     "type": {
+      "kind": "string"
+     },
+     "required": false,
+     "nullable": true,
+     "description": "Updated by"
+    },
+    {
+     "name": "updatedAt",
+     "type": {
+      "kind": "instant"
+     },
+     "required": false,
+     "nullable": true,
+     "description": "Updated at"
+    }
+   ],
+   "extends": "NoteFolderUpdateDTO"
+  },
+  "NoteFolderSearchDTO": {
+   "javaClass": "com.example.fixture.web.admin.user.dto.NoteFolderDTOs$NoteFolderSearchDTO",
+   "typeParams": [],
+   "fields": [
+    {
+     "name": "folderId",
+     "type": {
+      "kind": "string"
+     },
+     "required": false,
+     "nullable": true,
+     "description": "Unique folder identifier",
+     "labelKey": "entities.NoteFolder.folderId",
+     "labels": {
+      "en": "Folder ID",
+      "ko": "폴더 ID"
+     },
+     "constraints": [],
+     "searchable": {
+      "operators": [
+       "EQUALS",
+       "IN"
+      ],
+      "sortable": true,
+      "entityField": "folderId"
+     }
+    },
+    {
+     "name": "name",
+     "type": {
+      "kind": "string"
+     },
+     "required": false,
+     "nullable": true,
+     "description": "Folder name",
+     "labelKey": "entities.NoteFolder.name",
+     "labels": {
+      "en": "Name",
+      "ko": "이름"
+     },
+     "constraints": [],
+     "searchable": {
+      "operators": [
+       "CONTAINS",
+       "EQUALS"
+      ],
+      "sortable": true,
+      "entityField": "name"
+     }
+    },
+    {
+     "name": "parentFolderId",
+     "type": {
+      "kind": "string"
+     },
+     "required": false,
+     "nullable": true,
+     "description": "The folder this one stands under; a root has none",
+     "labelKey": "entities.NoteFolder.parentFolderId",
+     "labels": {
+      "en": "Parent folder",
+      "ko": "상위 폴더"
+     },
+     "reference": {
+      "entity": "NoteFolder",
+      "idField": "folderId",
+      "many": false
+     },
+     "constraints": [],
+     "searchable": {
+      "operators": [
+       "EQUALS",
+       "IN"
+      ],
+      "sortable": true,
+      "entityField": "parentFolderId"
+     }
+    }
+   ]
+  },
+  "NoteFolderOrderUpdateDTO": {
+   "javaClass": "com.example.fixture.web.admin.user.dto.NoteFolderDTOs$NoteFolderOrderUpdateDTO",
+   "typeParams": [],
+   "fields": [
+    {
+     "name": "folderId",
+     "type": {
+      "kind": "string"
+     },
+     "required": true,
+     "nullable": false,
+     "description": "Unique folder identifier",
+     "labelKey": "entities.NoteFolder.folderId",
+     "labels": {
+      "en": "Folder ID",
+      "ko": "폴더 ID"
+     }
+    },
+    {
+     "name": "sortOrder",
+     "type": {
+      "kind": "number",
+      "integral": true
+     },
+     "required": false,
+     "nullable": true,
+     "description": "Place among the folders of the same parent",
+     "labelKey": "entities.NoteFolder.sortOrder",
+     "labels": {
+      "en": "Order",
+      "ko": "순서"
+     },
+     "defaultValue": 999999
+    }
+   ]
   }
  },
  "operations": [
@@ -802,6 +1331,297 @@
     "action": "edit"
    },
    "entity": "UserNote"
+  },
+  {
+   "id": "AdminNoteFolderRest_create",
+   "method": "POST",
+   "path": "/api/v1/admin/user/note-folder/create",
+   "tag": "user.admin.NoteFolder",
+   "summary": "Create NoteFolder",
+   "request": {
+    "body": {
+     "kind": "ref",
+     "name": "NoteFolderCreateDTO"
+    },
+    "contentType": "json",
+    "query": [],
+    "path": []
+   },
+   "response": {
+    "kind": "container",
+    "name": "SimpliXApiResponse",
+    "args": [
+     {
+      "kind": "ref",
+      "name": "NoteFolderDetailDTO"
+     }
+    ]
+   },
+   "access": {
+    "kind": "permission",
+    "group": "USER_ADMIN",
+    "action": "create"
+   },
+   "entity": "NoteFolder"
+  },
+  {
+   "id": "AdminNoteFolderRest_updateTreeOrder",
+   "method": "PATCH",
+   "path": "/api/v1/admin/user/note-folder/order",
+   "tag": "user.admin.NoteFolder",
+   "summary": "Update NoteFolder Orders",
+   "request": {
+    "body": {
+     "kind": "container",
+     "name": "List",
+     "args": [
+      {
+       "kind": "ref",
+       "name": "NoteFolderOrderUpdateDTO"
+      }
+     ]
+    },
+    "contentType": "json",
+    "query": [],
+    "path": []
+   },
+   "response": {
+    "kind": "container",
+    "name": "SimpliXApiResponse",
+    "args": [
+     {
+      "kind": "container",
+      "name": "List",
+      "args": [
+       {
+        "kind": "ref",
+        "name": "NoteFolderListDTO"
+       }
+      ]
+     }
+    ]
+   },
+   "access": {
+    "kind": "permission",
+    "group": "USER_ADMIN",
+    "action": "edit"
+   },
+   "entity": "NoteFolder"
+  },
+  {
+   "id": "AdminNoteFolderRest_simpleSearch",
+   "method": "GET",
+   "path": "/api/v1/admin/user/note-folder/search",
+   "tag": "user.admin.NoteFolder",
+   "summary": "Search NoteFolder list (GET)",
+   "request": {
+    "query": [],
+    "path": [],
+    "searchDto": "NoteFolderSearchDTO"
+   },
+   "response": {
+    "kind": "container",
+    "name": "SimpliXApiResponse",
+    "args": [
+     {
+      "kind": "container",
+      "name": "Page",
+      "args": [
+       {
+        "kind": "ref",
+        "name": "NoteFolderListDTO"
+       }
+      ]
+     }
+    ]
+   },
+   "access": {
+    "kind": "permission",
+    "group": "USER_ADMIN",
+    "action": "list"
+   },
+   "entity": "NoteFolder"
+  },
+  {
+   "id": "AdminNoteFolderRest_getTree",
+   "method": "GET",
+   "path": "/api/v1/admin/user/note-folder/tree",
+   "tag": "user.admin.NoteFolder",
+   "summary": "Get NoteFolder Tree",
+   "request": {
+    "query": [
+     {
+      "name": "fullTree",
+      "type": {
+       "kind": "boolean"
+      },
+      "required": false
+     }
+    ],
+    "path": []
+   },
+   "response": {
+    "kind": "container",
+    "name": "SimpliXApiResponse",
+    "args": [
+     {
+      "kind": "container",
+      "name": "List",
+      "args": [
+       {
+        "kind": "ref",
+        "name": "NoteFolderListDTO"
+       }
+      ]
+     }
+    ]
+   },
+   "access": {
+    "kind": "permission",
+    "group": "USER_ADMIN",
+    "action": "list"
+   },
+   "entity": "NoteFolder"
+  },
+  {
+   "id": "AdminNoteFolderRest_delete",
+   "method": "DELETE",
+   "path": "/api/v1/admin/user/note-folder/{folderId}",
+   "tag": "user.admin.NoteFolder",
+   "summary": "Delete NoteFolder",
+   "request": {
+    "query": [],
+    "path": [
+     {
+      "name": "folderId",
+      "type": {
+       "kind": "string"
+      },
+      "required": true
+     }
+    ]
+   },
+   "response": {
+    "kind": "container",
+    "name": "SimpliXApiResponse",
+    "args": []
+   },
+   "access": {
+    "kind": "permission",
+    "group": "USER_ADMIN",
+    "action": "delete"
+   },
+   "entity": "NoteFolder"
+  },
+  {
+   "id": "AdminNoteFolderRest_get",
+   "method": "GET",
+   "path": "/api/v1/admin/user/note-folder/{folderId}",
+   "tag": "user.admin.NoteFolder",
+   "summary": "Get NoteFolder",
+   "request": {
+    "query": [],
+    "path": [
+     {
+      "name": "folderId",
+      "type": {
+       "kind": "string"
+      },
+      "required": true
+     }
+    ]
+   },
+   "response": {
+    "kind": "container",
+    "name": "SimpliXApiResponse",
+    "args": [
+     {
+      "kind": "ref",
+      "name": "NoteFolderDetailDTO"
+     }
+    ]
+   },
+   "access": {
+    "kind": "permission",
+    "group": "USER_ADMIN",
+    "action": "view"
+   },
+   "entity": "NoteFolder"
+  },
+  {
+   "id": "AdminNoteFolderRest_update",
+   "method": "PUT",
+   "path": "/api/v1/admin/user/note-folder/{folderId}",
+   "tag": "user.admin.NoteFolder",
+   "summary": "Update NoteFolder",
+   "request": {
+    "body": {
+     "kind": "ref",
+     "name": "NoteFolderUpdateDTO"
+    },
+    "contentType": "json",
+    "query": [],
+    "path": [
+     {
+      "name": "folderId",
+      "type": {
+       "kind": "string"
+      },
+      "required": true
+     }
+    ]
+   },
+   "response": {
+    "kind": "container",
+    "name": "SimpliXApiResponse",
+    "args": [
+     {
+      "kind": "ref",
+      "name": "NoteFolderDetailDTO"
+     }
+    ]
+   },
+   "access": {
+    "kind": "permission",
+    "group": "USER_ADMIN",
+    "action": "edit"
+   },
+   "entity": "NoteFolder"
+  },
+  {
+   "id": "AdminNoteFolderRest_updateForm",
+   "method": "GET",
+   "path": "/api/v1/admin/user/note-folder/{folderId}/edit",
+   "tag": "user.admin.NoteFolder",
+   "summary": "Get NoteFolder for Update",
+   "request": {
+    "query": [],
+    "path": [
+     {
+      "name": "folderId",
+      "type": {
+       "kind": "string"
+      },
+      "required": true
+     }
+    ]
+   },
+   "response": {
+    "kind": "container",
+    "name": "SimpliXApiResponse",
+    "args": [
+     {
+      "kind": "ref",
+      "name": "NoteFolderUpdateFormDTO"
+     }
+    ]
+   },
+   "access": {
+    "kind": "permission",
+    "group": "USER_ADMIN",
+    "action": "view"
+   },
+   "entity": "NoteFolder"
   },
   {
    "id": "AdminUserNoteRest_batchDelete",
@@ -1156,6 +1976,24 @@
      ]
     }
    ]
+  },
+  "NoteFolder": {
+   "javaClass": "com.example.fixture.domain.user.entity.NoteFolder",
+   "idField": "folderId",
+   "nameFields": [
+    "name"
+   ],
+   "labelKey": "entities.NoteFolder",
+   "pluralKey": "entities.NoteFolder._plural",
+   "descriptionKey": "entities.NoteFolder._description",
+   "label": {
+    "en": "Note folder",
+    "ko": "메모 폴더"
+   },
+   "plural": {
+    "en": "Note folders",
+    "ko": "메모 폴더"
+   }
   }
  }
 }

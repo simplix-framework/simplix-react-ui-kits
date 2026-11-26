@@ -6,9 +6,13 @@
  */
 import type { CrudPageBlocks, PageBlocksContext } from "{{@kit.package}}/page";
 
+{{#if hasTree}}
+import type { {{EntityPascal}}DetailProps, {{EntityPascal}}Row, {{EntityPascal}}TreeProps, use{{EntityPascal}}Tree } from "../../widgets/{{entityKebab}}";
+{{else}}
 import type { {{EntityPascal}}DetailProps, {{EntityPascal}}ListProps, {{EntityPascal}}Row, use{{EntityPascal}}List } from "../../widgets/{{entityKebab}}";
+{{/if}}
 
 /** The page's departures; called once, unconditionally, at the top of the generated page. */
-export function usePageBlocks(_page: PageBlocksContext): CrudPageBlocks<{{EntityPascal}}Row, {{EntityPascal}}ListProps, {{EntityPascal}}DetailProps, ReturnType<typeof use{{EntityPascal}}List>> {
+export function usePageBlocks(_page: PageBlocksContext): CrudPageBlocks<{{EntityPascal}}Row, {{#if hasTree}}{{EntityPascal}}TreeProps{{else}}{{EntityPascal}}ListProps{{/if}}, {{EntityPascal}}DetailProps, ReturnType<typeof use{{EntityPascal}}{{#if hasTree}}Tree{{else}}List{{/if}}>> {
   return {};
 }
