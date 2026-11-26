@@ -107,8 +107,8 @@ export function RecordNoticeMenu({ keys }: { readonly keys: readonly string[] })
 }
 
 /**
- * The banner that answers a refused submit: it carries the alert role, and when a new refusal
- * arrives the focus moves to it and it is scrolled into view, so a refusal raised above the fold of
+ * The banner that answers a refused submit: the notice inside carries the alert role, once, and
+ * when a new refusal arrives the focus moves to it and it is scrolled into view, so a refusal raised above the fold of
  * a long form is read and not missed. Drawn through {@link RecordNotices} like every other notice.
  *
  * @param refusal the object the refusal is held in; a new one is a new refusal and moves the focus again
@@ -125,7 +125,7 @@ export function RefusalNotice({ refusal, title, body }: { readonly refusal: obje
     element.scrollIntoView?.({ block: "nearest" });
   }, [refusal]);
   return (
-    <div ref={host} tabIndex={-1} role="alert" data-record-refusal>
+    <div ref={host} tabIndex={-1} data-record-refusal>
       <RecordNotices notices={[{ key: "submit-refused", tone: "danger", title, body }]} />
     </div>
   );

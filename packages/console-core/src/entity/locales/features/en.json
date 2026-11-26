@@ -53,6 +53,7 @@
     "otpDigit": "Digit {{index, number}} of {{count, number}}",
     "refused": "The server did not accept this. Change what it names and save again.",
     "refusedCheck": "Some values cannot be saved yet. Change what is marked and save again.",
+    "refusedWhole": "The server did not accept this.",
     "saving": "Saving…",
     "secretKeep": "Leave blank to keep the stored value",
     "stepProgress": "Step {{step, number}} of {{total, number}} · {{label}}",

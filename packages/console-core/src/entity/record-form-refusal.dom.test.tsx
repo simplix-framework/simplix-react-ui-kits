@@ -3,7 +3,7 @@ import { createRoot, type Root } from "react-dom/client";
 import { UIProvider } from "@simplix-react/ui";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 
-import { ClientRefusal, RecordForm } from "./record-form";
+import { ClientRefusal, RecordForm, refusalTitleKey } from "./record-form";
 
 /**
  * A refused save is told in a banner at the top of the form, headed by who refused it: the page's
@@ -49,17 +49,26 @@ describe("a RecordForm whose save was refused", () => {
     await submit();
     expect(banner()?.textContent).toContain("recordForm.refusedCheck");
     expect(banner()?.textContent).not.toContain("recordForm.refused\u0000");
-    expect(banner()?.getAttribute("role")).toBe("alert");
+    // The banner inside is the one alert: a host with the role too would have the refusal read twice.
+    expect(banner()?.getAttribute("role")).toBeNull();
+    expect(banner()?.querySelectorAll('[role="alert"]').length).toBe(1);
     expect(document.activeElement).toBe(banner());
   });
 
   it("heads a refusal the server answered as the server's, and moves the focus the same way", async () => {
     mount(() => Promise.reject(new Error("The bucket does not exist")));
     await submit();
-    expect(banner()?.textContent).toContain("recordForm.refused");
+    // No field was named, so the heading does not send the reader to a marked field.
+    expect(banner()?.textContent).toContain("recordForm.refusedWhole");
     expect(banner()?.textContent).not.toContain("recordForm.refusedCheck");
     expect(banner()?.textContent).toContain("The bucket does not exist");
     expect(document.activeElement).toBe(banner());
+  });
+
+  it("heads a refusal that names a field as one to change what is marked", () => {
+    expect(refusalTitleKey({ source: "server", message: undefined, fields: { name: "Too long" }, labels: {} })).toBe("recordForm.refused");
+    expect(refusalTitleKey({ source: "server", message: "No such bucket", fields: {}, labels: {} })).toBe("recordForm.refusedWhole");
+    expect(refusalTitleKey({ source: "client", message: undefined, fields: {}, labels: {} })).toBe("recordForm.refusedCheck");
   });
 
   it("draws no banner while nothing was refused", async () => {

@@ -51,6 +51,7 @@
     "otpDigit": "{{count, number}}자리 중 {{index, number}}번째 숫자",
     "refused": "서버가 이 내용을 받지 않았습니다. 표시한 항목을 고친 뒤 다시 저장해 주세요.",
     "refusedCheck": "저장할 수 없는 값이 있습니다. 표시한 항목을 고친 뒤 다시 저장해 주세요.",
+    "refusedWhole": "서버가 이 내용을 받지 않았습니다.",
     "saving": "저장하는 중…",
     "secretKeep": "비워 두면 저장된 값을 그대로 둡니다",
     "stepProgress": "{{step, number}} / {{total, number}} 단계 · {{label}}",

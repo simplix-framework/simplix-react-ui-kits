@@ -123,6 +123,16 @@ export function refusalOf(error: unknown, fieldKeys: readonly string[]): SubmitR
   return { source: isClientRefusal(error) ? "client" : "server", message: drawn ? undefined : getErrorMessage(error), fields, labels };
 }
 
+/**
+ * The catalog key of the sentence that heads a refused save: the page's own check, the server
+ * naming fields to change, or the server refusing the whole with a reason and no field. Only a
+ * refusal that marks a field tells the reader to change what is marked.
+ */
+export function refusalTitleKey(refusal: SubmitRefusal): "recordForm.refusedCheck" | "recordForm.refused" | "recordForm.refusedWhole" {
+  if (refusal.source === "client") return "recordForm.refusedCheck";
+  return Object.keys(refusal.fields).length > 0 ? "recordForm.refused" : "recordForm.refusedWhole";
+}
+
 /** The fields of a form's sections with their values, shared by {@link RecordForm} and {@link SettingsForm}. */
 export function useRecordFormValues(sections: readonly RecordFormSection[], derive?: RecordFormProps["derive"]) {
   const [values, setValues] = useState<Values>(() => initialValues(sections));
@@ -377,7 +387,7 @@ export function RecordForm({ title, sections, notices, note, submitLabel, runnin
         }
       >
         {/* Notices come first: a reason the form cannot go through is read before any field is filled. */}
-        {refusal ? <RefusalNotice refusal={refusal} title={t(refusal.source === "client" ? "recordForm.refusedCheck" : "recordForm.refused")} body={refusal.message} /> : null}
+        {refusal ? <RefusalNotice refusal={refusal} title={t(refusalTitleKey(refusal))} body={refusal.message} /> : null}
         <RecordNotices notices={notices} />
         {stepped ? (
           <div {...partAttributes(stepFlowStyle, {})}>

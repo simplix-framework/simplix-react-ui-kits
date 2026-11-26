@@ -51,6 +51,7 @@
     "otpDigit": "{{count, number}}桁中{{index, number}}桁目",
     "refused": "サーバーがこの内容を受け付けませんでした。示した項目を直してから、もう一度保存してください。",
     "refusedCheck": "保存できない値があります。示した項目を直してから、もう一度保存してください。",
+    "refusedWhole": "サーバーがこの内容を受け付けませんでした。",
     "saving": "保存しています…",
     "secretKeep": "空欄のままにすると保存済みの値を保持します",
     "stepProgress": "ステップ {{step, number}} / {{total, number}} · {{label}}",
