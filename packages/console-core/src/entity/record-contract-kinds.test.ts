@@ -41,6 +41,10 @@ describe("detailFieldIsWide", () => {
     for (const kind of ["longText", "json", "excerpt"] as const) expect(detailFieldIsWide({ name: "x", kind })).toBe(true);
   });
 
+  it("gives a formatted document the panel's full width", () => {
+    expect(detailFieldIsWide({ name: "content", kind: "richText" })).toBe(true);
+  });
+
   it("leaves a short kind in its grid cell", () => {
     for (const kind of ["text", "number", "instant", "enum", "bytes", "credits"] as const) expect(detailFieldIsWide({ name: "x", kind })).toBe(false);
   });

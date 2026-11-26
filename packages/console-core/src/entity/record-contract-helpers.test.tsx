@@ -148,3 +148,23 @@ describe("badgeOf", () => {
     expect(badgeOf(null)).toBeUndefined();
   });
 });
+
+describe("a formatted document", () => {
+  const content: ContractField = { name: "content", kind: "richText" };
+  const stored = JSON.stringify([{ type: "p", children: [{ text: "Visitors wear a badge." }] }]);
+
+  it("is drawn as the document the editor stored, and as nothing when there is none", () => {
+    expect(probe((contract) => contract.value(content, { content: stored }))).toEqual({ rich: stored });
+    expect(probe((contract) => contract.value(content, { content: "" }))).toBeNull();
+    expect(probe((contract) => contract.value(content, {}))).toBeNull();
+  });
+
+  it("is edited in the editor, opened on what is stored", () => {
+    expect(probe((contract) => contract.formField(content, { content: stored }))).toMatchObject({ key: "content", kind: "richText", value: stored });
+    expect(probe((contract) => contract.formField(content, undefined))).toMatchObject({ kind: "richText", value: "" });
+  });
+
+  it("is written back as the editor's value", () => {
+    expect(probe((contract) => contract.request([content], { content: stored }))).toEqual({ content: stored });
+  });
+});

@@ -3,6 +3,7 @@ import { Button, EmptyValue, Flex, StatusBadge, Text, type StatusTone, DetailFie
 import { EyeOffIcon, Trash2Icon } from "lucide-react";
 
 import { slotAttributes } from "@simplix-react/ui/design";
+import { PlateViewer } from "@simplix-react/ui/plate-viewer";
 
 import { InitialsAvatar } from "../identity/initials-avatar";
 import { MonoBlock } from "../notice/mono-block";
@@ -69,6 +70,8 @@ export type RecordValue =
   | { readonly excerpt: string }
   /** A spent-of-limit reading, drawn as a bar coloured by how near the limit it stands. */
   | { readonly meter: RecordMeterValue }
+  /** A formatted document, as the editor stored it: drawn formatted, read-only. */
+  | { readonly rich: string }
   /**
    * The name of another record. It is drawn in body colour: a name that carries no way to open its
    * record must not look pressable, and inside a clickable row it would compete with the row press.
@@ -169,6 +172,7 @@ export function RecordValueView({ value }: { readonly value: RecordValue }): Rea
     return <span {...slotAttributes(recordFigureStyle, { sign: value.sign ?? "none" })}>{value.figure}</span>;
   }
   if ("meter" in value) return <RecordMeter meter={value.meter} />;
+  if ("rich" in value) return value.rich === "" ? <EmptyValue /> : <PlateViewer value={value.rich} />;
   if ("place" in value) {
     return isPlace(value.place) ? <DetailFields.DetailLocationField latitude={value.place.latitude} longitude={value.place.longitude} /> : <EmptyValue />;
   }

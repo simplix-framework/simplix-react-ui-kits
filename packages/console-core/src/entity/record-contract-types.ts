@@ -45,6 +45,12 @@ export type ContractFieldKind =
    * on a word with an ellipsis at `proseLength` characters, and a detail draws the whole text.
    */
   | "prose"
+  /**
+   * A formatted document a person wrote in the editor (terms, a notice), stored as the editor's own
+   * value: a detail draws it formatted across the panel, and a form edits it in the editor. It is
+   * no column of a list.
+   */
+  | "richText"
   /** A language code (`ko`, `en-US`), written as the language's name in the reader's language. */
   | "language";
 

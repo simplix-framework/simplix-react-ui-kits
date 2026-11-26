@@ -118,6 +118,8 @@ function FieldBody({ field, value, onChange, error, errorsShown, serverError }: 
       return <I18nTextBody common={common} multiline={field.multiline === true} placement={field.languageSelectorPlacement} value={(value ?? {}) as Readonly<Record<string, string>>} onChange={onChange} />;
     case "textarea":
       return <FormFields.TextareaField {...common} value={(value as string) ?? ""} onChange={onChange} placeholder={field.placeholder} />;
+    case "richText":
+      return <FormFields.PlateEditorField {...common} value={(value as string) ?? ""} onChange={onChange} variant={field.tools ?? "basic"} defaultHeight={field.height ?? 240} placeholder={field.placeholder} />;
     case "datetime":
       return <FormFields.DateTimeField {...common} value={(value as string) || null} onChange={(next) => onChange(encodeInstant(next))} displayZone={field.zone} placeholder={field.placeholder} />;
     case "time": {

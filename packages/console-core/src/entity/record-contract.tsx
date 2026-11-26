@@ -120,6 +120,8 @@ export function useRecordContract(entity: string, overrides: ContractOverrides =
           return { excerpt: String(raw) };
         case "prose":
           return proseExcerpt(String(raw), field.proseLength);
+        case "richText":
+          return { rich: String(raw) };
         case "language":
           return languageName(String(raw), locale);
         case "reference": {
@@ -198,6 +200,8 @@ export function useRecordContract(entity: string, overrides: ContractOverrides =
           return { ...common, kind: "textarea", value: raw == null ? "" : String(raw) };
         case "json":
           return { ...common, kind: "textarea", value: raw == null ? "" : jsonText(raw) };
+        case "richText":
+          return { ...common, kind: "richText", value: raw == null ? "" : String(raw) };
         case "email":
           return { ...common, kind: "email", value: raw == null ? "" : String(raw) };
         default:
