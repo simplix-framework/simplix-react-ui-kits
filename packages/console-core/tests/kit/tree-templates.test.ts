@@ -181,7 +181,10 @@ describe("form.hbs for a tree", () => {
   it("opens a new record with the parent it was added under", () => {
     const form = render("form.hbs", context);
     expect(form).toContain("readonly parentId?: string;");
-    expect(form).toContain("(record ?? (props.parentId ? { parentUnitId: props.parentId } : undefined))");
+    expect(form).toContain("const under: Readonly<Record<string, unknown>> | undefined = !editing && props.parentId ? { parentUnitId: props.parentId } : undefined;");
+    // Only the parent is seeded, so every other field of a new record opens at its default.
+    expect(form).toContain('contract.formField(field, field.name === "parentUnitId" ? (row ?? under) : row)');
+    expect(form).toContain("const row = record as Readonly<Record<string, unknown>> | undefined;");
   });
 
   it("takes no parent for an entity that is no tree", () => {

@@ -57,17 +57,26 @@ export function {{EntityPascal}}Form(props: {{EntityPascal}}FormProps) {
   const update = {{hookUpdate}}({ mutation: { onSettled: invalidate, meta: { handledByForm: true } } });
 {{/if}}
   const record = editing ? data ?? undefined : undefined;
+{{#if hasTree}}
+  // A record added under a row opens with that row as its parent. Only the parent is seeded: every
+  // other field of a new record opens at the contract's default, which a seeded row would hide.
+  const under: Readonly<Record<string, unknown>> | undefined = !editing && props.parentId ? { {{treeParentIdField}}: props.parentId } : undefined;
+{{/if}}
 {{#if formPickers.length}}
-  const row = {{#if hasTree}}(record ?? (props.parentId ? { {{treeParentIdField}}: props.parentId } : undefined)){{else}}record{{/if}} as Readonly<Record<string, unknown>> | undefined;
+  const row = record as Readonly<Record<string, unknown>> | undefined;
 {{#each formPickers}}
-  const {{this.field}}Search = {{this.hook}}(typeof row?.{{this.field}} === "string" ? row.{{this.field}} : "");
+  const {{this.field}}Search = {{this.hook}}(typeof {{#if ../hasTree}}(row ?? under){{else}}row{{/if}}?.{{this.field}} === "string" ? String({{#if ../hasTree}}(row ?? under){{else}}row{{/if}}?.{{this.field}}) : "");
 {{/each}}
   const contract = useRecordContract("{{entity}}", { searches: { {{#each formPickers}}{{this.field}}: {{this.field}}Search{{#unless @last}}, {{/unless}}{{/each}} } });
 {{else}}
   const contract = useRecordContract("{{entity}}");
-  const row = {{#if hasTree}}(record ?? (props.parentId ? { {{treeParentIdField}}: props.parentId } : undefined)){{else}}record{{/if}} as Readonly<Record<string, unknown>> | undefined;
+  const row = record as Readonly<Record<string, unknown>> | undefined;
 {{/if}}
+{{#if hasTree}}
+  const generated: RecordFormField[] = {{EntityPascal}}FormFields.map((field) => contract.formField(field, field.name === "{{treeParentIdField}}" ? (row ?? under) : row));
+{{else}}
   const generated: RecordFormField[] = {{EntityPascal}}FormFields.map((field) => contract.formField(field, row));
+{{/if}}
   if (editing && (isLoading || !data)) return <QueryFallback isLoading={isLoading} />;
   return (
     <RecordForm
