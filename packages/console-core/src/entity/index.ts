@@ -42,6 +42,7 @@ export { figureTiles, listRequestParams, statusFieldOf, useFigureTiles, withList
 export type { FigureQuery, FigureTilesSpec, FigureWords, ListRequestOptions, WithListRequest } from "./figure-tiles";
 export type { AggregateOp, StatusCountsOptions, StatusTilesInput } from "./status-counts";
 export { RecordValueView } from "./record-value";
+export { isPlace, type RecordPlace } from "./record-place";
 export { METER_WARN_SHARE, RecordMeter, meterShare, meterTone } from "./record-meter";
 export { moneyMeter } from "./money-meter";
 export type { MoneyMeterContract } from "./money-meter";

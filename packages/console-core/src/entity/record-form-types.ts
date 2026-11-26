@@ -1,6 +1,7 @@
 import type { EntitySearch, LanguageSelectorPlacement } from "@simplix-react/ui";
 
 import type { EvidenceItem } from "../attachment";
+import type { RecordPlace } from "./record-place";
 
 /** A choice a select or a multi-select offers. */
 export interface RecordOption {
@@ -131,6 +132,8 @@ export type RecordFormField =
   | ({ readonly kind: "radio"; readonly value?: string; readonly options: readonly RecordOption[] } & FieldCommon)
   | ({ readonly kind: "multi"; readonly value?: readonly string[]; readonly options: readonly RecordOption[] } & FieldCommon)
   | ({ readonly kind: "date"; readonly value?: string } & FieldCommon)
+  /** A place picked on a map: its coordinates. A required one asks for a place other than zero and zero. */
+  | ({ readonly kind: "place"; readonly value?: RecordPlace | null } & FieldCommon)
   /**
    * A one-time code of `length` digits, one box per digit. `invalid` marks the whole group as
    * refused with that message, for a code the server rejected (the form cannot know it is wrong).

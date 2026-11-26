@@ -34,6 +34,7 @@ import {
   VerdictField,
 } from "./record-form-field-parts";
 import { choicePrompt, encodeInstant, formatLocalDate, pad, parseTime } from "./record-form-field-values";
+import type { RecordPlace } from "./record-place";
 
 /** Props for {@link RecordFieldView}. */
 export interface RecordFieldViewProps {
@@ -142,6 +143,10 @@ function FieldBody({ field, value, onChange, error, errorsShown, serverError }: 
       return <ChoiceDetailField field={field} common={common} error={error} value={(value ?? { choice: null }) as ChoiceDetailValue} onChange={onChange} />;
     case "repeat":
       return <RepeatField field={field} common={common} errorsShown={Boolean(errorsShown)} value={(value as readonly Record<string, unknown>[]) ?? []} onChange={onChange} />;
+    case "place": {
+      const place = (value ?? { latitude: 0, longitude: 0 }) as RecordPlace;
+      return <FormFields.LocationPickerField {...common} latitude={place.latitude} longitude={place.longitude} onLocationChange={(latitude, longitude) => onChange({ latitude, longitude })} />;
+    }
     case "password":
       return <FormFields.TextField {...common} type="password" value={(value as string) ?? ""} onChange={onChange} placeholder={field.placeholder} />;
     default: {

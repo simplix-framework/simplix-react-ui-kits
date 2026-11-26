@@ -1,5 +1,5 @@
 import type { MouseEvent, ReactNode } from "react";
-import { Button, EmptyValue, Flex, StatusBadge, Text, type StatusTone } from "@simplix-react/ui";
+import { Button, EmptyValue, Flex, StatusBadge, Text, type StatusTone, DetailFields } from "@simplix-react/ui";
 import { EyeOffIcon, Trash2Icon } from "lucide-react";
 
 import { slotAttributes } from "@simplix-react/ui/design";
@@ -7,6 +7,7 @@ import { slotAttributes } from "@simplix-react/ui/design";
 import { InitialsAvatar } from "../identity/initials-avatar";
 import { MonoBlock } from "../notice/mono-block";
 
+import { isPlace, type RecordPlace } from "./record-place";
 import { RecordExcerpt } from "./record-excerpt";
 import { useReferenceState } from "./reference-state";
 import { RecordMeter, type RecordMeterValue } from "./record-meter";
@@ -25,6 +26,8 @@ export interface RecordBadge {
  * <p>Text, or an identifier drawn as code; text over a quieter second line; one or more badges; the name of another record. Nothing
  * is the kit's empty mark, so a screen never draws its own placeholder.
  */
+export { isPlace, type RecordPlace } from "./record-place";
+
 export type RecordValue =
   | string
   | number
@@ -49,6 +52,11 @@ export type RecordValue =
     }
   | { readonly badge: RecordBadge }
   | { readonly badges: readonly RecordBadge[] }
+  /**
+   * A place on the map, by its coordinates: drawn as a small map with a marker on it. Coordinates
+   * of zero and zero are no place, and draw as no value.
+   */
+  | { readonly place: RecordPlace }
   /**
    * An amount compared down a column: drawn in figures that line up, tinted by its sign where it
    * is a ledger amount (a credit green, a debit red), the sign also written out.
@@ -161,6 +169,9 @@ export function RecordValueView({ value }: { readonly value: RecordValue }): Rea
     return <span {...slotAttributes(recordFigureStyle, { sign: value.sign ?? "none" })}>{value.figure}</span>;
   }
   if ("meter" in value) return <RecordMeter meter={value.meter} />;
+  if ("place" in value) {
+    return isPlace(value.place) ? <DetailFields.DetailLocationField latitude={value.place.latitude} longitude={value.place.longitude} /> : <EmptyValue />;
+  }
   if ("excerpt" in value) return value.excerpt === "" ? <EmptyValue /> : <RecordExcerpt text={value.excerpt} />;
   if ("badges" in value) {
     return (

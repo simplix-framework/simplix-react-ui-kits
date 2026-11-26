@@ -8,6 +8,7 @@ import type {
   SignatureValue,
   VerdictValue,
 } from "./record-form-types";
+import { isPlace, type RecordPlace } from "./record-place";
 
 /** Why a field refuses the value it holds. */
 export type FieldErrorCode =
@@ -112,6 +113,9 @@ export function validateField(field: RecordFormField, value: unknown): FieldErro
       return null;
     case "check":
       return required && (value === null || value === undefined) ? "required" : null;
+    case "place":
+      // Zero and zero is how a record without a place stores its coordinates.
+      return required && !isPlace(value as RecordPlace | null | undefined) ? "required" : null;
     case "range": {
       const range = (value ?? {}) as RangeValue;
       if (required && (blank(range.from) || blank(range.to))) return "required";

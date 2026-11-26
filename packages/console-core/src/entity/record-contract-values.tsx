@@ -4,6 +4,7 @@ import { resolveBootEnum } from "@simplix-react-ext/simplix-boot-utils";
 import type { BooleanWords, ContractField, ContractFieldKind, ContractFilter, Row } from "./record-contract-types";
 import type { PeekTarget } from "../peek";
 import type { RecordBadge, RecordValue } from "./record-value";
+import { isPlace } from "./record-place";
 import type { RecordFilter } from "./record-list";
 import type { RecordFormField } from "./record-form-types";
 import { figureSign, signedText } from "./record-figure";
@@ -386,6 +387,7 @@ export function recordValueText(value: RecordValue): string {
   if ("excerpt" in value) return value.excerpt;
   if ("meter" in value) return value.meter.text ?? `${value.meter.value} / ${value.meter.total}`;
   if ("badges" in value) return value.badges.map((badge) => badge.label).join(" ");
+  if ("place" in value) return isPlace(value.place) ? `${value.place.latitude}, ${value.place.longitude}` : "";
   if ("badge" in value) return value.badge.label;
   return "";
 }

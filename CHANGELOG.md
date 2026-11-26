@@ -13,6 +13,7 @@ version and date, then opens a fresh `Unreleased` section for the following deve
 
 ### Added
 
+- A place on the map is a part of a record and of a form: the `place` value draws coordinates as a small map with a marker, and the `place` field picks them on a map. Coordinates of zero and zero are no place.
 - `RecordForm` takes `derive`: what a change of one field writes into others, such as a code and a name that follow a number until the reader writes their own, or a choice dropped when the record it depends on changes.
 - A `text` or `email` field of a record form takes an `offer`: a value the form already knows (the address the server sees the reader at), drawn as a button beside the input that writes it.
 
