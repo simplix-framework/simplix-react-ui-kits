@@ -15,8 +15,8 @@ export interface RecordTreeMovesOptions<Row> {
   /** The field that holds a row's place among its siblings. */
   readonly orderField?: string;
   readonly nameOf: (row: Row) => string;
-  /** Writes the new places of the rows under one parent; absent, no reorder is offered. */
-  readonly onReorder?: (updates: readonly Readonly<Record<string, unknown>>[]) => unknown | Promise<unknown>;
+  /** Writes the new places of the rows under one parent, `null` for the roots; absent, no reorder is offered. */
+  readonly onReorder?: (updates: readonly Readonly<Record<string, unknown>>[], parentId: string | null) => unknown | Promise<unknown>;
   /** Moves a row under another parent, or to the root with `null`; absent, no move is offered. */
   readonly onMove?: (id: string, parentId: string | null) => unknown | Promise<unknown>;
   readonly labels: { readonly reorder: string; readonly move: string };
@@ -57,8 +57,10 @@ export function useRecordTreeMoves<Row>(options: RecordTreeMovesOptions<Row>): {
             orderField: orderField as keyof Row & string,
             idField,
             onReorder: async (_parentId, items) => {
-              // The places the siblings held are handed out again in the new sequence.
-              await onReorder(orderUpdates(siblings, items, idField, orderField as keyof Row & string));
+              // The places the siblings held are handed out again in the new sequence; a sequence
+              // left as it was writes nothing.
+              const updates = orderUpdates(siblings, items, idField, orderField as keyof Row & string);
+              if (updates.length > 0) await onReorder(updates, reordering.parentId);
               setReordering(null);
             },
           }}

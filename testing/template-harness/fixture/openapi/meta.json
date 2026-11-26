@@ -1382,7 +1382,15 @@
      ]
     },
     "contentType": "json",
-    "query": [],
+    "query": [
+     {
+      "name": "parentId",
+      "type": {
+       "kind": "string"
+      },
+      "required": false
+     }
+    ],
     "path": []
    },
    "response": {

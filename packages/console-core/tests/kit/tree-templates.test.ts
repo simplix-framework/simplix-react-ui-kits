@@ -114,6 +114,10 @@ describe("the generated tree screen as a whole", () => {
     expect(check()).toEqual([]);
   });
 
+  it("type-checks where the order operation takes the parent whose rows it orders", () => {
+    expect(check({ treeOrderParentParam: "parentId" })).toEqual([]);
+  });
+
   it("type-checks for an entity that is only read", () => {
     expect(check({ hasCreate: false, hasUpdate: false, hasDelete: false, hasForm: false, hookCreate: undefined, hookUpdate: undefined, hookDelete: undefined, hookOrder: undefined, fetchGetForEdit: undefined })).toEqual([]);
   });
@@ -148,6 +152,11 @@ describe("tree-crud-page.hbs row verbs", () => {
     expect(page).toContain("const record = storedRecord(await getUnitForEdit(id));");
     expect(page).toContain("data: { ...record, parentUnitId: parent }");
     expect(page).toContain("{moves.dialogs}");
+  });
+
+  it("writes an order with the parent whose rows it orders, where the operation takes it", () => {
+    const { page } = screen({ treeOrderParentParam: "parentId" });
+    expect(page).toContain("onReorder: canOrder ? (updates, parent) => order.mutateAsync({ data: updates as never, params: parent ? { parentId: parent } : undefined }) : undefined,");
   });
 
   it("offers no reorder for an entity without an order operation", () => {

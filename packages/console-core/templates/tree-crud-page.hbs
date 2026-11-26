@@ -112,7 +112,12 @@ export function {{EntityPascal}}CrudPage({ search, onNavigate }: {{EntityPascal}
     parentField: "{{treeParentIdField}}",
 {{#if hookOrder}}
     orderField: "{{treeSortOrderField}}",
+{{#if treeOrderParentParam}}
+    // The order is written for the rows under one parent, which the operation takes beside them.
+    onReorder: canOrder ? (updates, parent) => order.mutateAsync({ data: updates as never, params: parent ? { {{treeOrderParentParam}}: parent } : undefined }) : undefined,
+{{else}}
     onReorder: canOrder ? (updates) => order.mutateAsync({ data: updates as never }) : undefined,
+{{/if}}
 {{/if}}
 {{#if hasUpdate}}
 {{#if fetchGetForEdit}}
