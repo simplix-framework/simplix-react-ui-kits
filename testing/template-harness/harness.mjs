@@ -9,7 +9,7 @@ import { overrideBreaches, planTemplates } from "./lib/plan.mjs";
 import { fenceBreaches, typecheckProject } from "./lib/typecheck.mjs";
 
 /**
- * Generates a project from every template a kit ships, through the simplix CLI itself, and checks
+ * Generates a project from every template a kit ships, through the simplix-react CLI itself, and checks
  * what was generated.
  *
  * Usage: node testing/template-harness/harness.mjs <kit package directory>
@@ -206,7 +206,7 @@ function run(args) {
     execFileSync(process.execPath, [cliBin, ...args], { cwd: out, stdio: "pipe", encoding: "utf-8" });
   } catch (error) {
     const output = `${error.stdout ?? ""}${error.stderr ?? ""}`.trim().split("\n").slice(-12);
-    fail([`simplix ${args.join(" ")} exited ${error.status}:`, ...output]);
+    fail([`simplix-react ${args.join(" ")} exited ${error.status}:`, ...output]);
   }
 }
 

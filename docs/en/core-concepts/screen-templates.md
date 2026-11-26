@@ -2,7 +2,7 @@
 
 ## Overview
 
-A product does not write its list, form and detail screens by hand. `simplix scaffold` and `simplix add-page` generate them from templates, and the product then edits what its design asks for. The templates decide what every generated screen of every product on a kit looks like, so they are the most shared code in the repository.
+A product does not write its list, form and detail screens by hand. `simplix-react scaffold` and `simplix-react add-page` generate them from templates, and the product then edits what its design asks for. The templates decide what every generated screen of every product on a kit looks like, so they are the most shared code in the repository.
 
 The templates belong to the area's core kit. A design kit has none of its own: it names the core kit it extends, and the CLI reads the core's templates for it.
 
@@ -32,7 +32,7 @@ import { RecordList } from "{{@kit.package}}/entity";
 
 The same template imports from `console-clarity` in one product and from `console-classic` in another.
 
-**The fence.** The imports a screen is refused (`simplix.fence`) are declared once, in the core kit, with the design kit named as `{{@kit.package}}`. `simplix kit-fence` checks a product's lint configuration against it.
+**The fence.** The imports a screen is refused (`simplix.fence`) are declared once, in the core kit, with the design kit named as `{{@kit.package}}`. `simplix-react kit-fence` checks a product's lint configuration against it.
 
 ## Design Decisions
 

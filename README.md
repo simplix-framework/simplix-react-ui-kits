@@ -6,12 +6,12 @@ UI kits for simplix-react products: the screen parts, the screen templates and t
 
 A UI kit is a design built on [simplix-react](https://github.com/simplix-framework/simplix-react): the page patterns, layouts, notices, shell and screen widgets a product's screens are composed from. A product picks one kit and draws every screen with it, so a screen composes kit parts and never places framework components itself.
 
-The repository is for teams that build operations consoles and customer-facing sites on simplix-react. It gives them one place where a screen type is defined, one set of templates the `simplix` CLI generates screens from, and one mockup setup that draws the same screens in Storybook before the product is built.
+The repository is for teams that build operations consoles and customer-facing sites on simplix-react. It gives them one place where a screen type is defined, one set of templates the `simplix-react` CLI generates screens from, and one mockup setup that draws the same screens in Storybook before the product is built.
 
 ## Key Features
 
 - **One area, several designs**: a core kit holds an area's behaviour and markup, and each design kit redraws the same parts, so every design of an area has the same screens.
-- **Screens from templates**: `simplix scaffold` and `simplix add-page` generate a product's screens from the kit's templates, and a template names the kit only through `{{@kit.package}}`.
+- **Screens from templates**: `simplix-react scaffold` and `simplix-react add-page` generate a product's screens from the kit's templates, and a template names the kit only through `{{@kit.package}}`.
 - **Parity checked by machine**: a harness generates a project from every template for every kit, compiles it, mounts it, and compares the kits of one area file by file.
 - **Mockups drawn with the product's kit**: `@simplix-react-ui-kits/mockup` runs a mockup root's Storybook and refuses a screen that is not drawn with the kit.
 - **One version**: every package is released together under the repository's version.
@@ -52,8 +52,8 @@ export default defineConfig({
 ```
 
 ```bash
-simplix kit-fence --write                      # refuse the framework imports the kit fences
-simplix scaffold project --module projects     # list, form, detail, page, route and menu entry
+simplix-react kit-fence --write                      # refuse the framework imports the kit fences
+simplix-react scaffold project --module projects     # list, form, detail, page, route and menu entry
 ```
 
 [Quick Start](docs/en/getting-started/quick-start.md) walks through each step and its result.

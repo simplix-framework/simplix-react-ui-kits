@@ -51,8 +51,8 @@ export function App({ children }: { children: React.ReactNode }) {
 ### 4. Fence the framework imports
 
 ```bash
-simplix kit-fence --write     # write the kit's fence into .oxlintrc.json
-simplix kit-fence             # fail when the lint configuration and the kit disagree
+simplix-react kit-fence --write     # write the kit's fence into .oxlintrc.json
+simplix-react kit-fence             # fail when the lint configuration and the kit disagree
 ```
 
 Run the second form in the product's lint, so a kit update that changes the fence is noticed.

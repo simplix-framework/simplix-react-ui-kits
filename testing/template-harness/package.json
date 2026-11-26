@@ -3,7 +3,7 @@
   "version": "0.1.1-SNAPSHOT",
   "private": true,
   "type": "module",
-  "description": "Generates a project from every template a kit ships, through the simplix CLI, and checks the generated code.",
+  "description": "Generates a project from every template a kit ships, through the simplix-react CLI, and checks the generated code.",
   "bin": {
     "kit-template-harness": "./harness.mjs"
   },

@@ -6,7 +6,7 @@
 | --- | --- |
 | `pnpm build` | 모든 패키지의 빌드 |
 | `pnpm typecheck` | 모든 패키지의 타입 검사 |
-| `pnpm lint` | `simplix-declared-imports`, `simplix cycles`, `simplix-em-dash`, `sync-design-kits --check`, `sync-version --check`, 그다음 모든 패키지의 `lint` |
+| `pnpm lint` | `simplix-declared-imports`, `simplix-react cycles`, `simplix-em-dash`, `sync-design-kits --check`, `sync-version --check`, 그다음 모든 패키지의 `lint` |
 | `pnpm test` | `sync-design-kits --test`, 모든 패키지의 `test`, 영역별 템플릿 동등성, kit별 목업 루트 |
 | `pnpm test:templates` | 모든 kit에 템플릿 검사 도구 실행 후 동등성 비교 |
 | `pnpm test:mockup` | kit별 목업 루트 생성: 설치, 검사, Storybook 빌드 |

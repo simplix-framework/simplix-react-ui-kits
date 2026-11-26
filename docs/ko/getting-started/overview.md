@@ -30,7 +30,7 @@ kit의 이름은 `<영역>-<디자인>` 형식입니다. 영역은 제품 화면
 
 ![제품과 목업 루트는 디자인 kit 하나로 화면을 구성하고, 디자인 kit은 core kit을 re-export해 다시 그리며, core kit은 simplix-react를 기반으로 한다](../../assets/diagrams/kit-layers-ko.svg)
 
-- **제품**은 `simplix.config.ts`의 `templates.from`에 kit을 지정합니다. 그러면 `simplix scaffold`와 `simplix add-page`가 그 kit의 템플릿으로 화면을 생성합니다.
+- **제품**은 `simplix.config.ts`의 `templates.from`에 kit을 지정합니다. 그러면 `simplix-react scaffold`와 `simplix-react add-page`가 그 kit의 템플릿으로 화면을 생성합니다.
 - **목업 루트**는 제품 화면을 모은 Storybook입니다. 제품을 만들기 전이나 제품과 나란히, 같은 kit으로 화면을 그립니다. `@simplix-react-ui-kits/mockup`이 목업 루트를 실행하고 검사합니다.
 - **프레임워크**는 kit이 기반으로 삼는 유일한 대상입니다. 디자인이 아닌 코드(포맷, API 헬퍼, 저장소 접근)는 kit이 아니라 simplix-react에 둡니다.
 

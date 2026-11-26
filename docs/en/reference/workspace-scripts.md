@@ -6,7 +6,7 @@
 | --- | --- |
 | `pnpm build` | The build of every package |
 | `pnpm typecheck` | The type check of every package |
-| `pnpm lint` | `simplix-declared-imports`, `simplix cycles`, `simplix-em-dash`, `sync-design-kits --check`, `sync-version --check`, then every package's `lint` |
+| `pnpm lint` | `simplix-declared-imports`, `simplix-react cycles`, `simplix-em-dash`, `sync-design-kits --check`, `sync-version --check`, then every package's `lint` |
 | `pnpm test` | `sync-design-kits --test`, every package's `test`, the template parity of each area, then a mockup root per kit |
 | `pnpm test:templates` | The template harness on every kit, then the parity |
 | `pnpm test:mockup` | A generated mockup root per kit: install, check, Storybook build |

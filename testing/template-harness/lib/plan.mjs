@@ -1,16 +1,16 @@
 /**
  * Which CLI command renders each template a kit ships.
  *
- * A template name decides its command: the CRUD screen's templates are rendered by `simplix scaffold`,
+ * A template name decides its command: the CRUD screen's templates are rendered by `simplix-react scaffold`,
  * a route template and the menu entry beside it by the scaffold of a project that routes its lists,
- * and `<kind>[.<variant>][.stories]` by `simplix add-page`. A name no command renders is returned in
+ * and `<kind>[.<variant>][.stories]` by `simplix-react add-page`. A name no command renders is returned in
  * `unrendered`, so a template nobody can generate fails the harness instead of passing untested.
  */
 
 /** The templates a CRUD scaffold renders: the page, its blocks, its widgets and their index, its board frame. */
 export const SCAFFOLD_TEMPLATES = new Set(["crud-page", "crud-page.stories", "page.blocks", "list", "detail", "form", "feature-index"]);
 
-/** The page kinds `simplix add-page` takes, as the CLI's `PAGE_KINDS` lists them. */
+/** The page kinds `simplix-react add-page` takes, as the CLI's `PAGE_KINDS` lists them. */
 export const PAGE_KINDS = ["record-page", "dashboard-page", "static-page", "error-page", "auth-page", "app-shell"];
 
 const PAGE = new RegExp(`^(${PAGE_KINDS.join("|")})(?:\\.([a-z][a-z0-9-]*))?$`);

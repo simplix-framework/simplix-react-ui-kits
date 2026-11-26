@@ -51,7 +51,7 @@ def fig_kit_layers(lang, t):
     edge_label(c, 760, zy + zh + 39, t("re-export and redraw", "re-export · 재정의"), c.t["fg_dim"])
     y3 = cores[0][1] + cores[0][3] + 78
     card(c, X0, y3, CONTENT_W, c.orange, "simplix-react",
-         [t("components, hooks and the simplix CLI: the only thing a kit is built on", "컴포넌트 · 훅 · simplix CLI: kit의 유일한 기반")],
+         [t("components, hooks and the simplix-react CLI: the only thing a kit is built on", "컴포넌트 · 훅 · simplix-react CLI: kit의 유일한 기반")],
          band=True, **lines)
     for b in cores:
         arrow_line(c, b[0] + b[2] / 2, b[1] + b[3], b[0] + b[2] / 2, y3, c.t["fg_dim"])
@@ -78,7 +78,7 @@ def fig_template_resolution(lang, t):
     xs3, w3 = row(3, 60, width=CONTENT_W, x0=X0)
     boxes = cards_row(c, xs3, y, w3, [
         (t("A template", "템플릿"), [t("names no kit", "kit 이름 미기재"), "{{@kit.package}}/entity"]),
-        (t("The simplix CLI", "simplix CLI"), [t("fills the kit tokens", "kit 토큰 치환"), t("before it renders", "렌더링 전 수행")]),
+        (t("The simplix-react CLI", "simplix-react CLI"), [t("fills the kit tokens", "kit 토큰 치환"), t("before it renders", "렌더링 전 수행")]),
         (t("A generated screen", "생성된 화면"), ["console-clarity/entity", "console-classic/entity"]),
     ], accents=[c.green, c.orange, c.teal], band=True, title_size=CARD)
     for a, b in zip(boxes, boxes[1:]):
