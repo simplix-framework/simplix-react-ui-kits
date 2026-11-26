@@ -175,7 +175,10 @@ function RepeatField({ field, common, errorsShown, value, onChange }: { readonly
     // A ruled row, not a card: the form section is already the frame, and a box per row is a box in a box.
     <div key={index} {...partAttributes(repeatRowStyle, {})}>
       <Flex gap="sm" align="start">
-        <Grid columns={Math.min(field.columns.length, 3) as 1 | 2 | 3} gap="sm" className="flex-1">
+        {/* The grid sits in a container-query wrapper, which takes no width of its own in this flex
+            line: the stack takes the row's spare width and the wrapper fills it. */}
+        <Stack gap="none" className="min-w-0 flex-1">
+        <Grid columns={Math.min(field.columns.length, 3) as 1 | 2 | 3} gap="sm">
           {field.columns.map((column) => (
             <RecordFieldView
               key={column.key}
@@ -187,6 +190,7 @@ function RepeatField({ field, common, errorsShown, value, onChange }: { readonly
             />
           ))}
         </Grid>
+        </Stack>
         <Button type="button" size="icon-sm" variant="ghost" disabled={common.disabled} aria-label={t("recordForm.removeRow")} onClick={() => onChange(value.filter((_, i) => i !== index))}>
           <Trash2Icon />
         </Button>

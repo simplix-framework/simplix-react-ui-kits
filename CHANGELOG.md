@@ -15,6 +15,10 @@ version and date, then opens a fresh `Unreleased` section for the following deve
 
 - The templates, the documents and the scripts of this repository name the command of `@simplix-react/cli` as `simplix-react`, the name it takes from simplix-react 0.3.13. A file generated from a template that names the command is reported by `simplix-react generated` until it is regenerated
 
+### Fixed
+
+- A repeated field of a record form draws its cells at the row's width. The grid of a row sat directly in the row's flex line, where its container-query wrapper takes no width of its own, so every cell of a row was drawn at no width in a panel.
+
 ## [0.1.0] - 2026-11-26
 
 ### Added
