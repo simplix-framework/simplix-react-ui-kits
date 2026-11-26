@@ -92,15 +92,30 @@ export interface SubmitRefusal {
 }
 
 /**
- * Reads a refused submit. A server field is matched to the form field of the same key, or to the
- * localized field it is the plain half of (`roleName` for `roleNameI18n`).
+ * The form field a refused server field belongs to: the field of the same key, the localized
+ * field it is the plain half of (`roleName` for `roleNameI18n`), or the field it is one part of
+ * (`roleNameI18n.en`, one language of `roleNameI18n`). A field the form does not draw keeps its key.
+ *
+ * @param field the field the server names
+ * @param fieldKeys the keys of the fields the form draws
+ */
+export function refusedFieldKey(field: string, fieldKeys: readonly string[]): string {
+  if (fieldKeys.includes(field)) return field;
+  if (fieldKeys.includes(`${field}I18n`)) return `${field}I18n`;
+  const head = field.split(".")[0] ?? field;
+  return fieldKeys.includes(head) ? head : field;
+}
+
+/**
+ * Reads a refused submit. A server field is matched to the form field it belongs to
+ * ({@link refusedFieldKey}).
  */
 export function refusalOf(error: unknown, fieldKeys: readonly string[]): SubmitRefusal {
   const invalid = getValidationErrors(error) ?? [];
   const fields: Record<string, string> = {};
   const labels: Record<string, string> = {};
   for (const one of invalid) {
-    const key = fieldKeys.includes(one.field) ? one.field : fieldKeys.includes(`${one.field}I18n`) ? `${one.field}I18n` : one.field;
+    const key = refusedFieldKey(one.field, fieldKeys);
     if (!fields[key]) fields[key] = one.message;
     if (one.label && !labels[key]) labels[key] = one.label;
   }

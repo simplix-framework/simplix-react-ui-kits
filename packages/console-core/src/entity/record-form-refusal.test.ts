@@ -23,6 +23,18 @@ describe("refusalOf", () => {
     expect(refusalOf(error, ["roleNameI18n"]).fields).toEqual({ roleNameI18n: "Too long" });
   });
 
+  it("matches one language of a localized field to that field", () => {
+    const error = { data: { errorDetail: [{ field: "roleNameI18n.en", message: "Already used" }] } };
+    const refusal = refusalOf(error, ["roleCode", "roleNameI18n"]);
+    expect(refusal.fields).toEqual({ roleNameI18n: "Already used" });
+    expect(refusal.message).toBeUndefined();
+  });
+
+  it("keeps the key of a part whose field the form does not draw", () => {
+    const error = { data: { errorDetail: [{ field: "address.city", message: "Required" }] } };
+    expect(refusalOf(error, ["roleCode"]).fields).toEqual({ "address.city": "Required" });
+  });
+
   it("keeps the server's sentence when no drawn field is named", () => {
     const refusal = refusalOf(new Error("The operation could not be completed"), ["roleCode"]);
     expect(refusal.message).toBe("The operation could not be completed");

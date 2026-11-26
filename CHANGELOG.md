@@ -26,6 +26,7 @@ version and date, then opens a fresh `Unreleased` section for the following deve
 
 ### Fixed
 
+- A refusal the server names by one part of a field (`roleNameI18n.en`, one language of a localized text) is marked on that field of the form. It was told in the banner alone, as a field the form does not draw.
 - A form writes `null` for a choice, a day, a time or a reference left empty. The control's empty string went into the request, where a server refuses it as an enum constant that does not exist and stores it as the key of a record that does not.
 - A repeated field of a record form draws its cells at the row's width. The grid of a row sat directly in the row's flex line, where its container-query wrapper takes no width of its own, so every cell of a row was drawn at no width in a panel.
 
