@@ -249,8 +249,15 @@ export type RecordFormField =
     } & FieldCommon)
   /** A choice whose `otherValue` option opens a text detail that must then be filled. */
   | ({ readonly kind: "choiceWithDetail"; readonly value?: ChoiceDetailValue; readonly options: readonly RecordOption[]; readonly otherValue: string } & FieldCommon)
-  /** Rows of sub-fields the reader adds and removes; `initialRows` is where it starts, not a cap. */
-  | ({ readonly kind: "repeat"; readonly columns: readonly RecordFormField[]; readonly rows?: readonly Record<string, unknown>[]; readonly initialRows: number } & FieldCommon);
+  /**
+   * Rows of sub-fields the reader adds and removes; `initialRows` is where it starts, and `maxRows`
+   * the most it holds, after which no row can be added. A column's `shownWhen` names another column
+   * of the same row, so a cell is drawn, and asked for, only on the rows where that column holds one
+   * of the values (an approver on the rows whose role is a named person).
+   */
+  | ({ readonly kind: "repeat"; readonly columns: readonly RecordFormField[]; readonly rows?: readonly Record<string, unknown>[]; readonly initialRows: number; readonly maxRows?: number } & FieldCommon)
+  /** An icon picked from the icon catalogue; the value is the icon's name, `""` for none. */
+  | ({ readonly kind: "icon"; readonly value?: string } & FieldCommon);
 
 /** The kinds a field can be. */
 export type RecordFormFieldKind = RecordFormField["kind"];

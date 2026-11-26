@@ -66,3 +66,42 @@ describe("a repeated row of a RecordForm", () => {
     expect(wrapper?.querySelectorAll("input")).toHaveLength(2);
   });
 });
+
+describe("a repeat field with a cap and a cell shown by its row", () => {
+  const capped = [
+    {
+      key: "s",
+      title: "S",
+      fields: [
+        {
+          key: "steps",
+          kind: "repeat" as const,
+          label: "Steps",
+          initialRows: 2,
+          maxRows: 2,
+          rows: [
+            { role: "HOST", approver: "" },
+            { role: "NAMED", approver: "" },
+          ],
+          columns: [
+            { key: "role", label: "Role", kind: "text" as const },
+            { key: "approver", label: "Approver", kind: "text" as const, shownWhen: { field: "role", is: ["NAMED"] } },
+          ],
+        },
+      ],
+    },
+  ];
+
+  it("draws a cell only on the rows whose other cell asks for it, and adds no row past the cap", () => {
+    host = document.createElement("div");
+    document.body.append(host);
+    root = createRoot(host);
+    act(() => root?.render(createElement(UIProvider, { children: createElement(RecordForm, { title: "Type", submitLabel: "Save", sections: capped }) })));
+    const rows = [...(host?.querySelectorAll('[data-part="repeat-row"]') ?? [])];
+    expect(rows).toHaveLength(2);
+    expect(rows[0]?.querySelectorAll("input")).toHaveLength(1);
+    expect(rows[1]?.querySelectorAll("input")).toHaveLength(2);
+    const add = [...(host?.querySelectorAll("button") ?? [])].find((button) => button.textContent?.includes("recordForm.addRow"));
+    expect(add?.disabled).toBe(true);
+  });
+});

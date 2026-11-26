@@ -77,6 +77,23 @@ describe("validateField per kind", () => {
 });
 
 describe("initial values", () => {
+  it("repeat asks a row only for the cells the row draws", () => {
+    const field: RecordFormField = {
+      ...base,
+      required: false,
+      kind: "repeat",
+      initialRows: 0,
+      columns: [
+        { key: "role", label: "Role", kind: "select", required: true, options: [{ value: "HOST", label: "Host" }, { value: "NAMED", label: "Named" }] },
+        { key: "approver", label: "Approver", kind: "text", required: true, shownWhen: { field: "role", is: ["NAMED"] } },
+      ],
+    };
+    // The approver is drawn on the named row alone, so the host row is complete without one.
+    expect(validateField(field, [{ role: "HOST", approver: "" }])).toBeNull();
+    expect(validateField(field, [{ role: "NAMED", approver: "" }])).toBe("rowIncomplete");
+    expect(validateField(field, [{ role: "NAMED", approver: "u-1" }])).toBeNull();
+  });
+
   it("repeat starts with initialRows empty rows", () => {
     const columns: RecordFormField[] = [{ key: "a", label: "A", kind: "check" }];
     expect(initialFieldValue({ ...base, kind: "repeat", columns, initialRows: 2 })).toEqual([{ a: null }, { a: null }]);

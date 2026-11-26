@@ -6,7 +6,7 @@ import { partAttributes } from "@simplix-react/ui/design";
 
 import { PACKAGE_NAMESPACE } from "./locales";
 import { repeatRowStyle } from "./record-form.style";
-import { emptyRow, fieldDescription, validateField, type FieldErrorCode } from "./record-form-rules";
+import { emptyRow, fieldDescription, fieldShown, validateField, type FieldErrorCode } from "./record-form-rules";
 import type {
   CheckPairValue,
   ChoiceDetailValue,
@@ -119,6 +119,8 @@ function FieldBody({ field, value, onChange, error, errorsShown, serverError }: 
       return <I18nTextBody common={common} multiline={field.multiline === true} placement={field.languageSelectorPlacement} value={(value ?? {}) as Readonly<Record<string, string>>} onChange={onChange} />;
     case "textarea":
       return <FormFields.TextareaField {...common} value={(value as string) ?? ""} onChange={onChange} placeholder={field.placeholder} />;
+    case "icon":
+      return <FormFields.IconField {...common} value={(value as string) ?? ""} onChange={onChange} triggerPlaceholder={field.placeholder} />;
     case "richText":
       return <FormFields.PlateEditorField {...common} value={(value as string) ?? ""} onChange={onChange} variant={field.tools ?? "basic"} defaultHeight={field.height ?? 240} placeholder={field.placeholder} />;
     case "datetime":
@@ -237,7 +239,7 @@ function RepeatField({ field, common, errorsShown, value, onChange }: { readonly
             line: the stack takes the row's spare width and the wrapper fills it. */}
         <Stack gap="none" className="min-w-0 flex-1">
         <Grid columns={Math.min(field.columns.length, 3) as 1 | 2 | 3} gap="sm">
-          {field.columns.map((column) => (
+          {field.columns.filter((column) => fieldShown(column, row)).map((column) => (
             <RecordFieldView
               key={column.key}
               field={column.disabled === undefined && common.disabled ? { ...column, disabled: true } : column}
@@ -260,7 +262,7 @@ function RepeatField({ field, common, errorsShown, value, onChange }: { readonly
       <Stack gap="sm">
         {rows}
         <Flex>
-          <Button type="button" size="sm" variant="outline" disabled={common.disabled} onClick={() => onChange([...value, emptyRow(field.columns)])}>
+          <Button type="button" size="sm" variant="outline" disabled={Boolean(common.disabled) || (field.maxRows !== undefined && value.length >= field.maxRows)} onClick={() => onChange([...value, emptyRow(field.columns)])}>
             <PlusIcon />
             {t("recordForm.addRow")}
           </Button>

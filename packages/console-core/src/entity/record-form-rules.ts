@@ -156,7 +156,8 @@ export function validateField(field: RecordFormField, value: unknown): FieldErro
     case "repeat": {
       const rows = (value ?? []) as readonly Record<string, unknown>[];
       if (required && rows.length === 0) return "required";
-      return rows.some((row) => field.columns.some((column) => validateField(column, row[column.key]) !== null)) ? "rowIncomplete" : null;
+      // A cell its row does not draw is not asked for.
+      return rows.some((row) => field.columns.some((column) => fieldShown(column, row) && validateField(column, row[column.key]) !== null)) ? "rowIncomplete" : null;
     }
     default:
       return required && blank(value) ? "required" : null;
