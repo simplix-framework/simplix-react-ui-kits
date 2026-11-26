@@ -65,7 +65,11 @@ export function {{EntityPascal}}Form(props: {{EntityPascal}}FormProps) {
 {{#if formPickers.length}}
   const row = record as Readonly<Record<string, unknown>> | undefined;
 {{#each formPickers}}
-  const {{this.field}}Search = {{this.hook}}(typeof {{#if ../hasTree}}(row ?? under){{else}}row{{/if}}?.{{this.field}} === "string" ? String({{#if ../hasTree}}(row ?? under){{else}}row{{/if}}?.{{this.field}}) : "");
+{{#if ../hasTree}}
+  const {{this.field}}Search = {{this.hook}}(typeof (row ?? under)?.{{this.field}} === "string" ? String((row ?? under)?.{{this.field}}) : "");
+{{else}}
+  const {{this.field}}Search = {{this.hook}}(typeof row?.{{this.field}} === "string" ? row.{{this.field}} : "");
+{{/if}}
 {{/each}}
   const contract = useRecordContract("{{entity}}", { searches: { {{#each formPickers}}{{this.field}}: {{this.field}}Search{{#unless @last}}, {{/unless}}{{/each}} } });
 {{else}}
