@@ -213,8 +213,9 @@ export function enumValueOf(raw: unknown): string {
 }
 
 /**
- * A record as an update takes it back: a constant the server sent with its label (`{ value, label }`)
- * goes back as the constant alone, and every other value as it came. A write outside a form (a
+ * A record as an update takes it back: a constant the server sent with its label (`{ value, label }`,
+ * with or without the name of its enum as `type`) goes back as the constant alone, and every other
+ * value as it came. A write outside a form (a
  * row moved under another parent) sends the whole edit read through this, since a body that
  * leaves a field out clears it.
  *
@@ -222,7 +223,7 @@ export function enumValueOf(raw: unknown): string {
  */
 export function storedRecord(row: object | undefined): Record<string, unknown> {
   const labelled = (value: unknown): value is { readonly value: unknown; readonly label: unknown } =>
-    typeof value === "object" && value !== null && !Array.isArray(value) && Object.keys(value).length === 2 && "value" in value && "label" in value;
+    typeof value === "object" && value !== null && !Array.isArray(value) && "value" in value && "label" in value && Object.keys(value).every((key) => key === "value" || key === "label" || key === "type");
   return Object.fromEntries(Object.entries(row ?? {}).map(([key, value]) => [key, labelled(value) ? value.value : value]));
 }
 

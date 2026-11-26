@@ -13,6 +13,15 @@ describe("storedRecord", () => {
     });
   });
 
+  it("reads a labelled constant that names its enum the same way", () => {
+    expect(storedRecord({ orgType: { type: "OrgType", value: "TEAM", label: "Team" } })).toEqual({ orgType: "TEAM" });
+  });
+
+  it("leaves an object that only happens to hold a value and a label among other things", () => {
+    const option = { value: "a", label: "A", description: "first" };
+    expect(storedRecord({ option })).toEqual({ option });
+  });
+
   it("is an empty record for none", () => {
     expect(storedRecord(undefined)).toEqual({});
   });
