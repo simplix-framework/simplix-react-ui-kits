@@ -76,8 +76,11 @@ export type RecordFilter<Row> =
       readonly operators?: readonly SearchOperator[];
     }
   | { readonly kind: "number"; readonly field: keyof Row & string; readonly label: string }
-  /** A period: rows whose `yyyy-MM-dd` (or ISO date-time) value falls between the picked days. */
-  | { readonly kind: "dateRange"; readonly field: keyof Row & string; readonly label: string; readonly dateOnly?: boolean }
+  /**
+   * A period: rows whose `yyyy-MM-dd` (or ISO date-time) value falls between the picked days. For an
+   * instant, `zone` is the zone the picked days start and end in; without it they are the browser's days.
+   */
+  | { readonly kind: "dateRange"; readonly field: keyof Row & string; readonly label: string; readonly dateOnly?: boolean; readonly zone?: string }
   /** On or off: rows whose boolean value is true while the toggle is on. */
   | { readonly kind: "toggle"; readonly field: keyof Row & string; readonly label: string }
   | {

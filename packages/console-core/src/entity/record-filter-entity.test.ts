@@ -77,3 +77,17 @@ describe("a filter over a text the reader types a part of", () => {
     expect(recordFilterOf({ kind: "text", field: "a", operators: ["sounds-like"] }, "A", enumLabel)).toEqual({ kind: "text", field: "a", label: "A" });
   });
 });
+
+describe("a period filter", () => {
+  it("bounds an instant's picked days in the zone it is given", () => {
+    const filter = recordFilterOf({ kind: "dateRange", field: "startsAt" }, "Starts", enumLabel, undefined, "America/New_York");
+    expect(filter).toEqual({ kind: "dateRange", field: "startsAt", label: "Starts", dateOnly: false, zone: "America/New_York" });
+    expect(filter && filterDef(filter)).toMatchObject({ type: "dateRange", dateOnly: false, displayZone: "America/New_York" });
+  });
+
+  it("gives a calendar day no zone, whatever the screen's", () => {
+    const filter = recordFilterOf({ kind: "dateRange", field: "validFrom", dateOnly: true }, "From", enumLabel, undefined, "America/New_York");
+    expect(filter).toEqual({ kind: "dateRange", field: "validFrom", label: "From", dateOnly: true });
+    expect(filter && filterDef(filter)).not.toHaveProperty("displayZone");
+  });
+});

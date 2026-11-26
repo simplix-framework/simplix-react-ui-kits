@@ -1,7 +1,9 @@
 import { useCallback, useMemo } from "react";
-import { calendarDayLabel, useAppTimeZone, zoneDateTimeText } from "@simplix-react/headless";
+import { calendarDayLabel, zoneDateTimeText } from "@simplix-react/headless";
 import { i18nBaseValue, seedI18nDefaults } from "@simplix-react/i18n";
 import { useEntityTranslation, useI18nEditLanguage, useLocale, useTranslation } from "@simplix-react/i18n/react";
+
+import { useScreenTimeZone } from "../datetime/screen-time-zone";
 
 import {
   CONTRACT_COLUMN_SIZE,
@@ -57,7 +59,7 @@ import { useReferenceValue } from "./reference-value";
  *
  * <p>`value` gives a list cell or a detail field: an enum as a badge with its translated label, a
  * boolean as a badge worded by the entity catalog's `values.<field>.true` / `.false` (yes or no where
- * the catalog has none) and toned as SimpliX Meta declares, an instant in the installation's zone, a day as a calendar label, a
+ * the catalog has none) and toned as SimpliX Meta declares, an instant in the screen's zone, a day as a calendar label, a
  * number grouped, a reference as the referenced record's name that opens its peek. `formField` gives
  * the control: a select, a switch, a date, a number, a reference picker, a text area.
  *
@@ -72,7 +74,7 @@ export function useRecordContract(entity: string, overrides: ContractOverrides =
   // The entity's own words for a boolean's two values (`values.<field>.true`), beside its field labels.
   const { t: entityWord, exists: entityHasWord } = useTranslation(`entity/${entity}`);
   const locale = useLocale();
-  const zone = useAppTimeZone();
+  const zone = useScreenTimeZone();
   const referenceValue = useReferenceValue();
   const { languages } = useI18nEditLanguage();
   const { tones, searches, facets } = overrides;
@@ -272,10 +274,10 @@ export function useRecordContract(entity: string, overrides: ContractOverrides =
   const filters = useCallback(
     <R,>(defs: readonly ContractFilter[]): RecordFilter<R>[] =>
       defs.flatMap((def) => {
-        const one = recordFilterOf<R>(def, fieldLabel(def.field), enumLabel, facets);
+        const one = recordFilterOf<R>(def, fieldLabel(def.field), enumLabel, facets, zone);
         return one ? [one] : [];
       }),
-    [enumLabel, facets, fieldLabel],
+    [enumLabel, facets, fieldLabel, zone],
   );
 
   const detailField = useCallback(
@@ -307,7 +309,7 @@ export function useRecordContract(entity: string, overrides: ContractOverrides =
   );
 
   // A record's name as one line of text: each name field drawn as its kind draws it (an enum by
-  // its label, an instant in the installation's zone), the parts joined in order. A header that
+  // its label, an instant in the screen's zone), the parts joined in order. A header that
   // separates the parts (`" · "`) passes the separator, and the delete dialog names the record the
   // same way by passing it too.
   const recordName = useCallback(
@@ -322,7 +324,7 @@ export function useRecordContract(entity: string, overrides: ContractOverrides =
   /** One field's value as plain text, drawn as its kind draws it: for a notice, a title, a sentence. */
   const text = useCallback((field: ContractField, row: Row | undefined): string => recordValueText(value(field, row)), [value]);
 
-  /** An instant written in the installation's zone and the reader's language, or `""` for none or one that does not parse. */
+  /** An instant written in the screen's zone and the reader's language, or `""` for none or one that does not parse. */
   const instantText = useCallback((iso: string | null | undefined): string => (iso ? (zoneDateTimeText(zone, iso, locale) ?? "") : ""), [locale, zone]);
 
   /** A calendar day (`2026-11-30`) written as the reader reads a date, or `""` for none. */

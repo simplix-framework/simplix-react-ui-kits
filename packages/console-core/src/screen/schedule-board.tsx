@@ -5,7 +5,7 @@ import type { CalendarColor, CalendarItem, CalendarView, DayHighlight } from "@s
 import { decodeInstant } from "@simplix-react/ui";
 import { Stack } from "@simplix-react/ui";
 
-import { useAppTimeZone } from "../datetime";
+import { useScreenTimeZone } from "../datetime";
 
 /** One thing planned, as the screen that owns it knows it. */
 export interface ScheduleEntry<T = unknown> {
@@ -98,7 +98,7 @@ export function ScheduleBoard<T>({
   onPickDay,
   trailing,
 }: ScheduleBoardProps<T>) {
-  const zone = useAppTimeZone();
+  const zone = useScreenTimeZone();
 
   const items = useMemo<CalendarItem<ScheduleEntry<T>>[]>(
     () =>

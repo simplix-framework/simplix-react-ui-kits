@@ -1,10 +1,11 @@
 import { useTranslation } from "@simplix-react/i18n/react";
 import { useLocale } from "@simplix-react/i18n/react";
 import { AlertBanner, Badge, Flex, Input, Stack, Text } from "@simplix-react/ui";
-import { useAppTimeZone, zoneDateTimeText } from "@simplix-react/headless";
+import { zoneDateTimeText } from "@simplix-react/headless";
 import { partAttributes } from "@simplix-react/ui/design";
 
 import { RemainingText } from "../datetime/remaining-text";
+import { useScreenTimeZone } from "../datetime/screen-time-zone";
 import { SourceBadge, type SourceBadgeProps } from "../screen/source-badge";
 import { gridEmptyMarkStyle, gridReadingInputStyle, gridReadingStyle } from "./grids.style";
 import {
@@ -105,7 +106,7 @@ export function MeasurementGrid({
 }: MeasurementGridProps) {
   const { t } = useTranslation(`${PACKAGE_NAMESPACE}/grids`);
   const locale = useLocale();
-  const zone = useAppTimeZone();
+  const zone = useScreenTimeZone();
 
   const summary = measurementSummary(
     analytes.map((a) => a.key),

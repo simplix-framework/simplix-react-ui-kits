@@ -3,8 +3,7 @@ import { useTranslation } from "@simplix-react/i18n/react";
 import { TimeRangeSelector } from "@simplix-react/ui";
 import type { CrudListFilters, HeatmapColorTheme, TimeRange, TimeRangeValue, WindowPreset } from "@simplix-react/ui";
 
-import { useAppTimeZone } from "@simplix-react/headless";
-
+import { useScreenTimeZone } from "./screen-time-zone";
 import { WINDOW_BOUNDS as BOUNDS, windowKeysOf } from "./window-keys";
 
 /** What a strip asks its screen for: a window, a slice count, and the list's other conditions. */
@@ -222,7 +221,7 @@ export function ListTimeRange({
   onRangeChange,
   colorTheme = "tokens",
 }: ListTimeRangeProps) {
-  const zone = useAppTimeZone();
+  const zone = useScreenTimeZone();
   const committed = filters.committedValues;
   const windowKeys = useMemo(() => windowKeysOf(field), [field]);
 

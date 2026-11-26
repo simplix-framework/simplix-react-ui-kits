@@ -1,5 +1,7 @@
 import { useMemo, useState } from "react";
-import { useAppTimeZone, zoneCalendarDate, zoneDayRange, zoneLastDaysRange, zoneMonthRange, zoneWeekRange } from "@simplix-react/headless";
+import { zoneCalendarDate, zoneDayRange, zoneLastDaysRange, zoneMonthRange, zoneWeekRange } from "@simplix-react/headless";
+
+import { useScreenTimeZone } from "./screen-time-zone";
 
 /** How long one step of {@link usePageOpenedAt}'s clock is: a minute, so two reads in one minute share a key. */
 const OPENED_AT_STEP_MS = 60_000;
@@ -18,11 +20,11 @@ export function usePageOpenedAt(): Date {
   return opened;
 }
 
-/** The windows {@link useZoneRange} computes in the installation's zone. */
+/** The windows {@link useZoneRange} computes in the screen's zone. */
 export type ZoneRangeKind = "day" | "week" | "month" | "lastDays";
 
 /**
- * Today, this week, this month or the last `n` days in the installation's zone, as the instants
+ * Today, this week, this month or the last `n` days in the screen's zone, as the instants
  * that bound it. The range is computed again when the zone changes or the zone's day turns over, and
  * held otherwise, so a read keyed by it keeps its key for the day.
  *
@@ -31,7 +33,7 @@ export type ZoneRangeKind = "day" | "week" | "month" | "lastDays";
  * @returns the window's first instant and the instant after its end
  */
 export function useZoneRange(kind: ZoneRangeKind, n = 1): { readonly from: string; readonly to: string } {
-  const zone = useAppTimeZone();
+  const zone = useScreenTimeZone();
   const day = zoneCalendarDate(zone);
   return useMemo(() => {
     switch (kind) {

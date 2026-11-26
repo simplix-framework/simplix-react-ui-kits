@@ -73,6 +73,7 @@ export function recordFilterOf<R>(
   label: string,
   enumLabel: (enumName: string, value: string) => string,
   facets?: Readonly<Record<string, EntityFacet>>,
+  zone?: string,
 ): RecordFilter<R> | undefined {
   const field = def.field as keyof R & string;
   switch (def.kind) {
@@ -85,7 +86,8 @@ export function recordFilterOf<R>(
       return { kind: "choice", field, label, options: def.options.map((option) => ({ value: option, label: enumName ? enumLabel(enumName, option) : option })) };
     }
     case "dateRange":
-      return { kind: "dateRange", field, label, dateOnly: def.dateOnly ?? false };
+      // An instant's picked days are bounded in the screen's zone; a calendar day has no zone.
+      return { kind: "dateRange", field, label, dateOnly: def.dateOnly ?? false, ...(def.dateOnly || !zone ? {} : { zone }) };
     case "number":
       // A money filter is typed in the currency's units, so its label says which currency.
       return { kind: "number", field, label: def.currency ? `${label} (${def.currency})` : label };

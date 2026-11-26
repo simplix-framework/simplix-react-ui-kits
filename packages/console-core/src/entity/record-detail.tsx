@@ -43,6 +43,7 @@ import { RecordHistoryLayout, useHistoryAside } from "./record-history-layout";
 import { ChangeHistoryTable, FieldEnumsProvider } from "../identity/change-history";
 import { ScoreSheet } from "../screen/score-sheet";
 import { useCrudPresentation } from "../page/crud-page";
+import { useScreenTimeZone } from "../datetime/screen-time-zone";
 import { DetailPresentationSwitch, type DetailPresentationSwitchProps } from "../page/detail-presentation-switch";
 import type { RecordDetailProps, RecordSection, RecordTabContent, RecordTabToggle } from "./record-detail-types";
 import { SubList } from "./record-detail-sublist";
@@ -231,6 +232,8 @@ export function RecordDetail({
   isLoading,
   fieldEnums,
 }: RecordDetailProps) {
+  // The record's own stamps are drawn in the zone its fields are.
+  const zone = useScreenTimeZone();
   const aside = useHistoryAside(history !== undefined);
   // Below the width the aside needs, the history is the end of the first tab (or of the sections of a
   // record with no tabs), headed as the sections above it are.
@@ -327,7 +330,7 @@ export function RecordDetail({
       // The audit line belongs to the record, so it sits under the first tab only: under a tab
       // listing other rows it reads as those rows' stamps (frontend invariant #72).
       auditData={tabs && tabs.length > 1 && openTab !== tabs[0]?.key ? undefined : audit}
-      displayZone="Asia/Seoul"
+      displayZone={zone}
       footer={
         <CrudDetail.DefaultActions {...(onBack ? { onBack } : { onClose })}>
           {/* A record with no command hands the footer nothing, so a row that would hold only the

@@ -6,7 +6,7 @@ import { CrudList, EMPTY_VALUE_TEXT, EmptyState, EmptyValue, Flex, InstantText, 
 import { EnumBadge } from "../badge";
 import type { ChangeHistoryEvent } from "./change-history-source";
 import { EllipsisText, FREE_TEXT_MIN_WIDTH, PanelList, StrongText, useWideList, WIDE_LIST_WIDTH } from "../layout";
-import { useAppTimeZone, zoneDateTimeText } from "../datetime";
+import { useScreenTimeZone, zoneDateTimeText } from "../datetime";
 import { CONTRACT_COLUMN_SIZE } from "../entity/record-contract";
 import type { ChangeHistoryRead } from "./change-history-read";
 
@@ -184,7 +184,7 @@ export function ChangeHistoryTable({
   const { fieldLabel } = useEntityTranslation(entityKeyOf(history.entityType));
   // The reader's own zone, never the browser's: a history read eight hours off is indistinguishable
   // from one that is right.
-  const zone = useAppTimeZone();
+  const zone = useScreenTimeZone();
   const locale = useLocale();
   // "Reason" is dropped on a narrow table and the row carries it instead. Measured on the same
   // element the table measures, because a detail panel's width is not the window's.

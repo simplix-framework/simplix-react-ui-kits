@@ -12,7 +12,7 @@ import {
 } from "@simplix-react/ui";
 import { resolveBootEnum } from "@simplix-react-ext/simplix-boot-utils";
 
-import { useAppTimeZone } from "../datetime";
+import { useScreenTimeZone } from "../datetime";
 import { PACKAGE_NAMESPACE } from "./locales";
 import { EllipsisText } from "../layout/ellipsis-text";
 import { PanelList } from "../layout/panel-list";
@@ -75,7 +75,7 @@ export function AuditEventList<T extends AuditEventRow>({
 }: AuditEventListProps<T>) {
   const { t } = useTranslation(PACKAGE_NAMESPACE + "/features");
   const { enumLabel } = useEntityTranslation("auditEvent");
-  const appZone = useAppTimeZone();
+  const zone = useScreenTimeZone();
 
   const filters: FilterDef[] = [
     {
@@ -121,7 +121,7 @@ export function AuditEventList<T extends AuditEventRow>({
         width={176}
         sortable
       >
-        {({ row }) => <InstantText value={row.occurredAt} displayZone={appZone} format="datetime" />}
+        {({ row }) => <InstantText value={row.occurredAt} displayZone={zone} format="datetime" />}
       </CrudList.Column>
 
       <CrudList.Column<T>

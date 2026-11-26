@@ -139,7 +139,7 @@ export function filterDef<Row>(filter: RecordFilter<Row>): FilterDef {
     return { type: "faceted", field: filter.field, label: filter.label, options: [...filter.options], multiSelect: true };
   }
   if (filter.kind === "dateRange") {
-    return { type: "dateRange", field: filter.field, label: filter.label, dateOnly: filter.dateOnly ?? true };
+    return { type: "dateRange", field: filter.field, label: filter.label, dateOnly: filter.dateOnly ?? true, ...(filter.zone ? { displayZone: filter.zone } : {}) };
   }
   if (filter.kind === "toggle") {
     return { type: "toggle", field: filter.field, label: filter.label };
