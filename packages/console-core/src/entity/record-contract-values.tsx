@@ -279,6 +279,16 @@ export function isBlankOptionalText(field: Pick<ContractField, "kind" | "require
   return (field.kind === "text" || field.kind === "longText") && field.required !== true && typeof value === "string" && value.trim() === "";
 }
 
+/**
+ * Whether a field is a choice, a day, a time or a reference the reader left empty. Its control
+ * holds an empty string for "none", which is no constant of an enum, no day and no key of a
+ * record, so the request carries `null` for it: an empty string would be refused as a value that
+ * does not exist, or stored as the key of a record that does not.
+ */
+export function isBlankChoice(field: Pick<ContractField, "kind">, value: unknown): boolean {
+  return (field.kind === "enum" || field.kind === "date" || field.kind === "instant" || field.kind === "time" || field.kind === "reference") && value === "";
+}
+
 /** Whether a `secret` entry is blank, which a request leaves out so the stored value stays. */
 export function isBlankSecret(value: unknown): boolean {
   return value === undefined || value === null || (typeof value === "string" && value.trim() === "");

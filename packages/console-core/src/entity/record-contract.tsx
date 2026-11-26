@@ -11,6 +11,7 @@ import {
   enumColumnWidth,
   enumValueOf,
   figureValue,
+  isBlankChoice,
   isBlankOptionalText,
   isBlankSecret,
   jsonText,
@@ -207,7 +208,8 @@ export function useRecordContract(entity: string, overrides: ContractOverrides =
   /**
    * The request a form's values make: each `i18nText` field also writes its plain sibling, in the
    * base language, because the server validates and sorts by the plain text, and each `money`
-   * field goes back from the currency's units to the stored whole number.
+   * field goes back from the currency's units to the stored whole number. An optional text left
+   * blank, and a choice, a day or a reference left empty, are written as `null`.
    */
   const request = useCallback(
     (fields: readonly ContractField[], values: Readonly<Record<string, unknown>>): Record<string, unknown> => {
@@ -216,6 +218,7 @@ export function useRecordContract(entity: string, overrides: ContractOverrides =
         if (field.kind === "money" && field.name in values) body[field.name] = moneyStored(field, values[field.name]);
         if (field.kind === "secret" && isBlankSecret(values[field.name])) delete body[field.name];
         if (isBlankOptionalText(field, values[field.name])) body[field.name] = null;
+        if (isBlankChoice(field, values[field.name])) body[field.name] = null;
         // Text that does not parse is sent as written, so the server's refusal names the field.
         if (field.kind === "json" && typeof values[field.name] === "string") body[field.name] = parsedJson(values[field.name] as string);
         if (field.kind !== "i18nText" || !field.plainField) continue;

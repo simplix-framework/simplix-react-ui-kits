@@ -3,7 +3,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { UIProvider } from "@simplix-react/ui";
 import { describe, expect, it } from "vitest";
 
-import { isBlankOptionalText, useRecordContract, type ContractField } from "./record-contract";
+import { isBlankChoice, isBlankOptionalText, useRecordContract, type ContractField } from "./record-contract";
 
 describe("isBlankOptionalText", () => {
   it("is true for an optional text left empty or blank", () => {
@@ -18,6 +18,25 @@ describe("isBlankOptionalText", () => {
     expect(isBlankOptionalText({ kind: "number" }, "")).toBe(false);
     expect(isBlankOptionalText({ kind: "text" }, null)).toBe(false);
     expect(isBlankOptionalText({ kind: "text" }, undefined)).toBe(false);
+  });
+});
+
+describe("isBlankChoice", () => {
+  it("is true for a choice, a day, a time or a reference whose control holds no value", () => {
+    expect(isBlankChoice({ kind: "enum" }, "")).toBe(true);
+    expect(isBlankChoice({ kind: "date" }, "")).toBe(true);
+    expect(isBlankChoice({ kind: "instant" }, "")).toBe(true);
+    expect(isBlankChoice({ kind: "time" }, "")).toBe(true);
+    expect(isBlankChoice({ kind: "reference" }, "")).toBe(true);
+  });
+
+  it("is false for one with a value, for nothing at all and for the kinds that are written as text", () => {
+    expect(isBlankChoice({ kind: "enum" }, "MALE")).toBe(false);
+    expect(isBlankChoice({ kind: "date" }, "2026-11-27")).toBe(false);
+    expect(isBlankChoice({ kind: "reference" }, null)).toBe(false);
+    expect(isBlankChoice({ kind: "enum" }, undefined)).toBe(false);
+    expect(isBlankChoice({ kind: "text" }, "")).toBe(false);
+    expect(isBlankChoice({ kind: "number" }, "")).toBe(false);
   });
 });
 
@@ -52,4 +71,21 @@ describe("the request a form's values make", () => {
   it("leaves a required text and a non-text field as they are", () => {
     expect(requestFor({ planCode: "", monthlyCredits: 0, paddlePriceId: "  " })).toEqual({ planCode: "", monthlyCredits: 0, paddlePriceId: null });
   });
+
+  it("carries null for a choice, a day and a reference left empty, and the value for one that was made", () => {
+    const person: ContractField[] = [
+      { name: "gender", kind: "enum", enumName: "Gender", options: ["MALE", "FEMALE"] },
+      { name: "birthDate", kind: "date" },
+      { name: "positionId", kind: "reference" },
+      { name: "hireDate", kind: "date" },
+    ];
+    const html = renderToStaticMarkup(createElement(UIProvider, { children: createElement(PersonProbe, { fields: person, values: { gender: "", birthDate: "", positionId: "", hireDate: "2026-11-02" } }) }));
+    expect(JSON.parse((/<pre>([\s\S]*)<\/pre>/.exec(html)?.[1] ?? "{}").replace(/&quot;/g, '"'))).toEqual({ gender: null, birthDate: null, positionId: null, hireDate: "2026-11-02" });
+  });
 });
+
+/** The request another set of fields makes of its values. */
+function PersonProbe({ fields: own, values }: { readonly fields: readonly ContractField[]; readonly values: Readonly<Record<string, unknown>> }) {
+  const contract = useRecordContract("person");
+  return createElement("pre", null, JSON.stringify(contract.request(own, values)));
+}
