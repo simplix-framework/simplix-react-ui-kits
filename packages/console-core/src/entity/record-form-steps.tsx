@@ -76,6 +76,8 @@ export function reviewTextOf(
       return labelOf(field.options, value);
     case "multi":
       return (value as readonly string[]).map((one) => labelOf(field.options, one)).join(", ");
+    case "tree":
+      return treeLabels(field.nodes, [String(value)]).join("");
     case "treeMulti":
       return treeLabels(field.nodes, value as readonly string[]).join(", ");
     case "reference":

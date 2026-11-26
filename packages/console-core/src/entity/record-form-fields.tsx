@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { PlusIcon, Trash2Icon, XIcon } from "lucide-react";
 import { useI18nEditLanguage, useTranslation } from "@simplix-react/i18n/react";
-import { Button, FieldWrapper, Flex, FormFields, Grid, Stack, TreeMultiSelectField, type LanguageSelectorPlacement } from "@simplix-react/ui";
+import { Button, FieldWrapper, Flex, FormFields, Grid, Stack, TreeMultiSelectField, TreeSelectField, type LanguageSelectorPlacement } from "@simplix-react/ui";
 import { partAttributes } from "@simplix-react/ui/design";
 
 import { PACKAGE_NAMESPACE } from "./locales";
@@ -83,6 +83,20 @@ function FieldBody({ field, value, onChange, error, errorsShown, serverError }: 
       return <FormFields.RadioGroupField {...common} direction="row" value={(value as string) ?? ""} onChange={onChange} options={[...field.options]} />;
     case "multi":
       return <FormFields.MultiSelectField {...common} value={[...((value as string[]) ?? [])]} onChange={onChange} options={[...field.options]} placeholder={field.placeholder ?? choicePrompt(t, field.options)} />;
+    case "tree":
+      return (
+        <TreeSelectField<RecordTreeChoice>
+          {...common}
+          value={(value as string) || null}
+          onChange={(next) => onChange(next ?? "")}
+          treeData={[...field.nodes]}
+          isLoading={field.loading}
+          config={{ idField: "value", childrenField: "children" }}
+          getDisplayName={(node) => node.label}
+          disabledItemId={field.disabledValue}
+          placeholder={field.placeholder}
+        />
+      );
     case "treeMulti":
       return (
         <TreeMultiSelectField<RecordTreeChoice>

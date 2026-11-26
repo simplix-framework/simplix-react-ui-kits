@@ -33,3 +33,18 @@ describe("a treeMulti field", () => {
     expect(validateField(field, [])).toBeNull();
   });
 });
+
+describe("a tree field", () => {
+  const field = { kind: "tree" as const, key: "parentId", label: "Parent", nodes, disabledValue: "hr" };
+
+  it("starts from its declared choice, or from none", () => {
+    expect(initialFieldValue({ ...field, value: "hq" })).toBe("hq");
+    expect(initialFieldValue(field) ?? "").toBe("");
+  });
+
+  it("is missing only when it is required and nothing is chosen", () => {
+    expect(validateField({ ...field, required: true }, "")).toBe("required");
+    expect(validateField({ ...field, required: true }, "hq")).toBeNull();
+    expect(validateField(field, "")).toBeNull();
+  });
+});
