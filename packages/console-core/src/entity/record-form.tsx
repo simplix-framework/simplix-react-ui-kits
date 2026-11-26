@@ -109,14 +109,21 @@ export function refusalOf(error: unknown, fieldKeys: readonly string[]): SubmitR
 }
 
 /** The fields of a form's sections with their values, shared by {@link RecordForm} and {@link SettingsForm}. */
-export function useRecordFormValues(sections: readonly RecordFormSection[]) {
+export function useRecordFormValues(sections: readonly RecordFormSection[], derive?: RecordFormProps["derive"]) {
   const [values, setValues] = useState<Values>(() => initialValues(sections));
   const [shown, setShown] = useState(false);
   const errors = formFieldErrors(sections, values);
   const missing = Object.keys(errors);
   return {
     values,
-    set: (key: string, value: unknown) => setValues((current) => ({ ...current, [key]: value })),
+    set: (key: string, value: unknown) =>
+      setValues((current) => {
+        const next = { ...current, [key]: value };
+        // What the change writes into other fields is part of the same change, so no render shows
+        // the new value beside what the old one had written.
+        const written = derive?.(next, key);
+        return written ? { ...next, ...written } : next;
+      }),
     /** The keys of the fields that refuse their value, in drawing order. */
     missing,
     /** Why each refused field refuses it. */
@@ -208,6 +215,15 @@ export interface RecordFormProps {
    */
   readonly fieldNotices?: (values: Readonly<Record<string, unknown>>) => Readonly<Record<string, string | undefined>>;
   /**
+   * What a change of one field writes into others: a code and a name that follow a number, a floor
+   * dropped when its building changes. Called with the values as the change leaves them and the
+   * key of the field that changed, it returns the fields to overwrite, or nothing. A field the
+   * reader has written themselves is the screen's to leave alone: it sees every change by key, so
+   * it knows which fields the reader has taken over. One change may reach it more than once, so it
+   * records which key changed and never counts its calls.
+   */
+  readonly derive?: (values: Readonly<Record<string, unknown>>, changed: string) => Readonly<Record<string, unknown>> | undefined;
+  /**
    * Draws each section as a step of its own: a strip of the steps above the one in hand, Back and
    * Next under it, and a final review of every answer before the submit goes out. The sections are
    * the steps, their titles are the strip's labels, and a field hidden by an earlier choice is
@@ -222,10 +238,10 @@ export interface RecordFormProps {
  * fields, the messages that explain them, and the finishing verbs. Required fields left empty are
  * marked when the reader tries to finish, and nothing is sent until they are filled.
  */
-export function RecordForm({ title, sections, notices, note, submitLabel, runningLabel, onSubmit, onCancel, actions = [], children, fieldNotices, steps }: RecordFormProps) {
+export function RecordForm({ title, sections, notices, note, submitLabel, runningLabel, onSubmit, onCancel, actions = [], children, fieldNotices, derive, steps }: RecordFormProps) {
   const { t: tUi } = useTranslation("simplix/ui");
   const { t } = useTranslation(PACKAGE_NAMESPACE + "/features");
-  const form = useRecordFormValues(sections);
+  const form = useRecordFormValues(sections, derive);
   const progress = requiredProgress(sections, form.values);
   const [refusal, setRefusal] = useState<SubmitRefusal | undefined>(undefined);
   const [pending, setPending] = useState(false);

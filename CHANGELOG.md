@@ -13,6 +13,7 @@ version and date, then opens a fresh `Unreleased` section for the following deve
 
 ### Added
 
+- `RecordForm` takes `derive`: what a change of one field writes into others, such as a code and a name that follow a number until the reader writes their own, or a choice dropped when the record it depends on changes.
 - A `text` or `email` field of a record form takes an `offer`: a value the form already knows (the address the server sees the reader at), drawn as a button beside the input that writes it.
 
 ### Changed
