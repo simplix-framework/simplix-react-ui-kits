@@ -433,6 +433,7 @@ export function recordValueText(value: RecordValue): string {
   if ("excerpt" in value) return value.excerpt;
   if ("meter" in value) return value.meter.text ?? `${value.meter.value} / ${value.meter.total}`;
   if ("badges" in value) return value.badges.map((badge) => badge.label).join(" ");
+  if ("lines" in value) return value.lines.map(recordValueText).filter(Boolean).join(", ");
   if ("place" in value) return isPlace(value.place) ? `${value.place.latitude}, ${value.place.longitude}` : "";
   if ("badge" in value) return value.badge.label;
   return "";

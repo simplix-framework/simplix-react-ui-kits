@@ -89,6 +89,11 @@ export type RecordValue =
   /** A stored file of the record: a button that opens it in the viewer, read when it opens. */
   | { readonly file: RecordFileValue }
   /**
+   * Several values of one field, one a line, each drawn as its own kind is: the records a record
+   * names (the documents a rule requires), each a reference that opens. None is no value.
+   */
+  | { readonly lines: readonly RecordValue[] }
+  /**
    * The name of another record. It is drawn in body colour: a name that carries no way to open its
    * record must not look pressable, and inside a clickable row it would compete with the row press.
    * With `onClick` or `href` it is drawn as a link that opens that record; the press does not reach
@@ -189,6 +194,19 @@ export function RecordValueView({ value }: { readonly value: RecordValue }): Rea
   }
   if ("meter" in value) return <RecordMeter meter={value.meter} />;
   if ("rich" in value) return value.rich === "" ? <EmptyValue /> : <PlateViewer value={value.rich} />;
+  if ("lines" in value) {
+    if (value.lines.length === 0) return <EmptyValue />;
+    return (
+      <Flex direction="column" gap="xs" minSize>
+        {value.lines.map((line, index) => (
+          // The lines of a value keep their order, so the position names each.
+          <Flex key={index} minSize>
+            <RecordValueView value={line} />
+          </Flex>
+        ))}
+      </Flex>
+    );
+  }
   if ("file" in value) return <AttachmentViewerButton address={value.file.address} label={value.file.label} title={value.file.title} downloadName={value.file.downloadName} allowDownload={value.file.allowDownload} />;
   if ("place" in value) {
     return isPlace(value.place) ? <DetailFields.DetailLocationField latitude={value.place.latitude} longitude={value.place.longitude} /> : <EmptyValue />;
