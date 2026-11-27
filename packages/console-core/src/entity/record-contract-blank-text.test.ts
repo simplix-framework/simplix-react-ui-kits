@@ -10,6 +10,9 @@ describe("isBlankOptionalText", () => {
     expect(isBlankOptionalText({ kind: "text" }, "")).toBe(true);
     expect(isBlankOptionalText({ kind: "text", required: false }, "   ")).toBe(true);
     expect(isBlankOptionalText({ kind: "longText" }, "")).toBe(true);
+    expect(isBlankOptionalText({ kind: "phone" }, "")).toBe(true);
+    expect(isBlankOptionalText({ kind: "phone", required: true }, "")).toBe(false);
+    expect(isBlankOptionalText({ kind: "phone" }, "+821012345678")).toBe(false);
   });
 
   it("is false for a text with a value, a required text and every other kind", () => {

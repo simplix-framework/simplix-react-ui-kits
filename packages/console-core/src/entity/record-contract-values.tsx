@@ -308,12 +308,12 @@ export function secretFormField(
 }
 
 /**
- * Whether a field is an optional text the reader left blank. The request carries `null` for it, so a
+ * Whether a field is an optional text or phone number the reader left blank. The request carries `null` for it, so a
  * field they did not touch stays unset and a field they cleared is unset, where an empty string would
  * be stored for every optional text on every save (the server's checks read an empty string as a value).
  */
 export function isBlankOptionalText(field: Pick<ContractField, "kind" | "required">, value: unknown): boolean {
-  return (field.kind === "text" || field.kind === "longText") && field.required !== true && typeof value === "string" && value.trim() === "";
+  return (field.kind === "text" || field.kind === "longText" || field.kind === "phone") && field.required !== true && typeof value === "string" && value.trim() === "";
 }
 
 /**
