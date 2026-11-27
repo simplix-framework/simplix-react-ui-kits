@@ -1252,6 +1252,60 @@
   [data-slot="console-auth-brand"][data-slot][data-s-console-auth-brand] {
     @apply mx-auto text-foreground;
   }
+  [data-slot="console-call-card-action"][data-slot][data-s-console-call-card-action] {
+    @apply pt-1;
+  }
+  [data-slot="console-call-card-fact"][data-slot][data-s-console-call-card-fact] {
+    @apply min-w-0 gap-1 text-xs text-muted-foreground;
+  }
+  [data-slot="console-call-card-head-end"][data-slot][data-s-console-call-card-head-end] {
+    @apply ml-auto gap-1;
+  }
+  [data-slot="console-call-card-head"][data-slot][data-s-console-call-card-head] {
+    @apply gap-1 text-xs font-semibold;
+  }
+  [data-slot="console-call-card-head"][data-tone="warning"][data-s-console-call-card-head] {
+    @apply text-warning;
+  }
+  [data-slot="console-call-card-head"][data-tone="success"][data-s-console-call-card-head] {
+    @apply text-success;
+  }
+  [data-slot="console-call-card-head"][data-tone="danger"][data-s-console-call-card-head] {
+    @apply text-destructive;
+  }
+  [data-slot="console-call-card-head"][data-tone="info"][data-s-console-call-card-head] {
+    @apply text-primary;
+  }
+  [data-slot="console-call-card-status"][data-slot][data-s-console-call-card-status] {
+    @apply gap-1 pt-1 text-sm font-semibold text-success;
+  }
+  [data-slot="console-call-card"][data-slot][data-s-console-call-card] {
+    @apply shrink-0 gap-1 rounded-lg border border-l-4 bg-popover px-3.5 py-3 text-popover-foreground shadow-lg;
+  }
+  [data-slot="console-call-card"][data-tone="warning"][data-s-console-call-card] {
+    @apply border-l-warning;
+  }
+  [data-slot="console-call-card"][data-tone="success"][data-s-console-call-card] {
+    @apply border-l-success;
+  }
+  [data-slot="console-call-card"][data-tone="danger"][data-s-console-call-card] {
+    @apply border-l-destructive;
+  }
+  [data-slot="console-call-card"][data-tone="info"][data-s-console-call-card] {
+    @apply border-l-primary;
+  }
+  [data-slot="console-call-card-title"][data-slot][data-s-console-call-card-title] {
+    @apply truncate text-base font-bold;
+  }
+  [data-slot="console-call-stack-foot"][data-slot][data-s-console-call-stack-foot] {
+    @apply pointer-events-auto shrink-0 gap-2 rounded-lg border bg-popover px-3 py-2 text-xs text-popover-foreground shadow-lg;
+  }
+  [data-slot="console-call-stack-list"][data-slot][data-s-console-call-stack-list] {
+    @apply pointer-events-auto min-h-0 gap-2 overflow-auto;
+  }
+  [data-slot="console-call-stack"][data-slot][data-s-console-call-stack] {
+    @apply pointer-events-none absolute inset-y-0 left-0 z-40 w-80 max-w-full gap-2 p-4;
+  }
   [data-slot="console-bar-search-label"][data-slot][data-s-console-bar-search-label] {
     @apply text-left;
   }
@@ -1871,6 +1925,9 @@
   }
   :where([data-part="console-palette"])[data-part][data-p-console-palette] {
     @apply gap-0 overflow-hidden;
+  }
+  :where([data-part="console-window-body"])[data-part][data-p-console-window-body] {
+    @apply relative;
   }
   :where([data-part="console-window"])[data-part][data-p-console-window] {
     @apply bg-background;

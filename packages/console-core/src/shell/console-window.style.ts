@@ -7,3 +7,12 @@ export const consoleWindowStyle = defineSlotStyle({
   variants: {},
   defaultVariants: {},
 });
+
+/** The window under its top bar: the box whatever floats over the screens is placed in. */
+export const consoleWindowBodyStyle = defineSlotStyle({
+  slot: "console-window-body",
+  as: "part",
+  base: "relative",
+  variants: {},
+  defaultVariants: {},
+});

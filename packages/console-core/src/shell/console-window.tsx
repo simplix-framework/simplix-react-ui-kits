@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import { Flex } from "@simplix-react/ui";
 import { partAttributes } from "@simplix-react/ui/design";
 
-import { consoleWindowStyle } from "./console-window.style";
+import { consoleWindowBodyStyle, consoleWindowStyle } from "./console-window.style";
 
 /** Props for {@link ConsoleWindow}. */
 export interface ConsoleWindowProps {
@@ -27,6 +27,28 @@ export function ConsoleWindow({ children }: ConsoleWindowProps) {
   return (
     <Flex direction="column" gap="none" className="h-dvh" {...partAttributes(consoleWindowStyle, {})}>
       {children}
+    </Flex>
+  );
+}
+
+/** Props for {@link ConsoleWindowBody}. */
+export interface ConsoleWindowBodyProps {
+  /** The menu and the routed screen beside it. */
+  readonly children: ReactNode;
+  /** What floats over the body whatever screen is open (the calls that wait on somebody), placed against the body's own edges. */
+  readonly overlay?: ReactNode;
+}
+
+/**
+ * The window between its top bar and its status strip: the menu beside the routed screen. The box
+ * is the one a floating part is placed in, so a stack in its corner ends under the top bar and
+ * above the strip at whatever height the two are drawn.
+ */
+export function ConsoleWindowBody({ children, overlay }: ConsoleWindowBodyProps) {
+  return (
+    <Flex gap="none" flex overflow="hidden" {...partAttributes(consoleWindowBodyStyle, {})}>
+      {children}
+      {overlay}
     </Flex>
   );
 }

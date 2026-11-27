@@ -55,7 +55,8 @@ export {
 export { RECENT_LIMIT, parseRecents, useConsoleRecents, withRecent, type ConsoleRecent, type ConsoleRecents } from "./palette-recents";
 export { useConsoleSearch, type ConsoleSearch, type ConsoleSearchDestination, type ConsoleSearchOptions } from "./console-search";
 export { CountedIconButton, type CountedIconButtonProps } from "./counted-icon-button";
-export { ConsoleWindow, type ConsoleWindowProps } from "./console-window";
+export { ConsoleWindow, ConsoleWindowBody, type ConsoleWindowBodyProps, type ConsoleWindowProps } from "./console-window";
+export { ConsoleCallStack, type ConsoleCall, type ConsoleCallStackProps } from "./call-stack";
 export {
   ConsoleStatusStrip,
   ConsoleTopBar,

@@ -167,6 +167,8 @@ export interface ConsolePhoneShellProps {
   readonly activeTab: string;
   /** The screen. */
   readonly children: ReactNode;
+  /** What floats over the screen whatever it is (the calls that wait on somebody), placed between the two bars. */
+  readonly overlay?: ReactNode;
 }
 
 /**
@@ -190,6 +192,7 @@ export function ConsolePhoneShell({
   tabs,
   activeTab,
   children,
+  overlay,
 }: ConsolePhoneShellProps) {
   const { t } = useTranslation(PACKAGE_NAMESPACE + "/chrome");
 
@@ -206,7 +209,12 @@ export function ConsolePhoneShell({
           knows. */}
       {/* raw layout: a box that takes what the two bars leave and scrolls its own overflow, which
           is not a way of laying children out */}
-      <div className="flex-1 min-h-0 overflow-y-auto">{children}</div>
+      {/* raw layout: the box between the two bars that the overlay is placed against, around the
+          screen's own scroller, so what floats does not scroll away with the screen */}
+      <div className="relative flex min-h-0 flex-1 flex-col">
+        <div className="flex-1 min-h-0 overflow-y-auto">{children}</div>
+        {overlay}
+      </div>
 
       <nav
         className="flex shrink-0"
