@@ -30,6 +30,7 @@ import { ConsoleBarSearch } from "./command-palette";
 import { CountedIconButton } from "./counted-icon-button";
 import { PACKAGE_NAMESPACE } from "./locales";
 import { ConsoleMenuFlyout } from "./menu-tree";
+import { ConsoleNotificationsList, type NotificationArea, type NotificationMessage } from "./notifications-list";
 import {
   previewAccountCaretStyle,
   previewAccountNameStyle,
@@ -38,7 +39,6 @@ import {
   previewBrandLinkStyle,
   previewBrandStyle,
   previewClockStyle,
-  previewFlyoutTitleStyle,
   previewLiveDotStyle,
   previewLivePulseStyle,
   previewSegmentRuleStyle,
@@ -78,6 +78,12 @@ export interface ConsoleTopBarNotifications {
   readonly open?: boolean;
   /** Opens and closes the list, or {@link UNBUILT} where nothing sends notifications yet. */
   readonly onOpenChange: ((open: boolean) => void) | typeof UNBUILT;
+  /** The work that waits on the reader, by the area of the menu it stands in. */
+  readonly waiting?: readonly NotificationArea[];
+  /** The messages addressed to the reader, newest first. */
+  readonly messages?: readonly NotificationMessage[];
+  /** The press that settles every message at once; absent where none is unread. */
+  readonly settleAll?: { readonly label: string; readonly onClick: () => void };
 }
 
 /** The signed-in person and what their menu holds. */
@@ -354,9 +360,7 @@ function NotificationsButton({
         </span>
       </PopoverTrigger>
       <ConsoleMenuFlyout title={notifications.label}>
-        <Text size="caption" tone="muted" {...partAttributes(previewFlyoutTitleStyle, {})}>
-          {notifications.empty}
-        </Text>
+        <ConsoleNotificationsList empty={notifications.empty} waiting={notifications.waiting} messages={notifications.messages} settleAll={notifications.settleAll} />
       </ConsoleMenuFlyout>
     </Popover>
   );

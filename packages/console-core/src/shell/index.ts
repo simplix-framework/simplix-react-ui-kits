@@ -57,6 +57,7 @@ export { useConsoleSearch, type ConsoleSearch, type ConsoleSearchDestination, ty
 export { CountedIconButton, type CountedIconButtonProps } from "./counted-icon-button";
 export { ConsoleWindow, ConsoleWindowBody, type ConsoleWindowBodyProps, type ConsoleWindowProps } from "./console-window";
 export { ConsoleCallStack, type ConsoleCall, type ConsoleCallStackProps } from "./call-stack";
+export { ConsoleNotificationsList, type ConsoleNotificationsListProps, type NotificationArea, type NotificationAreaRow, type NotificationMessage } from "./notifications-list";
 export {
   ConsoleStatusStrip,
   ConsoleTopBar,
