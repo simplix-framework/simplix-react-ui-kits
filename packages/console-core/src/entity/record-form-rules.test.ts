@@ -184,3 +184,23 @@ describe("partRefusals", () => {
     expect(partRefusals("exam", undefined)).toEqual({});
   });
 });
+
+describe("a field shown on several conditions, or on a switch", () => {
+  it("is drawn only while every condition holds", () => {
+    const field = { shownWhen: [{ field: "enabled", is: [true] }, { field: "mode", is: ["SCORE"] }] };
+    expect(fieldShown(field, { enabled: true, mode: "SCORE" })).toBe(true);
+    expect(fieldShown(field, { enabled: false, mode: "SCORE" })).toBe(false);
+    expect(fieldShown(field, { enabled: true, mode: "PRACTICE" })).toBe(false);
+  });
+
+  it("reads a switch by its own value, never by the word for it", () => {
+    expect(fieldShown({ shownWhen: { field: "enabled", is: [true] } }, { enabled: true })).toBe(true);
+    expect(fieldShown({ shownWhen: { field: "enabled", is: [true] } }, { enabled: "true" })).toBe(false);
+    expect(fieldShown({ shownWhen: { field: "enabled", is: [false] } }, { enabled: false })).toBe(true);
+    expect(fieldShown({ shownWhen: { field: "enabled", is: [true] } }, {})).toBe(false);
+  });
+
+  it("is drawn on no condition at all", () => {
+    expect(fieldShown({ shownWhen: [] }, {})).toBe(true);
+  });
+});

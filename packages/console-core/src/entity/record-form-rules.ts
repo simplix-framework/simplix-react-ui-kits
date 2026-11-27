@@ -3,6 +3,7 @@ import type {
   ChoiceDetailValue,
   FieldEvidence,
   RangeValue,
+  RecordFieldCondition,
   RecordFormField,
   RecordFormSection,
   SignatureValue,
@@ -212,8 +213,11 @@ export function requiredProgress(sections: readonly RecordFormSection[], values:
  */
 export function fieldShown(field: Pick<RecordFormField, "shownWhen">, values: Readonly<Record<string, unknown>>): boolean {
   if (!field.shownWhen) return true;
-  const value = values[field.shownWhen.field];
-  return (Array.isArray(value) ? value : [value]).some((v) => typeof v === "string" && field.shownWhen?.is.includes(v));
+  const conditions: readonly RecordFieldCondition[] = Array.isArray(field.shownWhen) ? field.shownWhen : [field.shownWhen as RecordFieldCondition];
+  return conditions.every((condition) => {
+    const value = values[condition.field];
+    return (Array.isArray(value) ? value : [value]).some((one) => (typeof one === "string" || typeof one === "boolean") && condition.is.includes(one));
+  });
 }
 
 /** The reason a field is disabled, when it was given as a string. */
