@@ -6,7 +6,7 @@ import { partAttributes } from "@simplix-react/ui/design";
 
 import { PACKAGE_NAMESPACE } from "./locales";
 import { repeatRowStyle } from "./record-form.style";
-import { emptyRow, fieldDescription, fieldShown, movedRow, offeredSuggestions, validateField, type FieldErrorCode } from "./record-form-rules";
+import { emptyRow, fieldDescription, fieldShown, movedRow, offeredSuggestions, partRefusals, validateField, type FieldErrorCode } from "./record-form-rules";
 import type {
   CheckPairValue,
   ChoiceDetailValue,
@@ -51,6 +51,10 @@ export interface RecordFieldViewProps {
   readonly errorsShown?: boolean;
   /** What the server said about the value when it refused the last submit, in the reader's language. */
   readonly serverError?: string;
+  /** The values of the form the field stands in, which a `part` hands its body. */
+  readonly values?: Readonly<Record<string, unknown>>;
+  /** What the server said about each field path it named when it refused the last submit, which a `part` reads its own from. */
+  readonly refusedPaths?: Readonly<Record<string, string>>;
 }
 
 /**
@@ -67,7 +71,7 @@ export function RecordFieldView(props: RecordFieldViewProps) {
   );
 }
 
-function FieldBody({ field, value, onChange, error, errorsShown, serverError }: RecordFieldViewProps) {
+function FieldBody({ field, value, onChange, error, errorsShown, serverError, values, refusedPaths }: RecordFieldViewProps) {
   const { t } = useTranslation(PACKAGE_NAMESPACE + "/features");
   const message = error ? t(`recordForm.errors.${error}`) : serverError;
   const disabled = Boolean(field.disabled);
@@ -182,6 +186,8 @@ function FieldBody({ field, value, onChange, error, errorsShown, serverError }: 
       return <ChoiceDetailField field={field} common={common} error={error} value={(value ?? { choice: null }) as ChoiceDetailValue} onChange={onChange} />;
     case "repeat":
       return <RepeatField field={field} common={common} errorsShown={Boolean(errorsShown)} value={(value as readonly Record<string, unknown>[]) ?? []} onChange={onChange} />;
+    case "part":
+      return <FieldWrapper {...common}>{field.render({ value, onChange, values: values ?? {}, refused: partRefusals(field.key, refusedPaths), errorsShown: Boolean(errorsShown), disabled })}</FieldWrapper>;
     case "place": {
       const place = (value ?? { latitude: 0, longitude: 0 }) as RecordPlace;
       return <FormFields.LocationPickerField {...common} latitude={place.latitude} longitude={place.longitude} onLocationChange={(latitude, longitude) => onChange({ latitude, longitude })} />;

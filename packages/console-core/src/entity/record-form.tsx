@@ -89,6 +89,8 @@ export interface SubmitRefusal {
   readonly fields: Readonly<Record<string, string>>;
   /** What the server calls each refused field, for a field the form does not draw. */
   readonly labels: Readonly<Record<string, string>>;
+  /** The server's message per field path as it named it, which a part of the form reads its own cells from. */
+  readonly paths: Readonly<Record<string, string>>;
 }
 
 /**
@@ -114,13 +116,15 @@ export function refusalOf(error: unknown, fieldKeys: readonly string[]): SubmitR
   const invalid = getValidationErrors(error) ?? [];
   const fields: Record<string, string> = {};
   const labels: Record<string, string> = {};
+  const paths: Record<string, string> = {};
   for (const one of invalid) {
     const key = refusedFieldKey(one.field, fieldKeys);
+    if (!paths[one.field]) paths[one.field] = one.message;
     if (!fields[key]) fields[key] = one.message;
     if (one.label && !labels[key]) labels[key] = one.label;
   }
   const drawn = Object.keys(fields).some((key) => fieldKeys.includes(key));
-  return { source: isClientRefusal(error) ? "client" : "server", message: drawn ? undefined : getErrorMessage(error), fields, labels };
+  return { source: isClientRefusal(error) ? "client" : "server", message: drawn ? undefined : getErrorMessage(error), fields, labels, paths };
 }
 
 /**
@@ -204,6 +208,8 @@ export function RecordFormSections({
               error={form.errorsShown ? form.errors[field.key] : undefined}
               errorsShown={form.errorsShown}
               serverError={refusal?.fields[field.key]}
+              values={form.values}
+              refusedPaths={refusal?.paths}
             />
           ))}
         </CrudForm.Section>

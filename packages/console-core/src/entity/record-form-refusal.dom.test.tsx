@@ -66,9 +66,9 @@ describe("a RecordForm whose save was refused", () => {
   });
 
   it("heads a refusal that names a field as one to change what is marked", () => {
-    expect(refusalTitleKey({ source: "server", message: undefined, fields: { name: "Too long" }, labels: {} })).toBe("recordForm.refused");
-    expect(refusalTitleKey({ source: "server", message: "No such bucket", fields: {}, labels: {} })).toBe("recordForm.refusedWhole");
-    expect(refusalTitleKey({ source: "client", message: undefined, fields: {}, labels: {} })).toBe("recordForm.refusedCheck");
+    expect(refusalTitleKey({ source: "server", message: undefined, fields: { name: "Too long" }, labels: {}, paths: {} })).toBe("recordForm.refused");
+    expect(refusalTitleKey({ source: "server", message: "No such bucket", fields: {}, labels: {}, paths: {} })).toBe("recordForm.refusedWhole");
+    expect(refusalTitleKey({ source: "client", message: undefined, fields: {}, labels: {}, paths: {} })).toBe("recordForm.refusedCheck");
   });
 
   it("draws no banner while nothing was refused", async () => {

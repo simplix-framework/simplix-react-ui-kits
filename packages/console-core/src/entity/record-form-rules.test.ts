@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { EntitySearch } from "@simplix-react/ui";
 
-import { emptyRow, fieldShown, formFieldErrors, initialFieldValue, isRangeOutOfOrder, movedRow, offeredSuggestions, requiredProgress, validateField } from "./record-form-rules";
+import { emptyRow, fieldShown, formFieldErrors, initialFieldValue, isRangeOutOfOrder, movedRow, offeredSuggestions, partRefusals, requiredProgress, validateField } from "./record-form-rules";
 import type { RecordFormField } from "./record-form-types";
 
 const base = { key: "k", label: "L", required: true } as const;
@@ -152,5 +152,35 @@ describe("offeredSuggestions", () => {
   it("offers each value once, in the order given, without the blank ones", () => {
     expect(offeredSuggestions(["Safety", " Hygiene ", "", "Safety", "  "])).toEqual(["Safety", "Hygiene"]);
     expect(offeredSuggestions(undefined)).toEqual([]);
+  });
+});
+
+describe("a part the screen draws itself", () => {
+  const part = { key: "exam", kind: "part" as const, label: "Exam", render: () => null };
+
+  it("opens on the value it is given, and on nothing where it is given none", () => {
+    expect(initialFieldValue({ ...part, value: [{ id: "q1" }] })).toEqual([{ id: "q1" }]);
+    expect(initialFieldValue(part)).toBeNull();
+  });
+
+  it("is asked for only where it is required, and only that it holds something", () => {
+    expect(validateField(part, null)).toBeNull();
+    expect(validateField({ ...part, required: true }, null)).toBe("required");
+    expect(validateField({ ...part, required: true }, [])).toBe("required");
+    expect(validateField({ ...part, required: true }, [{ id: "q1" }])).toBeNull();
+    expect(validateField({ ...part, required: true }, { rows: [] })).toBeNull();
+  });
+});
+
+describe("partRefusals", () => {
+  const paths = { exam: "whole", "exam.sections[0].name": "name", "exam[2]": "row", examination: "other", "passMode": "mode" };
+
+  it("keeps the messages about the part and about what is inside it, by the path the server named", () => {
+    expect(partRefusals("exam", paths)).toEqual({ exam: "whole", "exam.sections[0].name": "name", "exam[2]": "row" });
+  });
+
+  it("leaves a field whose key only begins with the part's key, and answers nothing where nothing was refused", () => {
+    expect(partRefusals("exam", { examination: "other" })).toEqual({});
+    expect(partRefusals("exam", undefined)).toEqual({});
   });
 });

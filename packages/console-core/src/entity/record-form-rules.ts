@@ -63,6 +63,8 @@ export function initialFieldValue(field: RecordFormField): unknown {
       return { value: field.value ?? null, note: field.note ?? "" } satisfies VerdictValue;
     case "choiceWithDetail":
       return field.value ?? ({ choice: null, detail: "" } satisfies ChoiceDetailValue);
+    case "part":
+      return field.value ?? null;
     case "repeat": {
       if (field.rows) return field.rows.map((row) => ({ ...row }));
       return Array.from({ length: Math.max(0, field.initialRows) }, () => emptyRow(field.columns));
@@ -153,6 +155,9 @@ export function validateField(field: RecordFormField, value: unknown): FieldErro
     case "otp":
       // A partial code is as unusable as none, so a required code asks for every digit.
       return required && String(value ?? "").length !== field.length ? "required" : null;
+    case "part":
+      // What is inside a part is its body's to judge; the form asks only that a required one holds something.
+      return required && (value === null || value === undefined || (Array.isArray(value) && value.length === 0)) ? "required" : null;
     case "repeat": {
       const rows = (value ?? []) as readonly Record<string, unknown>[];
       if (required && rows.length === 0) return "required";
@@ -249,4 +254,15 @@ export function movedRow<Row>(rows: readonly Row[], index: number, by: -1 | 1): 
 /** The suggestions a text field offers: each once, in the order given, none of them blank. */
 export function offeredSuggestions(suggestions: readonly string[] | undefined): string[] {
   return [...new Set((suggestions ?? []).map((one) => one.trim()).filter((one) => one !== ""))];
+}
+
+/**
+ * What a refusal says about one part of a form and about anything inside it: the messages whose
+ * path is the part's key or starts under it (`exam`, `exam.sections[0].name`, `exam[2]`), by path.
+ *
+ * @param key the part's field key
+ * @param paths the server's message for each field path it named
+ */
+export function partRefusals(key: string, paths: Readonly<Record<string, string>> | undefined): Readonly<Record<string, string>> {
+  return Object.fromEntries(Object.entries(paths ?? {}).filter(([path]) => path === key || path.startsWith(`${key}.`) || path.startsWith(`${key}[`)));
 }

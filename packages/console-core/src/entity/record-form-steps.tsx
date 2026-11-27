@@ -90,6 +90,8 @@ export function reviewTextOf(
       const range = value as { readonly from?: string; readonly to?: string };
       return `${range.from ?? unset} ~ ${range.to ?? unset}`;
     }
+    case "part":
+      return field.summary ? field.summary(value) : "";
     case "repeat":
       return t("recordForm.rows", { count: Array.isArray(value) ? value.length : 0 });
     case "attachment":

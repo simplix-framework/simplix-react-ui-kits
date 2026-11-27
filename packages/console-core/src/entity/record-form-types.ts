@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import type { EntitySearch, LanguageSelectorPlacement } from "@simplix-react/ui";
 
 import type { EvidenceItem } from "../attachment";
@@ -269,7 +270,30 @@ export type RecordFormField =
    */
   | ({ readonly kind: "repeat"; readonly columns: readonly RecordFormField[]; readonly rows?: readonly Record<string, unknown>[]; readonly initialRows: number; readonly maxRows?: number; readonly ordered?: boolean } & FieldCommon)
   /** An icon picked from the icon catalogue; the value is the icon's name, `""` for none. */
-  | ({ readonly kind: "icon"; readonly value?: string } & FieldCommon);
+  | ({ readonly kind: "icon"; readonly value?: string } & FieldCommon)
+  /**
+   * A part of the record the screen draws itself, where no declared kind expresses it (the
+   * questions of an exam, grouped and ordered). The form keeps its value with the other fields: it
+   * is sent with them, a change of it is a change of the form, and a refusal that names it is
+   * handed to its body. `summary` is what a stepped form's review says of the value.
+   */
+  | ({ readonly kind: "part"; readonly value?: unknown; readonly render: (part: RecordFormPart) => ReactNode; readonly summary?: (value: unknown) => string } & FieldCommon);
+
+/** What a `part` field hands the body the screen draws. */
+export interface RecordFormPart {
+  readonly value: unknown;
+  readonly onChange: (value: unknown) => void;
+  /** The form's values as they stand, by field key: what the body depends on beyond its own value. */
+  readonly values: Readonly<Record<string, unknown>>;
+  /**
+   * What the server said when it refused the last submit about the part and about anything inside
+   * it, by the path the server named (`exam.sections[0].name`), in the reader's language.
+   */
+  readonly refused: Readonly<Record<string, string>>;
+  /** Whether the form shows its errors now, which a body with required cells of its own follows. */
+  readonly errorsShown: boolean;
+  readonly disabled: boolean;
+}
 
 /** The kinds a field can be. */
 export type RecordFormFieldKind = RecordFormField["kind"];
