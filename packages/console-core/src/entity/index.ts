@@ -90,7 +90,7 @@ export { RecordFieldView, RowCells, RowColumnInput, signerLabel } from "./record
 export type { RecordFieldViewProps } from "./record-form-fields";
 export { disabledReason, emptyRow, fieldDescription, formFieldErrors, initialFieldValue, isRangeOutOfOrder, validateField } from "./record-form-rules";
 export type { FieldErrorCode } from "./record-form-rules";
-export type { CheckPairValue, ChoiceDetailValue, FieldCommon, FieldEvidence, RangeValue, RecordFormFieldKind, RecordRowColumn, SignatureActing, SignatureValue, VerdictChoice, VerdictValue } from "./record-form-types";
+export type { CheckPairValue, ChoiceDetailValue, FieldCommon, FieldEvidence, RangeValue, RecordFieldCondition, RecordFormFieldKind, RecordRowColumn, SignatureActing, SignatureValue, VerdictChoice, VerdictValue } from "./record-form-types";
 export { groupedNumber } from "./grouped-number";
 export { ALWAYS_DRAWN_COLUMNS, badgeOf, booleanBadge, CONTRACT_COLUMN_SIZE, detailFieldIsWide, enumColumnWidth, enumValueOf, fieldEnumsOf, isBlankSecret, languageName, moneyAmount, moneyFilterTransform, moneyStored, moneyText, PROSE_CHARS, proseExcerpt, secretFormField, ladderColumns, recordNameIsCode, recordNameOf, recordValueText, useRecordContract, valueAtPath } from "./record-contract";
 export { useScreenWords, type ScreenWords } from "./screen-words";

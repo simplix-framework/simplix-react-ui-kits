@@ -86,6 +86,28 @@ describe("a part of a RecordForm the screen draws itself", () => {
     await vi.waitFor(() => expect(form.querySelector('[data-testid="refused"]')?.textContent).toBe("exam.sections[0].name=Name it;exam.questions[1].points=Give it points"));
   });
 
+  it("says under the field only what was said of the part as a whole", async () => {
+    const inside = vi.fn(async () => {
+      throw Object.assign(new Error("refused"), { errors: [{ field: "exam.sections[0].name", message: "Name it" }] });
+    });
+    const form = await mount({ onSubmit: inside });
+    await submit(form);
+    await vi.waitFor(() => expect(form.querySelector('[data-testid="refused"]')?.textContent).toBe("exam.sections[0].name=Name it"));
+    // The message is drawn once, by the body.
+    expect(form.querySelector('[data-record-field="exam"]')?.textContent?.split("Name it").length).toBe(2);
+  });
+
+  it("says under the field what was said of the part itself", async () => {
+    const whole = vi.fn(async () => {
+      throw Object.assign(new Error("refused"), { errors: [{ field: "exam", message: "No question" }] });
+    });
+    const form = await mount({ onSubmit: whole });
+    await submit(form);
+    await vi.waitFor(() => expect(form.querySelector('[data-testid="refused"]')?.textContent).toBe("exam=No question"));
+    // Once by the body, once by the field.
+    expect(form.querySelector('[data-record-field="exam"]')?.textContent?.split("No question").length).toBe(3);
+  });
+
   it("tells the body when the field is disabled", async () => {
     const form = await mount({}, { disabled: true });
     expect(form.querySelector<HTMLButtonElement>('[data-testid="raise"]')?.disabled).toBe(true);

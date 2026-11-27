@@ -187,7 +187,9 @@ function FieldBody({ field, value, onChange, error, errorsShown, serverError, va
     case "repeat":
       return <RepeatField field={field} common={common} errorsShown={Boolean(errorsShown)} value={(value as readonly Record<string, unknown>[]) ?? []} onChange={onChange} />;
     case "part":
-      return <FieldWrapper {...common}>{field.render({ value, onChange, values: values ?? {}, refused: partRefusals(field.key, refusedPaths), errorsShown: Boolean(errorsShown), disabled })}</FieldWrapper>;
+      // What a refusal says of something inside the part is the body's to draw where it belongs, so
+      // the field itself says only what was said of the part as a whole.
+      return <FieldWrapper {...common} error={error ? message : refusedPaths?.[field.key]}>{field.render({ value, onChange, values: values ?? {}, refused: partRefusals(field.key, refusedPaths), errorsShown: Boolean(errorsShown), disabled })}</FieldWrapper>;
     case "place": {
       const place = (value ?? { latitude: 0, longitude: 0 }) as RecordPlace;
       return <FormFields.LocationPickerField {...common} latitude={place.latitude} longitude={place.longitude} onLocationChange={(latitude, longitude) => onChange({ latitude, longitude })} />;

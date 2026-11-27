@@ -295,7 +295,9 @@ export interface RecordFormPart {
   readonly values: Readonly<Record<string, unknown>>;
   /**
    * What the server said when it refused the last submit about the part and about anything inside
-   * it, by the path the server named (`exam.sections[0].name`), in the reader's language.
+   * it, by the path the server named (`exam.sections[0].name`), in the reader's language. The
+   * form draws the message that names the part itself; every message about something inside it is
+   * the body's to draw, on the cell it is about or, where it has no such cell, at its head.
    */
   readonly refused: Readonly<Record<string, string>>;
   /** Whether the form shows its errors now, which a body with required cells of its own follows. */
