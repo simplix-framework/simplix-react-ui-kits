@@ -65,7 +65,14 @@
     "notSet": "未設定",
     "entered": "入力済み",
     "rows": "{{count, number}}行",
-    "files": "ファイル{{count, number}}件"
+    "files": "ファイル{{count, number}}件",
+    "image": {
+      "choose": "画像を選択",
+      "uploading": "アップロード中…",
+      "remove": "画像を削除",
+      "tooLarge": "画像ファイルが大きすぎます。",
+      "wrongType": "この形式のファイルは使用できません。"
+    }
   },
   "figureTiles": {
     "unreadTitle": "この画面の一部の数値を読み込めませんでした",

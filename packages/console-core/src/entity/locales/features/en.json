@@ -67,7 +67,14 @@
     "notSet": "Not set",
     "entered": "Entered",
     "rows": "{{count, number}} rows",
-    "files": "{{count, number}} files"
+    "files": "{{count, number}} files",
+    "image": {
+      "choose": "Choose a picture",
+      "uploading": "Uploading…",
+      "remove": "Remove the picture",
+      "tooLarge": "The picture is too large.",
+      "wrongType": "This type of file is not taken here."
+    }
   },
   "figureTiles": {
     "unreadTitle": "Some figures on this page could not be read",

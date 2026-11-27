@@ -50,3 +50,16 @@ export function heldFileId(files: readonly AttachmentRecord[]): string {
 export function sameFiles(current: readonly AttachmentRecord[], next: readonly AttachmentRecord[]): boolean {
   return current.length === next.length && current.every((one, index) => one.attachmentId === next[index]?.attachmentId);
 }
+
+/**
+ * Why a picked picture is not taken before it is sent, or nothing where it may be: too large, or
+ * of a type the field does not take.
+ *
+ * @param picked the file's size in bytes and its media type
+ * @param rule what the field takes
+ */
+export function imageFileRefusal(picked: { readonly size: number; readonly type: string }, rule: RecordFileRule): "tooLarge" | "wrongType" | undefined {
+  if (rule.mimeTypes.length > 0 && !rule.mimeTypes.includes(picked.type)) return "wrongType";
+  if (picked.size > rule.maxFileSize) return "tooLarge";
+  return undefined;
+}

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { heldFileId, ownFiles, sameFiles } from "./record-form-file";
+import { imageFileRefusal, heldFileId, ownFiles, sameFiles } from "./record-form-file";
 
 const a = { attachmentId: "a", originalName: "a.pdf" };
 const b = { attachmentId: "b", originalName: "b.pdf" };
@@ -36,5 +36,26 @@ describe("sameFiles", () => {
     expect(sameFiles([a, b], [a, b])).toBe(true);
     expect(sameFiles([a, b], [b, a])).toBe(false);
     expect(sameFiles([a], [a, b])).toBe(false);
+  });
+});
+
+describe("imageFileRefusal", () => {
+  const rule = { maxFileSize: 1000, mimeTypes: ["image/png", "image/jpeg"] };
+
+  it("takes a picture of a type and a size the field takes", () => {
+    expect(imageFileRefusal({ size: 1000, type: "image/png" }, rule)).toBeUndefined();
+  });
+
+  it("refuses a file of another type before its size is looked at", () => {
+    expect(imageFileRefusal({ size: 10, type: "application/pdf" }, rule)).toBe("wrongType");
+    expect(imageFileRefusal({ size: 5000, type: "application/pdf" }, rule)).toBe("wrongType");
+  });
+
+  it("refuses a picture larger than the field takes", () => {
+    expect(imageFileRefusal({ size: 1001, type: "image/jpeg" }, rule)).toBe("tooLarge");
+  });
+
+  it("takes any type where the field names none", () => {
+    expect(imageFileRefusal({ size: 10, type: "image/webp" }, { maxFileSize: 1000, mimeTypes: [] })).toBeUndefined();
   });
 });

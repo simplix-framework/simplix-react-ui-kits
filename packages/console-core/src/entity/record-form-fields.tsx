@@ -35,6 +35,7 @@ import {
   VerdictField,
 } from "./record-form-field-parts";
 import { FileField } from "./record-form-field-file";
+import { ImageField } from "./record-form-field-image";
 import { choicePrompt, encodeInstant, formatLocalDate, pad, parseTime } from "./record-form-field-values";
 import type { RecordPlace } from "./record-place";
 import type { RecordTreeChoice } from "./record-tree-choice";
@@ -169,6 +170,8 @@ function FieldBody({ field, value, onChange, error, errorsShown, serverError }: 
       return <AttachmentField field={field} common={common} value={(value as readonly FieldEvidence[]) ?? []} onChange={onChange} />;
     case "file":
       return <FileField field={field} common={common} value={(value as string) ?? ""} onChange={onChange} />;
+    case "image":
+      return <ImageField field={field} common={common} value={(value as string) ?? ""} onChange={onChange} />;
     case "signature":
       return <SignatureField field={field} common={common} value={value as SignatureValue | null} onChange={onChange} />;
     case "checkPair":

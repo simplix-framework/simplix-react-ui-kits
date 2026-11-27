@@ -15,5 +15,8 @@
     "download": "ダウンロード",
     "close": "閉じる",
     "unsupported": "プレビューできない形式です。ダウンロードしてご確認ください。"
+  },
+  "thumbnail": {
+    "unavailable": "画像を読み込めませんでした。"
   }
 }

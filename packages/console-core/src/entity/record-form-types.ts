@@ -150,6 +150,12 @@ export type RecordFormField =
    * uploaded when picked, and the value is the file's id, `""` for none.
    */
   | ({ readonly kind: "file"; readonly value?: string; readonly source: RecordFileSource; readonly accept: RecordFileRule } & FieldCommon)
+  /**
+   * One picture kept with the record through its attachment endpoints, drawn small once picked: it
+   * is uploaded when picked, and the value is the picture's id, `""` for none. Taking it away
+   * clears the id and leaves the stored file, which a saved record may still show.
+   */
+  | ({ readonly kind: "image"; readonly value?: string; readonly source: RecordFileSource; readonly accept: RecordFileRule } & FieldCommon)
   | ({ readonly kind: "richText"; readonly value?: string; readonly tools?: "basic" | "standard" | "advanced"; readonly height?: number } & FieldCommon)
   /** A phone number, written with the calling code of a country the reader picks; `defaultCountry` is the one it opens on. */
   | ({ readonly kind: "phone"; readonly value?: string; readonly defaultCountry?: string } & FieldCommon)

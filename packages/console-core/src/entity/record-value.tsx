@@ -6,6 +6,7 @@ import { slotAttributes } from "@simplix-react/ui/design";
 import { PlateViewer } from "@simplix-react/ui/plate-viewer";
 
 import { AttachmentViewerButton, type AttachmentAddress } from "../attachment/attachment-viewer";
+import { AttachmentThumbnail } from "../attachment/attachment-thumbnail";
 import { InitialsAvatar } from "../identity/initials-avatar";
 import { MonoBlock } from "../notice/mono-block";
 
@@ -41,6 +42,14 @@ export interface RecordFileValue {
   readonly downloadName?: string;
   /** Off for a file the reader may read here and not take away. */
   readonly allowDownload?: boolean;
+}
+
+/** A stored picture a record shows: where it lives, and what it shows for a reader who cannot see it. */
+export interface RecordImageValue {
+  readonly address: AttachmentAddress;
+  readonly alt?: string;
+  /** The edge of its box: a row (`sm`) or a record (`md`, the default). */
+  readonly size?: "sm" | "md";
 }
 
 export type RecordValue =
@@ -88,6 +97,8 @@ export type RecordValue =
   | { readonly rich: string }
   /** A stored file of the record: a button that opens it in the viewer, read when it opens. */
   | { readonly file: RecordFileValue }
+  /** A stored picture of the record, drawn small and read when it is drawn. */
+  | { readonly image: RecordImageValue }
   /**
    * Several values of one field, one a line, each drawn as its own kind is: the records a record
    * names (the documents a rule requires), each a reference that opens. None is no value.
@@ -194,6 +205,7 @@ export function RecordValueView({ value }: { readonly value: RecordValue }): Rea
   }
   if ("meter" in value) return <RecordMeter meter={value.meter} />;
   if ("rich" in value) return value.rich === "" ? <EmptyValue /> : <PlateViewer value={value.rich} />;
+  if ("image" in value) return <AttachmentThumbnail address={value.image.address} alt={value.image.alt} size={value.image.size} />;
   if ("lines" in value) {
     if (value.lines.length === 0) return <EmptyValue />;
     return (

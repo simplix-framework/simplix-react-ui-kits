@@ -65,7 +65,14 @@
     "notSet": "설정 안 함",
     "entered": "입력함",
     "rows": "{{count, number}}행",
-    "files": "파일 {{count, number}}개"
+    "files": "파일 {{count, number}}개",
+    "image": {
+      "choose": "그림 선택",
+      "uploading": "업로드 중…",
+      "remove": "그림 제거",
+      "tooLarge": "그림 파일이 너무 큽니다.",
+      "wrongType": "이 형식의 파일은 사용할 수 없습니다."
+    }
   },
   "figureTiles": {
     "unreadTitle": "이 화면의 일부 수치를 불러오지 못했습니다",

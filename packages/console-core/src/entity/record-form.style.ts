@@ -43,3 +43,11 @@ export const otpDigitStyle = defineSlotStyle({
   variants: {},
   defaultVariants: {},
 });
+
+/** The browser's own file input behind the image field's button: present for the picker, never drawn. */
+export const imageInputStyle = defineSlotStyle({
+  slot: "console-form-image-input",
+  base: "hidden",
+  variants: {},
+  defaultVariants: {},
+});
