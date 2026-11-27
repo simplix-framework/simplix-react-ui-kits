@@ -188,7 +188,7 @@ function FieldBody({ field, value, onChange, error, errorsShown, serverError, va
     case "choiceWithDetail":
       return <ChoiceDetailField field={field} common={common} error={error} value={(value ?? { choice: null }) as ChoiceDetailValue} onChange={onChange} />;
     case "repeat":
-      return <RepeatField field={field} common={common} errorsShown={Boolean(errorsShown)} value={(value as readonly Record<string, unknown>[]) ?? []} onChange={onChange} />;
+      return <RepeatField field={field} common={common} checked={Boolean(error)} errorsShown={Boolean(errorsShown)} value={(value as readonly Record<string, unknown>[]) ?? []} onChange={onChange} />;
     case "part":
       // What a refusal says of something inside the part is the body's to draw where it belongs, so
       // the field itself says only what was said of the part as a whole.
@@ -260,7 +260,7 @@ function I18nTextBody({ common, multiline, placement, value, onChange }: { reado
   );
 }
 
-function RepeatField({ field, common, errorsShown, value, onChange }: { readonly field: FieldOf<"repeat">; readonly common: Common; readonly errorsShown: boolean; readonly value: readonly Record<string, unknown>[]; readonly onChange: (value: unknown) => void }) {
+function RepeatField({ field, common, checked, errorsShown, value, onChange }: { readonly field: FieldOf<"repeat">; readonly common: Common; /** The error is the form's own check of the list, not a refusal said of it. */ readonly checked: boolean; readonly errorsShown: boolean; readonly value: readonly Record<string, unknown>[]; readonly onChange: (value: unknown) => void }) {
   const { t } = useTranslation(PACKAGE_NAMESPACE + "/features");
   const setCell = (index: number, key: string, cell: unknown) => onChange(value.map((row, i) => (i === index ? { ...row, [key]: cell } : row)));
   const rows: ReactNode[] = value.map((row, index) => (
@@ -302,7 +302,9 @@ function RepeatField({ field, common, errorsShown, value, onChange }: { readonly
     </div>
   ));
   return (
-    <FieldWrapper {...common} error={common.error && value.length === 0 ? common.error : undefined}>
+    // The form's own check of the list is about its being empty, and each row says what it lacks.
+    // A refusal said of the list as a whole (the rows together are not accepted) stands whatever it holds.
+    <FieldWrapper {...common} error={checked && value.length > 0 ? undefined : common.error}>
       <Stack gap="sm">
         {rows}
         <Flex>

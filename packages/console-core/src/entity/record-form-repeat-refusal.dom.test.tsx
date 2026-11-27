@@ -1,0 +1,71 @@
+import { act, createElement } from "react";
+import { createRoot, type Root } from "react-dom/client";
+import { UIProvider } from "@simplix-react/ui";
+import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
+
+import { ClientRefusal, RecordForm, type RecordFormProps } from "./record-form";
+
+/**
+ * A repeat field says two different things. The form's own check of the list is about its being
+ * empty, and once it has rows each row says what it lacks. A refusal said of the list as a whole
+ * (the rows together are not accepted) has no row to stand on, so it is drawn under the field
+ * whatever the list holds.
+ */
+
+let root: Root | undefined;
+let host: HTMLElement | undefined;
+
+beforeAll(() => {
+  vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
+});
+
+afterEach(() => {
+  act(() => root?.unmount());
+  host?.remove();
+  root = undefined;
+  host = undefined;
+});
+
+const sections: RecordFormProps["sections"] = [
+  {
+    key: "s",
+    fields: [
+      {
+        key: "people",
+        kind: "repeat",
+        label: "People",
+        required: true,
+        initialRows: 1,
+        rows: [{ name: "Kim" }],
+        columns: [{ key: "name", kind: "text", label: "Name" }],
+      },
+    ],
+  },
+];
+
+async function submitWith(onSubmit: RecordFormProps["onSubmit"]) {
+  host = document.createElement("div");
+  document.body.append(host);
+  root = createRoot(host);
+  act(() => root?.render(createElement(UIProvider, { children: createElement(RecordForm, { title: "Invite", submitLabel: "Send", sections, onSubmit }) })));
+  const send = [...(host.querySelectorAll("button") ?? [])].find((button) => button.textContent === "Send");
+  await act(async () => {
+    send?.click();
+    await Promise.resolve();
+    await Promise.resolve();
+  });
+}
+
+describe("a refusal said of a repeat field", () => {
+  it("is drawn under the field while the list has rows", async () => {
+    await submitWith(() => Promise.reject(new ClientRefusal([{ field: "people", message: "Every person needs an escort" }])));
+    const field = host?.querySelector('[data-record-field="people"]');
+    expect(field?.textContent).toContain("Every person needs an escort");
+  });
+
+  it("draws nothing under a list the form's own check accepts", async () => {
+    await submitWith(() => Promise.resolve());
+    const field = host?.querySelector('[data-record-field="people"]');
+    expect(field?.textContent).not.toContain("Every person needs an escort");
+  });
+});
