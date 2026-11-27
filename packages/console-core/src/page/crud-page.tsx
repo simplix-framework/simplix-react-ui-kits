@@ -10,6 +10,7 @@ import { ConsolePage } from "./console-page";
 import type { DetailPresentationSwitchProps } from "./detail-presentation-switch";
 import { useDetailWidthLimits, type DetailWidth } from "./detail-width";
 import type { DetailWidthSetting } from "./detail-width-memory";
+import { listFillClasses } from "./crud-page-fill";
 import { searchToType } from "./crud-page-search";
 import type { ConsoleSearch, PageNoticeSpec, PageSpec } from "./types";
 
@@ -193,6 +194,8 @@ export function CrudPage({
 
   // The list learns which fields the figure row narrows, so its filter bar can show a pressed tile.
   const listed = <TileFacetsProvider facets={tileFacets(spec.tiles)}>{renderList(handed)}</TileFacetsProvider>;
+  // A page that asks for a filled layout hands its list the height the window leaves.
+  const fill = listFillClasses(spec.layout, shown);
   const body =
     shown === "page" ? (
       nav.view === "list" ? listed : record
@@ -206,8 +209,9 @@ export function CrudPage({
         onDetailWidthChange={detailWidths ? (width) => detailWidths.onWidthChange(shown, width) : undefined}
         onDetailWidthReset={detailWidths ? () => detailWidths.onWidthReset(shown) : undefined}
         {...(listWidth ? { listWidth } : { detailWidth: detailWidths?.widths[shown] ?? widthLimits.width })}
+        className={fill.root}
       >
-        <ListDetail.List>{listed}</ListDetail.List>
+        <ListDetail.List className={fill.list}>{listed}</ListDetail.List>
         <ListDetail.Detail>{record}</ListDetail.Detail>
       </ListDetail>
     );

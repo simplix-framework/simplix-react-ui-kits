@@ -147,3 +147,17 @@
 @utility animate-ticker-flip {
   animation: ticker-flip 400ms ease-out both;
 }
+
+/* The band over a stage column, an arrow pointing at the next stage: the first band has a flat
+   tail, the last a flat head, and each one between takes the head of the band before it. */
+@utility stage-arrow-first {
+  clip-path: polygon(0 0, calc(100% - 1.25rem) 0, 100% 50%, calc(100% - 1.25rem) 100%, 0 100%);
+}
+
+@utility stage-arrow {
+  clip-path: polygon(0 0, calc(100% - 1.25rem) 0, 100% 50%, calc(100% - 1.25rem) 100%, 0 100%, 1.25rem 50%);
+}
+
+@utility stage-arrow-last {
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%, 1.25rem 50%);
+}

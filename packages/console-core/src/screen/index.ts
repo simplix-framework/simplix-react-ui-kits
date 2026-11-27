@@ -171,3 +171,4 @@ export {
   type StepSamples,
   type ValidatableStep,
 } from "./phone-step-model";
+export { StageBoard, StagePriority, type StageBoardProps, type StageCard, type StageColumn, type StagePriorityItem, type StagePriorityProps } from "./stage-board";
