@@ -55,3 +55,22 @@ describe("a text field that offers a value", () => {
     expect(onChange).not.toHaveBeenCalled();
   });
 });
+
+describe("a password field that offers a value", () => {
+  it("writes a value the screen generates when its button is pressed, once the lookup answers", async () => {
+    const onChange = vi.fn();
+    const key = { key: "encryptionKey", kind: "password", label: "Key", offer: { label: "New key", value: () => Promise.resolve("generated-key") } } as RecordFormField;
+    const [button] = draw(key, onChange).filter((one) => one.textContent === "New key");
+    expect(button).toBeDefined();
+    await act(async () => {
+      button?.click();
+      await Promise.resolve();
+    });
+    expect(onChange).toHaveBeenCalledWith("generated-key");
+    expect(host?.querySelector("input")?.getAttribute("type")).toBe("password");
+  });
+
+  it("draws no offer on a password field that names none", () => {
+    expect(draw({ key: "secret", kind: "password", label: "Secret" } as RecordFormField, vi.fn()).filter((one) => one.textContent === "New key")).toHaveLength(0);
+  });
+});

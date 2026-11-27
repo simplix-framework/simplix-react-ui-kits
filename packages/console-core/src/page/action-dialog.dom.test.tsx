@@ -1,4 +1,4 @@
-import { act, createElement } from "react";
+import { act, createElement, useState } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { UIProvider } from "@simplix-react/ui";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
@@ -198,5 +198,37 @@ describe("leaving a decision with typed input", () => {
     escape();
     expect(asking()).toBeNull();
     expect(closed).toHaveBeenCalledWith(false);
+  });
+});
+
+describe("a decision whose fields follow its values", () => {
+  it("tells the screen the values as they change, draws the fields the screen answers with and sends them", async () => {
+    const onSubmit = vi.fn();
+    function Screen() {
+      const [live, setLive] = useState<Readonly<Record<string, unknown>>>({});
+      const fields = [
+        {
+          key: "mail",
+          title: "Mail",
+          fields: [
+            { key: "provider", kind: "text" as const, label: "Provider", value: "console" },
+            ...(live.provider === "smtp" ? [{ key: "host", kind: "text" as const, label: "Host", value: "" }] : []),
+          ],
+        },
+      ];
+      return createElement(ActionDialog, { title: "Server settings", open: true, onOpenChange: () => undefined, fields, onValuesChange: setLive, submit: { label: "Save", onSubmit } });
+    }
+    host = document.createElement("div");
+    document.body.append(host);
+    root = createRoot(host);
+    act(() => root?.render(createElement(UIProvider, { children: createElement(Screen) })));
+    const inputs = () => [...dialog().querySelectorAll("input")] as HTMLInputElement[];
+    expect(inputs()).toHaveLength(1);
+    type(inputs()[0], "smtp");
+    expect(inputs()).toHaveLength(2);
+    type(inputs()[1], "mail.local");
+    press(named("Save"));
+    await settle();
+    expect(onSubmit).toHaveBeenCalledWith(expect.objectContaining({ provider: "smtp", host: "mail.local" }));
   });
 });

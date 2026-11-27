@@ -199,8 +199,25 @@ function FieldBody({ field, value, onChange, error, errorsShown, serverError, va
     }
     case "phone":
       return <FormFields.PhoneField {...common} value={(value as string) ?? ""} onChange={onChange} defaultCountry={field.defaultCountry} placeholder={field.placeholder} />;
-    case "password":
-      return <FormFields.TextField {...common} type="password" value={(value as string) ?? ""} onChange={onChange} placeholder={field.placeholder} />;
+    case "password": {
+      const offer = field.offer;
+      return (
+        <FormFields.TextField
+          {...common}
+          type="password"
+          value={(value as string) ?? ""}
+          onChange={onChange}
+          placeholder={field.placeholder}
+          suffixControl={
+            offer ? (
+              <Button type="button" size="sm" variant="outline" disabled={Boolean(field.disabled)} onClick={() => writeOffer(offer, onChange)}>
+                {offer.label}
+              </Button>
+            ) : undefined
+          }
+        />
+      );
+    }
     default: {
       const offer = "offer" in field ? field.offer : undefined;
       const suggestions = "suggestions" in field ? offeredSuggestions(field.suggestions) : [];

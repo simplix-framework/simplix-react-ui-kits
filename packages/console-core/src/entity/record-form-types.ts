@@ -177,8 +177,11 @@ export type RecordFormField =
   | ({ readonly kind: "richText"; readonly value?: string; readonly tools?: "basic" | "standard" | "advanced"; readonly height?: number } & FieldCommon)
   /** A phone number, written with the calling code of a country the reader picks; `defaultCountry` is the one it opens on. */
   | ({ readonly kind: "phone"; readonly value?: string; readonly defaultCountry?: string } & FieldCommon)
-  /** A value written and never read back: drawn as a password input, opened empty every time. */
-  | ({ readonly kind: "password"; readonly value?: string } & FieldCommon)
+  /**
+   * A value written and never read back: drawn as a password input, opened empty every time.
+   * `offer` writes a value the reader does not make up themselves (a key the server generates).
+   */
+  | ({ readonly kind: "password"; readonly value?: string; readonly offer?: RecordFieldOffer } & FieldCommon)
   /** One text per content language, edited a language at a time; filled when any language is. */
   /**
    * `languageSelectorPlacement` overrides the installation's choice (`UIProvider`

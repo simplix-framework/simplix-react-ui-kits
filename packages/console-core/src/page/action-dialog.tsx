@@ -26,6 +26,12 @@ export interface ActionDialogProps {
   readonly sections?: readonly RecordSection[];
   /** What the decider sets. */
   readonly fields?: readonly RecordFormSection[];
+  /**
+   * Tells the screen the values the decider holds, as they change, where what is asked next
+   * follows them (the settings of the service chosen): the screen answers with other `fields`.
+   * The values stay the dialog's; the screen only reads them here.
+   */
+  readonly onValuesChange?: (values: Readonly<Record<string, unknown>>) => void;
   /** Where the request stands, with the step being decided now. */
   readonly steps?: { readonly items: readonly ActionStep[]; readonly current: string; readonly done?: readonly string[] };
   readonly note?: string;
@@ -127,6 +133,7 @@ function ActionDialogBody({
   trailing = [],
   submit,
   closeLabel,
+  onValuesChange,
   pending,
   setPending,
   requestClose,
@@ -134,6 +141,12 @@ function ActionDialogBody({
   const { t } = useTranslation(`${PACKAGE_NAMESPACE}/features`);
   const { t: tUi } = useTranslation("simplix/ui");
   const form = useRecordFormValues(fields);
+  // The screen is told the values after the render that holds them, by whichever callback it passes now.
+  const told = useRef(onValuesChange);
+  told.current = onValuesChange;
+  useEffect(() => {
+    told.current?.(form.values);
+  }, [form.values]);
   // Leaving with typed input asks first, by the cancel button or any other way the root closes, and
   // closing the tab warns too. A decision on its way to the server is not unsaved, so it never asks.
   const [baseline] = useState(() => initialValues(fields));
