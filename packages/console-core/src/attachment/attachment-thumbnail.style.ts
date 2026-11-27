@@ -1,12 +1,12 @@
 import { defineSlotStyle } from "@simplix-react/ui/design";
 
-/** The box a stored picture is drawn in: a square that keeps the picture whole. */
+/** The box a picture is drawn in, which keeps the picture whole: a square, or for `lg` a wider box a signature fits. */
 export const attachmentThumbnailStyle = defineSlotStyle({
   slot: "console-attachment-thumbnail",
   as: "part",
   base: "flex shrink-0 items-center justify-center overflow-hidden rounded-md border bg-background text-muted-foreground",
   variants: {
-    size: { sm: "size-18", md: "size-30" },
+    size: { sm: "size-18", md: "size-30", lg: "h-40 w-80 max-w-full" },
   },
   defaultVariants: { size: "md" },
 });

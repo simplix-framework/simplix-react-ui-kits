@@ -13,11 +13,14 @@ export function attachmentThumbnailPath({ basePath, group, entityId, attachmentI
   return `${basePath}/${entityId}/attachment/${group}/${attachmentId}/thumbnail`;
 }
 
+/** The box of a small picture: a row of a form or a list (`sm`), a record (`md`), or a picture that is itself the record's evidence, such as a captured signature (`lg`). */
+export type ThumbnailSize = "sm" | "md" | "lg";
+
 /** Props for {@link AttachmentThumbnail}. */
 export interface AttachmentThumbnailProps {
   readonly address: AttachmentAddress;
-  /** The edge of the box: a row of a form or a list (`sm`), a record (`md`). */
-  readonly size?: "sm" | "md";
+  /** The edge of the box. */
+  readonly size?: ThumbnailSize;
   /** What the picture shows, for a reader who cannot see it; empty where the words beside it say it. */
   readonly alt?: string;
 }
@@ -72,6 +75,39 @@ export function AttachmentThumbnail({ address, size = "md", alt = "" }: Attachme
         </span>
       ) : (
         <ImageIcon aria-hidden />
+      )}
+    </span>
+  );
+}
+
+/** Props for {@link PictureThumbnail}. */
+export interface PictureThumbnailProps {
+  /** An address the browser reads by itself: one the server issued for this reader, good for a short while. */
+  readonly src: string;
+  readonly size?: ThumbnailSize;
+  /** What the picture shows, for a reader who cannot see it; empty where the words beside it say it. */
+  readonly alt?: string;
+}
+
+/**
+ * A picture the server hands an address for (a captured signature behind a short-lived link),
+ * drawn in the same box a stored picture is. An address that no longer answers leaves the same
+ * sentence in the box.
+ */
+export function PictureThumbnail({ src, size = "md", alt = "" }: PictureThumbnailProps) {
+  const { t } = useTranslation(PACKAGE_NAMESPACE + "/features");
+  const [failed, setFailed] = useState(false);
+  useEffect(() => setFailed(false), [src]);
+  return (
+    <span {...partAttributes(attachmentThumbnailStyle, { size })}>
+      {failed ? (
+        <span {...partAttributes(attachmentThumbnailNoteStyle, {})}>
+          <Text as="span" size="caption" tone="muted">
+            {t("thumbnail.unavailable")}
+          </Text>
+        </span>
+      ) : (
+        <img src={src} alt={alt} onError={() => setFailed(true)} {...slotAttributes(attachmentThumbnailImageStyle, {})} />
       )}
     </span>
   );

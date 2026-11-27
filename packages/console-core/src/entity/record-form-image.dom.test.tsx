@@ -98,4 +98,25 @@ describe("a stored picture as a value", () => {
     await vi.waitFor(() => expect(host?.querySelector('[data-part="console-attachment-thumbnail-note"]')).not.toBeNull());
     expect(host?.querySelector("img")).toBeNull();
   });
+
+  it("draws a picture the server hands an address for from that address, with no read of its own", async () => {
+    fetchBlob.mockClear();
+    host = document.createElement("div");
+    document.body.append(host);
+    root = createRoot(host);
+    await act(async () => {
+      root?.render(createElement(UIProvider, { children: createElement(RecordValueView, { value: { image: { src: "https://files.example/signature.png", alt: "Signature", size: "lg" } } }) }));
+      await Promise.resolve();
+    });
+    const picture = host.querySelector("img");
+    expect(picture?.getAttribute("src")).toBe("https://files.example/signature.png");
+    expect(picture?.getAttribute("alt")).toBe("Signature");
+    const box = host.querySelector('[data-part="console-attachment-thumbnail"]');
+    expect(Array.from(box?.attributes ?? []).some((attribute) => attribute.value.split(" ").includes("lg"))).toBe(true);
+    expect(fetchBlob).not.toHaveBeenCalled();
+    // An address that no longer answers leaves the sentence in the box.
+    act(() => picture?.dispatchEvent(new Event("error")));
+    expect(host.querySelector('[data-part="console-attachment-thumbnail-note"]')).not.toBeNull();
+    expect(host.querySelector("img")).toBeNull();
+  });
 });

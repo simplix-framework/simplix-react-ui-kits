@@ -6,7 +6,7 @@ import { slotAttributes } from "@simplix-react/ui/design";
 import { PlateViewer } from "@simplix-react/ui/plate-viewer";
 
 import { AttachmentViewerButton, type AttachmentAddress } from "../attachment/attachment-viewer";
-import { AttachmentThumbnail } from "../attachment/attachment-thumbnail";
+import { AttachmentThumbnail, PictureThumbnail, type ThumbnailSize } from "../attachment/attachment-thumbnail";
 import { InitialsAvatar } from "../identity/initials-avatar";
 import { MonoBlock } from "../notice/mono-block";
 
@@ -45,12 +45,11 @@ export interface RecordFileValue {
 }
 
 /** A stored picture a record shows: where it lives, and what it shows for a reader who cannot see it. */
-export interface RecordImageValue {
-  readonly address: AttachmentAddress;
+export type RecordImageValue = ({ readonly address: AttachmentAddress } | { /** An address the browser reads by itself, issued by the server for this reader. */ readonly src: string }) & {
   readonly alt?: string;
-  /** The edge of its box: a row (`sm`) or a record (`md`, the default). */
-  readonly size?: "sm" | "md";
-}
+  /** The edge of its box: a row (`sm`), a record (`md`, the default), or a picture that is the record's evidence (`lg`). */
+  readonly size?: ThumbnailSize;
+};
 
 export type RecordValue =
   | string
@@ -205,7 +204,7 @@ export function RecordValueView({ value }: { readonly value: RecordValue }): Rea
   }
   if ("meter" in value) return <RecordMeter meter={value.meter} />;
   if ("rich" in value) return value.rich === "" ? <EmptyValue /> : <PlateViewer value={value.rich} />;
-  if ("image" in value) return <AttachmentThumbnail address={value.image.address} alt={value.image.alt} size={value.image.size} />;
+  if ("image" in value) return "src" in value.image ? <PictureThumbnail src={value.image.src} alt={value.image.alt} size={value.image.size} /> : <AttachmentThumbnail address={value.image.address} alt={value.image.alt} size={value.image.size} />;
   if ("lines" in value) {
     if (value.lines.length === 0) return <EmptyValue />;
     return (

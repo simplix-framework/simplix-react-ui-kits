@@ -1431,6 +1431,9 @@
   :where([data-part="console-attachment-thumbnail"][data-part-size="md"])[data-part][data-p-console-attachment-thumbnail] {
     @apply size-30;
   }
+  :where([data-part="console-attachment-thumbnail"][data-part-size="lg"])[data-part][data-p-console-attachment-thumbnail] {
+    @apply h-40 w-80 max-w-full;
+  }
   :where([data-part="console-attachment-viewer-stage"])[data-part][data-p-console-attachment-viewer-stage] {
     @apply w-full overflow-auto;
   }
