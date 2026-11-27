@@ -9,20 +9,27 @@ export const approvalAvatarStyle = defineSlotStyle({
   defaultVariants: {},
 });
 
-/** The vertical chain, ending with room for the window's status bar. */
+/**
+ * The vertical chain. Down a side column of its own it ends with room for the window's status bar;
+ * drawn compact inside something else it ends where its last step does.
+ */
 export const approvalStepsStyle = defineSlotStyle({
   slot: "console-approval-steps",
-  base: "pb-10",
-  variants: {},
-  defaultVariants: {},
+  base: "",
+  variants: { compact: { true: "", false: "pb-10" } },
+  defaultVariants: { compact: false },
 });
 
 /** One step of the vertical chain; the step in hand is set on a soft ground. */
 export const approvalStepStyle = defineSlotStyle({
   slot: "console-approval-step",
-  base: "gap-3 rounded-md px-2 py-1.5",
-  variants: { state: { done: "", now: "bg-primary/5", wait: "", reject: "" } },
-  defaultVariants: { state: "wait" },
+  base: "rounded-md px-2 py-1.5",
+  variants: {
+    state: { done: "", now: "bg-primary/5", wait: "", reject: "" },
+    /** A compact chain keeps a step's words closer to its marker, where every character of width counts. */
+    compact: { true: "gap-2.5", false: "gap-3" },
+  },
+  defaultVariants: { state: "wait", compact: false },
 });
 
 /** The rule joining a step's marker to the next, drawn in the accent once the step is done. */

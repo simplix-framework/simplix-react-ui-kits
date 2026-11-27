@@ -79,6 +79,13 @@ export interface ApprovalFlowProps {
   readonly steps: readonly ApprovalStep[];
   /** Along one line (the default) or down a rule, for a side column. */
   readonly orientation?: "horizontal" | "vertical";
+  /**
+   * Draws the vertical chain for a narrow place inside something else (a branch of a record's
+   * history): a step says what it decided beside its name, in place of the general word for its
+   * state, its holder and its time take a line each so neither is broken in two, and no room is
+   * left under the last step.
+   */
+  readonly compact?: boolean;
 }
 
 /**
@@ -100,8 +107,8 @@ export interface ApprovalFlowProps {
  * @param props the steps in order
  * @returns the rail
  */
-export function ApprovalFlow({ steps, orientation }: ApprovalFlowProps) {
-  if (orientation === "vertical") return <ApprovalSteps steps={steps} />;
+export function ApprovalFlow({ steps, orientation, compact = false }: ApprovalFlowProps) {
+  if (orientation === "vertical") return <ApprovalSteps steps={steps} compact={compact} />;
   const indicator = stepIndicatorOf(steps);
   return <StepIndicator steps={indicator.steps} currentStep={indicator.currentStep} rejectedStep={indicator.rejectedStep} orientation={orientation} />;
 }
@@ -185,10 +192,10 @@ function holderOf(step: ApprovalStep): ReactNode {
  * step in hand is set on a soft ground and carries the reader's actions. The column ends with room
  * for the window's status bar, so the last step is never under it.
  */
-function ApprovalSteps({ steps }: { readonly steps: readonly ApprovalStep[] }) {
+function ApprovalSteps({ steps, compact }: { readonly steps: readonly ApprovalStep[]; readonly compact: boolean }) {
   const { t } = useTranslation(`${PACKAGE_NAMESPACE}/flow`);
   return (
-    <ol className="flex flex-col" {...slotAttributes(approvalStepsStyle, {})}>
+    <ol className="flex flex-col" {...slotAttributes(approvalStepsStyle, { compact })}>
       {steps.map((step, index) => {
         const holder = holderOf(step);
         const last = index === steps.length - 1;
@@ -198,7 +205,7 @@ function ApprovalSteps({ steps }: { readonly steps: readonly ApprovalStep[] }) {
             data-approval-step={step.key}
             aria-current={step.state === "now" ? "step" : undefined}
             className="relative flex"
-            {...slotAttributes(approvalStepStyle, { state: step.state })}
+            {...slotAttributes(approvalStepStyle, { state: step.state, compact })}
           >
             {last ? null : (
               // raw layout: the rule joining this marker to the next.
@@ -213,11 +220,26 @@ function ApprovalSteps({ steps }: { readonly steps: readonly ApprovalStep[] }) {
                 <Text size="sm" weight={step.state === "now" ? "semibold" : "medium"} tone={step.state === "wait" ? "muted" : "default"} className="min-w-0">
                   {step.label}
                 </Text>
+                {/* A compact step says what it decided, where it decided something: the general word
+                    for its state beside a result of its own says the same thing twice. */}
                 <Text as="span" size="caption" tone={STATE_TONE[step.state]} className="shrink-0">
-                  {t(`state.${step.state}`)}
+                  {compact && step.result != null ? step.result : t(`state.${step.state}`)}
                 </Text>
               </Flex>
-              {holder != null || step.at ? (
+              {compact ? (
+                <>
+                  {holder != null ? (
+                    <Text size="caption" tone="muted" className="min-w-0">
+                      {holder}
+                    </Text>
+                  ) : null}
+                  {step.at ? (
+                    <Text size="caption" tone="muted" className="whitespace-nowrap">
+                      {step.at}
+                    </Text>
+                  ) : null}
+                </>
+              ) : holder != null || step.at ? (
                 <Text size="caption" tone="muted" className="min-w-0">
                   {[holder, step.at].filter((part) => part != null && part !== "").map((part, at) => (
                     <span key={at}>
@@ -227,7 +249,7 @@ function ApprovalSteps({ steps }: { readonly steps: readonly ApprovalStep[] }) {
                   ))}
                 </Text>
               ) : null}
-              {step.result != null && !(step.state === "now" && step.result === undefined) ? (
+              {!compact && step.result != null && !(step.state === "now" && step.result === undefined) ? (
                 <Text size="caption" tone={step.state === "reject" ? "destructive" : step.state === "now" ? "primary" : "muted"}>
                   {step.result}
                 </Text>

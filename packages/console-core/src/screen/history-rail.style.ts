@@ -49,13 +49,15 @@ export const historyNodeStyle = defineSlotStyle({
 });
 
 /**
- * The elbow: an indented card tied to the node above it, so the branch reads as part of that step
- * rather than as a step of its own.
+ * The elbow: a card under the node it belongs to, starting where the node's own words start, so
+ * the branch reads as part of that step rather than as a step of its own. It is not indented
+ * further: the rail's column already sets it in, and a rail is read in narrow columns where an
+ * indent is width the branch's rows need.
  */
 export const historyLaneStyle = defineSlotStyle({
   slot: "console-history-lane",
   as: "part",
-  base: "ml-2 border-l-2",
+  base: "border-l-2",
   variants: {},
   defaultVariants: {},
 });

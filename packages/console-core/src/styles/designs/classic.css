@@ -617,12 +617,18 @@
     @apply bg-border;
   }
   [data-slot="console-approval-step"][data-slot][data-s-console-approval-step] {
-    @apply gap-3 rounded-md px-2 py-1.5;
+    @apply rounded-md px-2 py-1.5;
   }
   [data-slot="console-approval-step"][data-state="now"][data-s-console-approval-step] {
     @apply bg-primary/5;
   }
-  [data-slot="console-approval-steps"][data-slot][data-s-console-approval-steps] {
+  [data-slot="console-approval-step"][data-compact="true"][data-s-console-approval-step] {
+    @apply gap-2.5;
+  }
+  [data-slot="console-approval-step"][data-compact="false"][data-s-console-approval-step] {
+    @apply gap-3;
+  }
+  [data-slot="console-approval-steps"][data-compact="false"][data-s-console-approval-steps] {
     @apply pb-10;
   }
   [data-slot="console-inert-label"][data-slot][data-s-console-inert-label] {
@@ -1702,7 +1708,7 @@
     @apply block w-full object-contain;
   }
   :where([data-part="console-history-lane"])[data-part][data-p-console-history-lane] {
-    @apply ml-2 border-l-2;
+    @apply border-l-2;
   }
   :where([data-part="console-history-node"][data-part-open="true"])[data-part][data-p-console-history-node] {
     @apply pb-4;
