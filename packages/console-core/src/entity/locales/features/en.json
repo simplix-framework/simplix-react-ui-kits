@@ -23,6 +23,8 @@
     "peek": "View {{target}}",
     "remove": "Remove",
     "removeRow": "Remove row",
+    "moveRowUp": "Move row up",
+    "moveRowDown": "Move row down",
     "addRow": "Add row",
     "addEvidence": "Attach",
     "addEvidenceOf": "Attach {{kind}}",

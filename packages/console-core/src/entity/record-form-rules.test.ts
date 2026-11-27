@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { EntitySearch } from "@simplix-react/ui";
 
-import { emptyRow, fieldShown, formFieldErrors, initialFieldValue, isRangeOutOfOrder, requiredProgress, validateField } from "./record-form-rules";
+import { emptyRow, fieldShown, formFieldErrors, initialFieldValue, isRangeOutOfOrder, movedRow, offeredSuggestions, requiredProgress, validateField } from "./record-form-rules";
 import type { RecordFormField } from "./record-form-types";
 
 const base = { key: "k", label: "L", required: true } as const;
@@ -126,5 +126,31 @@ describe("a multilingual text", () => {
     expect(validateField(field, { en: "  ", ko: "" })).toBe("required");
     expect(validateField(field, { en: "", ko: "직위" })).toBeNull();
     expect(initialFieldValue(field)).toEqual({});
+  });
+});
+
+describe("movedRow", () => {
+  it("moves a row a place up or down and leaves the others in order", () => {
+    expect(movedRow(["a", "b", "c"], 1, -1)).toEqual(["b", "a", "c"]);
+    expect(movedRow(["a", "b", "c"], 1, 1)).toEqual(["a", "c", "b"]);
+  });
+
+  it("leaves the rows as they are for a move past either end, or of a row that is not there", () => {
+    expect(movedRow(["a", "b"], 0, -1)).toEqual(["a", "b"]);
+    expect(movedRow(["a", "b"], 1, 1)).toEqual(["a", "b"]);
+    expect(movedRow(["a", "b"], 5, -1)).toEqual(["a", "b"]);
+  });
+
+  it("answers new rows, never the ones it was given", () => {
+    const rows = ["a", "b"];
+    expect(movedRow(rows, 0, 1)).not.toBe(rows);
+    expect(rows).toEqual(["a", "b"]);
+  });
+});
+
+describe("offeredSuggestions", () => {
+  it("offers each value once, in the order given, without the blank ones", () => {
+    expect(offeredSuggestions(["Safety", " Hygiene ", "", "Safety", "  "])).toEqual(["Safety", "Hygiene"]);
+    expect(offeredSuggestions(undefined)).toEqual([]);
   });
 });

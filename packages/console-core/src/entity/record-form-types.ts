@@ -134,7 +134,11 @@ export interface RangeValue {
 /** One field of a {@link RecordForm} or a {@link SettingsForm}, declared rather than drawn. */
 export type RecordFormField =
   /** `offer` draws a button beside the input that writes a value the form already knows, or one the screen looks up. */
-  | ({ readonly kind: "text" | "email"; readonly value?: string; readonly offer?: RecordFieldOffer } & FieldCommon)
+  /**
+   * `suggestions` are values already in use, offered under the input as the reader types; a value
+   * that is not among them is accepted as it is typed.
+   */
+  | ({ readonly kind: "text" | "email"; readonly value?: string; readonly offer?: RecordFieldOffer; readonly suggestions?: readonly string[] } & FieldCommon)
   | ({ readonly kind: "textarea"; readonly value?: string } & FieldCommon)
   /**
    * A formatted document written in the editor (terms, a notice): the value is the editor's own, a
@@ -253,9 +257,11 @@ export type RecordFormField =
    * Rows of sub-fields the reader adds and removes; `initialRows` is where it starts, and `maxRows`
    * the most it holds, after which no row can be added. A column's `shownWhen` names another column
    * of the same row, so a cell is drawn, and asked for, only on the rows where that column holds one
-   * of the values (an approver on the rows whose role is a named person).
+   * of the values (an approver on the rows whose role is a named person). `ordered` says the order of
+   * the rows is part of the answer (the steps of a sequence): each row then has controls that move
+   * it up and down.
    */
-  | ({ readonly kind: "repeat"; readonly columns: readonly RecordFormField[]; readonly rows?: readonly Record<string, unknown>[]; readonly initialRows: number; readonly maxRows?: number } & FieldCommon)
+  | ({ readonly kind: "repeat"; readonly columns: readonly RecordFormField[]; readonly rows?: readonly Record<string, unknown>[]; readonly initialRows: number; readonly maxRows?: number; readonly ordered?: boolean } & FieldCommon)
   /** An icon picked from the icon catalogue; the value is the icon's name, `""` for none. */
   | ({ readonly kind: "icon"; readonly value?: string } & FieldCommon);
 

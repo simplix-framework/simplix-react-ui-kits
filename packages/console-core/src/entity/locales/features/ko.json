@@ -22,6 +22,8 @@
     "peek": "{{target}} 보기",
     "remove": "빼기",
     "removeRow": "행 삭제",
+    "moveRowUp": "행을 위로 이동",
+    "moveRowDown": "행을 아래로 이동",
     "addRow": "행 추가",
     "addEvidence": "첨부",
     "addEvidenceOf": "{{kind}} 첨부",

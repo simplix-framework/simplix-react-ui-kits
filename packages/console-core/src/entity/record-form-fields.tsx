@@ -1,12 +1,12 @@
-import type { ReactNode } from "react";
-import { PlusIcon, Trash2Icon, XIcon } from "lucide-react";
+import { useId, type ReactNode } from "react";
+import { ArrowDownIcon, ArrowUpIcon, PlusIcon, Trash2Icon, XIcon } from "lucide-react";
 import { useI18nEditLanguage, useTranslation } from "@simplix-react/i18n/react";
 import { Button, FieldWrapper, Flex, FormFields, Grid, Stack, TreeMultiSelectField, TreeSelectField, type LanguageSelectorPlacement } from "@simplix-react/ui";
 import { partAttributes } from "@simplix-react/ui/design";
 
 import { PACKAGE_NAMESPACE } from "./locales";
 import { repeatRowStyle } from "./record-form.style";
-import { emptyRow, fieldDescription, fieldShown, validateField, type FieldErrorCode } from "./record-form-rules";
+import { emptyRow, fieldDescription, fieldShown, movedRow, offeredSuggestions, validateField, type FieldErrorCode } from "./record-form-rules";
 import type {
   CheckPairValue,
   ChoiceDetailValue,
@@ -189,6 +189,8 @@ function FieldBody({ field, value, onChange, error, errorsShown, serverError }: 
       return <FormFields.TextField {...common} type="password" value={(value as string) ?? ""} onChange={onChange} placeholder={field.placeholder} />;
     default: {
       const offer = "offer" in field ? field.offer : undefined;
+      const suggestions = "suggestions" in field ? offeredSuggestions(field.suggestions) : [];
+      if (suggestions.length > 0) return <SuggestedTextField common={common} email={field.kind === "email"} value={(value as string) ?? ""} onChange={onChange} placeholder={field.placeholder} suggestions={suggestions} />;
       return (
         <FormFields.TextField
           {...common}
@@ -207,6 +209,24 @@ function FieldBody({ field, value, onChange, error, errorsShown, serverError }: 
       );
     }
   }
+}
+
+/**
+ * A text the reader types freely, with the values already in use offered under the input. The list
+ * is the browser's own: it narrows as the reader types and the arrow keys reach it.
+ */
+function SuggestedTextField({ common, email, value, onChange, placeholder, suggestions }: { readonly common: Common; readonly email: boolean; readonly value: string; readonly onChange: (value: unknown) => void; readonly placeholder?: string; readonly suggestions: readonly string[] }) {
+  const listId = useId();
+  return (
+    <>
+      <FormFields.TextField {...common} type={email ? "email" : "text"} value={value} onChange={onChange} placeholder={placeholder} inputProps={{ list: listId, autoComplete: "off" }} />
+      <datalist id={listId}>
+        {suggestions.map((suggestion) => (
+          <option key={suggestion} value={suggestion} />
+        ))}
+      </datalist>
+    </>
+  );
 }
 
 /** A multilingual text, one language at a time, on the language the reader picked last. */
@@ -251,6 +271,16 @@ function RepeatField({ field, common, errorsShown, value, onChange }: { readonly
           ))}
         </Grid>
         </Stack>
+        {field.ordered ? (
+          <>
+            <Button type="button" size="icon-sm" variant="ghost" disabled={Boolean(common.disabled) || index === 0} aria-label={t("recordForm.moveRowUp")} onClick={() => onChange(movedRow(value, index, -1))}>
+              <ArrowUpIcon />
+            </Button>
+            <Button type="button" size="icon-sm" variant="ghost" disabled={Boolean(common.disabled) || index === value.length - 1} aria-label={t("recordForm.moveRowDown")} onClick={() => onChange(movedRow(value, index, 1))}>
+              <ArrowDownIcon />
+            </Button>
+          </>
+        ) : null}
         <Button type="button" size="icon-sm" variant="ghost" disabled={common.disabled} aria-label={t("recordForm.removeRow")} onClick={() => onChange(value.filter((_, i) => i !== index))}>
           <Trash2Icon />
         </Button>

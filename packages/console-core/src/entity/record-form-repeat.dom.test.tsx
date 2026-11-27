@@ -105,3 +105,77 @@ describe("a repeat field with a cap and a cell shown by its row", () => {
     expect(add?.disabled).toBe(true);
   });
 });
+
+describe("a repeat field whose order is part of the answer", () => {
+  const ordered = (isOrdered: boolean): RecordFormProps["sections"] => [
+    {
+      key: "s",
+      fields: [
+        {
+          key: "steps",
+          kind: "repeat",
+          label: "Steps",
+          initialRows: 3,
+          ordered: isOrdered,
+          rows: [{ name: "first" }, { name: "second" }, { name: "third" }],
+          columns: [{ key: "name", kind: "text", label: "Name" }],
+        },
+      ],
+    },
+  ];
+  const draw = (isOrdered: boolean) => {
+    host = document.createElement("div");
+    document.body.append(host);
+    root = createRoot(host);
+    act(() => root?.render(createElement(UIProvider, { children: createElement(RecordForm, { title: "Order", submitLabel: "Save", sections: ordered(isOrdered) }) })));
+    return host;
+  };
+  const names = (form: HTMLElement) => [...form.querySelectorAll<HTMLInputElement>('[data-part="repeat-row"] input')].map((input) => input.value);
+  const movers = (form: HTMLElement, row: number) => [...(form.querySelectorAll('[data-part="repeat-row"]')[row]?.querySelectorAll<HTMLButtonElement>("button") ?? [])];
+
+  it("moves a row up and down from the row's own controls", () => {
+    const form = draw(true);
+    expect(names(form)).toEqual(["first", "second", "third"]);
+    // Up, down, remove: the middle row holds all three.
+    expect(movers(form, 1)).toHaveLength(3);
+    act(() => movers(form, 1)[0]?.click());
+    expect(names(form)).toEqual(["second", "first", "third"]);
+    act(() => movers(form, 1)[1]?.click());
+    expect(names(form)).toEqual(["second", "third", "first"]);
+  });
+
+  it("holds the first row from moving up and the last from moving down", () => {
+    const form = draw(true);
+    expect(movers(form, 0)[0]?.disabled).toBe(true);
+    expect(movers(form, 0)[1]?.disabled).toBe(false);
+    expect(movers(form, 2)[1]?.disabled).toBe(true);
+  });
+
+  it("draws no control that moves a row where the order says nothing", () => {
+    const form = draw(false);
+    expect(movers(form, 1)).toHaveLength(1);
+  });
+});
+
+describe("a text field that offers values already in use", () => {
+  it("lists them under the input and takes a value that is not among them", () => {
+    host = document.createElement("div");
+    document.body.append(host);
+    root = createRoot(host);
+    const sectionsWithOffer: RecordFormProps["sections"] = [{ key: "s", fields: [{ key: "category", kind: "text", label: "Category", suggestions: ["Safety", "Hygiene", "Safety"] }] }];
+    act(() => root?.render(createElement(UIProvider, { children: createElement(RecordForm, { title: "Q", submitLabel: "Save", sections: sectionsWithOffer }) })));
+    const input = host.querySelector<HTMLInputElement>("input");
+    const list = host.querySelector("datalist");
+    expect(input?.getAttribute("list")).toBe(list?.id);
+    expect([...(list?.querySelectorAll("option") ?? [])].map((option) => option.getAttribute("value"))).toEqual(["Safety", "Hygiene"]);
+  });
+
+  it("draws no list where nothing is offered", () => {
+    host = document.createElement("div");
+    document.body.append(host);
+    root = createRoot(host);
+    act(() => root?.render(createElement(UIProvider, { children: createElement(RecordForm, { title: "Q", submitLabel: "Save", sections: [{ key: "s", fields: [{ key: "category", kind: "text", label: "Category" }] }] }) })));
+    expect(host.querySelector("datalist")).toBeNull();
+    expect(host.querySelector("input")?.hasAttribute("list")).toBe(false);
+  });
+});

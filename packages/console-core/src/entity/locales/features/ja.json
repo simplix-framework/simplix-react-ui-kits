@@ -22,6 +22,8 @@
     "peek": "{{target}}を表示",
     "remove": "外す",
     "removeRow": "行を削除",
+    "moveRowUp": "行を上へ移動",
+    "moveRowDown": "行を下へ移動",
     "addRow": "行を追加",
     "addEvidence": "添付",
     "addEvidenceOf": "{{kind}}を添付",

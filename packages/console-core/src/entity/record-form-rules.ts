@@ -228,3 +228,25 @@ export function fieldDescription(disabled: boolean | string | undefined, own: st
   const said = [disabledReason(disabled), own].filter((part): part is string => part !== undefined && part !== "");
   return said.length > 0 ? said.join(" ") : undefined;
 }
+
+/**
+ * The rows of a repeat field with one of them moved a place up or down. A move past either end
+ * leaves the rows as they are.
+ *
+ * @param rows the rows as they stand
+ * @param index the row to move
+ * @param by `-1` for a place up, `1` for a place down
+ */
+export function movedRow<Row>(rows: readonly Row[], index: number, by: -1 | 1): Row[] {
+  const target = index + by;
+  if (index < 0 || index >= rows.length || target < 0 || target >= rows.length) return [...rows];
+  const next = [...rows];
+  const [row] = next.splice(index, 1);
+  next.splice(target, 0, row as Row);
+  return next;
+}
+
+/** The suggestions a text field offers: each once, in the order given, none of them blank. */
+export function offeredSuggestions(suggestions: readonly string[] | undefined): string[] {
+  return [...new Set((suggestions ?? []).map((one) => one.trim()).filter((one) => one !== ""))];
+}
