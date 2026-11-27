@@ -17,6 +17,8 @@ export type ContractFieldKind =
   | "text"
   | "longText"
   | "email"
+  /** A phone number stored with its calling code: drawn with its country's flag in that country's notation, and written with a country the reader picks. */
+  | "phone"
   | "enum"
   | "boolean"
   | "date"

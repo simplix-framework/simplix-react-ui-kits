@@ -1,5 +1,5 @@
 import type { MouseEvent, ReactNode } from "react";
-import { Button, EmptyValue, Flex, StatusBadge, Text, type StatusTone, DetailFields } from "@simplix-react/ui";
+import { Button, EmptyValue, Flex, PhoneCell, StatusBadge, Text, type StatusTone, DetailFields } from "@simplix-react/ui";
 import { EyeOffIcon, Trash2Icon } from "lucide-react";
 
 import { slotAttributes } from "@simplix-react/ui/design";
@@ -90,6 +90,11 @@ export type RecordValue =
    * copy control and a control that shows it whole.
    */
   | { readonly excerpt: string }
+  /**
+   * A phone number as it is stored, with its calling code: drawn with the flag of its country in
+   * that country's own notation, or in the international one where the country is not known.
+   */
+  | { readonly phone: string }
   /** A spent-of-limit reading, drawn as a bar coloured by how near the limit it stands. */
   | { readonly meter: RecordMeterValue }
   /** A formatted document, as the editor stored it: drawn formatted, read-only. */
@@ -183,6 +188,7 @@ export function copyTextOf(value: RecordValue): string | undefined {
   if (value === null || value === undefined) return undefined;
   if ("text" in value) return value.text === "" ? undefined : value.text;
   if ("excerpt" in value) return value.excerpt === "" ? undefined : value.excerpt;
+  if ("phone" in value) return value.phone === "" ? undefined : value.phone;
   return undefined;
 }
 
@@ -202,6 +208,7 @@ export function RecordValueView({ value }: { readonly value: RecordValue }): Rea
   if ("figure" in value) {
     return <span {...slotAttributes(recordFigureStyle, { sign: value.sign ?? "none" })}>{value.figure}</span>;
   }
+  if ("phone" in value) return value.phone === "" ? <EmptyValue /> : <PhoneCell value={value.phone} />;
   if ("meter" in value) return <RecordMeter meter={value.meter} />;
   if ("rich" in value) return value.rich === "" ? <EmptyValue /> : <PlateViewer value={value.rich} />;
   if ("image" in value) return "src" in value.image ? <PictureThumbnail src={value.image.src} alt={value.image.alt} size={value.image.size} /> : <AttachmentThumbnail address={value.image.address} alt={value.image.alt} size={value.image.size} />;

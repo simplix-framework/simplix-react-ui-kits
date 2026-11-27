@@ -39,6 +39,7 @@ export const CONTRACT_COLUMN_SIZE: Readonly<Record<ContractFieldKind, { readonly
   text: { minWidth: 140 },
   longText: { minWidth: 220, wrap: true },
   email: { minWidth: 200 },
+  phone: { width: 168 },
   enum: { width: 120 },
   boolean: { width: 96 },
   date: { width: 128 },
@@ -431,6 +432,7 @@ export function recordValueText(value: RecordValue): string {
   if ("gone" in value) return value.gone.name;
   if ("figure" in value) return value.figure;
   if ("excerpt" in value) return value.excerpt;
+  if ("phone" in value) return value.phone;
   if ("meter" in value) return value.meter.text ?? `${value.meter.value} / ${value.meter.total}`;
   if ("badges" in value) return value.badges.map((badge) => badge.label).join(" ");
   if ("lines" in value) return value.lines.map(recordValueText).filter(Boolean).join(", ");

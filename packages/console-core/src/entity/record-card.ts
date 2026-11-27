@@ -36,6 +36,7 @@ export const textOf = (value: RecordValue): string => {
   if ("text" in value) return value.text;
   if ("figure" in value) return value.figure;
   if ("excerpt" in value) return value.excerpt;
+  if ("phone" in value) return value.phone;
   if ("meter" in value) return value.meter.text ?? "";
   if ("lines" in value) return value.lines.map(textOf).join(", ");
   return "";

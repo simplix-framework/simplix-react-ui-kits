@@ -3,7 +3,8 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { UIProvider } from "@simplix-react/ui";
 import { describe, expect, it } from "vitest";
 
-import { languageName, PROSE_CHARS, proseExcerpt, useRecordContract, type ContractField } from "./record-contract";
+import { languageName, PROSE_CHARS, proseExcerpt, recordValueText, useRecordContract, type ContractField } from "./record-contract";
+import { copyTextOf } from "./record-value";
 
 describe("proseExcerpt", () => {
   it("returns a short text whole, with its line breaks folded into spaces", () => {
@@ -129,5 +130,39 @@ describe("the excerpt kind", () => {
   it("draws nothing to copy where the message is absent", () => {
     const { detail } = readExcerpt({ stackTrace: null });
     expect(detail[0]).toMatchObject({ value: null, wide: true, copy: false });
+  });
+});
+
+describe("the phone kind", () => {
+  const phoneFields: ContractField[] = [{ name: "contactPhone", kind: "phone" }];
+
+  function PhoneProbe(props: { row: Record<string, unknown> }) {
+    const contract = useRecordContract("company");
+    return createElement("pre", null, JSON.stringify({ list: phoneFields.map((field) => contract.value(field, props.row)), form: phoneFields.map((field) => contract.formField(field, props.row)), width: contract.columns(phoneFields).map((column) => column.width) }));
+  }
+
+  function readPhone(row: Record<string, unknown>) {
+    const html = renderToStaticMarkup(createElement(UIProvider, { children: createElement(PhoneProbe, { row }) }));
+    const json = /<pre>([\s\S]*)<\/pre>/.exec(html)?.[1] ?? "{}";
+    return JSON.parse(json.replace(/&quot;/g, '"').replace(/&amp;/g, "&").replace(/&#x27;/g, "'")) as { list: unknown[]; form: { kind: string; value: string }[]; width: number[] };
+  }
+
+  it("draws the stored number as a phone value and edits it with the phone control", () => {
+    const { list, form, width } = readPhone({ contactPhone: "+821012345678" });
+    expect(list[0]).toEqual({ phone: "+821012345678" });
+    expect(form[0]).toMatchObject({ kind: "phone", value: "+821012345678" });
+    expect(width[0]).toBe(168);
+  });
+
+  it("draws no value where the record holds no number", () => {
+    const { list, form } = readPhone({ contactPhone: null });
+    expect(list[0] ?? null).toBeNull();
+    expect(form[0]).toMatchObject({ kind: "phone", value: "" });
+  });
+
+  it("reads and copies as the number it stores", () => {
+    expect(recordValueText({ phone: "+821012345678" })).toBe("+821012345678");
+    expect(copyTextOf({ phone: "+821012345678" })).toBe("+821012345678");
+    expect(copyTextOf({ phone: "" })).toBeUndefined();
   });
 });

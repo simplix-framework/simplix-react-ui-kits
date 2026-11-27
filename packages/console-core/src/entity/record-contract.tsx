@@ -127,6 +127,8 @@ export function useRecordContract(entity: string, overrides: ContractOverrides =
           return { rich: String(raw) };
         case "language":
           return languageName(String(raw), locale);
+        case "phone":
+          return { phone: String(raw) };
         case "reference": {
           const name = field.nameField ? valueAtPath(row, field.nameField) : undefined;
           return referenceValue({
@@ -207,6 +209,8 @@ export function useRecordContract(entity: string, overrides: ContractOverrides =
           return { ...common, kind: "richText", value: raw == null ? "" : String(raw) };
         case "email":
           return { ...common, kind: "email", value: raw == null ? "" : String(raw) };
+        case "phone":
+          return { ...common, kind: "phone", value: raw == null ? "" : String(raw) };
         default:
           return { ...common, kind: "text", value: raw == null ? "" : String(raw) };
       }
