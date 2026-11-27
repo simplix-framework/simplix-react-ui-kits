@@ -197,7 +197,8 @@ export function RecordFormSections({
         label={(key) => fieldLabels.get(key) ?? key}
         serverLabels={refusal?.labels}
       />
-      {sections.map((section) => (
+      {/* A section none of whose fields is drawn for the values as they stand is not drawn either. */}
+      {sections.filter((section) => section.fields.some((field) => fieldShown(field, form.values))).map((section) => (
         <CrudForm.Section key={section.key} title={section.title} variant={flat ? "flat" : undefined} layout={section.columns === 2 ? "two-column" : "single-column"}>
           {section.fields.filter((field) => fieldShown(field, form.values)).map((field) => (
             <RecordFieldView
