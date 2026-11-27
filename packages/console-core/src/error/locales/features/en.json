@@ -26,6 +26,8 @@
     "refresh": "Refresh",
     "screenErrorDescription": "Something failed while the screen was being drawn. Try again, and reload the page if it keeps happening. Tell a system administrator if that does not help.",
     "screenErrorTitle": "This screen stopped working",
+    "screenLoadDescription": "A new version may have been deployed, or the connection was lost. Try again to load the screen anew.",
+    "screenLoadTitle": "This screen could not be loaded",
     "serverErrorDescription": "Try again in a moment. Tell a system administrator if it keeps happening.",
     "serverErrorShort": "Server error",
     "serverErrorTitle": "The server could not handle the request",

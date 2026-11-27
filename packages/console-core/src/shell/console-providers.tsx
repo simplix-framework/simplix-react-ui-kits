@@ -8,7 +8,7 @@ import { CLASSIC_DESIGN, type Design } from "@simplix-react/ui/design";
 import { QueryClientProvider } from "@tanstack/react-query";
 import type { QueryClient } from "@tanstack/react-query";
 
-import { ErrorDialog } from "../error";
+import { ErrorDialog, type ErrorDialogProps } from "../error";
 import { TilesCollapseProvider } from "../layout/tiles-collapse";
 import { PreferenceNamespaceContext } from "../layout/preference-namespace";
 import { ConsoleDesignContext, ConsoleDesignsContext } from "./console-design";
@@ -69,6 +69,11 @@ export interface ConsoleProvidersProps {
    * apps leave it at its default and keep the dialog.
    */
   readonly drawErrors?: boolean;
+  /**
+   * What the product adds under the reason in the console's error dialog, for a failure whose
+   * answer carries more than its sentence (the dialog's `detail`).
+   */
+  readonly errorDetail?: ErrorDialogProps["detail"];
   /**
    * Whether a change of the interface language reads every cached query and the signed-in reader's
    * own access read again. On by default: text the server localizes (a product's name, a role's)
@@ -140,6 +145,7 @@ export function ConsoleProviders({
   defaults: installationDefaults,
   drawToasts = true,
   drawErrors = true,
+  errorDetail,
   refreshOnLocaleChange: refreshesOnLocaleChange = true,
   children,
 }: ConsoleProvidersProps) {
@@ -174,7 +180,7 @@ export function ConsoleProviders({
                   </ConsoleProductProvider>
                 </TilesCollapseProvider>
                 </PreferenceNamespaceContext.Provider>
-                {drawErrors ? <ErrorDialog /> : null}
+                {drawErrors ? <ErrorDialog detail={errorDetail} /> : null}
                 {drawToasts ? <ToastContainer /> : null}
               </UIProvider>
             </TooltipProvider>

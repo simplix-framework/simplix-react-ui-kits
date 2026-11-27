@@ -2,6 +2,7 @@
 import "./locales";
 
 export { ErrorDialog } from "./error-dialog";
+export type { ErrorDialogProps } from "./error-dialog";
 export {
   AccessDeniedPage,
   AuthRequiredPage,

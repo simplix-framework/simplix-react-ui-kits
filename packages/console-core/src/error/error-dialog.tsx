@@ -14,7 +14,8 @@ import {
   Stack,
   Text,
 } from "@simplix-react/ui";
-import type { ErrorCategory } from "@simplix-react/api";
+import type { ErrorCategory, ServerErrorEvent } from "@simplix-react/api";
+import type { ReactNode } from "react";
 import {
   useErrorStore,
   dismissError,
@@ -67,7 +68,18 @@ export function errorReason(message: string | undefined, generic: string, fallba
   return generic.trim() || fallback;
 }
 
-export function ErrorDialog() {
+/** Props for {@link ErrorDialog}. */
+export interface ErrorDialogProps {
+  /**
+   * What the product adds under the reason for a failure whose answer carries more than a
+   * sentence, such as the whole set of dates a rule refused when the sentence names the first.
+   * Returns nothing for a failure it has nothing to add to. Not asked for a gateway failure, whose
+   * answer came from no server.
+   */
+  readonly detail?: (event: ServerErrorEvent) => ReactNode;
+}
+
+export function ErrorDialog({ detail }: ErrorDialogProps) {
   const { t } = useTranslation(PACKAGE_NAMESPACE + "/features");
   const { tOr } = useOptionalTranslation("common");
   const errors = useErrorStore();
@@ -90,6 +102,7 @@ export function ErrorDialog() {
   // that tells somebody what to change, so they lead when they are there.
   const fieldReasons = isGateway ? undefined : current.validationErrors;
   const reason = isGateway ? t("error.serviceUnavailable") : errorReason(current.message, generic, t(`error.detail.${config.kind}`));
+  const stated = isGateway ? undefined : detail?.(current);
 
   return (
     <Dialog open onOpenChange={() => dismissError()}>
@@ -109,6 +122,8 @@ export function ErrorDialog() {
           </Flex>
           <DialogDescription>{reason}</DialogDescription>
         </DialogHeader>
+
+        {stated ? <Stack gap="xs">{stated}</Stack> : null}
 
         {fieldReasons && fieldReasons.length > 0 && (
           <Stack gap="xs">

@@ -26,6 +26,8 @@
     "refresh": "再読み込み",
     "screenErrorDescription": "画面の描画中に問題が発生しました。もう一度お試しください。続く場合はページを再読み込みしてください。それでも解決しない場合はシステム管理者に連絡してください。",
     "screenErrorTitle": "この画面が正しく動作していません",
+    "screenLoadDescription": "新しいバージョンが配布されたか、接続が切れました。再試行すると画面を読み込み直します。",
+    "screenLoadTitle": "この画面を読み込めませんでした",
     "serverErrorDescription": "しばらくしてから再試行します。繰り返す場合はシステム管理者に連絡します。",
     "serverErrorShort": "サーバーエラー",
     "serverErrorTitle": "サーバーが要求を処理できませんでした",

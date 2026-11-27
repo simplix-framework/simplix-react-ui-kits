@@ -23,6 +23,17 @@ export function isSessionExpiry(error: unknown): boolean {
   );
 }
 
+/** What {@link createConsoleQueryClient} takes. */
+export interface ConsoleQueryClientOptions {
+  /**
+   * Whether the product has already answered a failure itself, such as a refusal its transport
+   * turned into a notice page. Such a failure reaches no dialog, which over the notice would only
+   * repeat it, and its read is not tried again, since the answer stays the same until the cause
+   * is lifted.
+   */
+  readonly answered?: (error: unknown) => boolean;
+}
+
 /**
  * The console's query client, with the two caches that decide which failures reach a dialog.
  *
@@ -31,11 +42,14 @@ export function isSessionExpiry(error: unknown): boolean {
  * time one app learns about a new status — which is how the same refusal comes to raise a dialog
  * in one app and be swallowed in another.
  *
+ * @param options the failures the product answers itself
  * @returns the client the app hands to `QueryClientProvider`
  */
-export function createConsoleQueryClient(): QueryClient {
+export function createConsoleQueryClient({ answered }: ConsoleQueryClientOptions = {}): QueryClient {
   const mutationCache = new MutationCache({
     onError: (error, _variables, _onMutateResult, mutation) => {
+      // The product has already told the reader.
+      if (answered?.(error)) return;
       // Form hooks handle their own errors (validation → field errors, others → submitError).
       if (mutation.meta?.handledByForm) return;
 
@@ -67,6 +81,7 @@ export function createConsoleQueryClient(): QueryClient {
 
   const queryCache = new QueryCache({
     onError: (error, query) => {
+      if (answered?.(error)) return;
       if (query.meta?.suppressErrorDialog) return;
 
       // A read that lands as the session expires is the expiry, not a broken screen. Left to the
@@ -120,7 +135,8 @@ export function createConsoleQueryClient(): QueryClient {
         refetchOnMount: "always",
         refetchOnReconnect: "always",
         refetchOnWindowFocus: "always",
-        retry: 1,
+        // One more try for a failure that may pass; none for one the product answered.
+        retry: answered ? (failureCount, error) => !answered(error) && failureCount < 1 : 1,
       },
     },
   });

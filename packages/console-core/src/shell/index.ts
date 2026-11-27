@@ -152,6 +152,7 @@ export {
 export { ShellReadyHome } from "./shell-ready-home";
 export { ConsoleProviders, refreshOnLocaleChange, type ConsoleProvidersProps, type LocaleRefreshTargets, type UIDefaults } from "./console-providers";
 export { createConsoleQueryClient, isSessionExpiry } from "./query-client";
+export type { ConsoleQueryClientOptions } from "./query-client";
 export { guarded, guardedBy } from "./guarded-route";
 export { RouteErrorFallback } from "./route-error";
 export { useSidebarCollapse, type SidebarCollapse } from "./sidebar-collapse";

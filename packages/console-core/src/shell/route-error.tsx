@@ -1,16 +1,34 @@
 import { ScreenErrorPage, ServerErrorPage, WindowScreen } from "../error";
 
 /**
+ * Whether an error is the browser failing to load a screen's file: a lazily loaded route chunk a
+ * deploy replaced, or one a dropped connection cut off. Each browser words it its own way.
+ *
+ * @param error whatever the route threw
+ * @returns true when the screen's file could not be loaded
+ */
+export function isScreenLoadFailure(error: unknown): boolean {
+  const message = error instanceof Error ? error.message : String(error ?? "");
+  return /Failed to fetch dynamically imported module|Importing a module script failed|error loading dynamically imported module|Loading chunk [\w-]+ failed|Unable to preload CSS/i.test(
+    message,
+  );
+}
+
+/**
  * Which failure page a thrown error is told by: a server failure (an error carrying a 5xx status,
- * as a route loader's read throws it) is the server's, and everything else, a screen that threw
- * while it was being drawn included, is the screen's own.
+ * as a route loader's read throws it) is the server's, a screen whose file could not be loaded is
+ * told as that, and everything else, a screen that threw while it was being drawn included, is
+ * the screen's own.
  *
  * @param error whatever the route threw
  * @returns the page's kind and, for a server failure, the status the page names
  */
-export function routeFailureOf(error: unknown): { readonly kind: "server"; readonly code: string } | { readonly kind: "screen" } {
+export function routeFailureOf(
+  error: unknown,
+): { readonly kind: "server"; readonly code: string } | { readonly kind: "load" } | { readonly kind: "screen" } {
   const status = typeof error === "object" && error !== null ? (error as { status?: unknown }).status : undefined;
-  return typeof status === "number" && status >= 500 && status <= 599 ? { kind: "server", code: String(status) } : { kind: "screen" };
+  if (typeof status === "number" && status >= 500 && status <= 599) return { kind: "server", code: String(status) };
+  return isScreenLoadFailure(error) ? { kind: "load" } : { kind: "screen" };
 }
 
 /**
@@ -22,11 +40,19 @@ export function routeFailureOf(error: unknown): { readonly kind: "server"; reado
  *
  * <p><b>The page says whose failure it was.</b> A render crash is the screen's, and a page that
  * blames the server with a 500 under it sends the reader to a system that answered nothing wrong.
+ * A file that could not be loaded is neither: trying again loads the page anew, which fetches the
+ * file a deploy replaced.
  */
 export function RouteErrorFallback({ error, reset }: { error: Error; reset?: () => void }) {
   console.error(error);
   const failure = routeFailureOf(error);
   return (
-    <WindowScreen>{failure.kind === "server" ? <ServerErrorPage reset={reset} code={failure.code} /> : <ScreenErrorPage reset={reset} />}</WindowScreen>
+    <WindowScreen>
+      {failure.kind === "server" ? (
+        <ServerErrorPage reset={reset} code={failure.code} />
+      ) : (
+        <ScreenErrorPage reset={reset} loadFailed={failure.kind === "load"} />
+      )}
+    </WindowScreen>
   );
 }
