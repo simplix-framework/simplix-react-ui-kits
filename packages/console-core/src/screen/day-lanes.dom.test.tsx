@@ -67,17 +67,6 @@ describe("DayLanes", () => {
     expect(lane?.querySelector('[data-bar="gone"]')).toBeNull();
   });
 
-  it("widens the axis as the view narrows rather than shrinking the day", () => {
-    const axis = (scale: 24 | 12 | 6) => {
-      const plot = draw({ scale });
-      const width = widthOf(plot.querySelector('[data-lane="p1"] button[aria-expanded]'));
-      act(() => root?.unmount());
-      host?.remove();
-      return width;
-    };
-    expect([axis(24), axis(12), axis(6)]).toEqual(["100%", "200%", "400%"]);
-  });
-
   it("draws the line of the present moment only where the day shown has one", () => {
     expect(draw({ now: { minute: 720, label: "12:00" } }).textContent).toContain("12:00");
     act(() => root?.unmount());

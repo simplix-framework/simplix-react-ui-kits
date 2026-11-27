@@ -3,7 +3,7 @@ import { Popover, PopoverAnchor, PopoverContent, StatusBadge, type StatusTone } 
 import { partAttributes } from "@simplix-react/ui/design";
 
 import { type MarkTone, markColor } from "../dashboard/chart-tip";
-import { dayLaneAxisSpan, dayLanePoint, dayLaneScrollLeft, dayLaneSpan, dayLaneTicks, type DayLaneScale } from "./day-lanes-model";
+import { dayLanePoint, dayLaneScrollLeft, dayLaneSpan, dayLaneTicks, dayLaneTracks, type DayLaneScale } from "./day-lanes-model";
 import {
   dayLaneAxisStyle,
   dayLaneBarStyle,
@@ -109,8 +109,8 @@ export function DayLanes({ label, lanes, scale, heads, now, focus, selectedKey, 
     plot.scrollLeft = dayLaneScrollLeft({ scrollWidth: plot.scrollWidth, clientWidth: plot.clientWidth, nameWidth: nameHead.current?.offsetWidth ?? 0 }, focusMinute.current);
   }, [focusKey, scale, drawn]);
   const ticks = dayLaneTicks(scale);
-  const view = scale === 24 ? "day" : scale === 12 ? "half" : "quarter";
-  const axisWidth: CSSProperties = { width: `${dayLaneAxisSpan(scale) * 100}%` };
+  // Every row, the head included, takes the same two tracks, sized against the box.
+  const tracks: CSSProperties = { gridTemplateColumns: dayLaneTracks(scale) };
   const nowAt = now ? dayLanePoint(now.minute) : null;
   const grid = (
     <>
@@ -122,12 +122,12 @@ export function DayLanes({ label, lanes, scale, heads, now, focus, selectedKey, 
   );
   return (
     <div ref={box} role="table" aria-label={label} className="flex flex-col" {...partAttributes(dayLanesStyle, {})}>
-      <div role="row" {...partAttributes(dayLaneRowStyle, { head: "true" })}>
+      <div role="row" style={tracks} {...partAttributes(dayLaneRowStyle, { head: "true" })}>
         <div ref={nameHead} role="columnheader" {...partAttributes(dayLaneNameStyle, {})}>
           <span>{heads.name}</span>
           <span>{heads.time}</span>
         </div>
-        <div role="columnheader" style={axisWidth} {...partAttributes(dayLaneAxisStyle, { scale: view })}>
+        <div role="columnheader" {...partAttributes(dayLaneAxisStyle, {})}>
           {ticks.map((tick) => (
             <span key={tick.minute} style={{ left: `${tick.position}%` }} {...partAttributes(dayLaneTickLabelStyle, {})}>
               {tick.label}
@@ -147,7 +147,7 @@ export function DayLanes({ label, lanes, scale, heads, now, focus, selectedKey, 
         const frameTone = lane.frame?.look === "dashed" ? markColor(lane.frame.tone ?? "neutral") : undefined;
         const peeking = lane.key === peekKey;
         return (
-          <div role="row" key={lane.key} data-lane={lane.key} {...partAttributes(dayLaneRowStyle, { selected: selected ? "true" : "false" })}>
+          <div role="row" key={lane.key} data-lane={lane.key} style={tracks} {...partAttributes(dayLaneRowStyle, { selected: selected ? "true" : "false" })}>
             <Popover open={peeking && peek !== undefined} onOpenChange={(open) => (open ? undefined : onPeek?.(null))}>
               <PopoverAnchor asChild>
                 <button type="button" role="cell" aria-label={lane.accessibleName} aria-current={selected ? "true" : undefined} onClick={() => onOpen?.(lane.key)} {...partAttributes(dayLaneNameStyle, { pressable: "true", selected: selected ? "true" : "false" })}>
@@ -180,7 +180,7 @@ export function DayLanes({ label, lanes, scale, heads, now, focus, selectedKey, 
                 </PopoverContent>
               ) : null}
             </Popover>
-            <button type="button" role="cell" aria-label={lane.accessibleName} aria-expanded={peeking} style={axisWidth} onClick={() => onPeek?.(peeking ? null : lane.key)} {...partAttributes(dayLaneAxisStyle, { scale: view, pressable: "true" })}>
+            <button type="button" role="cell" aria-label={lane.accessibleName} aria-expanded={peeking} onClick={() => onPeek?.(peeking ? null : lane.key)} {...partAttributes(dayLaneAxisStyle, { pressable: "true" })}>
               {grid}
               {frame ? (
                 <span aria-hidden style={{ left: `${frame.left}%`, width: `${frame.width}%`, ...(frameTone ? { borderColor: frameTone } : {}) }} {...partAttributes(dayLaneFrameStyle, { look: lane.frame?.look ?? "plain" })}>

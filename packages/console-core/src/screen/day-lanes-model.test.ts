@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { DAY_MINUTES, dayLaneAxisSpan, dayLanePoint, dayLaneScrollLeft, dayLaneSpan, dayLaneTicks } from "./day-lanes-model";
+import { DAY_MINUTES, dayLaneAxisSpan, dayLanePoint, dayLaneScrollLeft, dayLaneSpan, dayLaneTicks, dayLaneTracks } from "./day-lanes-model";
 
 describe("dayLaneAxisSpan", () => {
   it("doubles the axis each time the view halves", () => {
@@ -68,5 +68,13 @@ describe("dayLaneScrollLeft", () => {
   it("scrolls nothing where the whole day is in view or the plot has no width yet", () => {
     expect(dayLaneScrollLeft({ scrollWidth: 1320, clientWidth: 1320, nameWidth: 320 }, 720)).toBe(0);
     expect(dayLaneScrollLeft({ scrollWidth: 0, clientWidth: 0, nameWidth: 0 }, 720)).toBe(0);
+  });
+});
+
+describe("dayLaneTracks", () => {
+  it("widens the axis as the view narrows rather than shrinking the day", () => {
+    expect(dayLaneTracks(24)).toBe("20rem max(36rem, calc((100cqw - 20rem) * 1))");
+    expect(dayLaneTracks(12)).toBe("20rem max(64rem, calc((100cqw - 20rem) * 2))");
+    expect(dayLaneTracks(6)).toBe("20rem max(64rem, calc((100cqw - 20rem) * 4))");
   });
 });

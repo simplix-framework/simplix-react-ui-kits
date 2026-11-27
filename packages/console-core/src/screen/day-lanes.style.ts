@@ -4,7 +4,7 @@ import { defineSlotStyle } from "@simplix-react/ui/design";
 export const dayLanesStyle = defineSlotStyle({
   slot: "console-day-lanes",
   as: "part",
-  base: "relative min-h-0 flex-1 overflow-auto rounded-md border bg-card",
+  base: "@container relative min-h-0 flex-1 overflow-auto rounded-md border bg-card",
   variants: {},
   defaultVariants: {},
 });
@@ -13,7 +13,7 @@ export const dayLanesStyle = defineSlotStyle({
 export const dayLaneRowStyle = defineSlotStyle({
   slot: "console-day-lane-row",
   as: "part",
-  base: "flex min-w-full w-max border-b border-border/50",
+  base: "grid min-w-full w-max border-b border-border/50",
   variants: {
     /** The head stays at the top while the lanes scroll under it. */
     head: { true: "sticky top-0 z-20 bg-card text-xs text-muted-foreground", false: "h-14" },
@@ -27,7 +27,7 @@ export const dayLaneRowStyle = defineSlotStyle({
 export const dayLaneNameStyle = defineSlotStyle({
   slot: "console-day-lane-name",
   as: "part",
-  base: "sticky left-0 z-10 flex w-80 shrink-0 items-center gap-2 border-r bg-card px-3 text-left",
+  base: "sticky left-0 z-10 flex min-w-0 items-center gap-2 border-r bg-card px-3 text-left",
   variants: {
     /** A lane's name cell opens its record. */
     pressable: { true: "cursor-pointer hover:bg-muted/60 focus-visible:outline-none focus-visible:shadow-[var(--focus-halo)]", false: "h-8 justify-between" },
@@ -61,14 +61,12 @@ export const dayLaneLineStyle = defineSlotStyle({
 export const dayLaneAxisStyle = defineSlotStyle({
   slot: "console-day-lane-axis",
   as: "part",
-  base: "relative shrink-0",
+  base: "relative min-w-0",
   variants: {
-    /** The least width an hour keeps, so the clock labels never run into each other. */
-    scale: { day: "min-w-xl", half: "min-w-5xl", quarter: "min-w-5xl" },
     /** A lane's axis is pressed to look at its bar. */
     pressable: { true: "cursor-pointer focus-visible:outline-none focus-visible:shadow-[var(--focus-halo)]", false: "h-8" },
   },
-  defaultVariants: { scale: "half", pressable: "false" },
+  defaultVariants: { pressable: "false" },
 });
 
 /** A gridline of the axis, drawn through every row. */

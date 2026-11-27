@@ -85,3 +85,20 @@ export function dayLaneScrollLeft(box: { readonly scrollWidth: number; readonly 
   const share = Math.min(1, Math.max(0, minute / DAY_MINUTES));
   return Math.max(0, axis * share - inView / 2);
 }
+
+/** The width of the name column, and the least the axis keeps at each scale so the clock labels never run into each other. */
+const NAME_TRACK = "20rem";
+const AXIS_LEAST: Readonly<Record<DayLaneScale, string>> = { 24: "36rem", 12: "64rem", 6: "64rem" };
+
+/**
+ * The two tracks every row of the plot shares, the head included: the name column, and the axis as
+ * the box's own width past the name column times the scale's span. They are sized against the box
+ * (its container width) and not against the row, so every row is as wide as every other and the
+ * gridlines stand in line.
+ *
+ * @param scale how much of the day is in view
+ * @returns a `grid-template-columns` value
+ */
+export function dayLaneTracks(scale: DayLaneScale): string {
+  return `${NAME_TRACK} max(${AXIS_LEAST[scale]}, calc((100cqw - ${NAME_TRACK}) * ${dayLaneAxisSpan(scale)}))`;
+}
