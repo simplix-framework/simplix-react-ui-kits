@@ -5,7 +5,7 @@ import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 
 import { PeekBodyContext } from "../layout/peek-body";
 import { RecordDetail } from "./record-detail";
-import { HISTORY_ASIDE_FROM, type RecordHistory } from "./record-history-layout";
+import { HISTORY_ASIDE_FROM, historyIsRoomy, type RecordHistory } from "./record-history-layout";
 
 /**
  * A record's progress history stands in a column beside it while the record is wide enough, and at the
@@ -118,5 +118,32 @@ describe("a RecordDetail with a progress history", () => {
     mount({ inPeek: true });
     expect(aside()?.outerHTML).not.toBe(outside);
     expect(aside()?.getAttribute("data-bleed")).toBe("true");
+  });
+
+  it("gives a history with a process inside a node the roomy column, and a plain rail the narrow one", () => {
+    const withLane: RecordHistory = { title: "Progress", nodes: [{ key: "a", label: "Approval", state: "active", lane: { title: "Approval line", body: "Reviewer" } }] };
+    expect(historyIsRoomy(history)).toBe(false);
+    expect(historyIsRoomy(withLane)).toBe(true);
+    expect(historyIsRoomy(undefined)).toBe(false);
+    width = HISTORY_ASIDE_FROM;
+    mount({ history: withLane });
+    expect(aside()?.getAttribute("data-roomy")).toBe("true");
+    act(() => root?.unmount());
+    host?.remove();
+    mount();
+    expect(aside()?.getAttribute("data-roomy")).not.toBe("true");
+  });
+
+  it("stands the roomy column beside the record from the same width as a plain rail", () => {
+    const withLane: RecordHistory = { title: "Progress", nodes: [{ key: "a", label: "Approval", state: "active", lane: { title: "Approval line", body: "Reviewer" } }] };
+    width = HISTORY_ASIDE_FROM;
+    mount({ history: withLane });
+    expect(aside()?.textContent).toContain("Approval line");
+    act(() => root?.unmount());
+    host?.remove();
+    width = HISTORY_ASIDE_FROM - 1;
+    mount({ history: withLane });
+    expect(aside()).toBeNull();
+    expect(host?.textContent).toContain("Approval line");
   });
 });

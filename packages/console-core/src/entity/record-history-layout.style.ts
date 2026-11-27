@@ -24,8 +24,17 @@ export const historyMainStyle = defineSlotStyle({
  */
 export const historyAsideStyle = defineSlotStyle({
   slot: "console-history-aside",
-  base: "flex w-64 shrink-0 flex-col gap-1 overflow-y-auto border-l border-border bg-muted/40 px-5 py-6",
+  base: "flex shrink-0 flex-col gap-1 overflow-y-auto border-l border-border bg-muted/40 px-5 py-6",
   variants: {
+    /**
+     * How wide the column is. A plain rail of labels and dates is read in a narrow column. A rail
+     * with a process inside one of its nodes (an approval chain, a set of verdicts) draws rows of
+     * names, states and actions, so its column takes a share of the record's width: never less
+     * than those rows fit in, and never so much that the record becomes the narrow one. It stands
+     * beside the record from the same width as a plain rail, so a record opened at its usual
+     * width shows its history either way.
+     */
+    roomy: { true: "w-[clamp(19rem,38%,26rem)]", false: "w-64" },
     /**
      * Inside a peek dialog the body pads its content by one step (`p-5`); the column cancels that
      * padding above, below and to its right, so it runs from the header to the footer and to the
@@ -33,7 +42,7 @@ export const historyAsideStyle = defineSlotStyle({
      */
     bleed: { true: "-my-5 -mr-5", false: "" },
   },
-  defaultVariants: { bleed: false },
+  defaultVariants: { bleed: false, roomy: false },
 });
 
 /** The line under the history's heading, before the first node. */

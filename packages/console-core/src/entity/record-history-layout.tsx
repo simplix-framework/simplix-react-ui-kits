@@ -22,6 +22,16 @@ export interface RecordHistory {
 export const HISTORY_ASIDE_FROM = 800;
 
 /**
+ * Whether a history needs the roomy column: one of its nodes carries a process of its own, whose
+ * rows of names, states and actions do not fit the column a plain rail is read in.
+ *
+ * @param history the record's history, if it has one
+ */
+export function historyIsRoomy(history: RecordHistory | undefined): boolean {
+  return history?.nodes.some((node) => node.lane !== undefined) ?? false;
+}
+
+/**
  * Whether the element the ref is given is wide enough for the history to stand beside the record.
  * The width is the element's own and not the window's, since a record in a drawer is as narrow as
  * its drawer on a wide screen, and it is read again whenever the element is resized.
@@ -62,7 +72,7 @@ export function RecordHistoryLayout({
     <div ref={layout.ref} {...partAttributes(historyLayoutStyle, {})}>
       <div {...partAttributes(historyMainStyle, {})}>{children}</div>
       {layout.wide ? (
-        <aside aria-label={history.title} {...slotAttributes(historyAsideStyle, { bleed: inPeek })}>
+        <aside aria-label={history.title} {...slotAttributes(historyAsideStyle, { bleed: inPeek, roomy: historyIsRoomy(history) })}>
           <div {...partAttributes(historyAsideLeadStyle, {})}>
             <Heading level={5}>{history.title}</Heading>
             {history.description ? (

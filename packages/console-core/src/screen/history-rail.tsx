@@ -167,7 +167,11 @@ export function HistoryRail({ nodes, trailPlacement = "beside" }: HistoryRailPro
             {node.lane && (
               <Card padding="sm" {...partAttributes(historyLaneStyle, {})}>
                 <Stack gap="xs">
-                  <Badge variant="outline">{node.lane.title}</Badge>
+                  {/* The branch's name is a tag on it, as wide as its words: stretched across the
+                      branch it reads as a bar of the branch's own. */}
+                  <Flex>
+                    <Badge variant="outline">{node.lane.title}</Badge>
+                  </Flex>
                   {node.lane.body}
                 </Stack>
               </Card>

@@ -157,7 +157,7 @@ function stepDetail(step: ApprovalStep): ReactNode {
         </Text>
       ) : null}
       {step.state === "now" && step.actions?.length ? (
-        <Flex gap="xs">
+        <Flex gap="xs" wrap>
           {step.actions.map((action, at) => (
             <StepActionButton key={action.label} action={action} primary={at === 0} />
           ))}
@@ -238,7 +238,8 @@ function ApprovalSteps({ steps }: { readonly steps: readonly ApprovalStep[] }) {
                 </Text>
               ) : null}
               {step.state === "now" && step.actions?.length ? (
-                <Flex gap="xs" {...partAttributes(approvalActionsStyle, {})}>
+                // The actions wrap in a narrow column, so none is pushed past the step's edge.
+                <Flex gap="xs" wrap {...partAttributes(approvalActionsStyle, {})}>
                   {step.actions.map((action, at) => (
                     <StepActionButton key={action.label} action={action} primary={at === 0} />
                   ))}

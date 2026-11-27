@@ -62,7 +62,7 @@ export type { EntityPeekSpec } from "./entity-peek";
 export type { ReferenceTarget } from "./reference-value";
 export { RecordDetail, RecordTabBody } from "./record-detail";
 export type { RecordDetailProps, RecordField, RecordHeadFigure, RecordSection, RecordTab, RecordTabContent, RecordTabToggle } from "./record-detail";
-export { HISTORY_ASIDE_FROM } from "./record-history-layout";
+export { HISTORY_ASIDE_FROM, historyIsRoomy } from "./record-history-layout";
 export type { RecordHistory } from "./record-history-layout";
 export { RecordNote, RecordNoticeMenu, RecordNotices, RecordVerbButton, RecordVerbs, RefusalNotice, raisedRecordNotices, standingNoticeKeys } from "./record-blocks";
 export type { RecordNotice, RecordVerb } from "./record-blocks";
