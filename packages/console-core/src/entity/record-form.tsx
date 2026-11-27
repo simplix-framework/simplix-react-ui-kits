@@ -161,8 +161,21 @@ export function refusalTitleKey(refusal: SubmitRefusal): "recordForm.refusedChec
 }
 
 /** The fields of a form's sections with their values, shared by {@link RecordForm} and {@link SettingsForm}. */
-export function useRecordFormValues(sections: readonly RecordFormSection[], derive?: RecordFormProps["derive"]) {
+export function useRecordFormValues(sections: readonly RecordFormSection[], derive?: RecordFormProps["derive"], written?: RecordFormProps["written"]) {
   const [values, setValues] = useState<Values>(() => initialValues(sections));
+  // What the screen writes after a read is applied once per key, over the values as they stand at
+  // that moment and not as they stood when the read was asked for.
+  const writtenKey = written?.key;
+  const writing = useRef(written);
+  writing.current = written;
+  useEffect(() => {
+    const write = writing.current;
+    if (writtenKey === undefined || !write) return;
+    setValues((current) => {
+      const patch = write.values(current);
+      return patch ? { ...current, ...patch } : current;
+    });
+  }, [writtenKey]);
   const [shown, setShown] = useState(false);
   const errors = formFieldErrors(sections, values);
   const missing = Object.keys(errors);
@@ -286,6 +299,15 @@ export interface RecordFormProps {
    */
   readonly onValuesChange?: (values: Readonly<Record<string, unknown>>) => void;
   /**
+   * Values the screen writes into the form after something it had to read: the contact of a person
+   * picked in a row, the draft of an earlier record the reader asked to load. `derive` cannot say
+   * these, since it answers at once and from the values alone. The write is applied once each time
+   * `key` changes, and `values` is handed the values as they stand at that moment, so a read that
+   * took a while writes over what the reader has typed since only where the screen says so.
+   * Returning nothing writes nothing. Left out, or with the key it had, the form is the reader's.
+   */
+  readonly written?: { readonly key: string; readonly values: (current: Readonly<Record<string, unknown>>) => Readonly<Record<string, unknown>> | undefined };
+  /**
    * Draws each section as a step of its own: a strip of the steps above the one in hand, Back and
    * Next under it, and a final review of every answer before the submit goes out. The sections are
    * the steps, their titles are the strip's labels, and a field hidden by an earlier choice is
@@ -300,10 +322,10 @@ export interface RecordFormProps {
  * fields, the messages that explain them, and the finishing verbs. Required fields left empty are
  * marked when the reader tries to finish, and nothing is sent until they are filled.
  */
-export function RecordForm({ title, sections, notices, note, submitLabel, runningLabel, onSubmit, onCancel, actions = [], children, fieldNotices, derive, onValuesChange, steps }: RecordFormProps) {
+export function RecordForm({ title, sections, notices, note, submitLabel, runningLabel, onSubmit, onCancel, actions = [], children, fieldNotices, derive, onValuesChange, written, steps }: RecordFormProps) {
   const { t: tUi } = useTranslation("simplix/ui");
   const { t } = useTranslation(PACKAGE_NAMESPACE + "/features");
-  const form = useRecordFormValues(sections, derive);
+  const form = useRecordFormValues(sections, derive, written);
   const progress = requiredProgress(sections, form.values);
   // The screen is told the values after the render that holds them, by whichever callback it passes now.
   const told = useRef(onValuesChange);
