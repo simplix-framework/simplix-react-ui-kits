@@ -84,6 +84,32 @@ describe("a refusal said of a repeat field", () => {
     expect(field?.textContent).toContain("This name is already invited");
   });
 
+  it("draws under the list a refusal of a column the rows do not draw", async () => {
+    await submitWith(() => Promise.reject(new ClientRefusal([{ field: "people[0].badge", message: "This badge is taken" }])));
+    const field = host?.querySelector('[data-record-field="people"]');
+    expect(field?.textContent).toContain("This badge is taken");
+  });
+
+  it("draws under the list a refusal of a row that is not on screen", async () => {
+    await submitWith(() => Promise.reject(new ClientRefusal([{ field: "people[4].name", message: "The fifth person is refused" }])));
+    const field = host?.querySelector('[data-record-field="people"]');
+    expect(field?.textContent).toContain("The fifth person is refused");
+  });
+
+  it("draws a refusal of a drawn cell on its row and one of an undrawn part under the list", async () => {
+    await submitWith(() =>
+      Promise.reject(
+        new ClientRefusal([
+          { field: "people[0].name", message: "This name is already invited" },
+          { field: "people[0].badge.code", message: "The badge code is malformed" },
+        ]),
+      ),
+    );
+    const field = host?.querySelector('[data-record-field="people"]');
+    expect(field?.textContent?.split("This name is already invited").length).toBe(2);
+    expect(field?.textContent).toContain("The badge code is malformed");
+  });
+
   it("draws nothing under a list the form's own check accepts", async () => {
     await submitWith(() => Promise.resolve());
     const field = host?.querySelector('[data-record-field="people"]');

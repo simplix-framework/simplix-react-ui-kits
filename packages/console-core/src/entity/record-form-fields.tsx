@@ -280,7 +280,13 @@ function I18nTextBody({ common, multiline, placement, value, onChange }: { reado
 function RepeatField({ field, common, checked, errorsShown, refused, value, onChange }: { readonly field: FieldOf<"repeat">; readonly common: Common; /** The error is the form's own check of the list, not a refusal said of it. */ readonly checked: boolean; readonly errorsShown: boolean; /** What the server said of the list and of its cells, by the path it named (`cards[1].label`). */ readonly refused: Readonly<Record<string, string>>; readonly value: readonly Record<string, unknown>[]; readonly onChange: (value: unknown) => void }) {
   const { t } = useTranslation(PACKAGE_NAMESPACE + "/features");
   const setCell = (index: number, key: string, cell: unknown) => onChange(value.map((row, i) => (i === index ? { ...row, [key]: cell } : row)));
-  const saidOfCellsOnly = !checked && refused[field.key] === undefined && Object.keys(refused).length > 0;
+  // What the server said of the list: of the list itself, or of something inside it that no cell
+  // on screen stands for (a column the row does not draw, a row that is not there, a deeper path).
+  // A message that lands on a drawn cell is said there and not repeated here.
+  const drawnCells = new Set(value.flatMap((row, index) => field.columns.filter((column) => fieldShown(column, row)).map((column) => `${field.key}[${index}].${column.key}`)));
+  const strays = [...new Set(Object.entries(refused).filter(([path]) => path !== field.key && !drawnCells.has(path)).map(([, message]) => message))];
+  const saidOfList = refused[field.key] ?? (strays.length > 0 ? strays.join(" ") : undefined);
+  const serverSaid = Object.keys(refused).length > 0;
   const rows: ReactNode[] = value.map((row, index) => (
     // Rows have no identity of their own until saved; the position is what the reader sees.
     // oxlint-disable-next-line no-array-index-key
@@ -323,8 +329,9 @@ function RepeatField({ field, common, checked, errorsShown, refused, value, onCh
   return (
     // The form's own check of the list is about its being empty, and each row says what it lacks.
     // A refusal said of the list as a whole (the rows together are not accepted) stands whatever it holds.
-    // A refusal said of a cell is drawn on its row, so the list repeats it only when the server named the list too.
-    <FieldWrapper {...common} error={(checked && value.length > 0) || saidOfCellsOnly ? undefined : common.error}>
+    // A refusal said of a cell is drawn on its row; the list says what the server said of the list
+    // or of a part of it no cell stands for.
+    <FieldWrapper {...common} error={checked && value.length > 0 ? undefined : serverSaid && !checked ? saidOfList : common.error}>
       <Stack gap="sm">
         {rows}
         <Flex>
