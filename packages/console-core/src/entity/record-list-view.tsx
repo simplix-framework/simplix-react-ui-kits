@@ -141,6 +141,9 @@ export function filterDef<Row>(filter: RecordFilter<Row>): FilterDef {
   if (filter.kind === "dateRange") {
     return { type: "dateRange", field: filter.field, label: filter.label, dateOnly: filter.dateOnly ?? true, ...(filter.zone ? { displayZone: filter.zone } : {}) };
   }
+  if (filter.kind === "country") {
+    return { type: "country", field: filter.field, label: filter.label };
+  }
   if (filter.kind === "toggle") {
     return { type: "toggle", field: filter.field, label: filter.label, ...(filter.onOnly ? { onOnly: true } : {}) };
   }

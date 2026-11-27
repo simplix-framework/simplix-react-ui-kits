@@ -83,6 +83,8 @@ export type RecordFilter<Row> =
    * instant, `zone` is the zone the picked days start and end in; without it they are the browser's days.
    */
   | { readonly kind: "dateRange"; readonly field: keyof Row & string; readonly label: string; readonly dateOnly?: boolean; readonly zone?: string }
+  /** One or several countries, picked by name: rows whose field holds one of their codes. */
+  | { readonly kind: "country"; readonly field: keyof Row & string; readonly label: string }
   /**
    * On or off: rows whose boolean value is true while the toggle is on, and false once it is
    * switched off. With `onOnly`, switching it off clears it: off is no condition.

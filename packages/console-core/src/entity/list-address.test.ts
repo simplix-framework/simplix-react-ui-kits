@@ -43,6 +43,13 @@ describe("the filters an address may carry for a list", () => {
       expect(narrowAddressedFilters([DEFS[0]!], { "status.equals": "FAILED", "status.notIn": "FAILED" })).toBeUndefined();
     });
 
+    it("lets a country carry its membership key only, under the country control", () => {
+      const country: ContractFilter = { kind: "country", field: "nationalityCode" };
+      expect(declaredFilterKeys([country])).toEqual(new Set(["nationalityCode.in"]));
+      expect(narrowAddressedFilters([country], { "nationalityCode.equals": "KR" })).toBeUndefined();
+      expect(filterControlsOf([country])).toEqual([{ field: "nationalityCode", type: "country" }]);
+    });
+
     it("lets a toggle carry its equals key only", () => {
       expect(declaredFilterKeys([DEFS[1]!])).toEqual(new Set(["retried.equals"]));
       expect(narrowAddressedFilters([DEFS[1]!], { "retried.in": "true" })).toBeUndefined();

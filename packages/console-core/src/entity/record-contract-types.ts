@@ -163,6 +163,8 @@ export interface ContractField {
 /** A searchable field as the generator writes it, which {@link useRecordContract}'s `filters` turns into a list filter. */
 export type ContractFilter =
   | { readonly kind: "choice"; readonly field: string; readonly enumName?: string; readonly options: readonly string[] }
+  /** A country, picked by its name among the countries; the field holds its code. */
+  | { readonly kind: "country"; readonly field: string }
   /** `onOnly`: off is no condition, for a toggle that only narrows (has a passkey, awaits a review). */
   | { readonly kind: "toggle"; readonly field: string; readonly onOnly?: boolean }
   /**

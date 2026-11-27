@@ -103,6 +103,8 @@ export function recordFilterOf<R>(
     }
     case "toggle":
       return { kind: "toggle", field, label, ...(def.onOnly ? { onOnly: true } : {}) };
+    case "country":
+      return { kind: "country", field, label };
   }
 }
 

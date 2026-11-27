@@ -59,6 +59,8 @@ function drawnBy(def: ContractFilter, facetFields: ReadonlySet<string>): DrawnFi
       return facetFields.has(field) ? { control: { field, type: "faceted" }, keys: [makeFilterKey(field, SearchOperator.IN)] } : undefined;
     case "choice":
       return { control: { field, type: "faceted" }, keys: [makeFilterKey(field, SearchOperator.IN)] };
+    case "country":
+      return { control: { field, type: "country" }, keys: [makeFilterKey(field, SearchOperator.IN)] };
     case "toggle":
       return { control: { field, type: "toggle" }, keys: [makeFilterKey(field, SearchOperator.EQUALS)] };
     case "dateRange":

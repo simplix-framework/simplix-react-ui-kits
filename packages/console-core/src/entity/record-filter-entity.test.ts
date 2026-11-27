@@ -104,3 +104,11 @@ describe("a toggle that only narrows", () => {
     expect(filterDef(filter!)).toEqual({ type: "toggle", field: "foreigner", label: "Foreigner" });
   });
 });
+
+describe("a filter over a country", () => {
+  it("is the filter bar's country control, which commits the picked codes as a set", () => {
+    const filter = recordFilterOf({ kind: "country", field: "nationalityCode" }, "Nationality", enumLabel);
+    expect(filter).toEqual({ kind: "country", field: "nationalityCode", label: "Nationality" });
+    expect(filterDef(filter!)).toEqual({ type: "country", field: "nationalityCode", label: "Nationality" });
+  });
+});
