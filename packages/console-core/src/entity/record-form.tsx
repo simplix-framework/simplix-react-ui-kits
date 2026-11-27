@@ -256,6 +256,13 @@ export interface RecordFormProps {
    */
   readonly derive?: (values: Readonly<Record<string, unknown>>, changed: string) => Readonly<Record<string, unknown>> | undefined;
   /**
+   * Tells the screen the values as they stand, once when the form opens and after every change:
+   * what the screen asks the server about them (whether the picked course lets these people be
+   * entered) and then says in `notices`, or declares in its fields. The form keeps the values; the
+   * screen only reads them here, and writes into them through `derive`.
+   */
+  readonly onValuesChange?: (values: Readonly<Record<string, unknown>>) => void;
+  /**
    * Draws each section as a step of its own: a strip of the steps above the one in hand, Back and
    * Next under it, and a final review of every answer before the submit goes out. The sections are
    * the steps, their titles are the strip's labels, and a field hidden by an earlier choice is
@@ -270,11 +277,17 @@ export interface RecordFormProps {
  * fields, the messages that explain them, and the finishing verbs. Required fields left empty are
  * marked when the reader tries to finish, and nothing is sent until they are filled.
  */
-export function RecordForm({ title, sections, notices, note, submitLabel, runningLabel, onSubmit, onCancel, actions = [], children, fieldNotices, derive, steps }: RecordFormProps) {
+export function RecordForm({ title, sections, notices, note, submitLabel, runningLabel, onSubmit, onCancel, actions = [], children, fieldNotices, derive, onValuesChange, steps }: RecordFormProps) {
   const { t: tUi } = useTranslation("simplix/ui");
   const { t } = useTranslation(PACKAGE_NAMESPACE + "/features");
   const form = useRecordFormValues(sections, derive);
   const progress = requiredProgress(sections, form.values);
+  // The screen is told the values after the render that holds them, by whichever callback it passes now.
+  const told = useRef(onValuesChange);
+  told.current = onValuesChange;
+  useEffect(() => {
+    told.current?.(form.values);
+  }, [form.values]);
   const [refusal, setRefusal] = useState<SubmitRefusal | undefined>(undefined);
   const [pending, setPending] = useState(false);
   // A stepped form draws one section at a time and a review after the last; the values live above the

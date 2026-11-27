@@ -42,11 +42,11 @@ const sections: RecordFormProps["sections"] = [
   },
 ];
 
-function mount(derive: RecordFormProps["derive"]) {
+function mount(derive: RecordFormProps["derive"], onValuesChange?: RecordFormProps["onValuesChange"]) {
   host = document.createElement("div");
   document.body.append(host);
   root = createRoot(host);
-  const form = createElement(RecordForm, { title: "Floor", submitLabel: "Save", sections, derive });
+  const form = createElement(RecordForm, { title: "Floor", submitLabel: "Save", sections, derive, onValuesChange });
   act(() => root?.render(createElement(UIProvider, { children: createElement(RouterContext.Provider, { value: router, children: form }) })));
 }
 
@@ -85,5 +85,17 @@ describe("a RecordForm whose fields follow one another", () => {
     mount(undefined);
     type(0, "7");
     expect(inputs()[1]?.value).toBe("");
+  });
+});
+
+describe("a RecordForm the screen reads the values of", () => {
+  it("tells the values it opens on, then each change with what the change derived", () => {
+    const told = vi.fn();
+    mount((values, changed) => (changed === "level" ? { code: String(values.level) + "F" } : undefined), told);
+    expect(told).toHaveBeenCalledTimes(1);
+    expect(told.mock.calls[0]?.[0]).toMatchObject({ level: "", code: "" });
+    type(0, "7");
+    expect(told).toHaveBeenCalledTimes(2);
+    expect(told.mock.calls[1]?.[0]).toMatchObject({ level: "7", code: "7F" });
   });
 });
