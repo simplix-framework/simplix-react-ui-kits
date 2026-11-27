@@ -14,7 +14,7 @@ import { stepFlowStyle } from "./record-form-steps.style";
 import { fieldShown, formFieldErrors, initialFieldValue, requiredProgress } from "./record-form-rules";
 import type { RecordFormSection } from "./record-form-types";
 
-export type { RecordFieldOffer, RecordFormField, RecordFormSection, RecordOption } from "./record-form-types";
+export type { RecordFieldOffer, RecordFormField, RecordFormPart, RecordFormSection, RecordOption } from "./record-form-types";
 export type { RecordFormStepOptions } from "./record-form-steps";
 
 type Values = Record<string, unknown>;
