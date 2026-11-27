@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { useTranslation } from "@simplix-react/i18n/react";
-import { Button, Flex, Stack, StepIndicator, Text } from "@simplix-react/ui";
+import { Button, Flex, Stack, StepIndicator, Text, Tooltip, TooltipContent, TooltipTrigger } from "@simplix-react/ui";
 import { Check, X } from "lucide-react";
 import { partAttributes, slotAttributes } from "@simplix-react/ui/design";
 
@@ -8,6 +8,7 @@ import { partAttributes, slotAttributes } from "@simplix-react/ui/design";
 import { UserAvatar } from "../identity/user-avatar";
 import { PACKAGE_NAMESPACE } from "./locales";
 import {
+  approvalActionBlockedStyle,
   approvalActionsStyle,
   approvalAvatarStyle,
   approvalMarkerStyle,
@@ -23,6 +24,31 @@ export type ApprovalStepState = "done" | "now" | "wait" | "reject";
 export interface ApprovalStepAction {
   readonly label: string;
   readonly onClick: () => void;
+  /**
+   * Why the action cannot be taken now, in the reader's words (what the request still lacks). The
+   * button is drawn disabled and says the reason to a pointer and to a screen reader.
+   */
+  readonly disabled?: string;
+}
+
+/** One action of the step in hand; a blocked one keeps its place and tells why. */
+function StepActionButton({ action, primary }: { readonly action: ApprovalStepAction; readonly primary: boolean }) {
+  const button = (
+    <Button size="xs" variant={primary ? "default" : "outline"} onClick={action.onClick} disabled={Boolean(action.disabled)}>
+      {action.label}
+    </Button>
+  );
+  if (!action.disabled) return button;
+  return (
+    <Tooltip>
+      <TooltipTrigger asChild>
+        <span tabIndex={0} aria-description={action.disabled} className="inline-flex cursor-default" {...slotAttributes(approvalActionBlockedStyle, {})}>
+          {button}
+        </span>
+      </TooltipTrigger>
+      <TooltipContent>{action.disabled}</TooltipContent>
+    </Tooltip>
+  );
 }
 
 /** One step of a chain of signatures, escalations or hand-offs. */
@@ -133,9 +159,7 @@ function stepDetail(step: ApprovalStep): ReactNode {
       {step.state === "now" && step.actions?.length ? (
         <Flex gap="xs">
           {step.actions.map((action, at) => (
-            <Button key={action.label} size="xs" variant={at === 0 ? "default" : "outline"} onClick={action.onClick}>
-              {action.label}
-            </Button>
+            <StepActionButton key={action.label} action={action} primary={at === 0} />
           ))}
         </Flex>
       ) : null}
@@ -216,9 +240,7 @@ function ApprovalSteps({ steps }: { readonly steps: readonly ApprovalStep[] }) {
               {step.state === "now" && step.actions?.length ? (
                 <Flex gap="xs" {...partAttributes(approvalActionsStyle, {})}>
                   {step.actions.map((action, at) => (
-                    <Button key={action.label} size="xs" variant={at === 0 ? "default" : "outline"} onClick={action.onClick}>
-                      {action.label}
-                    </Button>
+                    <StepActionButton key={action.label} action={action} primary={at === 0} />
                   ))}
                 </Flex>
               ) : null}

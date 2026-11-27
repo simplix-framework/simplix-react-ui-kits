@@ -56,3 +56,11 @@ export const approvalActionsStyle = defineSlotStyle({
   variants: {},
   defaultVariants: {},
 });
+
+/** The wrapper a blocked action is focused through, so its reason is reachable by keyboard. */
+export const approvalActionBlockedStyle = defineSlotStyle({
+  slot: "console-approval-action-blocked",
+  base: "rounded-md focus-visible:outline-2 focus-visible:outline-ring",
+  variants: {},
+  defaultVariants: {},
+});

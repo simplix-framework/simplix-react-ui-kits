@@ -586,6 +586,9 @@
   [data-slot="console-user-avatar"][data-slot][data-s-console-user-avatar] {
     @apply rounded-full;
   }
+  [data-slot="console-approval-action-blocked"][data-slot][data-s-console-approval-action-blocked] {
+    @apply rounded-md;
+  }
   [data-slot="console-approval-marker"][data-slot][data-s-console-approval-marker] {
     @apply mt-0.5 rounded-full text-xs font-semibold;
   }
@@ -1949,6 +1952,9 @@
   }
   :where([data-slot="console-admin-destination-link"])[data-s-console-admin-destination-link] {
     @apply hover:underline;
+  }
+  :where([data-slot="console-approval-action-blocked"])[data-s-console-approval-action-blocked] {
+    @apply focus-visible:outline-2 focus-visible:outline-ring;
   }
   :where([data-slot="console-tile-chip"])[data-s-console-tile-chip] {
     @apply hover:bg-accent/40 active:scale-[0.98] [[data-open=false]_&]:translate-y-1 [[data-open=false]_&]:opacity-0 [[data-open=false]_&]:delay-0;
