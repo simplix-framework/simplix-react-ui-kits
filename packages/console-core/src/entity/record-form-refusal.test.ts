@@ -58,3 +58,28 @@ describe("refusalOf", () => {
     expect(isClientRefusal(undefined)).toBe(false);
   });
 });
+
+describe("a refusal the server names after a field the form does not draw", () => {
+  const refused = (errors: readonly { field: string; message: string; label?: string }[]) => Object.assign(new Error("Validation failed"), { errors });
+  const labels = { name: "Name", businessRegistrationNumber: "Registration number" };
+  const keys = Object.keys(labels);
+
+  it("goes to the one drawn field the server's label names", () => {
+    const refusal = refusalOf(refused([{ field: "businessRegistrationNumberNormalized", message: "Already in use", label: "Registration number" }]), keys, labels);
+    expect(refusal.fields).toEqual({ businessRegistrationNumber: "Already in use" });
+    expect(refusal.message).toBeUndefined();
+    expect(refusal.paths).toEqual({ businessRegistrationNumberNormalized: "Already in use" });
+  });
+
+  it("keeps its own key when no drawn field or two of them carry that label", () => {
+    const error = refused([{ field: "ownerNormalized", message: "Already in use", label: "Owner" }]);
+    expect(refusalOf(error, keys, labels).fields).toEqual({ ownerNormalized: "Already in use" });
+    expect(refusalOf(error, ["a", "b"], { a: "Owner", b: "Owner" }).fields).toEqual({ ownerNormalized: "Already in use" });
+    expect(refusalOf(refused([{ field: "ownerNormalized", message: "Already in use" }]), keys, labels).fields).toEqual({ ownerNormalized: "Already in use" });
+  });
+
+  it("leaves a field the form draws under its own key whatever label the server gives it", () => {
+    const refusal = refusalOf(refused([{ field: "name", message: "Required", label: "Registration number" }]), keys, labels);
+    expect(refusal.fields).toEqual({ name: "Required" });
+  });
+});

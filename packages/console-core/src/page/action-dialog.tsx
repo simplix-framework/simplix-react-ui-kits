@@ -5,7 +5,7 @@ import { Button, CrudDetail, DetailFieldWrapper, Dialog, DialogFooter, DialogHea
 import { PACKAGE_NAMESPACE } from "../entity/locales";
 import { RecordNote, RecordNoticeMenu, RecordNotices, RecordVerbButton, RefusalNotice, standingNoticeKeys, type RecordNotice, type RecordVerb } from "../entity/record-blocks";
 import type { RecordSection } from "../entity/record-detail";
-import { initialValues, RecordFormSections, refusalOf, useRecordFormValues, valuesChanged, type RecordFormSection, type SubmitRefusal } from "../entity/record-form";
+import { fieldLabelsOf, initialValues, RecordFormSections, refusalOf, useRecordFormValues, valuesChanged, type RecordFormSection, type SubmitRefusal } from "../entity/record-form";
 import { RecordValueView } from "../entity/record-value";
 import { BoundedDialogContent } from "../layout/bounded-dialog-content";
 
@@ -211,7 +211,7 @@ function ActionDialogBody({
                         pending: setPending,
                         done: () => onOpenChange(false),
                         // The typed reason stays in the form, which this dialog still holds.
-                        refused: (error) => setRefusal(refusalOf(error, fields.flatMap((section) => section.fields.map((field) => field.key)))),
+                        refused: (error) => setRefusal(refusalOf(error, fields.flatMap((section) => section.fields.map((field) => field.key)), fieldLabelsOf(fields))),
                       });
                     },
                   }}

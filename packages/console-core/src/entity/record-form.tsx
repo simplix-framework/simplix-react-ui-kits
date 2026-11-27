@@ -109,22 +109,45 @@ export function refusedFieldKey(field: string, fieldKeys: readonly string[]): st
 }
 
 /**
- * Reads a refused submit. A server field is matched to the form field it belongs to
- * ({@link refusedFieldKey}).
+ * The form field a refusal belongs to when the server names a field the form does not draw: the
+ * one drawn field that carries the label the server gave the refused field. A server checks a
+ * value it derives from an input (a registration number with its separators removed) and names the
+ * refusal after the derived property, under the input's own label. A label two drawn fields share
+ * names neither.
+ *
+ * @param label what the server calls the refused field
+ * @param fieldLabels the label of each field the form draws, by its key
  */
-export function refusalOf(error: unknown, fieldKeys: readonly string[]): SubmitRefusal {
+export function fieldNamedBy(label: string | undefined, fieldLabels: Readonly<Record<string, string>> | undefined): string | undefined {
+  if (!label || !fieldLabels) return undefined;
+  const named = Object.keys(fieldLabels).filter((key) => fieldLabels[key] === label);
+  return named.length === 1 ? named[0] : undefined;
+}
+
+/**
+ * Reads a refused submit. A server field is matched to the form field it belongs to
+ * ({@link refusedFieldKey}), and one the form does not draw to the drawn field its label names
+ * ({@link fieldNamedBy}).
+ */
+export function refusalOf(error: unknown, fieldKeys: readonly string[], fieldLabels?: Readonly<Record<string, string>>): SubmitRefusal {
   const invalid = getValidationErrors(error) ?? [];
   const fields: Record<string, string> = {};
   const labels: Record<string, string> = {};
   const paths: Record<string, string> = {};
   for (const one of invalid) {
-    const key = refusedFieldKey(one.field, fieldKeys);
+    const own = refusedFieldKey(one.field, fieldKeys);
+    const key = fieldKeys.includes(own) ? own : (fieldNamedBy(one.label, fieldLabels) ?? own);
     if (!paths[one.field]) paths[one.field] = one.message;
     if (!fields[key]) fields[key] = one.message;
     if (one.label && !labels[key]) labels[key] = one.label;
   }
   const drawn = Object.keys(fields).some((key) => fieldKeys.includes(key));
   return { source: isClientRefusal(error) ? "client" : "server", message: drawn ? undefined : getErrorMessage(error), fields, labels, paths };
+}
+
+/** The label of each field the sections draw, by its key. */
+export function fieldLabelsOf(sections: readonly RecordFormSection[]): Record<string, string> {
+  return Object.fromEntries(sections.flatMap((section) => section.fields.map((field) => [field.key, field.label])));
 }
 
 /**
@@ -324,6 +347,7 @@ export function RecordForm({ title, sections, notices, note, submitLabel, runnin
   const { guardedNavigate, dialog } = useUnsavedChanges({ isDirty: valuesChanged(baseline, form.values) && !pending });
   const leave = onCancel ? () => guardedNavigate(onCancel) : undefined;
   const fieldKeys = sections.flatMap((section) => section.fields.map((field) => field.key));
+  const fieldLabels = fieldLabelsOf(sections);
   const submit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (stepped && !reviewing) {
@@ -336,7 +360,7 @@ export function RecordForm({ title, sections, notices, note, submitLabel, runnin
       try {
         steps.validateStep?.(activeKeys, form.values);
       } catch (error) {
-        setRefusal(refusalOf(error, activeKeys));
+        setRefusal(refusalOf(error, activeKeys, fieldLabels));
         return;
       }
       goTo(step + 1);
@@ -356,7 +380,7 @@ export function RecordForm({ title, sections, notices, note, submitLabel, runnin
     if (!sent || typeof (sent as Promise<unknown>).then !== "function") return;
     setPending(true);
     (sent as Promise<unknown>)
-      .catch((error: unknown) => setRefusal(refusalOf(error, fieldKeys)))
+      .catch((error: unknown) => setRefusal(refusalOf(error, fieldKeys, fieldLabels)))
       .finally(() => setPending(false));
   };
   return (
