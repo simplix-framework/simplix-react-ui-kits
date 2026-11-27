@@ -195,3 +195,33 @@ export const menuInkStyle = defineSlotStyle({
   variants: {},
   defaultVariants: {},
 });
+
+/** The name over a run of the column's rows that belong together. It folds nothing: it only names the run. */
+export const menuHeadStyle = defineSlotStyle({
+  slot: "console-menu-head",
+  as: "part",
+  base: "px-2.5 pb-1 text-xs font-medium text-muted-foreground",
+  variants: {
+    /** The column's first head stands right under the column's own heading; a later one is set off from the run above it. */
+    first: { true: "", false: "pt-3" },
+  },
+  defaultVariants: { first: false },
+});
+
+/** How many are waiting behind a row, at the row's end. */
+export const menuCountStyle = defineSlotStyle({
+  slot: "console-menu-count",
+  as: "part",
+  base: "shrink-0 tabular-nums",
+  variants: {},
+  defaultVariants: {},
+});
+
+/** The dot on a rail mark whose destinations hold waiting work; the rail has no room for the number. */
+export const menuRailDotStyle = defineSlotStyle({
+  slot: "console-menu-rail-dot",
+  as: "part",
+  base: "right-1 top-1 size-2 rounded-full bg-destructive",
+  variants: {},
+  defaultVariants: {},
+});

@@ -1839,17 +1839,29 @@
   :where([data-part="console-menu-column"])[data-part][data-p-console-menu-column] {
     @apply border-r w-60 border-[var(--border)] bg-[var(--chrome-sidebar)] [--menu-fg:var(--chrome-sidebar-foreground)] [--menu-fg-muted:var(--chrome-sidebar-foreground-muted)] [--menu-icon:var(--chrome-sidebar-icon,var(--chrome-sidebar-foreground-muted))] [--menu-hover:var(--chrome-sidebar-hover)] [--menu-hover-fg:var(--chrome-sidebar-hover-foreground,var(--chrome-sidebar-foreground))];
   }
+  :where([data-part="console-menu-count"])[data-part][data-p-console-menu-count] {
+    @apply shrink-0 tabular-nums;
+  }
   :where([data-part="console-menu-flyout"])[data-part][data-p-console-menu-flyout] {
     @apply p-2 rounded-[var(--radius-overlay)];
   }
   :where([data-part="console-menu-flyout-title"])[data-part][data-p-console-menu-flyout-title] {
     @apply px-2;
   }
+  :where([data-part="console-menu-head"])[data-part][data-p-console-menu-head] {
+    @apply px-2.5 pb-1 text-xs font-medium text-muted-foreground;
+  }
+  :where([data-part="console-menu-head"][data-part-first="false"])[data-part][data-p-console-menu-head] {
+    @apply pt-3;
+  }
   :where([data-part="console-menu-rail-button"])[data-part][data-p-console-menu-rail-button] {
     @apply size-[38px] border-0 bg-transparent text-[var(--menu-icon,var(--muted-foreground))] shadow-none focus-visible:shadow-[var(--focus-halo)] hover:bg-[var(--menu-hover,var(--hover-bg-strong))] hover:text-[var(--menu-hover-fg,var(--foreground))] [&_[data-slot=console-menu-glyph]]:text-current [&_[data-slot=console-menu-glyph]]:opacity-100 [&_svg]:size-[18px];
   }
   :where([data-part="console-menu-rail-button"][data-part-active="true"])[data-part][data-p-console-menu-rail-button] {
     @apply bg-[var(--primary-soft)] text-[var(--primary-text)] hover:bg-[var(--primary-soft)] hover:text-[var(--primary-text)];
+  }
+  :where([data-part="console-menu-rail-dot"])[data-part][data-p-console-menu-rail-dot] {
+    @apply right-1 top-1 size-2 rounded-full bg-destructive;
   }
   :where([data-part="console-menu-rail-foot"])[data-part][data-p-console-menu-rail-foot] {
     @apply mt-auto pb-2;

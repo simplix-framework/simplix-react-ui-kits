@@ -11,6 +11,7 @@ import {
   menuFlyoutStyle,
   menuFlyoutTitleStyle,
   menuRailButtonStyle,
+  menuRailDotStyle,
   menuRailFootStyle,
   menuRailRuleStyle,
   menuRailStyle,
@@ -82,6 +83,11 @@ export interface ConsoleMenuRailButtonProps extends Omit<ComponentPropsWithoutRe
   readonly label?: string;
   /** The cluster's mark. */
   readonly children?: ReactNode;
+  /**
+   * Whether work is waiting behind the mark. The rail has no room for a number, so the mark carries
+   * a dot and the rows it opens carry the counts.
+   */
+  readonly counted?: boolean;
 }
 
 /**
@@ -91,21 +97,31 @@ export interface ConsoleMenuRailButtonProps extends Omit<ComponentPropsWithoutRe
  * handlers and the state the popover reads.
  */
 export const ConsoleMenuRailButton = forwardRef<HTMLButtonElement, ConsoleMenuRailButtonProps>(
-  ({ active, label, children, ...rest }, ref) => (
+  ({ active, label, children, counted, ...rest }, ref) => (
     <Button
       ref={ref}
       variant={active ? "secondary" : "outline"}
       size="icon-sm"
       aria-label={label}
       title={label}
+      className={counted ? "relative" : undefined}
       {...rest}
       {...partAttributes(menuRailButtonStyle, { active })}
     >
       <ConsoleMenuGlyph>{children}</ConsoleMenuGlyph>
+      {counted ? <span aria-hidden className="absolute" {...partAttributes(menuRailDotStyle, {})} /> : null}
     </Button>
   ),
 );
 ConsoleMenuRailButton.displayName = "ConsoleMenuRailButton";
+
+/**
+ * The division between two runs of marks on the rail, where the column draws a head: the rail has
+ * no room for the head's words, so the runs are told apart by the rule alone.
+ */
+export function ConsoleMenuRailRule() {
+  return <Separator className="w-8" {...partAttributes(menuRailRuleStyle, {})} />;
+}
 
 /** Props for {@link ConsoleMenuColumn}. */
 export interface ConsoleMenuColumnProps {

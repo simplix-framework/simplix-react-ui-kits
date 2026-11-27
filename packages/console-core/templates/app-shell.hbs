@@ -13,7 +13,7 @@
  * reached without a session wear `AuthLayout`.
  */
 import { Outlet, useRouter, useRouterState } from "@tanstack/react-router";
-import { createElement, useCallback, useEffect, useMemo, useState, type ComponentType, type ReactNode } from "react";
+import { createElement, Fragment, useCallback, useEffect, useMemo, useState, type ComponentType, type ReactNode } from "react";
 import { PanelLeftCloseIcon, PanelLeftOpenIcon } from "lucide-react";
 import { useTranslation } from "@simplix-react/i18n/react";
 import {
@@ -46,6 +46,8 @@ import {
   ConsoleMenuSearch,
   ConsoleMenuSlot,
   ConsolePhoneMenuSection,
+  ConsoleMenuHead,
+  ConsoleMenuRailRule,
   ConsolePhoneMenuSheet,
   ConsolePhoneSearchButton,
   ConsolePhoneShell,
@@ -85,6 +87,8 @@ export interface ShellMenuEntry {
   readonly inactiveMark?: ReactNode;
   /** The icon of its phone tab, where the destination is one. */
   readonly phoneTab?: ConsolePhoneTab["icon"];
+  /** How many are waiting behind the destination, drawn at the end of its row while above zero. */
+  readonly count?: number;
 }
 
 /** One group of destinations, already narrowed to what the signed-in account may open. */
@@ -98,6 +102,16 @@ export interface ShellMenuGroup {
    * the groups of the area the address is in and no others.
    */
   readonly area?: string;
+  /**
+   * Whether the group is one destination standing for itself: its entry is a row of its own in the
+   * column and a mark of its own on the rail, with no branch row over it.
+   */
+  readonly single?: boolean;
+  /**
+   * The head the group stands under. Consecutive groups naming the same head share it: the column
+   * draws the words once over the run, and the rail a rule before it.
+   */
+  readonly head?: string;
 }
 
 export interface ShellParts {
@@ -370,7 +384,13 @@ function WindowShell({ parts, route, collapse, onSearch, children }: ShellProps 
               {/* An area of one group is a mark per destination; several groups are a mark each, opening their rows. */}
               {flat
                 ? groups[0]?.entries.map((entry) => <RailEntry key={entry.key} entry={entry} route={route} />)
-                : groups.map((group) => <RailGroup key={group.key} group={group} route={route} />)}
+                : groups.map((group, at) => (
+                    <Fragment key={group.key}>
+                      {/* A run under another head starts after a rule, since the rail has no room for the head's words. */}
+                      {at > 0 && group.head !== groups[at - 1]?.head ? <ConsoleMenuRailRule /> : null}
+                      {standsAlone(group) ? <RailEntry entry={group.entries[0]} route={route} /> : <RailGroup group={group} route={route} />}
+                    </Fragment>
+                  ))}
               {/* An entry outside the groups is a mark of its own, opening its one row. */}
               {tail?.map((entry) => (
                 <RailGroup key={entry.key} group=\{{ key: entry.key, label: entry.label, icon: entry.icon, entries: [entry] }} route={route} />
@@ -390,7 +410,12 @@ function WindowShell({ parts, route, collapse, onSearch, children }: ShellProps 
             >
               {flat
                 ? groups[0]?.entries.map((entry) => <EntryRow key={entry.key} entry={entry} route={route} />)
-                : groups.map((group) => <ColumnGroup key={group.key} group={group} route={route} />)}
+                : groups.map((group, at) => (
+                    <Fragment key={group.key}>
+                      {group.head && group.head !== groups[at - 1]?.head ? <ConsoleMenuHead label={group.head} first={at === 0} /> : null}
+                      {standsAlone(group) ? <EntryRow entry={group.entries[0]} route={route} /> : <ColumnGroup group={group} route={route} />}
+                    </Fragment>
+                  ))}
               {tail?.map((entry) => (
                 <EntryRow key={entry.key} entry={entry} route={route} />
               ))}
@@ -404,6 +429,16 @@ function WindowShell({ parts, route, collapse, onSearch, children }: ShellProps 
   );
 }
 
+/** A group that is one destination standing for itself, with the entry it is. */
+function standsAlone(group: ShellMenuGroup): group is ShellMenuGroup & { readonly entries: readonly [ShellMenuEntry] } {
+  return group.single === true && group.entries.length === 1;
+}
+
+/** How many are waiting behind the destinations of a group. */
+function waitingIn(group: ShellMenuGroup): number {
+  return group.entries.reduce((sum, entry) => sum + (entry.count ?? 0), 0);
+}
+
 /** One group in the expanded column, open while the reader stands inside it. */
 function ColumnGroup({ group, route }: { readonly group: ShellMenuGroup; readonly route: string }) {
   const inside = group.entries.some((entry) => holds(entry, route));
@@ -415,7 +450,8 @@ function ColumnGroup({ group, route }: { readonly group: ShellMenuGroup; readonl
   }, [inside]);
   return (
     <Stack gap="xs">
-      <ConsoleMenuBranchRow weight="cluster" icon={<group.icon aria-hidden />} label={group.label} open={open} onToggle={() => setOpen(!open)} />
+      {/* Folded, the branch says how many wait under it; open, each row says its own. */}
+      <ConsoleMenuBranchRow weight="cluster" icon={<group.icon aria-hidden />} label={group.label} open={open} onToggle={() => setOpen(!open)} count={open ? undefined : waitingIn(group)} />
       <ConsoleMenuFold open={open}>
         <ConsoleMenuBranch ruled>
           {group.entries.map((entry) => (
@@ -433,7 +469,7 @@ function RailGroup({ group, route }: { readonly group: ShellMenuGroup; readonly 
   return (
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger asChild>
-        <ConsoleMenuRailButton active={group.entries.some((entry) => holds(entry, route))} label={group.label} onMouseEnter={() => setOpen(true)}>
+        <ConsoleMenuRailButton active={group.entries.some((entry) => holds(entry, route))} label={group.label} counted={waitingIn(group) > 0} onMouseEnter={() => setOpen(true)}>
           <group.icon aria-hidden />
         </ConsoleMenuRailButton>
       </PopoverTrigger>
@@ -457,6 +493,7 @@ function RailEntry({ entry, route }: { readonly entry: ShellMenuEntry; readonly 
     <ConsoleMenuRailButton
       active={holds(entry, route)}
       label={entry.label}
+      counted={(entry.count ?? 0) > 0}
       disabled={href === undefined}
       aria-description={entry.inactiveReason}
       onClick={href ? () => router.history.push(href) : undefined}
@@ -482,7 +519,7 @@ function EntryRow({ entry, route }: { readonly entry: ShellMenuEntry; readonly r
       </Tooltip>
     );
   }
-  return <ConsoleMenuLinkRow icon={<entry.icon aria-hidden />} label={entry.label} href={entry.href} current={holds(entry, route)} />;
+  return <ConsoleMenuLinkRow icon={<entry.icon aria-hidden />} label={entry.label} href={entry.href} current={holds(entry, route)} count={entry.count} />;
 }
 
 function PhoneShell({ parts, route, onSearch, children }: ShellProps & { readonly onSearch: () => void }) {
@@ -528,7 +565,8 @@ function PhoneShell({ parts, route, onSearch, children }: ShellProps & { readonl
         }
       >
         {parts.menu.map((group) => (
-          <ConsolePhoneMenuSection key={group.key} title={group.label}>
+          // A destination standing for itself is named by its own row, so its section has no title.
+          <ConsolePhoneMenuSection key={group.key} title={standsAlone(group) ? undefined : group.label}>
             {group.entries.map((entry) => (
               <EntryRow key={entry.key} entry={entry} route={route} />
             ))}

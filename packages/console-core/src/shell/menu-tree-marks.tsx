@@ -1,8 +1,12 @@
 import type { ReactNode } from "react";
 import { ChevronRightIcon } from "lucide-react";
-import { slotAttributes } from "@simplix-react/ui/design";
+import { useTranslation } from "@simplix-react/i18n/react";
+import { Badge } from "@simplix-react/ui";
+import { partAttributes, slotAttributes } from "@simplix-react/ui/design";
 
-import { menuCaretStyle, menuGlyphStyle, menuRowStyle } from "./menu-tree.style";
+import { PACKAGE_NAMESPACE } from "./locales";
+
+import { menuCaretStyle, menuCountStyle, menuGlyphStyle, menuRowStyle } from "./menu-tree.style";
 
 /**
  * The measure the rail's flyout is drawn at: the classic column's own width, so a reader who
@@ -66,5 +70,25 @@ export function MenuCaret({ open }: { readonly open: boolean }) {
     >
       <ChevronRightIcon size={14} />
     </span>
+  );
+}
+
+/** The most a row's count spells out; past it the row says there are more. */
+const COUNT_CEILING = 99;
+
+/**
+ * How many are waiting behind a row, drawn at the row's end. Nothing is drawn at zero: a row with
+ * no work waiting is a plain row, and a zero beside it would read as a figure to act on.
+ *
+ * <p>The number alone is a figure with no noun, so a screen reader hears what it counts.
+ */
+export function MenuCount({ count }: { readonly count?: number }) {
+  const { t } = useTranslation(`${PACKAGE_NAMESPACE}/chrome`);
+  if (count === undefined || count <= 0) return null;
+  return (
+    <Badge variant="destructive" size="sm" rounded="full" {...partAttributes(menuCountStyle, {})}>
+      <span aria-hidden>{count > COUNT_CEILING ? `${COUNT_CEILING}+` : count}</span>
+      <span className="sr-only">{t("menu.waiting", { count })}</span>
+    </Badge>
   );
 }

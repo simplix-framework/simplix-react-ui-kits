@@ -103,5 +103,8 @@
   },
   "link": {
     "newTab": "(opens in a new tab)"
+  },
+  "menu": {
+    "waiting": "{{count}} waiting"
   }
 }
