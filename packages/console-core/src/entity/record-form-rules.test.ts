@@ -200,6 +200,17 @@ describe("a field shown on several conditions, or on a switch", () => {
     expect(fieldShown({ shownWhen: { field: "enabled", is: [true] } }, {})).toBe(false);
   });
 
+  it("is drawn while the field it names holds a value, or while it holds none", () => {
+    const held = { shownWhen: { field: "attempts", filled: true } };
+    expect(fieldShown(held, { attempts: 3 })).toBe(true);
+    expect(fieldShown(held, { attempts: 0 })).toBe(true);
+    expect(fieldShown(held, { attempts: null })).toBe(false);
+    expect(fieldShown(held, { attempts: " " })).toBe(false);
+    expect(fieldShown(held, {})).toBe(false);
+    expect(fieldShown({ shownWhen: { field: "attempts", filled: false } }, { attempts: null })).toBe(true);
+    expect(fieldShown({ shownWhen: [{ field: "mode", is: ["SCORE"] }, { field: "attempts", filled: true }] }, { mode: "SCORE", attempts: null })).toBe(false);
+  });
+
   it("is drawn on no condition at all", () => {
     expect(fieldShown({ shownWhen: [] }, {})).toBe(true);
   });

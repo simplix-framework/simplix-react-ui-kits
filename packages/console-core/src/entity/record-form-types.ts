@@ -35,17 +35,18 @@ export interface FieldCommon {
   /**
    * Draws the field, and asks for it, only while another field of the same form holds one of these
    * values (「적용 제외 사유」 while 「판정」 is 「허가 제외」). Hidden, it is neither validated nor counted.
-   * Several conditions all have to hold (a pass mark while the exam is on and scored), and a switch
-   * is named by `true` or `false`.
+   * Several conditions all have to hold (a pass mark while the exam is on and scored), a switch is
+   * named by `true` or `false`, and `filled` asks only whether the other field holds a value (what
+   * follows the last attempt while a number of attempts is set).
    */
   readonly shownWhen?: RecordFieldCondition | readonly RecordFieldCondition[];
 }
 
-/** One condition of {@link FieldCommon.shownWhen}: the field read and the values it may hold. */
-export interface RecordFieldCondition {
-  readonly field: string;
-  readonly is: readonly (string | boolean)[];
-}
+/**
+ * One condition of {@link FieldCommon.shownWhen}: the field read, and either the values it may
+ * hold or whether it holds a value at all.
+ */
+export type RecordFieldCondition = { readonly field: string; readonly is: readonly (string | boolean)[] } | { readonly field: string; readonly filled: boolean };
 
 /**
  * A value a form offers to write into a field, which the reader would otherwise have to look up

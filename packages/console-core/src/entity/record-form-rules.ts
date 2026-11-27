@@ -216,6 +216,7 @@ export function fieldShown(field: Pick<RecordFormField, "shownWhen">, values: Re
   const conditions: readonly RecordFieldCondition[] = Array.isArray(field.shownWhen) ? field.shownWhen : [field.shownWhen as RecordFieldCondition];
   return conditions.every((condition) => {
     const value = values[condition.field];
+    if ("filled" in condition) return blank(value) !== condition.filled;
     return (Array.isArray(value) ? value : [value]).some((one) => (typeof one === "string" || typeof one === "boolean") && condition.is.includes(one));
   });
 }
