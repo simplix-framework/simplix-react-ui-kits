@@ -31,6 +31,30 @@ describe("siteErrorView", () => {
     expect(view?.fields).toEqual(["Enter an email address"]);
   });
 
+  it("leads a field's reason with what the server calls the field, and never with its key", () => {
+    const view = siteErrorView(
+      [
+        event({
+          category: "validation",
+          message: "Check the form",
+          validationErrors: [
+            { field: "companyName", label: "Company", message: "Enter a name" },
+            { field: "email", label: "email", message: "Enter an email address" },
+          ],
+        }),
+      ],
+      copy,
+    );
+    expect(view?.fields).toEqual(["Company: Enter a name", "Enter an email address"]);
+  });
+
+  it("words a failure without a sentence by the failure itself where the product does", () => {
+    const worded: SiteErrorsCopy = { ...copy, fallback: (failure) => (failure.errorCode === "GEN_CONFLICT" ? "This clashes with what is stored." : "The request could not be finished.") };
+    expect(siteErrorView([event({ errorCode: "GEN_CONFLICT" })], worded)?.description).toBe("This clashes with what is stored.");
+    expect(siteErrorView([event({ errorCode: "GEN_CONFLICT", message: "The slot is taken" })], worded)?.description).toBe("The slot is taken");
+    expect(siteErrorView([event({})], worded)?.description).toBe("The request could not be finished.");
+  });
+
   it("tells a server that is not answering calmly, never with the bare status it sent", () => {
     const view = siteErrorView([event({ status: 503, message: "HTTP 503", validationErrors: [{ field: "x", message: "y" }] })], copy);
     expect(view).toEqual({ title: "Service unavailable", description: copy.unavailable, fields: [] });

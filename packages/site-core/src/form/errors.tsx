@@ -26,8 +26,11 @@ export interface SiteErrorsCopy {
   readonly titles: Readonly<Record<SiteErrorKind, string>>;
   /** What a server not answering means for the reader (try again in a moment). */
   readonly unavailable: string;
-  /** What is said when the failure carries no sentence of its own. */
-  readonly fallback: string;
+  /**
+   * What is said when the failure carries no sentence of its own: one sentence, or the sentence for
+   * the failure (a product that words each error code the server sends).
+   */
+  readonly fallback: string | ((event: SiteErrorEvent) => string);
   /** Closes the failure shown. */
   readonly close: string;
   /** Closes every failure waiting, with how many there are. */
@@ -45,6 +48,15 @@ export interface SiteErrorView {
 }
 
 /**
+ * The reason a refused field carries, led by what the server calls the field. A server with no
+ * label for a field hands its key back in the label's place: a key is no label, and the reason then
+ * stands alone.
+ */
+function fieldReason(field: NonNullable<SiteErrorEvent["validationErrors"]>[number]): string {
+  return field.label && field.label !== field.field ? `${field.label}: ${field.message}` : field.message;
+}
+
+/**
  * What the dialog says about the first waiting failure, or undefined when none waits: titled by its
  * kind, the server's own sentence (which names the rule that refused the request, so it leads), then
  * each field's reason. A server not answering is told calmly, without the bare status it sent.
@@ -55,8 +67,8 @@ export function siteErrorView(errors: readonly SiteErrorEvent[], copy: SiteError
   const kind = siteErrorKind(current);
   return {
     title: copy.titles[kind],
-    description: kind === "gateway" ? copy.unavailable : current.message || copy.fallback,
-    fields: kind === "gateway" ? [] : (current.validationErrors ?? []).map((field) => field.message),
+    description: kind === "gateway" ? copy.unavailable : current.message || (typeof copy.fallback === "function" ? copy.fallback(current) : copy.fallback),
+    fields: kind === "gateway" ? [] : (current.validationErrors ?? []).map(fieldReason),
     ...(errors.length > 1 ? { closeAll: copy.closeAll(errors.length) } : {}),
   };
 }
