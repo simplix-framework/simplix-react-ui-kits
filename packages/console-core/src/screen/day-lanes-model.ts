@@ -1,0 +1,72 @@
+/** The minutes of one day, which a lane's axis runs across. */
+export const DAY_MINUTES = 1440;
+
+/** How much of a day the plot shows without scrolling: the whole day, half of it, or a quarter. */
+export type DayLaneScale = 24 | 12 | 6;
+
+/** How many times its own width the axis takes at a scale, so the rest of the day is scrolled to. */
+export function dayLaneAxisSpan(scale: DayLaneScale): 1 | 2 | 4 {
+  return scale === 24 ? 1 : scale === 12 ? 2 : 4;
+}
+
+/** One labelled gridline of the axis. */
+export interface DayLaneTick {
+  /** The minute of the day the line stands at. */
+  readonly minute: number;
+  /** Where the line stands along the axis, in percent. */
+  readonly position: number;
+  /** The clock at the line, as `HH:00`. */
+  readonly label: string;
+}
+
+/**
+ * The labelled gridlines of the axis: every second hour where the whole day is in view, every
+ * hour otherwise. The start of the day carries no label, since it would sit on the axis's edge.
+ *
+ * @param scale how much of the day is in view
+ */
+export function dayLaneTicks(scale: DayLaneScale): DayLaneTick[] {
+  const step = scale === 24 ? 2 : 1;
+  const ticks: DayLaneTick[] = [];
+  for (let hour = step; hour < 24; hour += step) ticks.push({ minute: hour * 60, position: (hour / 24) * 100, label: `${String(hour).padStart(2, "0")}:00` });
+  return ticks;
+}
+
+/** Where a span of the day is drawn along the axis. */
+export interface DayLaneSpan {
+  /** The start, in percent of the axis. */
+  readonly left: number;
+  /** The length, in percent of the axis. */
+  readonly width: number;
+  /** The span began before the day and is cut at its start. */
+  readonly clippedStart: boolean;
+  /** The span runs past the day and is cut at its end. */
+  readonly clippedEnd: boolean;
+}
+
+/**
+ * Places a span on the axis. Minutes are counted from the start of the day shown, so a span that
+ * began the day before starts below zero and one that ends the day after runs past the day's
+ * minutes: both are cut at the edge and say so. A span that lies wholly outside the day, or that
+ * ends before it starts, is not drawn.
+ *
+ * @param from the start, in minutes from the start of the day
+ * @param to the end, in minutes from the start of the day
+ * @returns the place of the span, or null where none of it is in the day
+ */
+export function dayLaneSpan(from: number, to: number): DayLaneSpan | null {
+  if (!Number.isFinite(from) || !Number.isFinite(to) || to < from) return null;
+  if (to < 0 || from > DAY_MINUTES) return null;
+  const start = Math.max(0, from);
+  const end = Math.min(DAY_MINUTES, to);
+  return { left: (start / DAY_MINUTES) * 100, width: ((end - start) / DAY_MINUTES) * 100, clippedStart: from < 0, clippedEnd: to > DAY_MINUTES };
+}
+
+/**
+ * Where an instant of the day stands along the axis, in percent, or null where it is not in the day.
+ *
+ * @param minute the instant, in minutes from the start of the day
+ */
+export function dayLanePoint(minute: number): number | null {
+  return Number.isFinite(minute) && minute >= 0 && minute <= DAY_MINUTES ? (minute / DAY_MINUTES) * 100 : null;
+}

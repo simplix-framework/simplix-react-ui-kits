@@ -8,6 +8,8 @@
 // The strings come from the app's `common` catalogue, the same way `UnbuiltAction` beside them does.
 
 export { AgentDock, DOCK_GROUPS, type DockGroup, type DockTask } from "./agent-dock";
+export { DayLanes, type DayLane, type DayLaneBar, type DayLanesProps } from "./day-lanes";
+export { DAY_MINUTES, dayLaneAxisSpan, dayLanePoint, dayLaneSpan, dayLaneTicks, type DayLaneScale, type DayLaneSpan, type DayLaneTick } from "./day-lanes-model";
 export {
   AiBadge,
   type AiBadgeProps,
