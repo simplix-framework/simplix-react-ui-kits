@@ -96,7 +96,8 @@ export interface SubmitRefusal {
 /**
  * The form field a refused server field belongs to: the field of the same key, the localized
  * field it is the plain half of (`roleName` for `roleNameI18n`), or the field it is one part of
- * (`roleNameI18n.en`, one language of `roleNameI18n`). A field the form does not draw keeps its key.
+ * (`roleNameI18n.en`, one language of `roleNameI18n`; `cards[1].label`, one cell of the rows of
+ * `cards`). A field the form does not draw keeps its key.
  *
  * @param field the field the server names
  * @param fieldKeys the keys of the fields the form draws
@@ -104,7 +105,7 @@ export interface SubmitRefusal {
 export function refusedFieldKey(field: string, fieldKeys: readonly string[]): string {
   if (fieldKeys.includes(field)) return field;
   if (fieldKeys.includes(`${field}I18n`)) return `${field}I18n`;
-  const head = field.split(".")[0] ?? field;
+  const head = (field.split(".")[0] ?? field).replace(/\[\d+\]$/, "");
   return fieldKeys.includes(head) ? head : field;
 }
 

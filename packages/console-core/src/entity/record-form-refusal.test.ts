@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { ClientRefusal, isClientRefusal, refusalOf } from "./record-form";
+import { ClientRefusal, isClientRefusal, refusalOf, refusedFieldKey } from "./record-form";
 
 const validation = {
   data: {
@@ -81,5 +81,34 @@ describe("a refusal the server names after a field the form does not draw", () =
   it("leaves a field the form draws under its own key whatever label the server gives it", () => {
     const refusal = refusalOf(refused([{ field: "name", message: "Required", label: "Registration number" }]), keys, labels);
     expect(refusal.fields).toEqual({ name: "Required" });
+  });
+});
+
+describe("refusedFieldKey", () => {
+  const drawn = ["cardPurpose", "cards", "roleNameI18n"];
+
+  it("gives a cell of a row to the field that holds the rows", () => {
+    expect(refusedFieldKey("cards[1].cardLabel", drawn)).toBe("cards");
+    expect(refusedFieldKey("cards[12]", drawn)).toBe("cards");
+  });
+
+  it("keeps the field of the same key, the localized field and one language of it", () => {
+    expect(refusedFieldKey("cardPurpose", drawn)).toBe("cardPurpose");
+    expect(refusedFieldKey("roleName", drawn)).toBe("roleNameI18n");
+    expect(refusedFieldKey("roleNameI18n.en", drawn)).toBe("roleNameI18n");
+  });
+
+  it("leaves a path under a field the form does not draw as the server named it", () => {
+    expect(refusedFieldKey("holders[0].name", drawn)).toBe("holders[0].name");
+  });
+});
+
+describe("refusalOf, for a refused cell of a row", () => {
+  it("marks the field that holds the rows and keeps the cell's path", () => {
+    const error = { data: { errorCode: "VAL_VALIDATION_FAILED", message: "Validation failed", errorDetail: [{ field: "cards[1].cardLabel", message: "This label is in use" }] } };
+    const refusal = refusalOf(error, ["cardPurpose", "cards"]);
+    expect(refusal.fields.cards).toBe("This label is in use");
+    expect(refusal.paths["cards[1].cardLabel"]).toBe("This label is in use");
+    expect(refusal.message).toBeUndefined();
   });
 });

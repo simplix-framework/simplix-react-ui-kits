@@ -63,6 +63,27 @@ describe("a refusal said of a repeat field", () => {
     expect(field?.textContent).toContain("Every person needs an escort");
   });
 
+  it("draws a refusal said of one cell on that cell's row, once", async () => {
+    await submitWith(() => Promise.reject(new ClientRefusal([{ field: "people[0].name", message: "This name is already invited" }])));
+    const field = host?.querySelector('[data-record-field="people"]');
+    expect(field?.textContent).toContain("This name is already invited");
+    expect(field?.textContent?.split("This name is already invited").length).toBe(2);
+  });
+
+  it("draws a refusal said of the list beside one said of a cell", async () => {
+    await submitWith(() =>
+      Promise.reject(
+        new ClientRefusal([
+          { field: "people", message: "Every person needs an escort" },
+          { field: "people[0].name", message: "This name is already invited" },
+        ]),
+      ),
+    );
+    const field = host?.querySelector('[data-record-field="people"]');
+    expect(field?.textContent).toContain("Every person needs an escort");
+    expect(field?.textContent).toContain("This name is already invited");
+  });
+
   it("draws nothing under a list the form's own check accepts", async () => {
     await submitWith(() => Promise.resolve());
     const field = host?.querySelector('[data-record-field="people"]');
