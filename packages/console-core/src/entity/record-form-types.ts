@@ -166,6 +166,14 @@ export type RecordFormField =
    * clears the id and leaves the stored file, which a saved record may still show.
    */
   | ({ readonly kind: "image"; readonly value?: string; readonly source: RecordFileSource; readonly accept: RecordFileRule } & FieldCommon)
+  /**
+   * One file the server encrypts as it stores it and issues no address for (an ID document): the
+   * field draws its name and size and nothing of its content. It is uploaded when picked and
+   * deleted at once when removed, and the value is the file's id, `""` for none. `onView` opens
+   * the original the way the screen does it (against a reason), for the file the saved record named
+   * when the form opened; left out, no original is offered. `viewLabel` is the word on that button.
+   */
+  | ({ readonly kind: "sealedFile"; readonly value?: string; readonly source: RecordFileSource; readonly accept: RecordFileRule; readonly onView?: (attachmentId: string) => void; readonly viewLabel?: string } & FieldCommon)
   | ({ readonly kind: "richText"; readonly value?: string; readonly tools?: "basic" | "standard" | "advanced"; readonly height?: number } & FieldCommon)
   /** A phone number, written with the calling code of a country the reader picks; `defaultCountry` is the one it opens on. */
   | ({ readonly kind: "phone"; readonly value?: string; readonly defaultCountry?: string } & FieldCommon)

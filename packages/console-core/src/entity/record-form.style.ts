@@ -44,6 +44,23 @@ export const otpDigitStyle = defineSlotStyle({
   defaultVariants: {},
 });
 
+/** One stored file of a sealed file field: a boxed line with its name, its size and what can be done to it. */
+export const sealedFileRowStyle = defineSlotStyle({
+  slot: "console-form-sealed-file",
+  as: "part",
+  base: "min-w-0 rounded-md border border-border px-3 py-1.5",
+  variants: {},
+  defaultVariants: {},
+});
+
+/** The name of a sealed file: it gives way to the size and the controls beside it. */
+export const sealedFileNameStyle = defineSlotStyle({
+  slot: "console-form-sealed-file-name",
+  base: "min-w-0 flex-1 truncate",
+  variants: {},
+  defaultVariants: {},
+});
+
 /** The browser's own file input behind the image field's button: present for the picker, never drawn. */
 export const imageInputStyle = defineSlotStyle({
   slot: "console-form-image-input",

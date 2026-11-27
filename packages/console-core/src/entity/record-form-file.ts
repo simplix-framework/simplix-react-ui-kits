@@ -63,3 +63,75 @@ export function imageFileRefusal(picked: { readonly size: number; readonly type:
   if (picked.size > rule.maxFileSize) return "tooLarge";
   return undefined;
 }
+
+function uploadedAt(record: AttachmentRecord): number {
+  const value = record.createdAt;
+  return typeof value === "string" ? Date.parse(value) || 0 : 0;
+}
+
+/** The files of a group, the newest upload first: files uploaded one at a time all carry the same order. */
+export function newestFirst(listed: readonly AttachmentRecord[]): AttachmentRecord[] {
+  return [...listed].sort((a, b) => uploadedAt(b) - uploadedAt(a));
+}
+
+/**
+ * The id a sealed file field holds once its group is read: the record's own value while the group
+ * still has that file, otherwise the newest file, otherwise none. Saving then corrects a column
+ * that named nothing or a deleted file.
+ *
+ * @param stored the id the record held when the form opened, or `""`
+ * @param listed the files the server lists for the group
+ */
+export function sealedHeldId(stored: string, listed: readonly AttachmentRecord[]): string {
+  if (stored && listed.some((record) => record.attachmentId === stored)) return stored;
+  return newestFirst(listed)[0]?.attachmentId ?? "";
+}
+
+/**
+ * The one file of a sealed field whose original may be opened: the file the saved record named
+ * when the form opened, where the group holds it. A file the field filled in, one uploaded in this
+ * edit and any file of an unsaved record show their name and size only, until the record is saved.
+ *
+ * @param stored the id the record held when the form opened, or `""`
+ * @param listed the files the server listed then
+ * @param saved whether the record exists
+ */
+export function sealedViewableId(stored: string, listed: readonly AttachmentRecord[], saved: boolean): string | null {
+  if (!saved || !stored) return null;
+  return listed.some((record) => record.attachmentId === stored) ? stored : null;
+}
+
+/** The id a field holds after a file is deleted: unchanged unless the deleted file was the one held. */
+export function heldAfterDelete(held: string, deleted: string, remaining: readonly AttachmentRecord[]): string {
+  if (held !== deleted) return held;
+  return newestFirst(remaining)[0]?.attachmentId ?? "";
+}
+
+/** The file endings a reader knows the common media types by. */
+const TYPE_NAME: Readonly<Record<string, string>> = { "image/png": "PNG", "image/jpeg": "JPG", "application/pdf": "PDF" };
+
+/** The names the taken media types are listed by (`PNG`, `JPG`, `PDF`); another type by its subtype. */
+export function fileTypeNames(mimeTypes: readonly string[]): string[] {
+  return mimeTypes.map((mime) => TYPE_NAME[mime] ?? (mime.split("/").pop() ?? mime).toUpperCase());
+}
+
+/**
+ * Whether a sealed field offers an upload: not before its group is known and not after a failed
+ * read, since an empty field over a record that holds a file invites a second upload.
+ *
+ * @param state how the read of the group stands
+ * @param count the files drawn, an upload in flight among them
+ */
+export function offersUpload(state: "loading" | "failed" | "ready", count: number): boolean {
+  return state === "ready" && count < 1;
+}
+
+/**
+ * The one line under a sealed field. A failed read keeps its sentence beside what the server
+ * refused, because it alone explains the missing upload; any other message of the field's own is
+ * its latest word.
+ */
+export function sealedFieldError(own: string, refused: string | undefined, listFailed: boolean): string | undefined {
+  if (listFailed) return [own, refused].filter(Boolean).join(" ") || undefined;
+  return own || refused || undefined;
+}

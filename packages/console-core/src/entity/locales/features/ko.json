@@ -72,6 +72,23 @@
       "remove": "그림 제거",
       "tooLarge": "그림 파일이 너무 큽니다.",
       "wrongType": "이 형식의 파일은 사용할 수 없습니다."
+    },
+    "sealedFile": {
+      "uploading": "업로드 중…",
+      "cancel": "취소",
+      "view": "원본 보기",
+      "remove": "{{name}} 삭제",
+      "removeTitle": "파일 삭제",
+      "removeMessage": "이 파일을 바로 삭제합니다. 폼을 취소해도 되돌릴 수 없습니다.",
+      "removeConfirm": "삭제",
+      "removing": "삭제 중…",
+      "listFailed": "파일 목록을 불러오지 못했습니다.",
+      "removeFailed": "파일을 삭제하지 못했습니다.",
+      "uploadFailed": "파일을 올리지 못했습니다.",
+      "tooLarge": "파일이 너무 큽니다.",
+      "wrongType": "이 형식의 파일은 사용할 수 없습니다.",
+      "takes": "{{types}} · 최대 {{size}}",
+      "unnamed": "이름 없는 파일"
     }
   },
   "figureTiles": {

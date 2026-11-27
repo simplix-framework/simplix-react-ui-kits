@@ -72,6 +72,23 @@
       "remove": "画像を削除",
       "tooLarge": "画像ファイルが大きすぎます。",
       "wrongType": "この形式のファイルは使用できません。"
+    },
+    "sealedFile": {
+      "uploading": "アップロード中…",
+      "cancel": "キャンセル",
+      "view": "原本を表示",
+      "remove": "{{name}}を削除",
+      "removeTitle": "ファイルの削除",
+      "removeMessage": "このファイルはすぐに削除されます。フォームをキャンセルしても元に戻せません。",
+      "removeConfirm": "削除",
+      "removing": "削除中…",
+      "listFailed": "ファイル一覧を読み込めませんでした。",
+      "removeFailed": "ファイルを削除できませんでした。",
+      "uploadFailed": "ファイルをアップロードできませんでした。",
+      "tooLarge": "ファイルが大きすぎます。",
+      "wrongType": "この形式のファイルは使用できません。",
+      "takes": "{{types}} · 最大{{size}}",
+      "unnamed": "名前のないファイル"
     }
   },
   "figureTiles": {

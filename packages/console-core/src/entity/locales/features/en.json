@@ -74,6 +74,23 @@
       "remove": "Remove the picture",
       "tooLarge": "The picture is too large.",
       "wrongType": "This type of file is not taken here."
+    },
+    "sealedFile": {
+      "uploading": "Uploading…",
+      "cancel": "Cancel",
+      "view": "View the original",
+      "remove": "Delete {{name}}",
+      "removeTitle": "Delete the file",
+      "removeMessage": "This file is deleted right away. Cancelling the form does not bring it back.",
+      "removeConfirm": "Delete",
+      "removing": "Deleting…",
+      "listFailed": "The files could not be read.",
+      "removeFailed": "The file could not be deleted.",
+      "uploadFailed": "The file could not be uploaded.",
+      "tooLarge": "The file is too large.",
+      "wrongType": "This type of file is not taken here.",
+      "takes": "{{types}} · up to {{size}}",
+      "unnamed": "Unnamed file"
     }
   },
   "figureTiles": {
