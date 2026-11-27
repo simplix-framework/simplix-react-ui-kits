@@ -73,6 +73,40 @@ describe("the image field of a RecordForm", () => {
   });
 });
 
+describe("a file source's onStored", () => {
+  it("is told once the server stored the picked picture, and not before", async () => {
+    let answer: (record: { attachmentId: string }) => void = () => undefined;
+    const upload = vi.fn(() => new Promise<{ attachmentId: string }>((resolve) => { answer = resolve; }));
+    configureAttachmentTransport({ fetchBlob, upload: upload as never });
+    const onStored = vi.fn();
+    host = document.createElement("div");
+    document.body.append(host);
+    root = createRoot(host);
+    const withCallback: RecordFormProps["sections"] = [
+      { key: "s", fields: [{ key: "logo", kind: "image", label: "Logo", value: "", source: { basePath: "/api/v1/profile", group: "logo", entityId: "p1", tempEntityId: "p1", onStored }, accept: { maxFileSize: 1000, mimeTypes: ["image/png"] } }] },
+    ];
+    await act(async () => {
+      root?.render(createElement(UIProvider, { children: createElement(RecordForm, { title: "Profile", submitLabel: "Save", sections: withCallback }) }));
+      await Promise.resolve();
+    });
+    const input = host.querySelector<HTMLInputElement>('input[type="file"]');
+    if (!input) throw new Error("the image field drew no file input");
+    Object.defineProperty(input, "files", { configurable: true, value: [new File(["png"], "logo.png", { type: "image/png" })] });
+    await act(async () => {
+      input.dispatchEvent(new Event("change", { bubbles: true }));
+      await Promise.resolve();
+    });
+    expect(upload).toHaveBeenCalledTimes(1);
+    expect(onStored).not.toHaveBeenCalled();
+    await act(async () => {
+      answer({ attachmentId: "f9" });
+      await Promise.resolve();
+    });
+    await vi.waitFor(() => expect(onStored).toHaveBeenCalledTimes(1));
+    configureAttachmentTransport({ fetchBlob });
+  });
+});
+
 describe("a stored picture as a value", () => {
   it("is drawn small from the same address a form reads it from", async () => {
     host = document.createElement("div");

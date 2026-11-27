@@ -1,12 +1,13 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { FileTextIcon, ImageIcon, Trash2Icon, UploadIcon, XIcon } from "lucide-react";
 import { useTranslation } from "@simplix-react/i18n/react";
-import { Button, ConfirmDialog, FieldWrapper, Flex, Stack, Text, createFileFieldApi, formatBytes, type AttachmentRecord } from "@simplix-react/ui";
+import { Button, ConfirmDialog, FieldWrapper, Flex, Stack, Text, formatBytes, type AttachmentRecord } from "@simplix-react/ui";
 import { partAttributes, slotAttributes } from "@simplix-react/ui/design";
 
 import { PACKAGE_NAMESPACE } from "./locales";
 import type { Common, FieldOf } from "./record-form-field-parts";
 import { fileTypeNames, heldAfterDelete, imageFileRefusal, offersUpload, sealedFieldError, sealedHeldId, sealedViewableId } from "./record-form-file";
+import { useRecordFileApi } from "./use-record-file-api";
 import { imageInputStyle, sealedFileNameStyle, sealedFileRowStyle } from "./record-form.style";
 
 /** What an error carries as its sentence, or the sentence given. */
@@ -24,7 +25,7 @@ function sentenceOf(cause: unknown, otherwise: string): string {
 export function SealedFileField({ field, common, value, onChange }: { readonly field: FieldOf<"sealedFile">; readonly common: Common; readonly value: string; readonly onChange: (next: string) => void }) {
   const { t } = useTranslation(PACKAGE_NAMESPACE + "/features");
   const { basePath, group, entityId, tempEntityId } = field.source;
-  const api = useMemo(() => createFileFieldApi({ basePath, group, entityId, tempEntityId }), [basePath, group, entityId, tempEntityId]);
+  const api = useRecordFileApi(field.source);
   const [rows, setRows] = useState<AttachmentRecord[]>([]);
   // A saved record's group is read once; the field draws nothing until it is known.
   const [state, setState] = useState<"loading" | "failed" | "ready">(entityId ? "loading" : "ready");

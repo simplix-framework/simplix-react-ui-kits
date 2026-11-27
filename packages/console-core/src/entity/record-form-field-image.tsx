@@ -1,13 +1,14 @@
-import { useMemo, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { ImageUpIcon, XIcon } from "lucide-react";
 import { useTranslation } from "@simplix-react/i18n/react";
-import { Button, FieldWrapper, Flex, createFileFieldApi } from "@simplix-react/ui";
+import { Button, FieldWrapper, Flex } from "@simplix-react/ui";
 import { slotAttributes } from "@simplix-react/ui/design";
 
 import { AttachmentThumbnail } from "../attachment/attachment-thumbnail";
 import { PACKAGE_NAMESPACE } from "./locales";
 import type { Common, FieldOf } from "./record-form-field-parts";
 import { imageFileRefusal } from "./record-form-file";
+import { useRecordFileApi } from "./use-record-file-api";
 import { imageInputStyle } from "./record-form.style";
 
 /**
@@ -22,7 +23,7 @@ export function ImageField({ field, common, value, onChange }: { readonly field:
   const input = useRef<HTMLInputElement>(null);
   const [uploading, setUploading] = useState(false);
   const [refused, setRefused] = useState<string | null>(null);
-  const api = useMemo(() => createFileFieldApi({ basePath, group, entityId, tempEntityId }), [basePath, group, entityId, tempEntityId]);
+  const api = useRecordFileApi(field.source);
   const owner = entityId ?? `TEMP_${tempEntityId}`;
 
   const upload = (picked: File) => {

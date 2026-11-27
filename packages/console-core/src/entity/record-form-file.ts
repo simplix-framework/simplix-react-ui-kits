@@ -13,6 +13,11 @@ export interface RecordFileSource {
    * it, and the server moves the file to the record it creates.
    */
   readonly tempEntityId: string;
+  /**
+   * Told after the server stored or deleted a file of the group: what a screen reads again when
+   * the file is in use elsewhere the moment it is stored (an installation's logo).
+   */
+  readonly onStored?: () => void;
   /** The group holds files of other fields too, so only the field's own file is drawn from it. */
   readonly shared?: boolean;
 }

@@ -1,8 +1,9 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { createFileFieldApi, FormFields, type AttachmentRecord } from "@simplix-react/ui";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { FormFields, type AttachmentRecord } from "@simplix-react/ui";
 
 import type { Common, FieldOf } from "./record-form-field-parts";
 import { heldFileId, ownFiles, sameFiles } from "./record-form-file";
+import { useRecordFileApi } from "./use-record-file-api";
 
 /**
  * One file kept with the record through its attachment endpoints. The file is uploaded when it is
@@ -12,7 +13,7 @@ import { heldFileId, ownFiles, sameFiles } from "./record-form-file";
  */
 export function FileField({ field, common, value, onChange }: { readonly field: FieldOf<"file">; readonly common: Common; readonly value: string; readonly onChange: (next: string) => void }) {
   const { basePath, group, entityId, tempEntityId, shared } = field.source;
-  const api = useMemo(() => createFileFieldApi({ basePath, group, entityId, tempEntityId }), [basePath, group, entityId, tempEntityId]);
+  const api = useRecordFileApi(field.source);
   const [files, setFiles] = useState<AttachmentRecord[]>([]);
   // What the record already stores, or null while it is being read. A new record stores nothing.
   const [stored, setStored] = useState<AttachmentRecord[] | null>(entityId || value ? null : []);
