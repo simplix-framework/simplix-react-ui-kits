@@ -31,12 +31,12 @@ const sections = (enabled: boolean): RecordFormProps["sections"] => [
   },
 ];
 
-async function mount(enabled: boolean) {
+async function mount(enabled: boolean, given: RecordFormProps["sections"] = sections(enabled)) {
   host = document.createElement("div");
   document.body.append(host);
   root = createRoot(host);
   await act(async () => {
-    root?.render(createElement(UIProvider, { children: createElement(RecordForm, { title: "Course", submitLabel: "Save", sections: sections(enabled) }) }));
+    root?.render(createElement(UIProvider, { children: createElement(RecordForm, { title: "Course", submitLabel: "Save", sections: given }) }));
     await Promise.resolve();
   });
   return host;
@@ -54,5 +54,29 @@ describe("the sections of a RecordForm", () => {
     expect(form.textContent).toContain("Exam");
     expect(form.textContent).not.toContain("Pass mark");
     expect(form.querySelector('[data-record-field="mode"]')).toBeNull();
+  });
+});
+
+describe("the order of a section's fields", () => {
+  const address = (country: string): RecordFormProps["sections"] => [
+    {
+      key: "address",
+      title: "Address",
+      fields: [
+        { key: "country", kind: "text", label: "Country", value: country },
+        { key: "postal", kind: "text", label: "Postal code", value: "" },
+        { key: "line", kind: "text", label: "Street", value: "" },
+      ],
+      order: (values) => (values.country === "KR" ? ["country", "postal", "line"] : ["country", "line", "postal"]),
+    },
+  ];
+  const drawn = (form: HTMLElement) => [...form.querySelectorAll("[data-record-field]")].map((one) => one.getAttribute("data-record-field"));
+
+  it("draws the fields in the order the section answers for the values the form holds", async () => {
+    expect(drawn(await mount(true, address("KR")))).toEqual(["country", "postal", "line"]);
+  });
+
+  it("draws them in the other order for other values", async () => {
+    expect(drawn(await mount(true, address("US")))).toEqual(["country", "line", "postal"]);
   });
 });

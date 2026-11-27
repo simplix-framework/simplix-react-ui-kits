@@ -11,7 +11,7 @@ import { formMoreStyle } from "./record-form.style";
 import { RecordFieldView } from "./record-form-fields";
 import { RecordFormReview, type RecordFormStepOptions } from "./record-form-steps";
 import { stepFlowStyle } from "./record-form-steps.style";
-import { fieldShown, formFieldErrors, initialFieldValue, requiredProgress } from "./record-form-rules";
+import { fieldShown, formFieldErrors, initialFieldValue, requiredProgress, sectionFieldsDrawn } from "./record-form-rules";
 import type { RecordFormSection } from "./record-form-types";
 
 export type { RecordFieldOffer, RecordFormField, RecordFormPart, RecordFormSection, RecordOption } from "./record-form-types";
@@ -237,7 +237,7 @@ export function RecordFormSections({
       {/* A section none of whose fields is drawn for the values as they stand is not drawn either. */}
       {sections.filter((section) => section.fields.some((field) => fieldShown(field, form.values))).map((section) => (
         <CrudForm.Section key={section.key} title={section.title} variant={flat ? "flat" : undefined} layout={section.columns === 2 ? "two-column" : "single-column"}>
-          {section.fields.filter((field) => fieldShown(field, form.values)).map((field) => (
+          {sectionFieldsDrawn(section, form.values).map((field) => (
             <RecordFieldView
               key={field.key}
               field={live[field.key] ? { ...field, hint: live[field.key] } : field}
@@ -342,7 +342,7 @@ export function RecordForm({ title, sections, notices, note, submitLabel, runnin
   const [step, setStep] = useState(0);
   const reviewing = stepped && step >= sections.length;
   const active = stepped && !reviewing ? sections[step] : undefined;
-  const activeKeys = (active?.fields ?? []).filter((field) => fieldShown(field, form.values)).map((field) => field.key);
+  const activeKeys = (active ? sectionFieldsDrawn(active, form.values) : []).map((field) => field.key);
   const drawnSections = stepped ? (active ? [active] : []) : sections;
   // The errors of the steps that are not on the screen are not the reader's to read yet.
   const drawnForm = stepped ? { ...form, errors: Object.fromEntries(Object.entries(form.errors).filter(([key]) => activeKeys.includes(key))), missing: form.missing.filter((key) => activeKeys.includes(key)) } : form;

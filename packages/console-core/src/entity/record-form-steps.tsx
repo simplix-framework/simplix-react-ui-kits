@@ -4,7 +4,7 @@ import { Heading, Text } from "@simplix-react/ui";
 import { partAttributes, slotAttributes } from "@simplix-react/ui/design";
 
 import { PACKAGE_NAMESPACE } from "./locales";
-import { fieldShown } from "./record-form-rules";
+import { sectionFieldsDrawn } from "./record-form-rules";
 import {
   stepReviewRowStyle,
   stepReviewRowsStyle,
@@ -120,7 +120,7 @@ export function RecordFormReview({
     <div {...partAttributes(stepReviewStyle, {})}>
       <Text tone="muted">{t("recordForm.reviewLead")}</Text>
       {sections.map((section) => {
-        const rows = section.fields.filter((field) => fieldShown(field, values));
+        const rows = sectionFieldsDrawn(section, values);
         if (rows.length === 0) return null;
         return (
           <section key={section.key} aria-label={section.title ?? section.key}>

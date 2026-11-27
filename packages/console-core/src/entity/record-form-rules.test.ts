@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { EntitySearch } from "@simplix-react/ui";
 
-import { emptyRow, fieldShown, formFieldErrors, initialFieldValue, isRangeOutOfOrder, movedRow, offeredSuggestions, partRefusals, requiredProgress, validateField } from "./record-form-rules";
+import { emptyRow, fieldShown, formFieldErrors, initialFieldValue, isRangeOutOfOrder, movedRow, offeredSuggestions, partRefusals, requiredProgress, sectionFieldsDrawn, validateField } from "./record-form-rules";
 import type { RecordFormField } from "./record-form-types";
 
 const base = { key: "k", label: "L", required: true } as const;
@@ -213,5 +213,29 @@ describe("a field shown on several conditions, or on a switch", () => {
 
   it("is drawn on no condition at all", () => {
     expect(fieldShown({ shownWhen: [] }, {})).toBe(true);
+  });
+});
+
+describe("sectionFieldsDrawn", () => {
+  const text = (key: string, shownWhen?: RecordFormField["shownWhen"]): RecordFormField => ({ key, label: key, kind: "text", ...(shownWhen ? { shownWhen } : {}) });
+  const fields = [text("country"), text("postal"), text("region"), text("line", { field: "country", filled: true })];
+  const keys = (section: Parameters<typeof sectionFieldsDrawn>[0], values: Record<string, unknown>) => sectionFieldsDrawn(section, values).map((field) => field.key);
+
+  it("draws the fields as declared where the section declares no order", () => {
+    expect(keys({ fields }, { country: "KR" })).toEqual(["country", "postal", "region", "line"]);
+  });
+
+  it("draws the fields in the order the section answers for the values", () => {
+    const order = (values: Readonly<Record<string, unknown>>) => (values.country === "US" ? ["country", "line", "region", "postal"] : ["country", "postal", "region", "line"]);
+    expect(keys({ fields, order }, { country: "US" })).toEqual(["country", "line", "region", "postal"]);
+    expect(keys({ fields, order }, { country: "KR" })).toEqual(["country", "postal", "region", "line"]);
+  });
+
+  it("keeps a field the order leaves out after the named ones, and passes over a key the section does not hold", () => {
+    expect(keys({ fields, order: () => ["region", "elsewhere", "country"] }, { country: "KR" })).toEqual(["region", "country", "postal", "line"]);
+  });
+
+  it("draws no field the values hide, whatever the order names", () => {
+    expect(keys({ fields, order: () => ["line", "country"] }, { country: "" })).toEqual(["country", "postal", "region"]);
   });
 });

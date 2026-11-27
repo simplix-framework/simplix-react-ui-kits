@@ -329,4 +329,11 @@ export interface RecordFormSection {
   readonly columns?: 1 | 2;
   /** What the section is for, under its heading; a stepped form draws it as the lede of the step. */
   readonly description?: string;
+  /**
+   * The order the section's fields are drawn in for the values the form holds, as their keys: an
+   * address whose lines come before its region in one country and after it in another. A field
+   * the answer leaves out follows the named ones in its declared place; a key the section does
+   * not hold is passed over. Absent, the fields are drawn as declared.
+   */
+  readonly order?: (values: Readonly<Record<string, unknown>>) => readonly string[];
 }

@@ -208,6 +208,22 @@ export function requiredProgress(sections: readonly RecordFormSection[], values:
 }
 
 /**
+ * The fields of a section that are drawn for the values the form holds, in the order they are
+ * drawn: the section's own order where it declares one ({@link RecordFormSection.order}), the
+ * declared order otherwise. A field the section's order leaves out follows the named ones.
+ *
+ * @param section the section
+ * @param values the values the form holds
+ */
+export function sectionFieldsDrawn(section: Pick<RecordFormSection, "fields" | "order">, values: Readonly<Record<string, unknown>>): RecordFormField[] {
+  const shown = section.fields.filter((field) => fieldShown(field, values));
+  if (!section.order) return shown;
+  const place = new Map(section.order(values).map((key, index) => [key, index]));
+  const named = shown.filter((field) => place.has(field.key)).sort((one, other) => (place.get(one.key) ?? 0) - (place.get(other.key) ?? 0));
+  return [...named, ...shown.filter((field) => !place.has(field.key))];
+}
+
+/**
  * Whether a field is drawn for the values the form holds: always, unless it names another field
  * whose value must be one of a list ({@link FieldCommon.shownWhen}).
  */
