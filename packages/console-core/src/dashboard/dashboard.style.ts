@@ -206,6 +206,22 @@ export const taskEmptyStyle = defineSlotStyle({
   defaultVariants: {},
 });
 
+/** The marks under a task's title: each reason it waits. */
+export const taskBadgesStyle = defineSlotStyle({
+  slot: "task-badges",
+  base: "gap-1 pt-0.5",
+  variants: {},
+  defaultVariants: {},
+});
+
+/** A task's row with the action taken on it from the list beside it. */
+export const taskActionRowStyle = defineSlotStyle({
+  slot: "task-action-row",
+  base: "gap-2 pr-2",
+  variants: {},
+  defaultVariants: {},
+});
+
 /** A task's badge over its due date, at the row's end. */
 export const taskSideStyle = defineSlotStyle({
   slot: "task-side",

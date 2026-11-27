@@ -361,6 +361,12 @@
   [data-slot="schedule-zone"][data-slot][data-s-schedule-zone] {
     @apply gap-1 text-muted-foreground text-(length:--fs-control) leading-(--lh-control);
   }
+  [data-slot="task-action-row"][data-slot][data-s-task-action-row] {
+    @apply gap-2 pr-2;
+  }
+  [data-slot="task-badges"][data-slot][data-s-task-badges] {
+    @apply gap-1 pt-0.5;
+  }
   [data-slot="task-due"][data-slot][data-s-task-due] {
     @apply tabular-nums text-muted-foreground text-(length:--fs-control) leading-(--lh-control);
   }
