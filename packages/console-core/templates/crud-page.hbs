@@ -209,6 +209,9 @@ export function {{EntityPascal}}CrudPage({ search, onNavigate }: {{EntityPascal}
         // The entity is a list and no record of its own: its rows open a record another screen
         // draws, which the page's blocks supply.
         renderDetail={(id, nav) => blocks.renderRecord?.(id, nav) ?? null}
+        // What is entered here is entered through an operation of the screen's own, so the blocks
+        // draw its form too.
+        renderNew={blocks.renderNew}
 {{else}}
         renderDetail={(id, nav) => (
           <{{EntityPascal}}Detail

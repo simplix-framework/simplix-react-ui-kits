@@ -43,6 +43,12 @@ export interface CrudPageBlocks<TRow, TListProps, TDetailProps, TList = unknown>
    * draws what this returns in the place of a detail widget.
    */
   readonly renderRecord?: (id: string, nav: CrudPageNavigation) => ReactNode;
+  /**
+   * The entry panel of such an entity, where something is entered through an operation of the
+   * screen's own (an invitation a host files) and the generator has no form to lay down. The page
+   * opens it for the address's `new` mode, which a header action of the blocks moves to.
+   */
+  readonly renderNew?: (nav: CrudPageNavigation) => ReactNode;
   /** The room the detail takes beside the list. */
   readonly detailWidth?: DetailWidth;
   /**

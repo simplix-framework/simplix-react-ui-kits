@@ -547,6 +547,11 @@
         "class": "dialogs",
         "reason": "dialogs the page opens"
       },
+      "CrudPageBlocks.renderNew": {
+        "class": "content",
+        "slot": "detail",
+        "reason": "the entry form of an entity the generator lays no form down for, inside the panel the page opens for a new record"
+      },
       "CrudPageBlocks.renderRecord": {
         "class": "content",
         "slot": "detail",
