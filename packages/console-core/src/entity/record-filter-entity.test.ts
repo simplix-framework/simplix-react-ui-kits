@@ -91,3 +91,16 @@ describe("a period filter", () => {
     expect(filter && filterDef(filter)).not.toHaveProperty("displayZone");
   });
 });
+
+describe("a toggle that only narrows", () => {
+  it("keeps its mark from the contract to the filter bar", () => {
+    const filter = recordFilterOf({ kind: "toggle", field: "hasPasskey", onOnly: true }, "Has a passkey", enumLabel);
+    expect(filter).toEqual({ kind: "toggle", field: "hasPasskey", label: "Has a passkey", onOnly: true });
+    expect(filterDef(filter!)).toEqual({ type: "toggle", field: "hasPasskey", label: "Has a passkey", onOnly: true });
+  });
+
+  it("leaves a toggle without the mark asking for false when it is off", () => {
+    const filter = recordFilterOf({ kind: "toggle", field: "foreigner" }, "Foreigner", enumLabel);
+    expect(filterDef(filter!)).toEqual({ type: "toggle", field: "foreigner", label: "Foreigner" });
+  });
+});

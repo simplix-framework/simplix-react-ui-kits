@@ -163,7 +163,8 @@ export interface ContractField {
 /** A searchable field as the generator writes it, which {@link useRecordContract}'s `filters` turns into a list filter. */
 export type ContractFilter =
   | { readonly kind: "choice"; readonly field: string; readonly enumName?: string; readonly options: readonly string[] }
-  | { readonly kind: "toggle"; readonly field: string }
+  /** `onOnly`: off is no condition, for a toggle that only narrows (has a passkey, awaits a review). */
+  | { readonly kind: "toggle"; readonly field: string; readonly onOnly?: boolean }
   /**
    * A text the reader types a part of (a provider, a plan code), matched as contained. The
    * generator leaves text fields to the keyword search; a screen whose question is asked by one of

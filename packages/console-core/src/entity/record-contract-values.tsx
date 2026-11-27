@@ -101,8 +101,8 @@ export function recordFilterOf<R>(
       const options = def.options ? { options: def.options.map((option) => ({ value: option, label: enumName ? enumLabel(enumName, option) : option })) } : {};
       return operators.length > 0 ? { kind: "text", field, label, operators, ...options } : { kind: "text", field, label, ...options };
     }
-    default:
-      return { kind: def.kind, field, label };
+    case "toggle":
+      return { kind: "toggle", field, label, ...(def.onOnly ? { onOnly: true } : {}) };
   }
 }
 
