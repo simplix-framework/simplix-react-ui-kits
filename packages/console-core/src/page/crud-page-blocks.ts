@@ -37,6 +37,12 @@ export interface CrudPageBlocks<TRow, TListProps, TDetailProps, TList = unknown>
   readonly editDisabled?: (row: TRow) => string | false | undefined;
   /** Props handed to the generated detail. */
   readonly detailProps?: (id: string, nav: CrudPageNavigation) => Partial<TDetailProps>;
+  /**
+   * The record beside the list, for an entity that is a list and no record of its own (an inbox of
+   * steps, a feed of events): its rows open a record another screen draws, and the generated page
+   * draws what this returns in the place of a detail widget.
+   */
+  readonly renderRecord?: (id: string, nav: CrudPageNavigation) => ReactNode;
   /** The room the detail takes beside the list. */
   readonly detailWidth?: DetailWidth;
   /**

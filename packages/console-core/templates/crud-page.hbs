@@ -34,7 +34,7 @@ import { {{accessUpdate}} } from "{{packageName}}";
 import { {{accessDelete}} } from "{{packageName}}";
 {{/if}}
 
-import { {{EntityPascal}}Detail, {{#if hasForm}}{{EntityPascal}}Form, {{/if}}{{EntityPascal}}List, use{{EntityPascal}}List, type {{EntityPascal}}DetailProps, type {{EntityPascal}}ListProps, type {{EntityPascal}}Row } from "../../widgets/{{entityKebab}}";
+import { {{#unless recordInBlocks}}{{EntityPascal}}Detail, {{/unless}}{{#if hasForm}}{{EntityPascal}}Form, {{/if}}{{EntityPascal}}List, use{{EntityPascal}}List, {{#unless recordInBlocks}}type {{EntityPascal}}DetailProps, {{/unless}}type {{EntityPascal}}ListProps, type {{EntityPascal}}Row } from "../../widgets/{{entityKebab}}";
 import { usePageBlocks } from "./page.blocks";
 {{#if timeBuckets}}
 import { readCounts, type TimeRangeCountQuery } from "{{@kit.package}}/datetime";
@@ -79,7 +79,7 @@ export function {{EntityPascal}}CrudPage({ search, onNavigate }: {{EntityPascal}
   const line = t("screen.{{entity}}.description");
   const description = line && line !== "screen.{{entity}}.description" ? line : undefined;
   // The page's own departures (./page.blocks.tsx), read once and typed by the kit's list of keys.
-  const blocks: ReturnType<typeof usePageBlocks> & CrudPageBlocks<{{EntityPascal}}Row, {{EntityPascal}}ListProps, {{EntityPascal}}DetailProps, ReturnType<typeof use{{EntityPascal}}List>> = usePageBlocks({ search, onNavigate });
+  const blocks: ReturnType<typeof usePageBlocks> & CrudPageBlocks<{{EntityPascal}}Row, {{EntityPascal}}ListProps, {{#if recordInBlocks}}never{{else}}{{EntityPascal}}DetailProps{{/if}}, ReturnType<typeof use{{EntityPascal}}List>> = usePageBlocks({ search, onNavigate });
   // The list keeps its filters in the page's address, so a link can open it filtered, Back leaves the
   // page in one step, and a reload keeps them. A change replaces the history entry.
   const list = use{{EntityPascal}}List(blocks.listParams, {
@@ -205,6 +205,11 @@ export function {{EntityPascal}}CrudPage({ search, onNavigate }: {{EntityPascal}
             {...blocks.listProps?.(nav)}
           />
         )}
+{{#if recordInBlocks}}
+        // The entity is a list and no record of its own: its rows open a record another screen
+        // draws, which the page's blocks supply.
+        renderDetail={(id, nav) => blocks.renderRecord?.(id, nav) ?? null}
+{{else}}
         renderDetail={(id, nav) => (
           <{{EntityPascal}}Detail
             {{entity}}Id={id}
@@ -219,6 +224,7 @@ export function {{EntityPascal}}CrudPage({ search, onNavigate }: {{EntityPascal}
             {...blocks.detailProps?.(id, nav)}
           />
         )}
+{{/if}}
 {{#if hasCreate}}
         renderNew={(nav) => <{{EntityPascal}}Form onClose={nav.closePanel} onSuccess={nav.showList} onCancel={nav.showList} />}
 {{/if}}

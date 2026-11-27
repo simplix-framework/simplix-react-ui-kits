@@ -547,6 +547,11 @@
         "class": "dialogs",
         "reason": "dialogs the page opens"
       },
+      "CrudPageBlocks.renderRecord": {
+        "class": "content",
+        "slot": "detail",
+        "reason": "the record another screen draws, inside the detail panel the page opens beside a list that has no record of its own"
+      },
       "app-shell.ShellMenuEntry.icon": {
         "class": "content",
         "slot": "menu",
