@@ -70,3 +70,18 @@ export function dayLaneSpan(from: number, to: number): DayLaneSpan | null {
 export function dayLanePoint(minute: number): number | null {
   return Number.isFinite(minute) && minute >= 0 && minute <= DAY_MINUTES ? (minute / DAY_MINUTES) * 100 : null;
 }
+
+/**
+ * How far the plot is scrolled so that an instant of the day stands in the middle of the axis in
+ * view, the name column held aside. Never before the start, and the browser stops it at the end.
+ *
+ * @param box the plot's widths: all of it, what is in view, and the name column
+ * @param minute the instant to bring to the middle, in minutes from the start of the day
+ */
+export function dayLaneScrollLeft(box: { readonly scrollWidth: number; readonly clientWidth: number; readonly nameWidth: number }, minute: number): number {
+  const axis = box.scrollWidth - box.nameWidth;
+  const inView = box.clientWidth - box.nameWidth;
+  if (!(axis > 0) || !(inView > 0)) return 0;
+  const share = Math.min(1, Math.max(0, minute / DAY_MINUTES));
+  return Math.max(0, axis * share - inView / 2);
+}

@@ -1,9 +1,9 @@
-import type { CSSProperties, ReactNode } from "react";
+import { useLayoutEffect, useRef, type CSSProperties, type ReactNode } from "react";
 import { Popover, PopoverAnchor, PopoverContent, StatusBadge, type StatusTone } from "@simplix-react/ui";
 import { partAttributes } from "@simplix-react/ui/design";
 
 import { type MarkTone, markColor } from "../dashboard/chart-tip";
-import { dayLaneAxisSpan, dayLanePoint, dayLaneSpan, dayLaneTicks, type DayLaneScale } from "./day-lanes-model";
+import { dayLaneAxisSpan, dayLanePoint, dayLaneScrollLeft, dayLaneSpan, dayLaneTicks, type DayLaneScale } from "./day-lanes-model";
 import {
   dayLaneAxisStyle,
   dayLaneBarStyle,
@@ -66,6 +66,12 @@ export interface DayLanesProps {
   readonly heads: { readonly name: string; readonly time: string };
   /** The present moment, where the day shown is today: its minute of the day and its clock. */
   readonly now?: { readonly minute: number; readonly label: string };
+  /**
+   * The instant the plot opens on, brought to the middle of the axis: the present moment, or the
+   * first thing planned. It is brought there again when `key` changes (another day) and when the
+   * scale does, and never while the reader is just scrolling.
+   */
+  readonly focus?: { readonly minute: number; readonly key: string };
   /** The lane whose record is open beside the plot. */
   readonly selectedKey?: string | null;
   /** Opens a lane's record: its name cell was pressed. */
@@ -90,7 +96,18 @@ function Clip({ end }: { readonly end: "start" | "end" }) {
  * scrolls; a narrower scale widens the axis rather than shrinking the day. A frame or a bar that
  * the day cuts is marked at the cut end.
  */
-export function DayLanes({ label, lanes, scale, heads, now, selectedKey, onOpen, peekKey, peek, onPeek, empty }: DayLanesProps) {
+export function DayLanes({ label, lanes, scale, heads, now, focus, selectedKey, onOpen, peekKey, peek, onPeek, empty }: DayLanesProps) {
+  const box = useRef<HTMLDivElement>(null);
+  const nameHead = useRef<HTMLDivElement>(null);
+  const focusKey = focus?.key;
+  const focusMinute = useRef(focus?.minute);
+  focusMinute.current = focus?.minute;
+  const drawn = lanes.length > 0;
+  useLayoutEffect(() => {
+    const plot = box.current;
+    if (!plot || focusMinute.current === undefined || !drawn) return;
+    plot.scrollLeft = dayLaneScrollLeft({ scrollWidth: plot.scrollWidth, clientWidth: plot.clientWidth, nameWidth: nameHead.current?.offsetWidth ?? 0 }, focusMinute.current);
+  }, [focusKey, scale, drawn]);
   const ticks = dayLaneTicks(scale);
   const view = scale === 24 ? "day" : scale === 12 ? "half" : "quarter";
   const axisWidth: CSSProperties = { width: `${dayLaneAxisSpan(scale) * 100}%` };
@@ -104,9 +121,9 @@ export function DayLanes({ label, lanes, scale, heads, now, selectedKey, onOpen,
     </>
   );
   return (
-    <div role="table" aria-label={label} className="flex flex-col" {...partAttributes(dayLanesStyle, {})}>
+    <div ref={box} role="table" aria-label={label} className="flex flex-col" {...partAttributes(dayLanesStyle, {})}>
       <div role="row" {...partAttributes(dayLaneRowStyle, { head: "true" })}>
-        <div role="columnheader" {...partAttributes(dayLaneNameStyle, {})}>
+        <div ref={nameHead} role="columnheader" {...partAttributes(dayLaneNameStyle, {})}>
           <span>{heads.name}</span>
           <span>{heads.time}</span>
         </div>

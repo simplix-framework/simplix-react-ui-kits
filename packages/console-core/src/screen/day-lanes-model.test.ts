@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { DAY_MINUTES, dayLaneAxisSpan, dayLanePoint, dayLaneSpan, dayLaneTicks } from "./day-lanes-model";
+import { DAY_MINUTES, dayLaneAxisSpan, dayLanePoint, dayLaneScrollLeft, dayLaneSpan, dayLaneTicks } from "./day-lanes-model";
 
 describe("dayLaneAxisSpan", () => {
   it("doubles the axis each time the view halves", () => {
@@ -49,5 +49,24 @@ describe("dayLanePoint", () => {
     expect(dayLanePoint(720)).toBe(50);
     expect(dayLanePoint(-1)).toBeNull();
     expect(dayLanePoint(DAY_MINUTES + 1)).toBeNull();
+  });
+});
+
+describe("dayLaneScrollLeft", () => {
+  const box = { scrollWidth: 2320, clientWidth: 1320, nameWidth: 320 };
+
+  it("brings an instant to the middle of the axis in view", () => {
+    // The axis is 2000 wide and 1000 of it is in view: noon stands at 1000, so 500 is scrolled away.
+    expect(dayLaneScrollLeft(box, 720)).toBe(500);
+  });
+
+  it("never scrolls before the start of the day", () => {
+    expect(dayLaneScrollLeft(box, 60)).toBe(0);
+    expect(dayLaneScrollLeft(box, -300)).toBe(0);
+  });
+
+  it("scrolls nothing where the whole day is in view or the plot has no width yet", () => {
+    expect(dayLaneScrollLeft({ scrollWidth: 1320, clientWidth: 1320, nameWidth: 320 }, 720)).toBe(0);
+    expect(dayLaneScrollLeft({ scrollWidth: 0, clientWidth: 0, nameWidth: 0 }, 720)).toBe(0);
   });
 });
