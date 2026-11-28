@@ -655,8 +655,14 @@
   [data-slot="site-checkbox-badge"][data-slot][data-s-site-checkbox-badge] {
     @apply mr-1 text-(length:--site-fs-label) leading-(--site-lh-label) font-(--site-fw-strong) tracking-(--site-tracking-label) not-italic text-(--site-accent-text);
   }
+  [data-slot="site-checkbox-group"][data-slot][data-s-site-checkbox-group] {
+    @apply flex min-w-0 flex-col items-start gap-0.5;
+  }
   [data-slot="site-checkbox-label"][data-slot][data-s-site-checkbox-label] {
     @apply min-w-0;
+  }
+  [data-slot="site-checkbox-note"][data-slot][data-s-site-checkbox-note] {
+    @apply block min-w-0 pl-6 text-(length:--site-fs-caption) leading-(--site-lh-caption) font-(--site-fw-caption) text-(--site-ink-muted);
   }
   [data-slot="site-checkbox-row"][data-slot][data-s-site-checkbox-row] {
     @apply inline-flex min-w-0 cursor-pointer items-center gap-2 text-(length:--site-fs-body-pane) leading-(--site-lh-body-pane) font-(--site-fw-base) text-(--site-ink);

@@ -1,10 +1,10 @@
-import { useRef, type KeyboardEvent, type ReactNode } from "react";
+import { useId, useRef, type KeyboardEvent, type ReactNode } from "react";
 import { Checkbox, Switch } from "@simplix-react/ui";
 import { partAttributes, slotAttributes } from "@simplix-react/ui/design";
 
 import { radioKeyTarget, radioTabStop } from "./radio-keys";
 
-import { siteRadioTitleStyle, siteRadioCardsStyle, siteCheckboxStyle, siteCheckLabelStyle, siteRadioDotStyle, siteRadioMarkStyle, siteToggleRowStyle, siteRadioBodyStyle, siteCheckBadgeStyle, siteToggleStyle, siteRadioCardStyle, siteRadioTextStyle, siteCheckStyle } from "./choices.style";
+import { siteRadioTitleStyle, siteRadioCardsStyle, siteCheckboxStyle, siteCheckGroupStyle, siteCheckNoteStyle, siteCheckLabelStyle, siteRadioDotStyle, siteRadioMarkStyle, siteToggleRowStyle, siteRadioBodyStyle, siteCheckBadgeStyle, siteToggleStyle, siteRadioCardStyle, siteRadioTextStyle, siteCheckStyle } from "./choices.style";
 
 /** Props for {@link SiteCheckbox}. */
 export interface SiteCheckboxProps {
@@ -17,6 +17,11 @@ export interface SiteCheckboxProps {
   readonly disabled?: boolean;
   /** The id of the line that says why the box cannot be changed now; give it with `disabled`. */
   readonly describedBy?: string;
+  /**
+   * A line under the words that says what checking the box does ("The time you agree is recorded").
+   * It describes the box and is no part of its name; it is drawn only with `label`.
+   */
+  readonly note?: ReactNode;
   /**
    * The step cannot go ahead without it: the box reports `aria-required`, and `badge` is drawn
    * before the words for the eye only ("Required"), so a screen reader never hears it glued to the
@@ -35,7 +40,10 @@ export interface SiteCheckboxProps {
  * A box that is checked, unchecked or mixed, with its words beside it. The box is the framework's
  * checkbox (its keyboard and state), drawn in the site design.
  */
-export function SiteCheckbox({ checked, onCheckedChange, label, name, disabled = false, describedBy, required = false, badge, field }: SiteCheckboxProps) {
+export function SiteCheckbox({ checked, onCheckedChange, label, name, disabled = false, describedBy, note, required = false, badge, field }: SiteCheckboxProps) {
+  const noteId = useId();
+  const noted = label !== undefined && note !== undefined;
+  const described = [describedBy, noted ? noteId : undefined].filter(Boolean).join(" ");
   // The framework box is a button, which a form does not post; the field travels in a hidden input
   // for exactly as long as the box is checked.
   const posted = field && checked === true ? <input type="hidden" name={field.name} value={field.value} /> : null;
@@ -48,7 +56,7 @@ export function SiteCheckbox({ checked, onCheckedChange, label, name, disabled =
       required={required}
       aria-required={required || undefined}
       aria-label={label === undefined ? name : undefined}
-      aria-describedby={describedBy}
+      aria-describedby={described === "" ? undefined : described}
     />
   );
   if (label === undefined)
@@ -60,7 +68,7 @@ export function SiteCheckbox({ checked, onCheckedChange, label, name, disabled =
     ) : (
       box
     );
-  return (
+  const row = (
     <label {...slotAttributes(siteCheckStyle, {})}>
       {box}
       {posted}
@@ -74,6 +82,15 @@ export function SiteCheckbox({ checked, onCheckedChange, label, name, disabled =
         {label}
       </span>
     </label>
+  );
+  if (!noted) return row;
+  return (
+    <div {...slotAttributes(siteCheckGroupStyle, {})}>
+      {row}
+      <span {...slotAttributes(siteCheckNoteStyle, {})} id={noteId}>
+        {note}
+      </span>
+    </div>
   );
 }
 

@@ -16,6 +16,22 @@ export const siteCheckLabelStyle = defineSlotStyle({
   defaultVariants: {},
 });
 
+/** A checkbox and the line under its words. */
+export const siteCheckGroupStyle = defineSlotStyle({
+  slot: "site-checkbox-group",
+  base: "flex min-w-0 flex-col items-start gap-0.5",
+  variants: {},
+  defaultVariants: {},
+});
+
+/** The line under a checkbox's words, which starts where the words start. */
+export const siteCheckNoteStyle = defineSlotStyle({
+  slot: "site-checkbox-note",
+  base: "block min-w-0 pl-6 text-(length:--site-fs-caption) leading-(--site-lh-caption) font-(--site-fw-caption) text-(--site-ink-muted)",
+  variants: {},
+  defaultVariants: {},
+});
+
 /** The word before a consent the next step needs ("Required"), drawn for the eye only. */
 export const siteCheckBadgeStyle = defineSlotStyle({
   slot: "site-checkbox-badge",
