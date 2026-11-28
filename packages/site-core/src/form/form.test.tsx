@@ -10,6 +10,8 @@ import { SiteDialogFrame } from "./dialog";
 import { FieldNote, FormField, SiteInput, SiteTextarea } from "./fields";
 import { radioKeyTarget, radioTabStop } from "./radio-keys";
 import { SiteSelect } from "./select";
+import { phoneCountryLabel, SitePhoneControl } from "./phone-field";
+import { countrySelectOptions, SiteCountryControl } from "./country-field";
 
 import { SiteToastList } from "./toasts";
 import { siteCheckboxStyle } from "./choices.style";
@@ -283,5 +285,74 @@ describe("SiteToastList", () => {
     expect(bySlot(html, "site-toast-dot").map((tag) => tag.attributes["data-tone"])).toEqual(["good", "bad"]);
     expect(bySlot(html, "site-toast-action")).toHaveLength(1);
     expect(ownUnmarked(html)).toEqual([]);
+  });
+});
+
+describe("phone and country", () => {
+  const phone = {
+    options: [
+      { code: "KR", localName: "South Korea", callingCode: "82" },
+      { code: "US", localName: "United States", callingCode: "1" },
+    ],
+    country: "KR",
+    national: "010-1234-5678",
+    setCountry: () => {},
+    setNational: () => {},
+  } as unknown as Parameters<typeof SitePhoneControl>[0]["state"];
+
+  it("writes a calling code before its country in the list and alone on the trigger", () => {
+    expect(phoneCountryLabel({ callingCode: "82", localName: "South Korea" })).toBe("+82 South Korea");
+    const html = renderToStaticMarkup(<SitePhoneControl state={phone} countryLabel="Country calling code" numberLabel="Phone number" />);
+    expect(bySlot(html, "site-select-value")).toHaveLength(1);
+    expect(/data-slot="site-select-value"[^>]*>\+82</.test(html)).toBe(true);
+    expect(html).not.toContain(">+82 South Korea<");
+    expect(byPart(html, "site-select")[0]?.attributes["aria-label"]).toBe("Country calling code");
+  });
+
+  it("draws the number in the country's form as a telephone field with its own name", () => {
+    const html = renderToStaticMarkup(<SitePhoneControl state={phone} countryLabel="Country calling code" numberLabel="Phone number" invalid />);
+    const input = bySlot(html, "site-input")[0];
+    expect(input?.attributes.type).toBe("tel");
+    expect(input?.attributes.value).toBe("010-1234-5678");
+    expect(input?.attributes["aria-label"]).toBe("Phone number");
+    expect(input?.attributes["aria-invalid"]).toBe("true");
+    expect(bySlot(html, "site-field-inline")).toHaveLength(1);
+    expect(ownUnmarked(html)).toEqual([]);
+  });
+
+  it("shows the option's short form on the trigger of any select that gives one", () => {
+    const options = [{ value: "a", label: "Alpha, the first letter", short: "A" }, { value: "b", label: "Beta" }] as const;
+    const short = renderToStaticMarkup(<SiteSelect label="Letter" options={options} value="a" onValueChange={() => {}} />);
+    expect(short).toContain(">A<");
+    expect(short).not.toContain("Alpha, the first letter");
+    const plain = renderToStaticMarkup(<SiteSelect label="Letter" options={options} value="b" onValueChange={() => {}} />);
+    expect(plain).toContain(">Beta<");
+  });
+
+  const countries = [
+    { code: "KR", localName: "South Korea" },
+    { code: "JP", localName: "Japan" },
+  ];
+
+  it("lists the countries by code under their names", () => {
+    expect(countrySelectOptions(countries)).toEqual([
+      { value: "KR", label: "South Korea" },
+      { value: "JP", label: "Japan" },
+    ]);
+    const html = renderToStaticMarkup(<SiteCountryControl countries={countries} value="JP" onValueChange={() => {}} label="Nationality" />);
+    expect(html).toContain(">Japan<");
+    expect(byPart(html, "site-select")[0]?.attributes["data-part-block"]).toBe("true");
+    expect(bySlot(html, "site-field-inline")).toHaveLength(0);
+  });
+
+  it("offers the country of the reader's time zone only where it is known and the field can change", () => {
+    const detect = { name: "Use my country", glyph: <svg aria-hidden="true" /> };
+    const offered = renderToStaticMarkup(<SiteCountryControl countries={countries} value={null} onValueChange={() => {}} label="Nationality" detect={detect} detected="KR" />);
+    expect(offered).toContain('aria-label="Use my country"');
+    expect(bySlot(offered, "site-field-inline")).toHaveLength(1);
+    const unknown = renderToStaticMarkup(<SiteCountryControl countries={countries} value={null} onValueChange={() => {}} label="Nationality" detect={detect} />);
+    expect(unknown).not.toContain("Use my country");
+    const locked = renderToStaticMarkup(<SiteCountryControl countries={countries} value={null} onValueChange={() => {}} label="Nationality" detect={detect} detected="KR" disabled />);
+    expect(locked).not.toContain("Use my country");
   });
 });

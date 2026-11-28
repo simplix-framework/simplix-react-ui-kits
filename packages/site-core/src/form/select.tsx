@@ -8,6 +8,11 @@ export interface SiteSelectOption<T extends string> {
   readonly value: T;
   /** The option's words, in the list and on the trigger once chosen. */
   readonly label: string;
+  /**
+   * What the trigger shows once the option is chosen, where the list's words are longer than the
+   * trigger has room for (a calling code beside a number, where the list also names the country).
+   */
+  readonly short?: string;
   readonly disabled?: boolean;
 }
 
@@ -45,7 +50,7 @@ export function SiteSelect<T extends string>({ options, value, onValueChange, la
     >
       <SelectTrigger {...partAttributes(siteSelectStyle, { size, block })} aria-label={label}>
         <SelectValue {...slotAttributes(siteSelectValueStyle, { placeholder: chosen === undefined })} placeholder={placeholder}>
-          {chosen?.label}
+          {chosen?.short ?? chosen?.label}
         </SelectValue>
       </SelectTrigger>
       <SelectContent {...partAttributes(siteSelectMenuStyle, {})}>
