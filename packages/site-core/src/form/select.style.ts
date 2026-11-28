@@ -18,8 +18,13 @@ export const siteSelectStyle = defineSlotStyle({
       true: "w-full",
       false: "w-auto",
     },
+    // Beside another control in a row: the trigger keeps the width of its words, and the other control gives.
+    fit: {
+      true: "shrink-0",
+      false: "",
+    },
   },
-  defaultVariants: { size: "md", block: false },
+  defaultVariants: { size: "md", block: false, fit: false },
 });
 
 /** The value the trigger shows; cut with an ellipsis where it is longer than the trigger. */

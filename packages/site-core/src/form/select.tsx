@@ -28,6 +28,11 @@ export interface SiteSelectProps<T extends string> {
   readonly size?: "md" | "sm";
   /** Stretches the trigger over its column. */
   readonly block?: boolean;
+  /**
+   * Keeps the trigger as wide as its words in a row it shares with another control (a calling code
+   * beside its number), so the row's other control gives the width and the value is not cut.
+   */
+  readonly fit?: boolean;
   readonly disabled?: boolean;
 }
 
@@ -37,7 +42,7 @@ export interface SiteSelectProps<T extends string> {
  * The trigger shows the chosen option's words itself, so it reads the same before and after the
  * page hydrates.
  */
-export function SiteSelect<T extends string>({ options, value, onValueChange, label, placeholder, size, block = false, disabled = false }: SiteSelectProps<T>) {
+export function SiteSelect<T extends string>({ options, value, onValueChange, label, placeholder, size, block = false, fit = false, disabled = false }: SiteSelectProps<T>) {
   const chosen = options.find((option) => option.value === value);
   return (
     <Select
@@ -48,7 +53,7 @@ export function SiteSelect<T extends string>({ options, value, onValueChange, la
         if (picked !== undefined) onValueChange(picked.value);
       }}
     >
-      <SelectTrigger {...partAttributes(siteSelectStyle, { size, block })} aria-label={label}>
+      <SelectTrigger {...partAttributes(siteSelectStyle, { size, block, fit })} aria-label={label}>
         <SelectValue {...slotAttributes(siteSelectValueStyle, { placeholder: chosen === undefined })} placeholder={placeholder}>
           {chosen?.short ?? chosen?.label}
         </SelectValue>

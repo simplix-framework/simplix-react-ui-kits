@@ -307,6 +307,8 @@ describe("phone and country", () => {
     expect(/data-slot="site-select-value"[^>]*>\+82</.test(html)).toBe(true);
     expect(html).not.toContain(">+82 South Korea<");
     expect(byPart(html, "site-select")[0]?.attributes["aria-label"]).toBe("Country calling code");
+    // The code keeps its width beside the number: the number field gives, and the code is not cut.
+    expect(byPart(html, "site-select")[0]?.attributes["data-part-fit"]).toBe("true");
   });
 
   it("draws the number in the country's form as a telephone field with its own name", () => {

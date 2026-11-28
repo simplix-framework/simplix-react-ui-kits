@@ -37,6 +37,7 @@ export function SitePhoneControl({ state, countryLabel, numberLabel, placeholder
         options={state.options.map((option) => ({ value: option.code, label: phoneCountryLabel(option), short: `+${option.callingCode}` }))}
         onValueChange={state.setCountry}
         disabled={disabled}
+        fit
       />
       <SiteInput
         type="tel"
