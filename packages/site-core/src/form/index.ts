@@ -6,11 +6,11 @@ export { SiteDateControl, SiteDateField, SiteTimeControl, SiteTimeField } from "
 export type { SiteDateControlProps, SiteDateFieldProps, SiteTimeControlProps, SiteTimeFieldProps } from "./date-time";
 export { siteDateStyle, siteTimeStyle } from "./date-time.style";
 export { SiteSelect } from "./select";
-export { SiteSignature } from "./signature";
-export type { SiteSignatureProps } from "./signature";
-export { siteSignatureStyle } from "./signature.style";
-export { phoneCountryLabel, SitePhoneControl, SitePhoneField } from "./phone-field";
-export type { SitePhoneControlProps, SitePhoneFieldProps } from "./phone-field";
+export { SiteSignature, SiteSignatureImage } from "./signature";
+export type { SiteSignatureImageProps, SiteSignatureProps } from "./signature";
+export { siteSignatureImageStyle, siteSignatureStyle } from "./signature.style";
+export { phoneCountryLabel, phoneDisplayText, SitePhoneControl, SitePhoneField, SitePhoneText } from "./phone-field";
+export type { SitePhoneControlProps, SitePhoneFieldProps, SitePhoneTextProps } from "./phone-field";
 export { countryOfBrowserZone, countrySelectOptions, SiteCountryControl, SiteCountryField } from "./country-field";
 export type { SiteCountryControlProps, SiteCountryFieldProps } from "./country-field";
 export type { SiteSelectOption, SiteSelectProps } from "./select";
@@ -30,4 +30,4 @@ export { SiteSlider, SLIDER_PAGE_STEPS, sliderKeyTarget, sliderShare, sliderSnap
 export type { SiteSliderName, SiteSliderProps, SiteSliderRange } from "./slider";
 // The code row and cell looks, for a product whose code field posts its own form field (a sign-in
 // server page) and spreads them on its own cells with `partAttributes`.
-export { siteCodeCellStyle, siteCodeStyle } from "./form.style";
+export { siteCodeCellStyle, siteCodeStyle, sitePhoneTextStyle } from "./form.style";

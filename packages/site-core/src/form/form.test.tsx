@@ -12,8 +12,8 @@ import { FieldNote, FormField, SiteInput, SiteTextarea } from "./fields";
 import { radioKeyTarget, radioTabStop } from "./radio-keys";
 import { SiteDateField, SiteTimeField } from "./date-time";
 import { SiteSelect } from "./select";
-import { SiteSignature } from "./signature";
-import { phoneCountryLabel, SitePhoneControl } from "./phone-field";
+import { SiteSignature, SiteSignatureImage } from "./signature";
+import { phoneCountryLabel, phoneDisplayText, SitePhoneControl, SitePhoneText } from "./phone-field";
 import { countrySelectOptions, SiteCountryControl } from "./country-field";
 
 import { SiteToastList } from "./toasts";
@@ -406,5 +406,28 @@ describe("site dialog placement", () => {
     // The framework pins a dialog to the four edges below its phone tier (inset, no translate, no
     // ceiling). Each of these takes one of those back.
     for (const name of ["inset-auto", "top-1/2", "left-1/2", "-translate-x-1/2", "-translate-y-1/2", "h-auto", "max-h-11/12", "w-80", "max-w-11/12"]) expect(base).toContain(name);
+  });
+});
+
+describe("a stored phone number and a given signature, for reading", () => {
+  it("writes the calling code before the number in its country's own form", () => {
+    expect(phoneDisplayText("+821012345678", { selected: { code: "KR", callingCode: "82", localName: "대한민국", name: "South Korea" } as never, national: "010-1234-5678" })).toBe("+82 010-1234-5678");
+    // Before the phone library has loaded there is no country and no national text: the stored value stands.
+    expect(phoneDisplayText("+821012345678", { selected: undefined, national: "" })).toBe("+821012345678");
+  });
+
+  it("draws what stands for a number while there is none, and the number on one line", () => {
+    expect(renderToStaticMarkup(<SitePhoneText value={null} empty="-" />)).toBe("-");
+    expect(renderToStaticMarkup(<SitePhoneText value="" empty="-" />)).toBe("-");
+    const html = renderToStaticMarkup(<SitePhoneText value="+821012345678" />);
+    expect(bySlot(html, "site-phone-text")).toHaveLength(1);
+    expect(html).toContain("+821012345678");
+  });
+
+  it("frames the picture of a signature and says what it is", () => {
+    const html = renderToStaticMarkup(<SiteSignatureImage src="/files/signature.png" alt="My signature" />);
+    expect(bySlot(html, "site-signature-image")).toHaveLength(1);
+    expect(html).toContain('src="/files/signature.png"');
+    expect(html).toContain('alt="My signature"');
   });
 });

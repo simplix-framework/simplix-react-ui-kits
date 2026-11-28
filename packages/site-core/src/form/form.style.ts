@@ -37,3 +37,11 @@ export const siteCodeCellStyle = defineSlotStyle({
   },
   defaultVariants: { invalid: false },
 });
+
+/** A stored phone number for reading, kept on one line. */
+export const sitePhoneTextStyle = defineSlotStyle({
+  slot: "site-phone-text",
+  base: "whitespace-nowrap tabular-nums",
+  variants: {},
+  defaultVariants: {},
+});

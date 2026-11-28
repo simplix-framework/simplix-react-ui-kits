@@ -1,6 +1,9 @@
+import type { ReactNode } from "react";
 import { usePhoneNumber, type PhoneCountryOption, type PhoneNumberState } from "@simplix-react/ui";
+import { slotAttributes } from "@simplix-react/ui/design";
 
 import { FieldInline, SiteInput } from "./fields";
+import { sitePhoneTextStyle } from "./form.style";
 import { SiteSelect } from "./select";
 
 /** A country as the calling-code list writes it: the code, then the country's name. */
@@ -72,4 +75,30 @@ export interface SitePhoneFieldProps extends Omit<SitePhoneControlProps, "state"
 export function SitePhoneField({ value, onValueChange, defaultCountry, ...control }: SitePhoneFieldProps) {
   const state = usePhoneNumber({ value, onChange: onValueChange, defaultCountry });
   return <SitePhoneControl state={state} {...control} />;
+}
+
+/** A stored number as a reader writes it: the calling code, then the number in the country's own form. */
+export function phoneDisplayText(value: string, state: Pick<PhoneNumberState, "selected" | "national">): string {
+  return state.selected && state.national !== "" ? `+${state.selected.callingCode} ${state.national}` : value;
+}
+
+const NOTHING = () => {};
+
+/** Props for {@link SitePhoneText}. */
+export interface SitePhoneTextProps {
+  /** The number as E.164 (`+821012345678`). */
+  readonly value: string | null | undefined;
+  /** What stands in its place while there is none. */
+  readonly empty?: ReactNode;
+}
+
+/**
+ * A stored phone number for reading: the calling code and the number as it is written inside its
+ * country (`+82 010-1234-5678`), the two parts the phone field takes, kept on one line. Until the phone library has loaded it shows the value
+ * as it is stored.
+ */
+export function SitePhoneText({ value, empty = null }: SitePhoneTextProps) {
+  const state = usePhoneNumber({ value: value ?? "", onChange: NOTHING });
+  if (value === null || value === undefined || value === "") return <>{empty}</>;
+  return <span {...slotAttributes(sitePhoneTextStyle, {})}>{phoneDisplayText(value, state)}</span>;
 }
