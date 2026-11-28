@@ -3,6 +3,9 @@ export type { FieldInlineProps, FieldNoteProps, FieldRowProps, FormFieldProps, S
 export { RadioCards, SiteCheckbox, SiteSwitch } from "./choices";
 export type { RadioCardOption, RadioCardsProps, SiteCheckboxProps, SiteSwitchProps } from "./choices";
 export { SiteSelect } from "./select";
+export { SiteSignature } from "./signature";
+export type { SiteSignatureProps } from "./signature";
+export { siteSignatureStyle } from "./signature.style";
 export { phoneCountryLabel, SitePhoneControl, SitePhoneField } from "./phone-field";
 export type { SitePhoneControlProps, SitePhoneFieldProps } from "./phone-field";
 export { countryOfBrowserZone, countrySelectOptions, SiteCountryControl, SiteCountryField } from "./country-field";

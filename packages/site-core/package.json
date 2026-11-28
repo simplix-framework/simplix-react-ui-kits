@@ -35,6 +35,11 @@
       "types": "./src/checkout/index.ts",
       "import": "./dist/checkout/index.js"
     },
+    "./content": {
+      "source": "./src/content/index.ts",
+      "types": "./src/content/index.ts",
+      "import": "./dist/content/index.js"
+    },
     "./form": {
       "source": "./src/form/index.ts",
       "types": "./src/form/index.ts",

@@ -80,6 +80,11 @@
       "types": "./src/shell/index.ts",
       "import": "./dist/shell/index.js"
     },
+    "./content": {
+      "source": "./src/content/index.ts",
+      "types": "./src/content/index.ts",
+      "import": "./dist/content/index.js"
+    },
     "./styles/*": "./src/styles/*",
     "./measure.json": "./measure.json",
     "./measure/*": "./measure/*"

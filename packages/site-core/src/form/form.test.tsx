@@ -10,6 +10,7 @@ import { SiteDialogFrame } from "./dialog";
 import { FieldNote, FormField, SiteInput, SiteTextarea } from "./fields";
 import { radioKeyTarget, radioTabStop } from "./radio-keys";
 import { SiteSelect } from "./select";
+import { SiteSignature } from "./signature";
 import { phoneCountryLabel, SitePhoneControl } from "./phone-field";
 import { countrySelectOptions, SiteCountryControl } from "./country-field";
 
@@ -356,5 +357,15 @@ describe("phone and country", () => {
     expect(unknown).not.toContain("Use my country");
     const locked = renderToStaticMarkup(<SiteCountryControl countries={countries} value={null} onValueChange={() => {}} label="Nationality" detect={detect} detected="KR" disabled />);
     expect(locked).not.toContain("Use my country");
+  });
+});
+
+describe("signature", () => {
+  it("frames the framework's pad as a named group", () => {
+    const html = renderToStaticMarkup(<SiteSignature mode="typed" typedName="Jane Doe" label="Signature" />);
+    const frame = bySlot(html, "site-signature")[0];
+    expect(frame?.attributes.role).toBe("group");
+    expect(frame?.attributes["aria-label"]).toBe("Signature");
+    expect(html).toContain("<canvas");
   });
 });

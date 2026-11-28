@@ -622,6 +622,21 @@
   [data-slot="site-choice-unit"][data-slot][data-s-site-choice-unit] {
     @apply font-(family-name:--site-font-sans) text-(length:--site-fs-caption) leading-(--site-lh-caption) font-(--site-fw-caption) text-(--site-ink-muted);
   }
+  [data-slot="site-content-body"][data-slot][data-s-site-content-body] {
+    @apply min-w-0 text-(length:--site-fs-notes) leading-(--site-lh-notes) font-(--site-fw-base) text-(--site-ink);
+  }
+  [data-slot="site-media"][data-slot][data-s-site-media] {
+    @apply min-w-0 overflow-hidden rounded-(--site-radius-md) border border-(--site-line) bg-(--site-surface);
+  }
+  [data-slot="site-scroll-frame"][data-slot][data-s-site-scroll-frame] {
+    @apply min-w-0 overflow-y-auto rounded-(--site-radius-md) border border-(--site-line) bg-(--site-surface) px-3 py-2.5 outline-none;
+  }
+  [data-slot="site-scroll-frame"][data-size="sm"][data-s-site-scroll-frame] {
+    @apply max-h-60;
+  }
+  [data-slot="site-scroll-frame"][data-size="md"][data-s-site-scroll-frame] {
+    @apply max-h-80;
+  }
   [data-slot="site-checkbox-badge"][data-slot][data-s-site-checkbox-badge] {
     @apply mr-1 text-(length:--site-fs-label) leading-(--site-lh-label) font-(--site-fw-strong) tracking-(--site-tracking-label) not-italic text-(--site-accent-text);
   }
@@ -762,6 +777,9 @@
   }
   [data-slot="site-select-value"][data-placeholder="true"][data-s-site-select-value] {
     @apply text-(--site-ink-muted);
+  }
+  [data-slot="site-signature"][data-slot][data-s-site-signature] {
+    @apply min-w-0 overflow-hidden rounded-(--site-radius-md) border border-(--site-control-line) bg-(--site-surface);
   }
   [data-slot="site-slider-fill"][data-slot][data-s-site-slider-fill] {
     @apply block h-full rounded-(--site-radius-full) bg-(--site-slider-fill);
@@ -2543,6 +2561,9 @@
   }
   :where([data-slot="site-choice-title"])[data-s-site-choice-title] {
     @apply [&_svg]:size-3.5 [&_svg]:text-(--site-accent);
+  }
+  :where([data-slot="site-scroll-frame"])[data-s-site-scroll-frame] {
+    @apply focus-visible:shadow-[var(--site-focus-ring)];
   }
   :where([data-slot="site-radio-card"])[data-s-site-radio-card] {
     @apply focus-visible:shadow-[var(--site-focus-ring)] disabled:cursor-not-allowed disabled:opacity-(--site-dim);
