@@ -9,6 +9,7 @@ import { ConfirmByTyping, typedConfirms } from "./confirm-by-typing";
 import { SiteDialogFrame } from "./dialog";
 import { FieldNote, FormField, SiteInput, SiteTextarea } from "./fields";
 import { radioKeyTarget, radioTabStop } from "./radio-keys";
+import { SiteDateField, SiteTimeField } from "./date-time";
 import { SiteSelect } from "./select";
 import { SiteSignature } from "./signature";
 import { phoneCountryLabel, SitePhoneControl } from "./phone-field";
@@ -367,5 +368,33 @@ describe("signature", () => {
     expect(frame?.attributes.role).toBe("group");
     expect(frame?.attributes["aria-label"]).toBe("Signature");
     expect(html).toContain("<canvas");
+  });
+});
+
+describe("date and time", () => {
+  it("names the day's trigger by its field and says what stands for no day", () => {
+    const html = renderToStaticMarkup(<SiteDateField label="Visit day" value={null} onValueChange={() => {}} placeholder="Choose a day" />);
+    expect(bySlot(html, "site-date")).toHaveLength(1);
+    const field = bySlot(html, "site-field")[0];
+    expect(field?.name).toBe("label");
+    const trigger = bySlot(html, "date-picker-trigger")[0];
+    expect(trigger?.attributes["data-empty"]).toBe("true");
+    expect(html).toContain("Choose a day");
+  });
+
+  it("names the boxes of a time by its field and leaves them empty while there is none", () => {
+    const html = renderToStaticMarkup(<SiteTimeField label="Start" value={null} onValueChange={() => {}} />);
+    expect(bySlot(html, "site-time")).toHaveLength(1);
+    const labelId = html.match(/<span id="([^"]+)">Start<\/span>/)?.[1];
+    expect(labelId).toBeDefined();
+    expect(bySlot(html, "time-select-control")[0]?.attributes["aria-labelledby"]).toBe(labelId);
+    const boxes = bySlot(html, "time-spinner-input");
+    expect(boxes).toHaveLength(2);
+    for (const box of boxes) expect(box.attributes.value).toBe("");
+  });
+
+  it("draws the time it holds", () => {
+    const html = renderToStaticMarkup(<SiteTimeField label="Start" value={{ hours: 15, minutes: 5 }} onValueChange={() => {}} hour12={false} />);
+    expect(bySlot(html, "time-spinner-input").map((box) => box.attributes.value)).toEqual(["15", "05"]);
   });
 });
