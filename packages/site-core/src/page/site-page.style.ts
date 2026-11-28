@@ -8,8 +8,15 @@ import { defineSlotStyle } from "@simplix-react/ui/design";
  */
 export const sitePageStyle = defineSlotStyle({
   slot: "site-page",
-  base: "mx-auto flex w-full min-w-0 max-w-(--site-page-wide) flex-col px-6 @max-page-narrow/page:px-4",
+  base: "mx-auto flex w-full min-w-0 flex-col px-6 @max-page-narrow/page:px-4",
   variants: {
+    // How wide the column grows: the wide tier for a page of sections, a narrower tier for a page
+    // that is one column of fields or rows on every window (a flow made for a phone).
+    width: {
+      wide: "max-w-(--site-page-wide)",
+      medium: "max-w-(--site-page-medium)",
+      narrow: "max-w-(--site-page-narrow)",
+    },
     rhythm: {
       page: "gap-5 py-8 @max-page-narrow/page:py-5",
       spaced: "gap-6 py-8",
@@ -18,7 +25,7 @@ export const sitePageStyle = defineSlotStyle({
       done: "items-center gap-5 py-16 text-center @max-page-narrow/page:py-5",
     },
   },
-  defaultVariants: { rhythm: "page" },
+  defaultVariants: { rhythm: "page", width: "wide" },
 });
 
 /** The page's head: an optional eyebrow, the title and the lede. */

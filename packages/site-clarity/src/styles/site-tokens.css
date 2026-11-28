@@ -93,6 +93,8 @@
 
   /* Geometry. */
   --site-page-wide: var(--container-page-wide);
+  --site-page-medium: var(--container-page-medium);
+  --site-page-narrow: var(--container-page-narrow);
   --site-control: 34px;
   --site-control-sm: 28px;
   --site-control-lg: 42px;

@@ -26,12 +26,17 @@ export interface SitePageProps {
    * centres a page that says a step is finished; `page` is every other page.
    */
   readonly rhythm?: "page" | "spaced" | "open" | "steps" | "done";
+  /**
+   * How wide the column grows: `wide` for a page of sections, `medium` or `narrow` for a page that
+   * stays one column of fields or rows on every window (a form, a flow made for a phone).
+   */
+  readonly width?: "wide" | "medium" | "narrow";
   readonly children: ReactNode;
 }
 
-/** The page column: centred, as wide as the wide tier at most, its regions one gap apart. */
-export function SitePage({ rhythm, children }: SitePageProps) {
-  return <div {...slotAttributes(sitePageStyle, { rhythm })}>{children}</div>;
+/** The page column: centred, as wide as its tier at most (the wide tier unless told), its regions one gap apart. */
+export function SitePage({ rhythm, width, children }: SitePageProps) {
+  return <div {...slotAttributes(sitePageStyle, { rhythm, width })}>{children}</div>;
 }
 
 /** Props for {@link SitePageHead}. */

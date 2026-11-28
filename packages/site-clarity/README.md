@@ -116,6 +116,8 @@ Every label is a prop: the kit ships no strings, and the product passes its own 
 | `--site-tracking-wide` | letter spacing of a mono eyebrow | `0.025em` |
 | `--site-tracking-code` | letter spacing of a code to type | `0.1em` |
 | `--site-page-wide` | the page column's widest measure | `var(--container-page-wide)` |
+| `--site-page-medium` | the measure of a page kept to the medium tier (`SitePage width="medium"`) | `var(--container-page-medium)` |
+| `--site-page-narrow` | the measure of a page kept to one narrow column on every window (`SitePage width="narrow"`) | `var(--container-page-narrow)` |
 | `--site-control` | an action's height | `34px` |
 | `--site-control-sm` | a small action's and a switch option's height | `28px` |
 | `--site-control-lg` | a hero action's height | `42px` |

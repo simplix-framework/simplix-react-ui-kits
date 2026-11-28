@@ -14,10 +14,19 @@ describe("SitePage", () => {
       </SitePage>,
     );
     expect(html.startsWith('<div data-slot="site-page"')).toBe(true);
-    expect(sitePageStyle.base).toContain("max-w-(--site-page-wide)");
+    expect(bySlot(html, "site-page")[0]?.attributes["data-width"]).toBe("wide");
+    expect(sitePageStyle.variants.width.wide).toBe("max-w-(--site-page-wide)");
     expect(sitePageStyle.base).toContain("@max-page-narrow/page:px-4");
     expect(sitePageStyle.variants.rhythm.page).toContain("@max-page-narrow/page:py-5");
     expect(unmarked(html)).toEqual([]);
+  });
+
+  it("keeps a page that is one column on every window to a narrower tier", () => {
+    for (const width of ["medium", "narrow"] as const) {
+      const html = renderToStaticMarkup(<SitePage width={width}>fields</SitePage>);
+      expect(bySlot(html, "site-page")[0]?.attributes["data-width"]).toBe(width);
+      expect(sitePageStyle.variants.width[width]).toBe(`max-w-(--site-page-${width})`);
+    }
   });
 });
 
