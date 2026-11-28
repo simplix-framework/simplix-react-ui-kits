@@ -7,6 +7,7 @@ import { RadioCards, SiteCheckbox, SiteSwitch } from "./choices";
 import { CodeField, focusFirstCell } from "./code-field";
 import { ConfirmByTyping, typedConfirms } from "./confirm-by-typing";
 import { SiteDialogFrame } from "./dialog";
+import { siteDialogStyle } from "./dialog.style";
 import { FieldNote, FormField, SiteInput, SiteTextarea } from "./fields";
 import { radioKeyTarget, radioTabStop } from "./radio-keys";
 import { SiteDateField, SiteTimeField } from "./date-time";
@@ -396,5 +397,14 @@ describe("date and time", () => {
   it("draws the time it holds", () => {
     const html = renderToStaticMarkup(<SiteTimeField label="Start" value={{ hours: 15, minutes: 5 }} onValueChange={() => {}} hour12={false} />);
     expect(bySlot(html, "time-spinner-input").map((box) => box.attributes.value)).toEqual(["15", "05"]);
+  });
+});
+
+describe("site dialog placement", () => {
+  it("states its own place, so the framework's frame for a phone's window does not stretch it", () => {
+    const base = siteDialogStyle.base.split(/\s+/);
+    // The framework pins a dialog to the four edges below its phone tier (inset, no translate, no
+    // ceiling). Each of these takes one of those back.
+    for (const name of ["inset-auto", "top-1/2", "left-1/2", "-translate-x-1/2", "-translate-y-1/2", "h-auto", "max-h-11/12", "w-80", "max-w-11/12"]) expect(base).toContain(name);
   });
 });
