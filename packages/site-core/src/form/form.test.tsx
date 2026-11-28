@@ -101,6 +101,18 @@ describe("choices", () => {
     expect(ownUnmarked(chosen)).toEqual([]);
   });
 
+  it("names a card whose title is a picture by the words given for it", () => {
+    const options = [
+      { value: "a", title: <img src="/exit.png" alt="" />, name: "A green running figure" },
+      { value: "b", title: "B" },
+    ] as const;
+    const html = renderToStaticMarkup(<RadioCards label="Sign" value={null} options={options} onValueChange={() => {}} />);
+    const cards = html.match(/<button[^>]*role="radio"[^>]*>/g) ?? [];
+    expect(cards).toHaveLength(2);
+    expect(cards[0]).toContain('aria-label="A green running figure"');
+    expect(cards[1]).not.toContain("aria-label");
+  });
+
   it("walks the arrows past disabled options and wraps", () => {
     const options = [{ value: "a" }, { value: "b", disabled: true }, { value: "c" }];
     expect(radioKeyTarget(options, "a", "ArrowRight")).toBe("c");

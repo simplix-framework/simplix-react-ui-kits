@@ -117,6 +117,11 @@ export interface RadioCardOption<T extends string> {
   readonly body?: ReactNode;
   /** Beside the title, such as a `SiteChip` saying it is the default. */
   readonly badge?: ReactNode;
+  /**
+   * The card's accessible name, where its title is a picture: the picture is drawn alone, and the
+   * words that say what it shows are read without being drawn beside it.
+   */
+  readonly name?: string;
   readonly disabled?: boolean;
 }
 
@@ -154,6 +159,7 @@ export function RadioCards<T extends string>({ label, value, options, onValueCha
             type="button"
             role="radio"
             aria-checked={checked}
+            aria-label={option.name}
             data-value={option.value}
             tabIndex={option.value === stop ? 0 : -1}
             disabled={option.disabled === true}
