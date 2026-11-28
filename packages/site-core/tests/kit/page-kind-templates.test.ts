@@ -53,7 +53,8 @@ describe("the generated site shell", () => {
     expect(source).toContain("void router.navigate({ href });");
     // Another origin's address, a download and a new window are the browser's (routesInPage).
     expect(source).toContain("if (!routesInPage(event, href, anchor)) return;");
-    expect(source).toContain("href={href}");
+    // The anchor carries the path the browser opens: the page's path led by the site's mount.
+    expect(source).toContain("href={mountedHref(href, router.basepath)}");
   });
 
   it("compiles once a page that is not open yet, the visitor's actions, an account, a language picker and a theme control are written into its parts", () => {

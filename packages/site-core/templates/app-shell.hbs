@@ -28,7 +28,7 @@ import type { ReactNode } from "react";
 import { useSelfAccessRefusal } from "@simplix-react-ext/simplix-boot-access";
 import { useTranslation } from "@simplix-react/i18n/react";
 import { SiteErrors, SiteToasts, type SiteErrorsCopy } from "{{@kit.package}}/form";
-import { routesInPage, type SiteLinkProps } from "{{@kit.package}}/link";
+import { mountedHref, routesInPage, type SiteLinkProps } from "{{@kit.package}}/link";
 import { refusalPageFor, SiteBar, SiteFooter, SiteWindow, useSiteScheme, type SiteBarAccount, type SiteBarAction, type SiteBarLink, type SiteFooterLink, type SiteRefusalPages } from "{{@kit.package}}/shell";
 
 export interface ShellParts {
@@ -91,8 +91,9 @@ function ShellErrors() {
 }
 
 /**
- * The link every site part draws: an anchor with the real address, so it opens in a new tab too,
- * whose plain press on an address of the site moves the router instead of loading the page again.
+ * The link every site part draws: an anchor with the real address (the page's path led by the path
+ * the site is mounted under), so it opens in a new tab too, whose plain press on an address of the
+ * site moves the router instead of loading the page again.
  * A press the router does not answer (another origin's file or page, a download, a new tab) is the
  * browser's, so a page hands another site's address as a plain `href`.
  */
@@ -101,7 +102,7 @@ function RouterLink({ href, onClick, ...anchor }: SiteLinkProps) {
   return (
     <a
       {...anchor}
-      href={href}
+      href={mountedHref(href, router.basepath)}
       onClick={(event) => {
         onClick?.(event);
         if (!routesInPage(event, href, anchor)) return;
