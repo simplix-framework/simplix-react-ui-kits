@@ -13,7 +13,7 @@ import { radioKeyTarget, radioTabStop } from "./radio-keys";
 import { SiteDateField, SiteTimeField } from "./date-time";
 import { SiteSelect } from "./select";
 import { SiteSignature, SiteSignatureImage } from "./signature";
-import { phoneCountryLabel, phoneDisplayText, SitePhoneControl, SitePhoneText } from "./phone-field";
+import { phoneCountryLabel, SitePhoneControl, SitePhoneText } from "./phone-field";
 import { countrySelectOptions, SiteCountryControl } from "./country-field";
 
 import { SiteToastList } from "./toasts";
@@ -410,15 +410,11 @@ describe("site dialog placement", () => {
 });
 
 describe("a stored phone number and a given signature, for reading", () => {
-  it("writes the calling code before the number in its country's own form", () => {
-    expect(phoneDisplayText("+821012345678", { selected: { code: "KR", callingCode: "82", localName: "대한민국", name: "South Korea" } as never, national: "010-1234-5678" })).toBe("+82 010-1234-5678");
-    // Before the phone library has loaded there is no country and no national text: the stored value stands.
-    expect(phoneDisplayText("+821012345678", { selected: undefined, national: "" })).toBe("+821012345678");
-  });
-
   it("draws what stands for a number while there is none, and the number on one line", () => {
     expect(renderToStaticMarkup(<SitePhoneText value={null} empty="-" />)).toBe("-");
     expect(renderToStaticMarkup(<SitePhoneText value="" empty="-" />)).toBe("-");
+    // Before the phone library has loaded the stored value stands; the framework's phone state
+    // writes the international form once it has (its own test holds the form).
     const html = renderToStaticMarkup(<SitePhoneText value="+821012345678" />);
     expect(bySlot(html, "site-phone-text")).toHaveLength(1);
     expect(html).toContain("+821012345678");

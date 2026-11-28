@@ -77,11 +77,6 @@ export function SitePhoneField({ value, onValueChange, defaultCountry, ...contro
   return <SitePhoneControl state={state} {...control} />;
 }
 
-/** A stored number as a reader writes it: the calling code, then the number in the country's own form. */
-export function phoneDisplayText(value: string, state: Pick<PhoneNumberState, "selected" | "national">): string {
-  return state.selected && state.national !== "" ? `+${state.selected.callingCode} ${state.national}` : value;
-}
-
 const NOTHING = () => {};
 
 /** Props for {@link SitePhoneText}. */
@@ -93,12 +88,11 @@ export interface SitePhoneTextProps {
 }
 
 /**
- * A stored phone number for reading: the calling code and the number as it is written inside its
- * country (`+82 010-1234-5678`), the two parts the phone field takes, kept on one line. Until the phone library has loaded it shows the value
- * as it is stored.
+ * A stored phone number for reading, in the form written across countries (`+82 10 1234 5678`),
+ * kept on one line. Until the phone library has loaded it shows the value as it is stored.
  */
 export function SitePhoneText({ value, empty = null }: SitePhoneTextProps) {
   const state = usePhoneNumber({ value: value ?? "", onChange: NOTHING });
   if (value === null || value === undefined || value === "") return <>{empty}</>;
-  return <span {...slotAttributes(sitePhoneTextStyle, {})}>{phoneDisplayText(value, state)}</span>;
+  return <span {...slotAttributes(sitePhoneTextStyle, {})}>{state.international}</span>;
 }

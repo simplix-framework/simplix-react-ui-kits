@@ -9,7 +9,7 @@ export { SiteSelect } from "./select";
 export { SiteSignature, SiteSignatureImage } from "./signature";
 export type { SiteSignatureImageProps, SiteSignatureProps } from "./signature";
 export { siteSignatureImageStyle, siteSignatureStyle } from "./signature.style";
-export { phoneCountryLabel, phoneDisplayText, SitePhoneControl, SitePhoneField, SitePhoneText } from "./phone-field";
+export { phoneCountryLabel, SitePhoneControl, SitePhoneField, SitePhoneText } from "./phone-field";
 export type { SitePhoneControlProps, SitePhoneFieldProps, SitePhoneTextProps } from "./phone-field";
 export { countryOfBrowserZone, countrySelectOptions, SiteCountryControl, SiteCountryField } from "./country-field";
 export type { SiteCountryControlProps, SiteCountryFieldProps } from "./country-field";
