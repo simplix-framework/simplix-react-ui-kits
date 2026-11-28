@@ -3,7 +3,16 @@ import { MediaEmbed } from "@simplix-react/ui";
 import { slotAttributes } from "@simplix-react/ui/design";
 import { PlateViewer } from "@simplix-react/ui/plate-viewer";
 
-import { siteContentBodyStyle, siteMediaStyle, siteScrollFrameStyle } from "./content.style";
+import {
+  siteContentBodyStyle,
+  siteMediaFailedStyle,
+  siteMediaProgressFillStyle,
+  siteMediaProgressLabelStyle,
+  siteMediaProgressStyle,
+  siteMediaProgressTrackStyle,
+  siteMediaStyle,
+  siteScrollFrameStyle,
+} from "./content.style";
 
 /** Props for {@link SiteContentBody}. */
 export interface SiteContentBodyProps {
@@ -65,6 +74,51 @@ export function SiteMedia({ kind, src, title, onEnded, widescreen, height }: Sit
   return (
     <div {...slotAttributes(siteMediaStyle, {})}>
       <MediaEmbed kind={kind} src={src} title={title} onEnded={onEnded} widescreen={widescreen} height={height} />
+    </div>
+  );
+}
+
+/** Props for {@link SiteMediaFailed}. */
+export interface SiteMediaFailedProps {
+  /** What the frame says to a screen reader ("The video cannot be played"). */
+  readonly label: string;
+  /** The glyph in the middle of the frame, which the product draws. */
+  readonly mark: ReactNode;
+}
+
+/**
+ * The place of a video that cannot be played: the player's frame with a mark in it. What happened
+ * and the way on (a retry) are said by a notice under it.
+ */
+export function SiteMediaFailed({ label, mark }: SiteMediaFailedProps) {
+  return (
+    <div {...slotAttributes(siteMediaFailedStyle, {})} role="img" aria-label={label}>
+      {mark}
+    </div>
+  );
+}
+
+/** The width of the seen share, held between none and all of the track. */
+export function mediaProgressWidth(percent: number): string {
+  return `${Math.min(100, Math.max(0, Number.isFinite(percent) ? percent : 0))}%`;
+}
+
+/** Props for {@link SiteMediaProgress}. */
+export interface SiteMediaProgressProps {
+  /** How far it was seen, from 0 to 100. */
+  readonly percent: number;
+  /** The words beside the bar, which also name it ("Progress 40%"). */
+  readonly label: string;
+}
+
+/** How far a video or a course was seen: a progress bar and its words beside it. */
+export function SiteMediaProgress({ percent, label }: SiteMediaProgressProps) {
+  return (
+    <div {...slotAttributes(siteMediaProgressStyle, {})}>
+      <div {...slotAttributes(siteMediaProgressTrackStyle, {})} role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={percent} aria-label={label}>
+        <i {...slotAttributes(siteMediaProgressFillStyle, {})} style={{ width: mediaProgressWidth(percent) }} />
+      </div>
+      <span {...slotAttributes(siteMediaProgressLabelStyle, {})}>{label}</span>
     </div>
   );
 }

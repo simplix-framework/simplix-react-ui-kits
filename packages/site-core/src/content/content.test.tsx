@@ -2,7 +2,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 
 import { bySlot, unmarked } from "../testing/markup";
-import { SiteContentBody, SiteMedia, SiteScrollFrame } from "./content";
+import { mediaProgressWidth, SiteContentBody, SiteMedia, SiteMediaFailed, SiteMediaProgress, SiteScrollFrame } from "./content";
 
 describe("content", () => {
   it("frames a long body as a named region the keyboard reaches, in the size asked for", () => {
@@ -36,5 +36,33 @@ describe("content", () => {
     expect(frame).toContain("<iframe");
     expect(frame).toContain('title="Course"');
     expect(unmarked(frame)).toEqual([]);
+  });
+
+  it("draws the place of a video that cannot be played as a named picture", () => {
+    const html = renderToStaticMarkup(<SiteMediaFailed label="The video cannot be played" mark={<svg data-slot="test-mark" />} />);
+    const frame = bySlot(html, "site-media-failed")[0];
+    expect(frame?.attributes.role).toBe("img");
+    expect(frame?.attributes["aria-label"]).toBe("The video cannot be played");
+    expect(bySlot(html, "test-mark")).toHaveLength(1);
+  });
+
+  it("draws how far a course was seen as a progress bar named by the words beside it", () => {
+    const html = renderToStaticMarkup(<SiteMediaProgress percent={40} label="Progress 40%" />);
+    const track = bySlot(html, "site-media-progress-track")[0];
+    expect(track?.attributes.role).toBe("progressbar");
+    expect(track?.attributes["aria-valuenow"]).toBe("40");
+    expect(track?.attributes["aria-valuemin"]).toBe("0");
+    expect(track?.attributes["aria-valuemax"]).toBe("100");
+    expect(track?.attributes["aria-label"]).toBe("Progress 40%");
+    expect(html).toContain("width:40%");
+    expect(html).toContain(">Progress 40%<");
+    expect(unmarked(html)).toEqual([]);
+  });
+
+  it("holds the seen share between none and all of the track", () => {
+    expect(mediaProgressWidth(-5)).toBe("0%");
+    expect(mediaProgressWidth(140)).toBe("100%");
+    expect(mediaProgressWidth(Number.NaN)).toBe("0%");
+    expect(mediaProgressWidth(62)).toBe("62%");
   });
 });
