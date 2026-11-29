@@ -12,7 +12,7 @@
 ### 목록 화면과 레코드
 
 ```bash
-simplix scaffold project --module projects
+simplix-react scaffold project --module projects
 ```
 
 `project`의 목록 · 폼 · 상세를 모듈의 widgets에, 그리고 이를 담는 페이지와 라우트, 메뉴 항목을 생성합니다.
@@ -33,14 +33,14 @@ simplix scaffold project --module projects
 | `--blocks` | 화면이 템플릿과 달라지는 부분을 작성하는 `page.blocks.tsx`도 생성 |
 
 ```bash
-simplix scaffold task --module tasks --list-presentation cards --card-title title --status-badge completed --blocks
+simplix-react scaffold task --module tasks --list-presentation cards --card-title title --status-badge completed --blocks
 ```
 
 ### 다른 종류의 페이지
 
 ```bash
-simplix add-page <kind> <name> --module <module>
-simplix add-page <kind> <name> --app <app>
+simplix-react add-page <kind> <name> --module <module>
+simplix-react add-page <kind> <name> --app <app>
 ```
 
 | 종류 | 그리는 내용 |
@@ -53,8 +53,8 @@ simplix add-page <kind> <name> --app <app>
 | `app-shell` | 앱의 창. 한 번만 생성 |
 
 ```bash
-simplix add-page dashboard-page home --module overview
-simplix add-page app-shell console --app admin --variant top-bar
+simplix-react add-page dashboard-page home --module overview
+simplix-react add-page app-shell console --app admin --variant top-bar
 ```
 
 `--variant <name>`은 같은 종류의 다른 형태를 `<kind>.<variant>.hbs`에서 그립니다. `--dry-run`은 페이지가 작성할 파일을 모두 출력하고 실제로는 작성하지 않습니다.
@@ -66,7 +66,7 @@ simplix add-page app-shell console --app admin --variant top-bar
 `templates.from`이 `site-clarity`인 앱은 사이트의 페이지 종류와 변형을 생성합니다. `static-page`의 변형은 `doc`, `packs`, `checkout`, `checkout-done`, `account`, `account-section`입니다.
 
 ```bash
-simplix add-page static-page pricing --app portal --variant packs
+simplix-react add-page static-page pricing --app portal --variant packs
 ```
 
 ### 제품 고유의 형태

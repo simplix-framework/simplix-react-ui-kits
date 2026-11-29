@@ -12,7 +12,7 @@
 ### A list screen with its record
 
 ```bash
-simplix scaffold project --module projects
+simplix-react scaffold project --module projects
 ```
 
 This writes the list, the form and the detail of `project` into the module's widgets, the page that holds them, its route and its menu entry.
@@ -33,14 +33,14 @@ Pass what the design decided, so the generated screen starts from it:
 | `--blocks` | Also lay down `page.blocks.tsx`, the file where the screen departs from its template |
 
 ```bash
-simplix scaffold task --module tasks --list-presentation cards --card-title title --status-badge completed --blocks
+simplix-react scaffold task --module tasks --list-presentation cards --card-title title --status-badge completed --blocks
 ```
 
 ### A page of another kind
 
 ```bash
-simplix add-page <kind> <name> --module <module>
-simplix add-page <kind> <name> --app <app>
+simplix-react add-page <kind> <name> --module <module>
+simplix-react add-page <kind> <name> --app <app>
 ```
 
 | Kind | Draws |
@@ -53,8 +53,8 @@ simplix add-page <kind> <name> --app <app>
 | `app-shell` | The app's window, laid down once |
 
 ```bash
-simplix add-page dashboard-page home --module overview
-simplix add-page app-shell console --app admin --variant top-bar
+simplix-react add-page dashboard-page home --module overview
+simplix-react add-page app-shell console --app admin --variant top-bar
 ```
 
 `--variant <name>` draws another shape of the kind, from `<kind>.<variant>.hbs`. `--dry-run` prints every file the page would write and writes nothing.
@@ -66,7 +66,7 @@ simplix add-page app-shell console --app admin --variant top-bar
 An app whose `templates.from` names `site-clarity` generates the site's page kinds and variants: `static-page` with the variants `doc`, `packs`, `checkout`, `checkout-done`, `account` and `account-section`.
 
 ```bash
-simplix add-page static-page pricing --app portal --variant packs
+simplix-react add-page static-page pricing --app portal --variant packs
 ```
 
 ### A shape of your own

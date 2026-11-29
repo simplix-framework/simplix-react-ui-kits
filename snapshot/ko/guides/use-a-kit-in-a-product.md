@@ -51,8 +51,8 @@ export function App({ children }: { children: React.ReactNode }) {
 ### 4. 프레임워크 import 차단
 
 ```bash
-simplix kit-fence --write     # kit의 차단 규칙을 .oxlintrc.json에 기록
-simplix kit-fence             # 린트 설정과 kit의 선언이 다르면 실패
+simplix-react kit-fence --write     # kit의 차단 규칙을 .oxlintrc.json에 기록
+simplix-react kit-fence             # 린트 설정과 kit의 선언이 다르면 실패
 ```
 
 두 번째 명령을 제품의 린트에 넣어 두면, kit 업데이트로 차단 규칙이 바뀌었을 때 바로 확인할 수 있습니다.

@@ -2,7 +2,7 @@
 
 ## 개요
 
-제품은 목록 · 폼 · 상세 화면을 직접 작성하지 않습니다. `simplix scaffold`와 `simplix add-page`가 템플릿에서 화면을 생성하고, 제품은 설계에서 정한 부분만 수정합니다. 한 kit을 쓰는 모든 제품의 생성 화면이 템플릿으로 정해지므로, 템플릿은 이 저장소에서 가장 널리 공유되는 코드입니다.
+제품은 목록 · 폼 · 상세 화면을 직접 작성하지 않습니다. `simplix-react scaffold`와 `simplix-react add-page`가 템플릿에서 화면을 생성하고, 제품은 설계에서 정한 부분만 수정합니다. 한 kit을 쓰는 모든 제품의 생성 화면이 템플릿으로 정해지므로, 템플릿은 이 저장소에서 가장 널리 공유되는 코드입니다.
 
 템플릿은 영역의 core kit에 둡니다. 디자인 kit에는 자체 템플릿이 없습니다. 디자인 kit은 자신이 확장하는 core kit을 지정하고, CLI가 그 core의 템플릿을 읽습니다.
 
@@ -31,7 +31,7 @@ import { RecordList } from "{{@kit.package}}/entity";
 
 같은 템플릿이 한 제품에서는 `console-clarity`에서, 다른 제품에서는 `console-classic`에서 import하는 코드를 만듭니다.
 
-**import 차단 규칙.** 화면에서 차단하는 import(`simplix.fence`)는 core kit에 한 번 선언하며, 디자인 kit의 이름은 `{{@kit.package}}`로 씁니다. `simplix kit-fence`가 제품의 린트 설정을 이 선언과 대조합니다.
+**import 차단 규칙.** 화면에서 차단하는 import(`simplix.fence`)는 core kit에 한 번 선언하며, 디자인 kit의 이름은 `{{@kit.package}}`로 씁니다. `simplix-react kit-fence`가 제품의 린트 설정을 이 선언과 대조합니다.
 
 ## 설계 결정
 

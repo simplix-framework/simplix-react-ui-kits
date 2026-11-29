@@ -39,15 +39,15 @@ Every screen the CLI generates from now on comes from this kit's templates.
 A screen composes kit parts, so it must not import the framework components the kit wraps. The kit declares which imports those are, and the CLI writes them into the lint configuration:
 
 ```bash
-simplix kit-fence --write
+simplix-react kit-fence --write
 ```
 
-`simplix kit-fence` without `--write` then fails when the lint configuration and the kit disagree.
+`simplix-react kit-fence` without `--write` then fails when the lint configuration and the kit disagree.
 
 ## Step 4: Generate the console window
 
 ```bash
-simplix add-page app-shell console --app <app>
+simplix-react add-page app-shell console --app <app>
 ```
 
 This writes the console's window, laid down once and owned by the app from then on: the top bar, the menu column, the search and the routed screen beside them on a wide window, and one screen at a time with phone tabs on a phone. The app's entry wraps it in the kit's `ConsoleProviders` (`/shell`), which takes the app's namespace, locale adapter, auth stack and access policy.
@@ -55,7 +55,7 @@ This writes the console's window, laid down once and owned by the app from then 
 ## Step 5: Generate a screen
 
 ```bash
-simplix scaffold project --module projects
+simplix-react scaffold project --module projects
 ```
 
 This writes the list, the form and the detail of `project`, the page that holds them, its route and its menu entry. Start the app and open the menu entry: the list reads the `project` entity through the hooks the framework derived from the contract.
@@ -65,7 +65,7 @@ This writes the list, the form and the detail of `project`, the page that holds 
 The scaffold takes the decisions of the screen's design as options:
 
 ```bash
-simplix scaffold project --module projects \
+simplix-react scaffold project --module projects \
   --list-presentation cards --card-title name \
   --status-badge status --menu-group work --menu-icon FolderKanban
 ```

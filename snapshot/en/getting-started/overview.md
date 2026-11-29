@@ -30,7 +30,7 @@ A kit is named `<area>-<design>`. An area is a kind of product surface (an opera
 
 ![A product and a mockup root draw with one design kit; a design kit re-exports and redraws its core kit; a core kit is built on simplix-react](../../assets/diagrams/kit-layers-en.svg)
 
-- **A product** names its kit in `simplix.config.ts` (`templates.from`). `simplix scaffold` and `simplix add-page` then generate its screens from that kit's templates.
+- **A product** names its kit in `simplix.config.ts` (`templates.from`). `simplix-react scaffold` and `simplix-react add-page` then generate its screens from that kit's templates.
 - **A mockup root** is a Storybook of the product's screens, drawn with the same kit before or beside the product. `@simplix-react-ui-kits/mockup` runs it and checks it.
 - **The framework** stays the only thing a kit is built on. Code that is not design (formatting, API helpers, storage) belongs in simplix-react, not in a kit.
 

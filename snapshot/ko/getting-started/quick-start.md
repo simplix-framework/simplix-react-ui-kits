@@ -38,15 +38,15 @@ export default defineConfig({
 화면은 kit 파트를 조합하므로, kit이 감싼 프레임워크 컴포넌트를 직접 import하면 안 됩니다. 어떤 import가 차단 대상인지는 kit이 선언하고, CLI가 이를 린트 설정에 기록합니다.
 
 ```bash
-simplix kit-fence --write
+simplix-react kit-fence --write
 ```
 
-`--write` 없이 `simplix kit-fence`를 실행하면, 린트 설정과 kit의 선언이 다를 때 실패합니다.
+`--write` 없이 `simplix-react kit-fence`를 실행하면, 린트 설정과 kit의 선언이 다를 때 실패합니다.
 
 ## 4단계: 콘솔 창 생성
 
 ```bash
-simplix add-page app-shell console --app <app>
+simplix-react add-page app-shell console --app <app>
 ```
 
 콘솔 창을 한 번 생성하며, 이후에는 앱이 이 파일을 소유합니다. 넓은 창에서는 상단 바, 메뉴 열, 검색, 그 옆의 라우트 화면을 그리고, 휴대폰에서는 화면을 하나씩 표시하며 하단에 탭을 둡니다. 앱의 진입점에서 이 창을 kit의 `ConsoleProviders`(`/shell`)로 감싸세요. `ConsoleProviders`는 앱의 namespace, 로케일 어댑터, 인증 스택, 접근 정책을 받습니다.
@@ -54,7 +54,7 @@ simplix add-page app-shell console --app <app>
 ## 5단계: 화면 생성
 
 ```bash
-simplix scaffold project --module projects
+simplix-react scaffold project --module projects
 ```
 
 `project`의 목록 · 폼 · 상세, 이를 담는 페이지, 라우트, 메뉴 항목을 생성합니다. 앱을 실행하고 메뉴 항목을 열면, 프레임워크가 contract에서 derive한 hook으로 목록이 `project` 엔티티를 조회합니다.
@@ -64,7 +64,7 @@ simplix scaffold project --module projects
 스캐폴드는 화면 설계에서 정한 내용을 옵션으로 받습니다.
 
 ```bash
-simplix scaffold project --module projects \
+simplix-react scaffold project --module projects \
   --list-presentation cards --card-title name \
   --status-badge status --menu-group work --menu-icon FolderKanban
 ```

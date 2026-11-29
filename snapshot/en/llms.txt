@@ -2,7 +2,7 @@
 
 > UI kits for simplix-react products: the screen parts, the screen templates and the mockup tooling a product draws every screen with.
 
-A kit is a design built on simplix-react. An area (an operations console, a customer-facing site) has a core kit that holds behaviour, markup and templates, and design kits that redraw the same parts. A product picks one design kit, generates its screens from the kit's templates with the simplix CLI, and may keep a Storybook of those screens in a mockup root.
+A kit is a design built on simplix-react. An area (an operations console, a customer-facing site) has a core kit that holds behaviour, markup and templates, and design kits that redraw the same parts. A product picks one design kit, generates its screens from the kit's templates with the simplix-react CLI, and may keep a Storybook of those screens in a mockup root.
 
 ## Docs
 
@@ -21,7 +21,7 @@ A kit is a design built on simplix-react. An area (an operations console, a cust
 
 ### Guides
 - [Use a Kit in a Product](https://raw.githubusercontent.com/simplix-framework/simplix-react-ui-kits/main/docs/en/guides/use-a-kit-in-a-product.md): Name the kit, import the stylesheet, wrap the app, fence the imports
-- [Generate Screens](https://raw.githubusercontent.com/simplix-framework/simplix-react-ui-kits/main/docs/en/guides/generate-screens.md): `simplix scaffold` and `simplix add-page` with the options a design decides
+- [Generate Screens](https://raw.githubusercontent.com/simplix-framework/simplix-react-ui-kits/main/docs/en/guides/generate-screens.md): `simplix-react scaffold` and `simplix-react add-page` with the options a design decides
 - [Create a Mockup Root](https://raw.githubusercontent.com/simplix-framework/simplix-react-ui-kits/main/docs/en/guides/create-a-mockup-root.md): Generate a root, draw a screen, check it, capture it
 - [Propose a Framework Design Change](https://raw.githubusercontent.com/simplix-framework/simplix-react-ui-kits/main/docs/en/guides/propose-a-framework-design-change.md): A design override in a mockup root, from start to adoption
 - [Add a Screen Part](https://raw.githubusercontent.com/simplix-framework/simplix-react-ui-kits/main/docs/en/guides/add-a-screen-part.md): Add a part, a segment or a template to a core kit
