@@ -149,10 +149,16 @@ export function {{EntityPascal}}CrudPage({ search, onNavigate }: {{EntityPascal}
 {{/if}}
 {{#if timeBuckets}}
   // The entity's Meta names the field its rows are read by in time, so the page offers the time
-  // range over it, counted per slice by the list's own counts read.
+  // range over it, counted per slice by the list's own counts read. The request the blocks force
+  // narrows the counts as it narrows the list, and a forced value that is not known yet holds them
+  // as it holds the list: the strip then counts again once the value arrives.
+  const forcedParams = blocks.listParams ?? {};
+  const forcedKnown = Object.values(forcedParams).every((value) => value !== undefined);
   const timeRange = {
     field: "{{timeBuckets.field}}",
-    counts: (query: TimeRangeCountQuery) => readCounts({{timeBuckets.fetch}}({ ...query.conditions, from: query.from, to: query.to, buckets: query.buckets } as Parameters<typeof {{timeBuckets.fetch}}>[0])),
+    counts: forcedKnown
+      ? (query: TimeRangeCountQuery) => readCounts({{timeBuckets.fetch}}({ ...query.conditions, ...forcedParams, from: query.from, to: query.to, buckets: query.buckets } as Parameters<typeof {{timeBuckets.fetch}}>[0]))
+      : undefined,
     filters: list.filters,
   };
 {{/if}}
@@ -173,7 +179,12 @@ export function {{EntityPascal}}CrudPage({ search, onNavigate }: {{EntityPascal}
           actions: blocks.headerActions?.(list),
 {{/if}}
           // A time range the blocks switch on is drawn over the list's own filters, as the generated one is.
-          timeRange: blocks.timeRange ? { ...blocks.timeRange, filters: list.filters } : {{#if timeBuckets}}timeRange{{else}}undefined{{/if}},
+{{#if timeBuckets}}
+          // A time range the blocks state keeps the counts of the generated one unless it brings its own.
+          timeRange: blocks.timeRange ? { ...timeRange, ...blocks.timeRange, filters: list.filters } : timeRange,
+{{else}}
+          timeRange: blocks.timeRange ? { ...blocks.timeRange, filters: list.filters } : undefined,
+{{/if}}
           ...blocks.spec,
         {{rdb}}
         search={search}
