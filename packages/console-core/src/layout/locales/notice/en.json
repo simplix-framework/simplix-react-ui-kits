@@ -1,0 +1,15 @@
+{
+  "notice": {
+    "kind": {
+      "help": "Help",
+      "warning": "Warning",
+      "info": "Notice",
+      "danger": "Error"
+    },
+    "open": "Show {{kind}} cards",
+    "openHidden": "Show {{kind}} cards - one is hidden",
+    "hide": "Hide the {{title}} card",
+    "hideShort": "Hide",
+    "show": "Show again"
+  }
+}

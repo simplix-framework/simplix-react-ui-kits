@@ -32,6 +32,11 @@ const translations = buildModuleTranslations({
       ko: () => import("./explanation/ko.json"),
       ja: () => import("./explanation/ja.json"),
     },
+    notice: {
+      en: () => import("./notice/en.json"),
+      ko: () => import("./notice/ko.json"),
+      ja: () => import("./notice/ja.json"),
+    },
   },
 });
 

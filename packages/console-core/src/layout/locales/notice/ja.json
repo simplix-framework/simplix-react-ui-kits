@@ -1,0 +1,15 @@
+{
+  "notice": {
+    "kind": {
+      "help": "ヘルプ",
+      "warning": "警告",
+      "info": "お知らせ",
+      "danger": "エラー"
+    },
+    "open": "{{kind}}の案内カードを表示",
+    "openHidden": "{{kind}}の案内カードを表示 - 隠したカードがあります",
+    "hide": "{{title}}の案内を隠す",
+    "hideShort": "隠す",
+    "show": "再表示"
+  }
+}

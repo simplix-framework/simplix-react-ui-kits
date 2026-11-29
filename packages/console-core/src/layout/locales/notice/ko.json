@@ -1,0 +1,15 @@
+{
+  "notice": {
+    "kind": {
+      "help": "도움말",
+      "warning": "경고",
+      "info": "알림",
+      "danger": "오류"
+    },
+    "open": "{{kind}} 안내 카드 보기",
+    "openHidden": "{{kind}} 안내 카드 보기 - 숨긴 카드가 있습니다",
+    "hide": "{{title}} 안내 숨기기",
+    "hideShort": "숨기기",
+    "show": "다시 보이기"
+  }
+}

@@ -38,7 +38,7 @@ export interface DismissibleNoticeKindStyle {
   readonly icon: ComponentType<{ className?: string }>;
   /** The tint the card is painted with, and the colour of the glyph. */
   readonly tone: StatusTone;
-  /** What the header control is called, in the `common` catalogue. */
+  /** What the header control is called, in the kit's `notice` catalogue. */
   readonly labelKey: string;
   /**
    * Whether the header control pulses while a card of this kind is put away.

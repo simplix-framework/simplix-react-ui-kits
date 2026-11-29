@@ -16,6 +16,7 @@ import {
   Text,
 } from "@simplix-react/ui";
 
+import { PACKAGE_NAMESPACE } from "../layout/locales";
 import { DISMISSIBLE_NOTICE_KINDS, DISMISSIBLE_NOTICE_KIND_STYLE, type DismissibleNoticeKind } from "./notice-kind";
 import { useNoticeEntries, type NoticeEntry } from "./notice-registry";
 import { useNoticeDismissals } from "./dismissal-source";
@@ -111,7 +112,7 @@ export function NoticeMenu({ only }: NoticeMenuProps = {}) {
  */
 function NoticeKindMenu({ kind, entries }: { readonly kind: DismissibleNoticeKind; readonly entries: readonly NoticeEntry[] }) {
   const trigger = useRef<HTMLButtonElement>(null);
-  const { t } = useTranslation("common");
+  const { t } = useTranslation(PACKAGE_NAMESPACE + "/notice");
   const dismissals = useNoticeDismissals();
   const style = DISMISSIBLE_NOTICE_KIND_STYLE[kind];
   const KindIcon = style.icon;

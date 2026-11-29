@@ -3,6 +3,7 @@ import { ChevronDownIcon, XIcon } from "lucide-react";
 import { useTranslation } from "@simplix-react/i18n/react";
 import { AlertBanner, Button, Flex, Stack, Text } from "@simplix-react/ui";
 
+import { PACKAGE_NAMESPACE } from "../layout/locales";
 import { DISMISSIBLE_NOTICE_KIND_STYLE, type DismissibleNoticeKind } from "./notice-kind";
 import { useRegisterNotice } from "./notice-registry";
 import { type ActionOrUnbuilt, UNBUILT, UnbuiltAction } from "./unbuilt-action";
@@ -135,7 +136,9 @@ export function NoticeCard({
   actions,
   retain,
 }: NoticeCardProps) {
-  const { t } = useTranslation("common");
+  // The words of the card's own controls are the kit's: a product draws a card on every generated
+  // screen and writes none of them.
+  const { t } = useTranslation(PACKAGE_NAMESPACE + "/notice");
   const dismissals = useNoticeDismissals();
   const style = DISMISSIBLE_NOTICE_KIND_STYLE[kind];
 
