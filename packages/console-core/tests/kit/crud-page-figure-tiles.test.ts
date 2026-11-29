@@ -26,7 +26,7 @@ describe("crud-page.hbs default figure tiles", () => {
   it("reads the counts and sums Meta names and draws them as the page's figures", () => {
     const text = render("crud-page.hbs", { ...base, figureTiles });
     expect(text).toContain('import { useGetJobStatusCounts, useGetJobAggregates } from "@test/domain-job";');
-    expect(text).toContain('status: { query: useGetJobStatusCounts({ field: "status" }, { query: { meta: RECORD_READ_META } }), field: "status", enumName: "JobStatus", values: ["QUEUED", "FAILED"] },');
+    expect(text).toContain('status: { query: useGetJobStatusCounts({ field: "status" }, { query: { meta: RECORD_READ_META, enabled: drawsFigures } }), field: "status", enumName: "JobStatus", values: ["QUEUED", "FAILED"] },');
     expect(text).toContain('{ field: { name: "costMicros", kind: "money", currency: "USD", scale: 6 }, op: "sum" },');
     expect(text).toContain('{ field: { name: "jobId", kind: "number" }, op: "count", rowCount: true },');
     expect(text).toContain("tiles: figures.tiles,\n          tilesLoading: figures.loading,");
@@ -34,7 +34,7 @@ describe("crud-page.hbs default figure tiles", () => {
 
   it("reads the sums under the list's own conditions and the status counts over every row", () => {
     const text = render("crud-page.hbs", { ...base, figureTiles });
-    expect(text).toContain("query: useGetJobAggregates(list.requestParams as Parameters<typeof useGetJobAggregates>[0], { query: { meta: RECORD_READ_META, placeholderData: (previous) => previous } }),");
+    expect(text).toContain("query: useGetJobAggregates(list.requestParams as Parameters<typeof useGetJobAggregates>[0], { query: { meta: RECORD_READ_META, enabled: drawsFigures, placeholderData: (previous) => previous } }),");
     expect(text).not.toContain("useGetJobAggregates({})");
     expect(text).toContain('query: useGetJobStatusCounts({ field: "status" }, ');
   });
@@ -50,7 +50,11 @@ describe("crud-page.hbs default figure tiles", () => {
   it("tells a failed figure read on the page and leaves the error dialog to that notice", () => {
     const text = render("crud-page.hbs", { ...base, figureTiles });
     expect(text).toContain("RECORD_READ_META, useFigureTiles");
-    expect(text).toContain("notices={[...(blocks.notices?.(list) ?? []), ...figures.notices]}");
+    expect(text).toContain("notices={[...(blocks.notices?.(list) ?? []), ...(drawsFigures ? figures.notices : [])]}");
+    // Blocks that state the figures themselves replace these: nothing is read for figures nobody draws.
+    expect(text).toContain("const drawsFigures = blocks.spec?.tiles === undefined;");
+    expect(text).toContain("{ query: { meta: RECORD_READ_META, enabled: drawsFigures } }");
+    expect(text).toContain("enabled: drawsFigures, placeholderData");
     expect(text.match(/meta: RECORD_READ_META/g)).toHaveLength(2);
   });
 
