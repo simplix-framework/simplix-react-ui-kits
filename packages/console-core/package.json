@@ -133,7 +133,8 @@
     "scripts",
     "templates",
     "regions.json",
-    "tile-columns.json"
+    "tile-columns.json",
+    "!src/**/__tests__"
   ],
   "scripts": {
     "build": "NODE_OPTIONS=--max-old-space-size=4096 tsup",

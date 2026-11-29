@@ -31,7 +31,7 @@ pnpm test
 | 명령 | 실행 내용 |
 | --- | --- |
 | `pnpm typecheck` | 모든 패키지의 타입 검사 |
-| `pnpm lint` | 선언되지 않은 import, import 순환, em dash 검사, 디자인 kit과 core kit의 일치, 모든 패키지의 버전, 각 패키지의 린트(디자인 검사 포함) |
+| `pnpm lint` | 선언되지 않은 import, import 순환, em dash 검사, 디자인 kit과 core kit의 일치, 모든 패키지의 버전, 테스트 파일의 위치, 각 패키지의 린트(디자인 검사 포함) |
 | `pnpm test` | 디자인 kit 동기화 자체 테스트, 모든 패키지의 테스트(kit마다 템플릿을 생성하고 마운트), 영역별 kit 동등성, kit별 목업 루트 생성 |
 
 ### 3. 바꾼 내용에 맞춰 다시 생성

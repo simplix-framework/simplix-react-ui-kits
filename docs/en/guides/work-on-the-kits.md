@@ -31,7 +31,7 @@ pnpm test
 | Command | Runs |
 | --- | --- |
 | `pnpm typecheck` | The type check of every package |
-| `pnpm lint` | Undeclared imports, import cycles, the em dash check, design kits against their core kits, the version of every package, then each package's own lint (its design check included) |
+| `pnpm lint` | Undeclared imports, import cycles, the em dash check, design kits against their core kits, the version of every package, the place of every test file, then each package's own lint (its design check included) |
 | `pnpm test` | The design kit sync self-test, every package's tests (each kit generates and mounts its templates), the parity of the kits of each area, then a generated mockup root per kit |
 
 ### 3. Regenerate what you changed

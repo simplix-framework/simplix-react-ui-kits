@@ -95,7 +95,9 @@
     "src",
     "templates",
     "scripts",
-    "regions.json"
+    "regions.json",
+    "!src/**/__tests__",
+    "!src/testing"
   ],
   "scripts": {
     "build": "tsup",

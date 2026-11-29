@@ -34,6 +34,7 @@ version and date, then opens a fresh `Unreleased` section for the following deve
 
 ### Changed
 
+- `console-core` and `site-core` publish their `src` without tests: a test of a part stands in the `__tests__` folder of its segment, and the package leaves those folders out.
 - The templates, the documents and the scripts of this repository name the command of `@simplix-react/cli` as `simplix-react`, the name it takes from simplix-react 0.3.13. A file generated from a template that names the command is reported by `simplix-react generated` until it is regenerated
 
 ### Fixed

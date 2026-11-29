@@ -18,7 +18,7 @@ const alias = (name: string) => [
   { find: new RegExp(`^${name}/(.*)$`), replacement: `${frameworkDir(name)}/$1` },
 ];
 
-// The parts are tested beside their sources; `tests/core` holds the checks of the contract and of
+// A part is tested in the `__tests__` folder of its segment; `tests/core` holds the checks of the contract and of
 // the slot declarations as a whole, which read no design kit.
 export default defineConfig({
   resolve: { dedupe: ["react", "react-dom"], alias: [...alias("react"), ...alias("react-dom"), ...alias("lucide-react")] },
