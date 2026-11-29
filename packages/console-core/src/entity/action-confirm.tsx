@@ -153,7 +153,8 @@ export function useActionConfirm<T>(config: ActionConfirmConfig<T>): ActionConfi
       }}
       onConfirm={answer}
       title={say(title)}
-      description={refusedDescription(say(description), state.phase === "asking" ? state.refusal : undefined, t("actionDialog.refused"))}
+      description={say(description)}
+      notice={refusalNotice(state.phase === "asking" ? state.refusal : undefined, t("actionDialog.refused"))}
       cancelLabel={cancelLabel}
       confirmLabel={say(confirmLabel)}
       pendingLabel={say(runningLabel)}
@@ -178,15 +179,17 @@ export function refusalSentence(error: unknown): string {
 }
 
 /**
- * The description the dialog draws: the question's own, and while the server's refusal of the last
- * press stands, the refusal first, so the reader meets why nothing happened before the question again.
+ * The notice the dialog draws while the server's refusal of the last press stands: the words that
+ * say it refused, then its own sentence. The dialog draws it as a paragraph ahead of the question,
+ * so the reader meets why nothing happened first, and a refusal that ends without a full stop does
+ * not run into the question.
  *
- * @param sentence what the verb says it does
  * @param refusal the server's sentence, while a refusal stands
  * @param lead the words that say the server refused
+ * @returns the notice, or nothing while no refusal stands
  */
-export function refusedDescription(sentence: string, refusal: string | undefined, lead: string): string {
-  return refusal === undefined ? sentence : [lead, refusal, sentence].filter((part) => part.length > 0).join(" ");
+export function refusalNotice(refusal: string | undefined, lead: string): string | undefined {
+  return refusal === undefined ? undefined : [lead, refusal].filter((part) => part.length > 0).join(" ");
 }
 
 /**

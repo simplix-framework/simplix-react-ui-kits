@@ -72,6 +72,7 @@ const { useActionConfirm } = await import("./action-confirm");
 interface DialogProps {
   readonly open: boolean;
   readonly description?: string;
+  readonly notice?: string;
   readonly isPending?: boolean;
   readonly onConfirm: () => void;
   readonly onOpenChange: (open: boolean) => void;
@@ -174,7 +175,7 @@ describe("useActionConfirm: a verb the server refuses", () => {
     screen.rerender(undefined);
   }
 
-  it("stays open on the refusal, says why before the question, and closes only on a press that succeeds", async () => {
+  it("stays open on the refusal, says why in a notice beside the question, and closes only on a press that succeeds", async () => {
     const onConfirm = vi.fn().mockRejectedValueOnce(new Error("The voice is in use")).mockResolvedValueOnce(undefined);
     const screen = mount({ onConfirm });
     screen.request({ id: "a" });
@@ -186,10 +187,12 @@ describe("useActionConfirm: a verb the server refuses", () => {
     expect(screen.dialog().open).toBe(true);
     expect(screen.dialog().isPending).toBe(false);
     // No catalog is loaded in this runtime, so the lead reads as its key.
-    expect(screen.dialog().description).toBe("actionDialog.refused The voice is in use Resets the breaker");
+    expect(screen.dialog().notice).toBe("actionDialog.refused The voice is in use");
+    expect(screen.dialog().description).toBe("Resets the breaker");
 
     screen.dialog().onConfirm();
     screen.rerender(undefined);
+    expect(screen.dialog().notice).toBeUndefined();
     expect(screen.dialog().description).toBe("Resets the breaker");
     await settled(screen);
     expect(onConfirm).toHaveBeenCalledTimes(2);
@@ -208,6 +211,7 @@ describe("useActionConfirm: a verb the server refuses", () => {
     screen.rerender(undefined);
     expect(screen.dialog().open).toBe(false);
     screen.request({ id: "a" });
+    expect(screen.dialog().notice).toBeUndefined();
     expect(screen.dialog().description).toBe("Resets the breaker");
   });
 });

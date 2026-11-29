@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { confirmDestructive, confirmSentence, refusalSentence, refusedDescription } from "./action-confirm";
+import { confirmDestructive, confirmSentence, refusalNotice, refusalSentence } from "./action-confirm";
 
 interface Grant {
   readonly revoked: boolean;
@@ -38,19 +38,18 @@ describe("confirmDestructive", () => {
   });
 });
 
-describe("refusedDescription", () => {
-  it("draws the question's own sentence while nothing was refused", () => {
-    expect(refusedDescription("Stops new uses of this voice.", undefined, "The server did not accept this.")).toBe("Stops new uses of this voice.");
+describe("refusalNotice", () => {
+  it("draws no notice while nothing was refused", () => {
+    expect(refusalNotice(undefined, "The server did not accept this.")).toBeUndefined();
   });
 
-  it("puts the refusal before the question, so the reader meets why nothing happened first", () => {
-    expect(refusedDescription("Stops new uses of this voice.", "The voice is in use.", "The server did not accept this.")).toBe(
-      "The server did not accept this. The voice is in use. Stops new uses of this voice.",
-    );
+  it("says that the server refused, then the server's own sentence, and leaves the question out", () => {
+    expect(refusalNotice("The voice is in use", "The server did not accept this.")).toBe("The server did not accept this. The voice is in use");
   });
 
   it("leaves out a part that is empty", () => {
-    expect(refusedDescription("", "The voice is in use.", "The server did not accept this.")).toBe("The server did not accept this. The voice is in use.");
+    expect(refusalNotice("", "The server did not accept this.")).toBe("The server did not accept this.");
+    expect(refusalNotice("The voice is in use", "")).toBe("The voice is in use");
   });
 });
 
