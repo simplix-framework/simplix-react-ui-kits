@@ -3,12 +3,19 @@ import { defineSlotStyle } from "@simplix-react/ui/design";
 /**
  * The corner the calls are stacked in: the left edge of the window's body, from under the top bar
  * to its foot. The box itself takes no press, so the screen under its empty part stays in reach.
+ * `clears` lifts the stack over what the menu column holds at its foot: `menuSearch` over the
+ * search field ({@link ConsoleMenuSearch}), which the lowest card would cover.
  */
 export const callStackStyle = defineSlotStyle({
   slot: "console-call-stack",
   base: "pointer-events-none absolute inset-y-0 left-0 z-40 w-80 max-w-full gap-2 p-4",
-  variants: {},
-  defaultVariants: {},
+  variants: {
+    clears: {
+      none: "",
+      menuSearch: "pb-18",
+    },
+  },
+  defaultVariants: { clears: "none" },
 });
 
 /** The cards, which scroll among themselves once they outgrow the corner. */

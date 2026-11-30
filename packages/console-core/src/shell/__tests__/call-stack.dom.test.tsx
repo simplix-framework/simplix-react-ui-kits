@@ -77,4 +77,11 @@ describe("ConsoleCallStack", () => {
     act(() => button(drawn, "Allow sound")?.click());
     expect(onClick).toHaveBeenCalledTimes(1);
   });
+
+  it("stands clear of the menu's search when told to, and reaches the foot otherwise", () => {
+    const lifted = draw({ calls: [waiting()], clears: "menuSearch" });
+    expect(lifted.querySelector("[role=region]")?.getAttribute("data-clears")).toBe("menuSearch");
+    const plain = draw({ calls: [waiting()] });
+    expect(plain.querySelector("[role=region]")?.getAttribute("data-clears")).toBe("none");
+  });
 });

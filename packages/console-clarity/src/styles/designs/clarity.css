@@ -1444,6 +1444,9 @@
   [data-slot="console-call-stack"][data-slot][data-s-console-call-stack] {
     @apply pointer-events-none absolute inset-y-0 left-0 z-40 w-80 max-w-full gap-2 p-4;
   }
+  [data-slot="console-call-stack"][data-clears="menuSearch"][data-s-console-call-stack] {
+    @apply pb-18;
+  }
   [data-slot="console-bar-search-label"][data-slot][data-s-console-bar-search-label] {
     @apply text-left;
   }

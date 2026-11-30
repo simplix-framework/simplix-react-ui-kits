@@ -48,23 +48,30 @@ export interface ConsoleCallStackProps {
   readonly calls: readonly ConsoleCall[];
   /** A line under the cards about the calls themselves (their sound is held back), with the press that settles it. */
   readonly foot?: { readonly icon?: ReactNode; readonly text: string; readonly action: { readonly label: string; readonly onClick: () => void } };
+  /**
+   * What of the menu column the stack stands clear of. A console that holds its search at the foot
+   * of the menu ({@link ConsoleMenuSearch}) passes `menuSearch`, and the lowest card ends above the
+   * field. Absent, the stack reaches the foot of the body.
+   */
+  readonly clears?: "menuSearch";
 }
 
 /**
  * The calls that wait on somebody at this console, stacked over every screen in the bottom left
  * corner of the window's body ({@link ConsoleWindowBody}, or the phone shell's `overlay`).
  *
- * <p>The corner is the one no screen uses: the top right holds a page's primary action and a
+ * <p>The corner is the one no screen uses (a menu column that ends with its search is cleared
+ * through `clears`): the top right holds a page's primary action and a
  * panel's close control, the bottom right the outcome messages and the footers of forms. The stack
  * grows upward to the top of the body and scrolls its cards past that; nothing is hidden behind a
  * count, since a call nobody sees is a call nobody answers. A call that waits is drawn in the
  * warning tone with its answering press; one that has its answer says who answers, in the success
  * tone. With no call and no foot the stack draws nothing.
  */
-export function ConsoleCallStack({ label, calls, foot }: ConsoleCallStackProps) {
+export function ConsoleCallStack({ label, calls, foot, clears }: ConsoleCallStackProps) {
   if (calls.length === 0 && !foot) return null;
   return (
-    <div role="region" aria-label={label} className="flex flex-col justify-end" {...slotAttributes(callStackStyle, {})}>
+    <div role="region" aria-label={label} className="flex flex-col justify-end" {...slotAttributes(callStackStyle, { clears: clears ?? "none" })}>
       {calls.length > 0 ? (
         <div className="flex flex-col" {...slotAttributes(callStackListStyle, {})}>
           {calls.map((call) => (

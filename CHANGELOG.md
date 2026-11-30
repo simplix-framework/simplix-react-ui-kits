@@ -13,6 +13,7 @@ version and date, then opens a fresh `Unreleased` section for the following deve
 
 ### Added
 
+- `ConsoleCallStack` takes `clears`: with `menuSearch` the stack ends above the search a console holds at the foot of its menu (`ConsoleMenuSearch`), which the lowest card or the foot line would cover.
 - An entity whose records stand under one another is generated as a tree. `tree.hbs` lays down the tree with its columns, its search and the parameters its read is asked with, and `tree-crud-page.hbs` the screen around it: a record added under a row (the form opens with that row as the parent), a row's place among its siblings where the contract has an order operation, a row moved under another parent or to the root, the record and its panels. `RecordTree` says that it is loading and what an empty tree means, `useRecordTreeMoves` holds the two dialogs, and `storedRecord` hands an edit read back as an update takes it.
 - A row of `PermissionMatrix` takes an `action`: a verb of its own drawn after its cells, such as the way back from a row an account decides itself to one it leaves to its roles.
 - The site kit draws what a person wrote or recorded, in a `content` segment: `SiteContentBody` (a formatted body in the reading size, the framework's viewer), `SiteScrollFrame` (a long body scrolling in a named frame the keyboard reaches) and `SiteMedia` (a video or an embedded page), with `SiteMediaFailed` for the place of a video that cannot be played and `SiteMediaProgress` for how far it was seen. `SiteSignature` in `form` frames the framework's signature pad.
