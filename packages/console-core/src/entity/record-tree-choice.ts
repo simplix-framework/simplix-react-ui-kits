@@ -2,6 +2,11 @@
 export interface RecordTreeChoice {
   readonly value: string;
   readonly label: string;
+  /**
+   * What the node is called once it is chosen, where its label in the tree leans on the rows above
+   * it: a floor reads 「3F」 under its building and 「Main · 3F」 as a chosen value. Left out, the label.
+   */
+  readonly chosenLabel?: string;
   readonly children?: readonly RecordTreeChoice[];
 }
 

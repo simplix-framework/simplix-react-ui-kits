@@ -114,6 +114,7 @@ function FieldBody({ field, value, onChange, error, errorsShown, serverError, va
           isLoading={field.loading}
           config={{ idField: "value", childrenField: "children" }}
           getDisplayName={(node) => node.label}
+          getChipLabel={(node) => node.chosenLabel ?? node.label}
           placeholder={field.placeholder}
         />
       );

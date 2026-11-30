@@ -90,4 +90,12 @@ describe("a RecordForm opened at a field", () => {
     expect(focusedField()).toBeNull();
     expect(Element.prototype.scrollIntoView).not.toHaveBeenCalled();
   });
+
+  it("names a chosen node of a tree by its chosen label", async () => {
+    const chosen: RecordFormProps["sections"] = [
+      { key: "places", title: "Places", fields: [{ key: "place", kind: "treeMulti", label: "Place", value: ["f"], nodes: [{ value: "b", label: "Main", children: [{ value: "f", label: "3F", chosenLabel: "Main · 3F" }] }] }] },
+    ];
+    const drawn = await draw({ sections: chosen });
+    expect(drawn?.textContent).toContain("Main · 3F");
+  });
 });
