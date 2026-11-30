@@ -52,6 +52,8 @@ pnpm --filter @simplix-react-ui-kits/console-clarity design:css
 
 ### 5. Verify
 
+Write the part's test in the `__tests__` folder of its segment (`src/<segment>/__tests__/<name>.test.tsx`). `pnpm lint` refuses a test file under `src` that stands outside one.
+
 ```bash
 pnpm typecheck
 pnpm lint

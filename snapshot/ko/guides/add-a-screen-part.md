@@ -52,6 +52,8 @@ pnpm --filter @simplix-react-ui-kits/console-clarity design:css
 
 ### 5. 검증
 
+파트의 테스트는 세그먼트의 `__tests__` 폴더(`src/<segment>/__tests__/<name>.test.tsx`)에 작성하세요. `src` 아래의 테스트 파일이 `__tests__` 폴더 밖에 있으면 `pnpm lint`가 실패합니다.
+
 ```bash
 pnpm typecheck
 pnpm lint
