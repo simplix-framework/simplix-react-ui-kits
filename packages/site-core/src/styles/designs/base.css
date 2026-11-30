@@ -2204,7 +2204,7 @@
     @apply size-6 border-(--site-accent) border-t-transparent;
   }
   [data-slot="site-text-action"][data-slot][data-s-site-text-action] {
-    @apply cursor-pointer rounded-(--site-radius-xs) border-0 bg-transparent p-0 text-left font-(family-name:--site-font-sans) underline-offset-2 outline-none transition-colors duration-(--site-duration-fast) ease-(--site-ease);
+    @apply relative cursor-pointer rounded-(--site-radius-xs) border-0 bg-transparent p-0 text-left font-(family-name:--site-font-sans) underline-offset-2 outline-none transition-colors duration-(--site-duration-fast) ease-(--site-ease);
   }
   [data-slot="site-text-action"][data-kind="link"][data-s-site-text-action] {
     @apply font-(--site-fw-strong) text-(--site-accent-text) no-underline;
@@ -2908,7 +2908,7 @@
     @apply motion-reduce:animate-none;
   }
   :where([data-slot="site-text-action"])[data-s-site-text-action] {
-    @apply focus-visible:shadow-[var(--site-focus-ring)] disabled:cursor-not-allowed disabled:text-(--site-ink-muted) disabled:no-underline;
+    @apply focus-visible:shadow-[var(--site-focus-ring)] disabled:cursor-not-allowed disabled:text-(--site-ink-muted) disabled:no-underline after:absolute after:top-1/2 after:left-1/2 after:h-full after:min-h-6 after:w-full after:min-w-6 after:-translate-x-1/2 after:-translate-y-1/2 after:content-[''];
   }
   :where([data-slot="site-text-action"][data-kind="link"])[data-s-site-text-action] {
     @apply hover:underline;

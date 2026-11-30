@@ -225,12 +225,14 @@ export const siteBadgeStyle = defineSlotStyle({
  * An action written as a link inside text. `link` is the accent's words, underlined under the pointer
  * (another step, a document); `inline` stays underlined and takes the soft ground under the pointer,
  * inside a sentence of muted words; `muted` is underlined muted words that darken under the pointer
- * (a way back, a view of a document beside a consent).
+ * (a way back, a view of a document beside a consent). The words are as small as the text they stand
+ * in, so the area that takes a press is widened under them to the smallest target a finger hits,
+ * centred on the words and drawn as nothing.
  */
 export const siteTextActionStyle = defineSlotStyle({
   slot: "site-text-action",
   base:
-    "cursor-pointer rounded-(--site-radius-xs) border-0 bg-transparent p-0 text-left font-(family-name:--site-font-sans) underline-offset-2 outline-none transition-colors duration-(--site-duration-fast) ease-(--site-ease) focus-visible:shadow-[var(--site-focus-ring)] disabled:cursor-not-allowed disabled:text-(--site-ink-muted) disabled:no-underline",
+    "relative cursor-pointer rounded-(--site-radius-xs) border-0 bg-transparent p-0 text-left font-(family-name:--site-font-sans) underline-offset-2 outline-none transition-colors duration-(--site-duration-fast) ease-(--site-ease) focus-visible:shadow-[var(--site-focus-ring)] disabled:cursor-not-allowed disabled:text-(--site-ink-muted) disabled:no-underline after:absolute after:top-1/2 after:left-1/2 after:h-full after:min-h-6 after:w-full after:min-w-6 after:-translate-x-1/2 after:-translate-y-1/2 after:content-['']",
   variants: {
     kind: {
       link: "font-(--site-fw-strong) text-(--site-accent-text) no-underline hover:underline",
