@@ -64,13 +64,18 @@ export interface ScreenWords {
  * codegen writes from SimpliX Meta, so a screen generated for a new entity is titled in every
  * language the moment its domain is generated, and no module catalog holds a copy of the name.
  *
+ * <p>A screen that shows one side of an entity (the pledges among the agreement documents) names
+ * that side itself: `names.label` stands for the entity's name in every verb and message.
+ *
  * @param entity the entity as the contract names it (`jobPosition`)
+ * @param names the name the screen gives its records, where it is not the entity's own
  */
-export function useScreenWords(entity: string): ScreenWords {
+export function useScreenWords(entity: string, names?: { readonly label?: string }): ScreenWords {
   const { t: name } = useTranslation(`entity/${entity}`);
   const { t } = useTranslation(PACKAGE_NAMESPACE + "/features");
+  const given = names?.label;
   return useMemo(() => {
-    const label = name("_label");
+    const label = given ?? name("_label");
     const plural = name("_plural");
     return {
       label,
@@ -104,7 +109,7 @@ export function useScreenWords(entity: string): ScreenWords {
       deleted: t("screen.deleted", { entity: label }),
       readFailed: t("screen.readFailed"),
     };
-  }, [name, t]);
+  }, [name, t, given]);
 }
 
 /** A catalog answer, or nothing when the catalog has no entry and answered with the key itself. */

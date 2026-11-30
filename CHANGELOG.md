@@ -13,6 +13,7 @@ version and date, then opens a fresh `Unreleased` section for the following deve
 
 ### Added
 
+- `useScreenWords` takes the name a screen gives its records (`names.label`), for a screen that shows one side of an entity: the name stands for the entity's in every verb and message.
 - A `treeMulti` field takes `reveal`, the value of a node the reader came for: the tree opens with the branches above it open and its row in view.
 - A choice of a `tree` or `treeMulti` field takes `chosenLabel`: what the node is called once it is chosen, where its label in the tree leans on the rows above it.
 - `RecordForm` takes `openAt`, the key of the field the form opens at: the field is scrolled into view and takes the focus once, when it is first drawn, for a reader another screen sent here to change that one field. A stepped form ignores it.
