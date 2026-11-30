@@ -12,7 +12,7 @@ import {
 import { ExternalLinkIcon } from "lucide-react";
 import { useDetailWidthLimits } from "../page/detail-width";
 import { BoundedDialogContent } from "./bounded-dialog-content";
-import { PeekBodyContext } from "./peek-body";
+import { PeekBodyContext, PeekTitleContext } from "./peek-body";
 import { peekTriggerStyle } from "./detail-peek-dialog.style";
 import { partAttributes } from "@simplix-react/ui/design";
 
@@ -213,7 +213,9 @@ export function DetailPeekDialog({
         </DialogHeader>
         {/* The dialog body scrolls between the fixed header and footer and marks its edges. */}
         <PeekBodyContext.Provider value>
-          <Stack>{children}</Stack>
+          <PeekTitleContext.Provider value={typeof title === "string" ? title : undefined}>
+            <Stack>{children}</Stack>
+          </PeekTitleContext.Provider>
         </PeekBodyContext.Provider>
         <DialogFooter>
           <Button variant="outline" onClick={() => onOpenChange(false)}>

@@ -18,7 +18,7 @@ import { partAttributes, slotAttributes } from "@simplix-react/ui/design";
 import { CopyableDetailField } from "../clipboard/copyable-detail-field";
 import { InitialsAvatar } from "../identity/initials-avatar";
 import { CountedTab } from "../layout/page-tabs";
-import { PeekBodyContext } from "../layout/peek-body";
+import { PeekTitleContext } from "../layout/peek-body";
 import { RecordNote, RecordNoticeMenu, RecordNotices, RecordVerbButton, RecordVerbs, standingNoticeKeys } from "./record-blocks";
 import { PermissionMatrix } from "./permission-matrix";
 import {
@@ -235,9 +235,11 @@ export function RecordDetail({
 }: RecordDetailProps) {
   // The record's own stamps are drawn in the zone its fields are.
   const zone = useScreenTimeZone();
-  // Read over another screen, the record stands in a dialog that is titled by its name already: the
-  // head then draws what the title does not say (the status, the figures) and not the name again.
-  const inPeek = useContext(PeekBodyContext);
+  // Read over another screen, the record can stand in a dialog titled by its very name: the head
+  // then draws what the title does not say (the status, the figures) and not the name again. A
+  // dialog titled by other words, or by none, leaves the name where it is.
+  const peekTitle = useContext(PeekTitleContext);
+  const namedByDialog = peekTitle !== undefined && peekTitle.trim() !== "" && peekTitle === title;
   const aside = useHistoryAside(history !== undefined);
   // Below the width the aside needs, the history is the end of the first tab (or of the sections of a
   // record with no tabs), headed as the sections above it are.
@@ -304,7 +306,7 @@ export function RecordDetail({
           {avatar !== undefined ? <InitialsAvatar name={title} seed={avatar} size="lg" /> : null}
           <Stack gap="none" minSize>
             <Flex align="center" gap="sm" wrap minSize>
-              {inPeek ? null : <Heading level={4}>{titleCode ? <Text as="code" font="mono">{title}</Text> : title}</Heading>}
+              {namedByDialog ? null : <Heading level={4}>{titleCode ? <Text as="code" font="mono">{title}</Text> : title}</Heading>}
               {status ? <RecordValueView value={{ badge: status }} /> : null}
             </Flex>
             {subtitle ? <span {...slotAttributes(recordHeadSubtitleStyle, {})}>{subtitle}</span> : null}
