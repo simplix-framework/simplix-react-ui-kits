@@ -51,9 +51,10 @@ export interface ConsoleCallStackProps {
   /**
    * What of the menu column the stack stands clear of. A console that holds its search at the foot
    * of the menu ({@link ConsoleMenuSearch}) passes `menuSearch`, and the lowest card ends above the
-   * field. Absent, the stack reaches the foot of the body.
+   * field; one whose menu also ends with its services ({@link ConsoleServiceLinks}) passes
+   * `menuSearchAndServices`. Absent, the stack reaches the foot of the body.
    */
-  readonly clears?: "menuSearch";
+  readonly clears?: "menuSearch" | "menuSearchAndServices";
 }
 
 /**

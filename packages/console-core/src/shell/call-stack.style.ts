@@ -3,8 +3,9 @@ import { defineSlotStyle } from "@simplix-react/ui/design";
 /**
  * The corner the calls are stacked in: the left edge of the window's body, from under the top bar
  * to its foot. The box itself takes no press, so the screen under its empty part stays in reach.
- * `clears` lifts the stack over what the menu column holds at its foot: `menuSearch` over the
- * search field ({@link ConsoleMenuSearch}), which the lowest card would cover.
+ * `clears` lifts the stack over what the menu column holds at its foot, which the lowest card would
+ * cover: `menuSearch` over the search field ({@link ConsoleMenuSearch}), `menuSearchAndServices`
+ * over the search field and the row of services under it ({@link ConsoleServiceLinks}).
  */
 export const callStackStyle = defineSlotStyle({
   slot: "console-call-stack",
@@ -13,6 +14,7 @@ export const callStackStyle = defineSlotStyle({
     clears: {
       none: "",
       menuSearch: "pb-18",
+      menuSearchAndServices: "pb-31",
     },
   },
   defaultVariants: { clears: "none" },

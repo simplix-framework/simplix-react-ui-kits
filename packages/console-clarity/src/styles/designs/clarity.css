@@ -1447,6 +1447,9 @@
   [data-slot="console-call-stack"][data-clears="menuSearch"][data-s-console-call-stack] {
     @apply pb-18;
   }
+  [data-slot="console-call-stack"][data-clears="menuSearchAndServices"][data-s-console-call-stack] {
+    @apply pb-31;
+  }
   [data-slot="console-bar-search-label"][data-slot][data-s-console-bar-search-label] {
     @apply text-left;
   }
