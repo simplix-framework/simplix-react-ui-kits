@@ -13,6 +13,7 @@ version and date, then opens a fresh `Unreleased` section for the following deve
 
 ### Added
 
+- A `treeMulti` field takes `reveal`, the value of a node the reader came for: the tree opens with the branches above it open and its row in view.
 - A choice of a `tree` or `treeMulti` field takes `chosenLabel`: what the node is called once it is chosen, where its label in the tree leans on the rows above it.
 - `RecordForm` takes `openAt`, the key of the field the form opens at: the field is scrolled into view and takes the focus once, when it is first drawn, for a reader another screen sent here to change that one field. A stepped form ignores it.
 - `ConsoleCallStack` takes `clears`: with `menuSearch` the stack ends above the search a console holds at the foot of its menu (`ConsoleMenuSearch`), and with `menuSearchAndServices` above the search and the row of services under it, which the lowest card or the foot line would cover.

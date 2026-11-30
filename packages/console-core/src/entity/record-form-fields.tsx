@@ -115,6 +115,7 @@ function FieldBody({ field, value, onChange, error, errorsShown, serverError, va
           config={{ idField: "value", childrenField: "children" }}
           getDisplayName={(node) => node.label}
           getChipLabel={(node) => node.chosenLabel ?? node.label}
+          revealId={field.reveal}
           placeholder={field.placeholder}
         />
       );

@@ -202,7 +202,8 @@ export type RecordFormField =
   /** One choice from a hierarchy, picked on its tree. `disabledValue` is a node that cannot be chosen (a record cannot stand under itself). */
   | ({ readonly kind: "tree"; readonly value?: string; readonly nodes: readonly RecordTreeChoice[]; readonly loading?: boolean; readonly disabledValue?: string } & FieldCommon)
   /** Several choices from a hierarchy, picked on its tree. `loading` holds the control while the tree is read. */
-  | ({ readonly kind: "treeMulti"; readonly value?: readonly string[]; readonly nodes: readonly RecordTreeChoice[]; readonly loading?: boolean } & FieldCommon)
+  /** `reveal` is the value of a node the reader came for: the tree opens with the branches above it open and its row in view. */
+  | ({ readonly kind: "treeMulti"; readonly value?: readonly string[]; readonly nodes: readonly RecordTreeChoice[]; readonly loading?: boolean; readonly reveal?: string } & FieldCommon)
   | ({ readonly kind: "date"; readonly value?: string } & FieldCommon)
   /** A place picked on a map: its coordinates. A required one asks for a place other than zero and zero. */
   | ({ readonly kind: "place"; readonly value?: RecordPlace | null } & FieldCommon)
