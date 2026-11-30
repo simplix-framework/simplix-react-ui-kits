@@ -178,6 +178,8 @@ export function ReferenceField({ field, common, value, onChange }: { readonly fi
       onChange={onChange}
       search={field.search}
       placeholder={field.placeholder}
+      // The peek opens the chosen record and writes nothing, so a field that cannot be changed still offers it.
+      suffixReads
       suffixControl={
         peekKind && value ? (
           <Button type="button" size="icon-sm" variant="ghost" aria-label={t("recordForm.peek", { target: name ?? "" })} onClick={() => peek.open({ kind: peekKind, target: { id: value, name } })}>

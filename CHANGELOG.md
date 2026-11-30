@@ -13,6 +13,9 @@ version and date, then opens a fresh `Unreleased` section for the following deve
 
 ### Added
 
+- A record read in a peek draws its head without its name, which the dialog is titled by already: the status, the subtitle and the figures stay.
+- A reference field's peek button stays enabled in a field that cannot be changed, since it opens the record and writes nothing.
+- The area a `SiteTextAction` takes a press on is at least 24 by 24 CSS pixels, centred on its words, whatever the size of the text it stands in.
 - `useScreenWords` takes the name a screen gives its records (`names.label`), for a screen that shows one side of an entity: the name stands for the entity's in every verb and message.
 - A `treeMulti` field takes `reveal`, the value of a node the reader came for: the tree opens with the branches above it open and its row in view.
 - A choice of a `tree` or `treeMulti` field takes `chosenLabel`: what the node is called once it is chosen, where its label in the tree leans on the rows above it.

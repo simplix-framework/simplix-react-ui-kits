@@ -23,6 +23,8 @@ interface EntitySearchComboboxProps {
    * while description and error render below at full width.
    */
   suffixControl?: React.ReactNode;
+  /** The suffix control only reads, so it stays enabled while the field is disabled. */
+  suffixReads?: boolean;
   /** Layout class merged onto the field, e.g. a grid span in a two-column form. */
   className?: string;
   /** `hidden` names the field for assistive technology only, as every other form field takes it. */
@@ -40,7 +42,7 @@ interface EntitySearchComboboxProps {
  * label resolved whether or not that row is in the latest result page. For a bounded
  * catalogue use {@link EntityCombobox} instead — one request, filtered in the browser.
  */
-export function EntitySearchCombobox({ label, value, onChange, search, error, placeholder, description, required, disabled, suffixControl, className, layout }: EntitySearchComboboxProps) {
+export function EntitySearchCombobox({ label, value, onChange, search, error, placeholder, description, required, disabled, suffixControl, suffixReads, className, layout }: EntitySearchComboboxProps) {
   const { t } = useTranslation("simplix/ui");
 
   return (
@@ -58,6 +60,7 @@ export function EntitySearchCombobox({ label, value, onChange, search, error, pl
       required={required}
       disabled={disabled}
       suffixControl={suffixControl}
+      suffixReads={suffixReads}
       className={className}
       {...(layout ? { layout } : {})}
       footer={
