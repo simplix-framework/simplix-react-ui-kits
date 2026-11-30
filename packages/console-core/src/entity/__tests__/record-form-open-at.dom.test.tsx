@@ -1,0 +1,75 @@
+import { act, createElement } from "react";
+import { createRoot, type Root } from "react-dom/client";
+import { UIProvider } from "@simplix-react/ui";
+import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
+
+import { RecordForm, type RecordFormProps } from "../record-form";
+
+let root: Root | undefined;
+let host: HTMLElement | undefined;
+
+beforeAll(() => {
+  vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
+  // jsdom runs no frames and lays nothing out: the frame runs at once and the scroll is recorded.
+  vi.stubGlobal("requestAnimationFrame", (run: FrameRequestCallback) => {
+    run(0);
+    return 0;
+  });
+  Element.prototype.scrollIntoView = vi.fn();
+  // jsdom has no CSS.escape; the keys of this test need none.
+  vi.stubGlobal("CSS", { escape: (value: string) => value });
+});
+
+afterEach(() => {
+  act(() => root?.unmount());
+  host?.remove();
+  root = undefined;
+  host = undefined;
+  vi.mocked(Element.prototype.scrollIntoView).mockClear();
+});
+
+const sections = (withPlace: boolean): RecordFormProps["sections"] => [
+  { key: "basic", title: "Basic", fields: [{ key: "name", kind: "text", label: "Name", value: "Lab" }] },
+  { key: "places", title: "Places", fields: withPlace ? [{ key: "place", kind: "text", label: "Place", value: "" }] : [] },
+];
+
+async function draw(props: Partial<RecordFormProps> & { readonly sections: RecordFormProps["sections"] }) {
+  if (!host) {
+    host = document.createElement("div");
+    document.body.append(host);
+    root = createRoot(host);
+  }
+  await act(async () => {
+    root?.render(createElement(UIProvider, { children: createElement(RecordForm, { title: "Type", submitLabel: "Save", ...props }) }));
+    await Promise.resolve();
+  });
+  return host;
+}
+
+const focusedField = () => document.activeElement?.closest("[data-record-field]")?.getAttribute("data-record-field") ?? null;
+
+describe("a RecordForm opened at a field", () => {
+  it("moves the focus to the field and scrolls it into view", async () => {
+    await draw({ sections: sections(true), openAt: "place" });
+    expect(focusedField()).toBe("place");
+    expect(Element.prototype.scrollIntoView).toHaveBeenCalledTimes(1);
+  });
+
+  it("waits for a field that is drawn later, and moves once", async () => {
+    await draw({ sections: sections(false), openAt: "place" });
+    expect(focusedField()).toBeNull();
+    await draw({ sections: sections(true), openAt: "place" });
+    expect(focusedField()).toBe("place");
+    // A later render of the open form leaves the reader where they are.
+    host?.querySelector<HTMLElement>('[data-record-field="name"] input')?.focus();
+    await draw({ sections: sections(true), openAt: "place" });
+    expect(focusedField()).toBe("name");
+    expect(Element.prototype.scrollIntoView).toHaveBeenCalledTimes(1);
+  });
+
+  it("opens at its top when no field is named", async () => {
+    await draw({ sections: sections(true) });
+    expect(focusedField()).toBeNull();
+    expect(Element.prototype.scrollIntoView).not.toHaveBeenCalled();
+  });
+});

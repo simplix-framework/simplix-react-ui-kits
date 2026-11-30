@@ -13,6 +13,7 @@ version and date, then opens a fresh `Unreleased` section for the following deve
 
 ### Added
 
+- `RecordForm` takes `openAt`, the key of the field the form opens at: the field is scrolled into view and takes the focus once, when it is first drawn, for a reader another screen sent here to change that one field. A stepped form ignores it.
 - `ConsoleCallStack` takes `clears`: with `menuSearch` the stack ends above the search a console holds at the foot of its menu (`ConsoleMenuSearch`), and with `menuSearchAndServices` above the search and the row of services under it, which the lowest card or the foot line would cover.
 - An entity whose records stand under one another is generated as a tree. `tree.hbs` lays down the tree with its columns, its search and the parameters its read is asked with, and `tree-crud-page.hbs` the screen around it: a record added under a row (the form opens with that row as the parent), a row's place among its siblings where the contract has an order operation, a row moved under another parent or to the root, the record and its panels. `RecordTree` says that it is loading and what an empty tree means, `useRecordTreeMoves` holds the two dialogs, and `storedRecord` hands an edit read back as an update takes it.
 - A row of `PermissionMatrix` takes an `action`: a verb of its own drawn after its cells, such as the way back from a row an account decides itself to one it leaves to its roles.

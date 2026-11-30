@@ -316,6 +316,13 @@ export interface RecordFormProps {
    * what is sent cannot be taken back, never to cut a short form in pieces.
    */
   readonly steps?: RecordFormStepOptions;
+  /**
+   * The key of the field the form opens at, for a reader another screen sent here to change that
+   * one field: the field is scrolled into view and takes the focus once, when it is first drawn,
+   * however long the reads above it took. Left out, the form opens at its top. A stepped form
+   * ignores it, since its fields are not all on the screen.
+   */
+  readonly openAt?: string;
 }
 
 /**
@@ -323,7 +330,7 @@ export interface RecordFormProps {
  * fields, the messages that explain them, and the finishing verbs. Required fields left empty are
  * marked when the reader tries to finish, and nothing is sent until they are filled.
  */
-export function RecordForm({ title, sections, notices, note, submitLabel, runningLabel, onSubmit, onCancel, actions = [], children, fieldNotices, derive, onValuesChange, written, steps }: RecordFormProps) {
+export function RecordForm({ title, sections, notices, note, submitLabel, runningLabel, onSubmit, onCancel, actions = [], children, fieldNotices, derive, onValuesChange, written, steps, openAt }: RecordFormProps) {
   const { t: tUi } = useTranslation("simplix/ui");
   const { t } = useTranslation(PACKAGE_NAMESPACE + "/features");
   const form = useRecordFormValues(sections, derive, written);
@@ -364,6 +371,15 @@ export function RecordForm({ title, sections, notices, note, submitLabel, runnin
     // The strip is selectable, so the first field is a key of the step and not a closure of the render.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [step, stepped]);
+  // A reader sent here for one field starts at it. The move is made once, in the first render that
+  // draws the field, so a field that waits for a read is still reached and a later render moves nothing.
+  const opened = useRef(false);
+  useEffect(() => {
+    if (!openAt || stepped || opened.current) return;
+    if (!document.querySelector(`[data-record-field="${CSS.escape(openAt)}"]`)) return;
+    opened.current = true;
+    focusField(openAt);
+  });
   // Leaving with typed input asks first, whether by the cancel button or the panel's close, and
   // closing the tab warns too. A save in flight is not unsaved, so it never asks.
   const [baseline] = useState(() => initialValues(sections));
