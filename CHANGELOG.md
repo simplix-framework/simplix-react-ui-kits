@@ -13,7 +13,7 @@ version and date, then opens a fresh `Unreleased` section for the following deve
 
 ### Added
 
-- A record read in a peek draws its head without its name, which the dialog is titled by already: the status, the subtitle and the figures stay.
+- A record read in a peek whose dialog is titled by the record's name draws its head without the name: the status, the subtitle and the figures stay. Under a dialog titled by other words, or by none, the head keeps the name.
 - A reference field's peek button stays enabled in a field that cannot be changed, since it opens the record and writes nothing.
 - The area a `SiteTextAction` takes a press on is at least 24 by 24 CSS pixels, centred on its words, whatever the size of the text it stands in.
 - `useScreenWords` takes the name a screen gives its records (`names.label`), for a screen that shows one side of an entity: the name stands for the entity's in every verb and message.
