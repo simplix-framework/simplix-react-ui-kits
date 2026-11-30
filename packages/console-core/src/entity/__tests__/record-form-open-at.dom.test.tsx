@@ -67,6 +67,24 @@ describe("a RecordForm opened at a field", () => {
     expect(Element.prototype.scrollIntoView).toHaveBeenCalledTimes(1);
   });
 
+  it("focuses the control of a multi choice, not the remove button of a chosen value", async () => {
+    const chosen: RecordFormProps["sections"] = [
+      { key: "places", title: "Places", fields: [{ key: "place", kind: "treeMulti", label: "Place", value: ["a"], nodes: [{ value: "a", label: "Hall A" }, { value: "b", label: "Hall B" }] }] },
+    ];
+    // The frame runs after the render settles, as a browser runs it, so the chosen value's chip is drawn first.
+    vi.stubGlobal("requestAnimationFrame", (run: FrameRequestCallback) => setTimeout(() => run(0), 0));
+    await draw({ sections: chosen, openAt: "place" });
+    await act(async () => {
+      await new Promise((resolve) => setTimeout(resolve, 0));
+    });
+    vi.stubGlobal("requestAnimationFrame", (run: FrameRequestCallback) => {
+      run(0);
+      return 0;
+    });
+    expect(focusedField()).toBe("place");
+    expect(document.activeElement?.getAttribute("role")).toBe("combobox");
+  });
+
   it("opens at its top when no field is named", async () => {
     await draw({ sections: sections(true) });
     expect(focusedField()).toBeNull();

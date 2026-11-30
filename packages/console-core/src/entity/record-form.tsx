@@ -42,8 +42,11 @@ export function valuesChanged(baseline: Readonly<Record<string, unknown>>, value
   return Object.keys(values).some((key) => key in baseline && JSON.stringify(values[key]) !== JSON.stringify(baseline[key]));
 }
 
+/** Where a field's focus lands, in order: the control that opens a choice, a typed input, then anything focusable. */
+const FOCUS_ORDER = ["[role='combobox']", "input:not([type='hidden']), textarea, select", "button, [tabindex]:not([tabindex='-1'])"] as const;
+
 /**
- * Moves the focus to the first control of a field, after the error marks have been drawn.
+ * Moves the focus to the control of a field, after the error marks have been drawn.
  *
  * @param key - The field's key, as its wrapper's `data-record-field` carries it.
  */
@@ -51,7 +54,9 @@ function focusField(key: string | undefined): void {
   if (!key || typeof document === "undefined") return;
   requestAnimationFrame(() => {
     const wrapper = document.querySelector(`[data-record-field="${CSS.escape(key)}"]`);
-    const control = wrapper?.querySelector<HTMLElement>("input, textarea, button, [tabindex]:not([tabindex='-1'])");
+    // The control that edits the field comes first: a chosen value's remove button sits ahead of it
+    // in a multi choice, and focusing that would let the next Enter drop the value.
+    const control = FOCUS_ORDER.map((selector) => wrapper?.querySelector<HTMLElement>(selector)).find(Boolean);
     control?.focus();
     wrapper?.scrollIntoView({ block: "center" });
   });
