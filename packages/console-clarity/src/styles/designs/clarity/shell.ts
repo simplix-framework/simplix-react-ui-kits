@@ -6,7 +6,9 @@
  * `--chrome-sidebar-foreground` (labels and the heading), `--chrome-sidebar-foreground-muted` (a row
  * that leads nowhere), `--chrome-sidebar-icon` (marks and carets at rest, the muted foreground when
  * unset) and `--chrome-sidebar-hover-foreground` (labels and marks on the hover ground, the foreground
- * when unset). A token the product leaves unset leaves the part on the page's own colour, which is what
+ * when unset), `--chrome-sidebar-current` and `--chrome-sidebar-current-foreground` (the current row and
+ * rail mark, the accent soft ground and the accent text when unset) and `--chrome-sidebar-ink` (the
+ * current-row bar, the accent when unset). A token the product leaves unset leaves the part on the page's own colour, which is what
  * the default clarity design draws on its near-white ground.
  *
  * <p>The parts read these through variables the column and the rail define rather than through the
@@ -16,12 +18,13 @@
  * white popover.
  */
 const MENU_GROUND =
-  "[--menu-fg:var(--chrome-sidebar-foreground)] [--menu-fg-muted:var(--chrome-sidebar-foreground-muted)] [--menu-icon:var(--chrome-sidebar-icon,var(--chrome-sidebar-foreground-muted))] [--menu-hover:var(--chrome-sidebar-hover)] [--menu-hover-fg:var(--chrome-sidebar-hover-foreground,var(--chrome-sidebar-foreground))]";
+  "[--menu-fg:var(--chrome-sidebar-foreground)] [--menu-fg-muted:var(--chrome-sidebar-foreground-muted)] [--menu-icon:var(--chrome-sidebar-icon,var(--chrome-sidebar-foreground-muted))] [--menu-hover:var(--chrome-sidebar-hover)] [--menu-hover-fg:var(--chrome-sidebar-hover-foreground,var(--chrome-sidebar-foreground))] [--menu-current:var(--chrome-sidebar-current)] [--menu-current-fg:var(--chrome-sidebar-current-foreground)] [--menu-ink:var(--chrome-sidebar-ink)]";
 
 /** Clarity overrides for the console chrome: top bar, area tabs, menu column, status strip, command palette. */
 export const shellSlots: Record<string, string> = {
   // Top bar: a white 52px band, the brand, the area tabs on its full height, the reader's tools.
-  "console-preview-topbar": "border-[var(--border)] bg-card",
+  // `--chrome-topbar` lets a product give the bar a ground of its own; unset, it stands on the card ground.
+  "console-preview-topbar": "border-[var(--border)] bg-[var(--chrome-topbar,var(--card))]",
   "console-preview-topbar-row": "min-h-13 gap-5 pl-4 pr-3",
   "console-preview-topbar-lead": "flex-nowrap gap-5 self-stretch py-0 transition-[gap] duration-[var(--dur-base)] ease-[var(--ease)] max-[900px]:gap-3",
   // Below 1180px the brand keeps only its mark; the name narrows and fades out rather than
@@ -64,16 +67,20 @@ export const shellSlots: Record<string, string> = {
 
   // Menu column: 240px on its own near-white ground, rows that take a soft ground on hover and
   // the accent soft ground where the reader is, a rail of 38px marks when collapsed.
-  "console-menu-column": `w-60 border-[var(--border)] bg-[var(--chrome-sidebar)] ${MENU_GROUND}`,
-  "console-menu-rail": `w-15 border-[var(--border)] bg-[var(--chrome-sidebar)] pb-0 pt-2 ${MENU_GROUND}`,
+  // The frame reads `--chrome-sidebar-border` (the page border), `--chrome-sidebar-inset` and
+  // `--chrome-sidebar-radius` (0: flush and square) and `--chrome-sidebar-pattern` (none) when a product
+  // draws the column as an inset card.
+  "console-menu-column": `w-60 border-[var(--chrome-sidebar-border,var(--border))] m-[var(--chrome-sidebar-inset,0px)] rounded-[var(--chrome-sidebar-radius,0px)] bg-[var(--chrome-sidebar)] bg-[image:var(--chrome-sidebar-pattern,none)] ${MENU_GROUND}`,
+  "console-menu-rail": `w-15 border-[var(--chrome-sidebar-border,var(--border))] m-[var(--chrome-sidebar-inset,0px)] rounded-[var(--chrome-sidebar-radius,0px)] bg-[var(--chrome-sidebar)] bg-[image:var(--chrome-sidebar-pattern,none)] pb-0 pt-2 ${MENU_GROUND}`,
   "console-menu-rail-rule": "my-[1.5px] bg-transparent",
   // `shadow-none` takes the outline variant's shadow away; the keyboard focus halo is drawn back, or a
   // mark reached by Tab shows nothing.
   "console-menu-rail-button":
     "size-[38px] border-0 bg-transparent text-[var(--menu-icon,var(--muted-foreground))] shadow-none focus-visible:shadow-[var(--focus-halo)] hover:bg-[var(--menu-hover,var(--hover-bg-strong))] hover:text-[var(--menu-hover-fg,var(--foreground))] [&_[data-slot=console-menu-glyph]]:text-current [&_[data-slot=console-menu-glyph]]:opacity-100 [&_svg]:size-[18px]",
-  "console-menu-rail-button active=true": "bg-[var(--primary-soft)] text-[var(--primary-text)] hover:bg-[var(--primary-soft)] hover:text-[var(--primary-text)]",
+  "console-menu-rail-button active=true":
+    "bg-[var(--menu-current,var(--primary-soft))] text-[var(--menu-current-fg,var(--primary-text))] hover:bg-[var(--menu-current,var(--primary-soft))] hover:text-[var(--menu-current-fg,var(--primary-text))]",
   "console-menu-column-head":
-    "h-12 border-0 py-0 pl-[18px] pr-2.5 text-[var(--menu-fg,var(--secondary-foreground))] [&>*:first-child]:text-[var(--menu-fg,var(--foreground))] [&>*:first-child]:text-(length:--fs-cell) leading-(--lh-cell) [&>*:first-child]:font-semibold",
+    "h-12 border-0 py-0 pl-[18px] pr-2.5 text-[var(--menu-fg,var(--secondary-foreground))] [&>*:first-child]:text-[var(--menu-fg,var(--foreground))] [&>*:first-child]:text-[length:var(--chrome-sidebar-title-size,var(--fs-cell))] [&>*:first-child]:font-[family-name:var(--chrome-sidebar-title-font,inherit)] leading-(--lh-cell) [&>*:first-child]:font-semibold",
   "console-menu-column-body": "gap-0 px-2.5 pb-6 pt-0.5 [&>*]:mt-1.5",
   "console-menu-branch": "gap-[var(--menu-branch-gap)]",
   "console-menu-branch ruled=true": "ml-[var(--menu-branch-indent)] border-[var(--border)] pl-[var(--menu-branch-inset)]",
@@ -84,13 +91,13 @@ export const shellSlots: Record<string, string> = {
   "console-menu-row kind=inactive": "text-[var(--menu-fg-muted,var(--muted-foreground))]",
   "console-menu-row strong=true": "font-normal",
   "console-menu-row current=true":
-    "bg-[var(--primary-soft)] font-(--fw-strong) text-[var(--primary-text)] hover:bg-[var(--primary-soft)] hover:text-[var(--primary-text)]",
+    "bg-[var(--menu-current,var(--primary-soft))] font-(--fw-strong) text-[var(--menu-current-fg,var(--primary-text))] hover:bg-[var(--menu-current,var(--primary-soft))] hover:text-[var(--menu-current-fg,var(--primary-text))]",
   "console-menu-glyph":
-    "text-[var(--menu-icon,var(--muted-foreground))] opacity-100 transition-colors [[data-current=true]>&]:text-[var(--primary-text)] [:hover>&]:text-[var(--menu-hover-fg,var(--secondary-foreground))]",
+    "text-[var(--menu-icon,var(--muted-foreground))] opacity-100 transition-colors [[data-current=true]>&]:text-[var(--menu-current-fg,var(--primary-text))] [:hover>&]:text-[var(--menu-hover-fg,var(--secondary-foreground))]",
   // The shared selected indicator: a 2px accent bar at the column's inner edge that slides to the
   // current row.
   "console-menu-ink":
-    "start-1 m-0! block w-0.5 rounded-full bg-primary transition-[top,height,opacity] duration-[var(--dur-base)] ease-[var(--ease)]",
+    "start-1 m-0! block w-0.5 rounded-full bg-[var(--menu-ink,var(--primary))] transition-[top,height,opacity] duration-[var(--dur-base)] ease-[var(--ease)]",
   "console-menu-caret": "text-[var(--menu-icon,var(--muted-foreground))] opacity-100 [&_svg]:size-[13px]",
   // The services beside the console: a band under a rule. The column stands on its own ground, so the
   // rule is a share of the column's text colour over that ground and never the page's border colour,
