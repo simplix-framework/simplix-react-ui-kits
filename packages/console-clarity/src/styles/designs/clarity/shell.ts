@@ -8,7 +8,10 @@
  * unset) and `--chrome-sidebar-hover-foreground` (labels and marks on the hover ground, the foreground
  * when unset), `--chrome-sidebar-current` and `--chrome-sidebar-current-foreground` (the current row and
  * rail mark, the accent soft ground and the accent text when unset) and `--chrome-sidebar-ink` (the
- * current-row bar, the accent when unset). A token the product leaves unset leaves the part on the page's own colour, which is what
+ * current-row bar, the accent when unset), `--chrome-sidebar-rule` (the rule under the column's heading
+ * and between the rail's runs, none when unset) and `--chrome-sidebar-action`, `-action-foreground`,
+ * `-action-hover` and `-action-hover-foreground` (the fold button in the heading and on the rail, the
+ * neutral ghost button when unset). A token the product leaves unset leaves the part on the page's own colour, which is what
  * the default clarity design draws on its near-white ground.
  *
  * <p>The parts read these through variables the column and the rail define rather than through the
@@ -18,7 +21,7 @@
  * white popover.
  */
 const MENU_GROUND =
-  "[--menu-fg:var(--chrome-sidebar-foreground)] [--menu-fg-muted:var(--chrome-sidebar-foreground-muted)] [--menu-icon:var(--chrome-sidebar-icon,var(--chrome-sidebar-foreground-muted))] [--menu-hover:var(--chrome-sidebar-hover)] [--menu-hover-fg:var(--chrome-sidebar-hover-foreground,var(--chrome-sidebar-foreground))] [--menu-current:var(--chrome-sidebar-current)] [--menu-current-fg:var(--chrome-sidebar-current-foreground)] [--menu-ink:var(--chrome-sidebar-ink)]";
+  "[--menu-fg:var(--chrome-sidebar-foreground)] [--menu-fg-muted:var(--chrome-sidebar-foreground-muted)] [--menu-icon:var(--chrome-sidebar-icon,var(--chrome-sidebar-foreground-muted))] [--menu-hover:var(--chrome-sidebar-hover)] [--menu-hover-fg:var(--chrome-sidebar-hover-foreground,var(--chrome-sidebar-foreground))] [--menu-current:var(--chrome-sidebar-current)] [--menu-current-fg:var(--chrome-sidebar-current-foreground)] [--menu-ink:var(--chrome-sidebar-ink)] [--menu-rule:var(--chrome-sidebar-rule)] [--menu-action:var(--chrome-sidebar-action)] [--menu-action-fg:var(--chrome-sidebar-action-foreground)] [--menu-action-hover:var(--chrome-sidebar-action-hover)] [--menu-action-hover-fg:var(--chrome-sidebar-action-hover-foreground)]";
 
 /** Clarity overrides for the console chrome: top bar, area tabs, menu column, status strip, command palette. */
 export const shellSlots: Record<string, string> = {
@@ -76,17 +79,20 @@ export const shellSlots: Record<string, string> = {
   // --chrome-sidebar-rail-width (default 60px, the spacing step with the fallback w-15 compiles to).
   // The menu slot measures the margin box, so the fold carries the inset.
   "console-menu-column": `w-60 m-[var(--chrome-sidebar-inset,0px)] rounded-[var(--chrome-sidebar-radius,0px)] border-[var(--chrome-sidebar-border,var(--border))] bg-[var(--chrome-sidebar)] bg-[image:var(--chrome-sidebar-pattern,none)] ${MENU_GROUND}`,
-  "console-menu-rail": `w-[var(--chrome-sidebar-rail-width,calc(var(--spacing,0.25rem)*15))] m-[var(--chrome-sidebar-inset,0px)] rounded-[var(--chrome-sidebar-radius,0px)] border-[var(--chrome-sidebar-border,var(--border))] bg-[var(--chrome-sidebar)] bg-[image:var(--chrome-sidebar-pattern,none)] pb-0 pt-2 ${MENU_GROUND}`,
-  "console-menu-rail-rule": "my-[1.5px] bg-transparent",
+  "console-menu-rail": `w-[var(--chrome-sidebar-rail-width,calc(var(--spacing,0.25rem)*15))] m-[var(--chrome-sidebar-inset,0px)] rounded-[var(--chrome-sidebar-radius,0px)] border-[var(--chrome-sidebar-border,var(--border))] bg-[var(--chrome-sidebar)] bg-[image:var(--chrome-sidebar-pattern,none)] pb-0 pt-2 ${MENU_GROUND} [&>[data-slot=button]]:bg-[var(--menu-action,var(--surface-2))]! [&>[data-slot=button]]:text-[var(--menu-action-fg,var(--secondary-foreground))]! [&>[data-slot=button]:hover]:bg-[var(--menu-action-hover,color-mix(in_oklch,var(--surface-2),var(--foreground)_7%))]! [&>[data-slot=button]:hover]:text-[var(--menu-action-hover-fg,var(--foreground))]!`,
+  "console-menu-rail-rule": "my-[1.5px] bg-[var(--menu-rule,transparent)]",
   // `shadow-none` takes the outline variant's shadow away; the keyboard focus halo is drawn back, or a
   // mark reached by Tab shows nothing.
   "console-menu-rail-button":
     "size-[38px] border-0 bg-transparent text-[var(--menu-icon,var(--muted-foreground))] shadow-none focus-visible:shadow-[var(--focus-halo)] hover:bg-[var(--menu-hover,var(--hover-bg-strong))] hover:text-[var(--menu-hover-fg,var(--foreground))] [&_[data-slot=console-menu-glyph]]:text-current [&_[data-slot=console-menu-glyph]]:opacity-100 [&_svg]:size-[18px]",
   "console-menu-rail-button active=true":
     "bg-[var(--menu-current,var(--primary-soft))] text-[var(--menu-current-fg,var(--primary-text))] hover:bg-[var(--menu-current,var(--primary-soft))] hover:text-[var(--menu-current-fg,var(--primary-text))]",
+  // The heading carries the column's rule and its fold button on the menu ground (MENU_GROUND); a
+  // product sets its height with --chrome-sidebar-head-height (48px) and the room between it and the
+  // first row with --chrome-sidebar-body-gap (2px before the row's own 6px).
   "console-menu-column-head":
-    "h-12 border-0 py-0 pl-[18px] pr-2.5 text-[var(--menu-fg,var(--secondary-foreground))] [&>*:first-child]:text-[var(--menu-fg,var(--foreground))] [&>*:first-child]:text-[length:var(--chrome-sidebar-title-size,var(--fs-cell))] [&>*:first-child]:font-[family-name:var(--chrome-sidebar-title-font,inherit)] leading-(--lh-cell) [&>*:first-child]:font-semibold",
-  "console-menu-column-body": "gap-0 px-2.5 pb-6 pt-0.5 [&>*]:mt-1.5",
+    "relative after:pointer-events-none after:absolute after:inset-x-3 after:bottom-0 after:h-px after:bg-[var(--menu-rule,transparent)] [&_[data-slot=button]]:bg-[var(--menu-action,var(--surface-2))]! [&_[data-slot=button]]:text-[var(--menu-action-fg,var(--secondary-foreground))]! [&_[data-slot=button]:hover]:bg-[var(--menu-action-hover,color-mix(in_oklch,var(--surface-2),var(--foreground)_7%))]! [&_[data-slot=button]:hover]:text-[var(--menu-action-hover-fg,var(--foreground))]! h-[var(--chrome-sidebar-head-height,calc(var(--spacing,0.25rem)*12))] border-0 py-0 pl-[18px] pr-2.5 text-[var(--menu-fg,var(--secondary-foreground))] [&>*:first-child]:text-[var(--menu-fg,var(--foreground))] [&>*:first-child]:text-[length:var(--chrome-sidebar-title-size,var(--fs-cell))] [&>*:first-child]:font-[family-name:var(--chrome-sidebar-title-font,inherit)] leading-(--lh-cell) [&>*:first-child]:font-semibold",
+  "console-menu-column-body": "gap-0 px-2.5 pb-6 pt-[var(--chrome-sidebar-body-gap,calc(var(--spacing,0.25rem)*0.5))] [&>*]:mt-1.5",
   "console-menu-branch": "gap-[var(--menu-branch-gap)]",
   "console-menu-branch ruled=true": "ml-[var(--menu-branch-indent)] border-[var(--border)] pl-[var(--menu-branch-inset)]",
   "console-menu-row":
