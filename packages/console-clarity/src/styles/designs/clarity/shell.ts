@@ -67,11 +67,10 @@ export const shellSlots: Record<string, string> = {
 
   // Menu column: 240px on its own near-white ground, rows that take a soft ground on hover and
   // the accent soft ground where the reader is, a rail of 38px marks when collapsed.
-  // The frame reads `--chrome-sidebar-border` (the page border), `--chrome-sidebar-inset` and
-  // `--chrome-sidebar-radius` (0: flush and square) and `--chrome-sidebar-pattern` (none) when a product
-  // draws the column as an inset card.
-  "console-menu-column": `w-60 border-[var(--chrome-sidebar-border,var(--border))] m-[var(--chrome-sidebar-inset,0px)] rounded-[var(--chrome-sidebar-radius,0px)] bg-[var(--chrome-sidebar)] bg-[image:var(--chrome-sidebar-pattern,none)] ${MENU_GROUND}`,
-  "console-menu-rail": `w-15 border-[var(--chrome-sidebar-border,var(--border))] m-[var(--chrome-sidebar-inset,0px)] rounded-[var(--chrome-sidebar-radius,0px)] bg-[var(--chrome-sidebar)] bg-[image:var(--chrome-sidebar-pattern,none)] pb-0 pt-2 ${MENU_GROUND}`,
+  // The frame reads `--chrome-sidebar-border` (the page border) and `--chrome-sidebar-pattern` (none),
+  // a surface pattern over the ground.
+  "console-menu-column": `w-60 border-[var(--chrome-sidebar-border,var(--border))] bg-[var(--chrome-sidebar)] bg-[image:var(--chrome-sidebar-pattern,none)] ${MENU_GROUND}`,
+  "console-menu-rail": `w-15 border-[var(--chrome-sidebar-border,var(--border))] bg-[var(--chrome-sidebar)] bg-[image:var(--chrome-sidebar-pattern,none)] pb-0 pt-2 ${MENU_GROUND}`,
   "console-menu-rail-rule": "my-[1.5px] bg-transparent",
   // `shadow-none` takes the outline variant's shadow away; the keyboard focus halo is drawn back, or a
   // mark reached by Tab shows nothing.
