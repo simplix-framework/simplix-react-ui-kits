@@ -20,6 +20,14 @@ export const areaTabStyle = defineSlotStyle({
   defaultVariants: { current: false },
 });
 
+/** The mark before an area tab's label: a 14px glyph set 6px ahead of the words, on their middle. */
+export const areaTabIconStyle = defineSlotStyle({
+  slot: "console-area-tab-icon",
+  base: "inline-flex align-middle me-1.5 -mt-px [&_svg]:size-3.5",
+  variants: {},
+  defaultVariants: {},
+});
+
 /** The strip of area tabs: no gap between tabs, a small one between wrapped lines. */
 export const areaSwitchStyle = defineSlotStyle({
   slot: "console-area-switch",
