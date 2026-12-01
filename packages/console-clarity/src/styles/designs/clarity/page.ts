@@ -2,9 +2,11 @@
 export const pageSlots: Record<string, string> = {
   // The page header stands on the canvas with no rule and no shadow under it, 20px above the next
   // row. Classic's `rule-shadow` is a custom utility tailwind-merge does not see as a shadow, so it
-  // is outweighed rather than replaced.
+  // is outweighed rather than replaced. A product draws a rule under it by setting
+  // --page-header-rule-width (default 0px, the border colour) and the room above the rule with
+  // --page-header-rule-gap (default 0px).
   "console-page-header":
-    "mb-1 border-b-0 pb-0 shadow-none! [&_h1+*]:mt-1.5 [&_h1+*]:text-(length:--fs-cell) leading-(--lh-cell)! [&_h1+*]:tracking-[-0.006em]",
+    "mb-1 border-b-[length:var(--page-header-rule-width,0px)] border-b-[var(--border)] pb-[var(--page-header-rule-gap,0px)] shadow-none! [&_h1+*]:mt-1.5 [&_h1+*]:text-(length:--fs-cell) leading-(--lh-cell)! [&_h1+*]:tracking-[-0.006em]",
   // The facts under the title stand apart, a short rule between two of them.
   "console-page-meta": "mt-1.5 flex flex-wrap items-center",
   "console-page-meta-rule": "mx-2.5 inline-block h-[11px] w-px bg-[var(--border-strong)] align-[-1px] text-[0px]",

@@ -2203,7 +2203,7 @@
     @apply mt-4;
   }
   :where([data-part="console-page-header"])[data-part][data-p-console-page-header] {
-    @apply mb-1 border-b-0 pb-0 shadow-none! [&_h1+*]:mt-1.5 [&_h1+*]:text-(length:--fs-cell) leading-(--lh-cell)! [&_h1+*]:tracking-[-0.006em];
+    @apply mb-1 border-b-[length:var(--page-header-rule-width,0px)] border-b-[var(--border)] pb-[var(--page-header-rule-gap,0px)] shadow-none! [&_h1+*]:mt-1.5 [&_h1+*]:text-(length:--fs-cell) leading-(--lh-cell)! [&_h1+*]:tracking-[-0.006em];
   }
   :where([data-part="console-phone-action-bar"])[data-part][data-p-console-phone-action-bar] {
     @apply border-t border-border bg-card px-3 py-2;
