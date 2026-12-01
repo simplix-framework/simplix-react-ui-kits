@@ -73,10 +73,10 @@ export const shellSlots: Record<string, string> = {
   // a surface pattern over the ground.
   // A product insets the column and the rail from the window and rounds them with
   // --chrome-sidebar-inset and --chrome-sidebar-radius (default 0px, flush), and sizes the rail with
-  // --chrome-sidebar-rail-width (default 60px). The menu slot measures the margin box, so the fold
-  // carries the inset.
+  // --chrome-sidebar-rail-width (default 60px, the spacing step with the fallback w-15 compiles to).
+  // The menu slot measures the margin box, so the fold carries the inset.
   "console-menu-column": `w-60 m-[var(--chrome-sidebar-inset,0px)] rounded-[var(--chrome-sidebar-radius,0px)] border-[var(--chrome-sidebar-border,var(--border))] bg-[var(--chrome-sidebar)] bg-[image:var(--chrome-sidebar-pattern,none)] ${MENU_GROUND}`,
-  "console-menu-rail": `w-[var(--chrome-sidebar-rail-width,calc(var(--spacing)*15))] m-[var(--chrome-sidebar-inset,0px)] rounded-[var(--chrome-sidebar-radius,0px)] border-[var(--chrome-sidebar-border,var(--border))] bg-[var(--chrome-sidebar)] bg-[image:var(--chrome-sidebar-pattern,none)] pb-0 pt-2 ${MENU_GROUND}`,
+  "console-menu-rail": `w-[var(--chrome-sidebar-rail-width,calc(var(--spacing,0.25rem)*15))] m-[var(--chrome-sidebar-inset,0px)] rounded-[var(--chrome-sidebar-radius,0px)] border-[var(--chrome-sidebar-border,var(--border))] bg-[var(--chrome-sidebar)] bg-[image:var(--chrome-sidebar-pattern,none)] pb-0 pt-2 ${MENU_GROUND}`,
   "console-menu-rail-rule": "my-[1.5px] bg-transparent",
   // `shadow-none` takes the outline variant's shadow away; the keyboard focus halo is drawn back, or a
   // mark reached by Tab shows nothing.
