@@ -39,6 +39,8 @@ export const shellSlots: Record<string, string> = {
     "px-3 text-(length:--fs-cell) leading-(--lh-cell) font-medium transition-[color,padding,font-size] duration-[var(--dur-base)] ease-[var(--ease)] max-[900px]:px-1.5 max-[900px]:text-(length:--fs-body-sm) leading-(--lh-body-sm) rounded-[var(--radius-control)] focus-visible:outline-none focus-visible:ring-0 focus-visible:shadow-[var(--focus-halo)]",
   "console-area-tab current=true": "text-foreground",
   "console-area-tab current=false": "text-muted-foreground hover:text-foreground",
+  // An area's mark: a 14px glyph 6px ahead of its label, in the label's colour.
+  "console-area-tab-icon": "me-1.5 [&_svg]:size-3.5",
   "console-area-ink": "mt-px",
   "console-preview-tools": "gap-0.5",
   // The bar's search drawn before anything stands behind it is a picture of the field, not a disabled
@@ -69,8 +71,12 @@ export const shellSlots: Record<string, string> = {
   // the accent soft ground where the reader is, a rail of 38px marks when collapsed.
   // The frame reads `--chrome-sidebar-border` (the page border) and `--chrome-sidebar-pattern` (none),
   // a surface pattern over the ground.
-  "console-menu-column": `w-60 border-[var(--chrome-sidebar-border,var(--border))] bg-[var(--chrome-sidebar)] bg-[image:var(--chrome-sidebar-pattern,none)] ${MENU_GROUND}`,
-  "console-menu-rail": `w-15 border-[var(--chrome-sidebar-border,var(--border))] bg-[var(--chrome-sidebar)] bg-[image:var(--chrome-sidebar-pattern,none)] pb-0 pt-2 ${MENU_GROUND}`,
+  // A product insets the column and the rail from the window and rounds them with
+  // --chrome-sidebar-inset and --chrome-sidebar-radius (default 0px, flush), and sizes the rail with
+  // --chrome-sidebar-rail-width (default 60px). The menu slot measures the margin box, so the fold
+  // carries the inset.
+  "console-menu-column": `w-60 m-[var(--chrome-sidebar-inset,0px)] rounded-[var(--chrome-sidebar-radius,0px)] border-[var(--chrome-sidebar-border,var(--border))] bg-[var(--chrome-sidebar)] bg-[image:var(--chrome-sidebar-pattern,none)] ${MENU_GROUND}`,
+  "console-menu-rail": `w-[var(--chrome-sidebar-rail-width,calc(var(--spacing)*15))] m-[var(--chrome-sidebar-inset,0px)] rounded-[var(--chrome-sidebar-radius,0px)] border-[var(--chrome-sidebar-border,var(--border))] bg-[var(--chrome-sidebar)] bg-[image:var(--chrome-sidebar-pattern,none)] pb-0 pt-2 ${MENU_GROUND}`,
   "console-menu-rail-rule": "my-[1.5px] bg-transparent",
   // `shadow-none` takes the outline variant's shadow away; the keyboard focus halo is drawn back, or a
   // mark reached by Tab shows nothing.
