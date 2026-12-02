@@ -331,6 +331,13 @@ export interface RecordFormSection {
   /** What the section is for, under its heading; a stepped form draws it as the lede of the step. */
   readonly description?: string;
   /**
+   * Behaviour: the reader may fold the section away, on a page of several long sections read one at
+   * a time (an installation's settings). The section is drawn as a card whose title stands on a
+   * header button, opens open, and opens again by itself when a submit finds an error inside it. A
+   * stepped form ignores it, since it draws one section at a time.
+   */
+  readonly foldable?: boolean;
+  /**
    * The order the section's fields are drawn in for the values the form holds, as their keys: an
    * address whose lines come before its region in one country and after it in another. A field
    * the answer leaves out follows the named ones in its declared place; a key the section does

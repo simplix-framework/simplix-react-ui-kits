@@ -1,0 +1,58 @@
+import { useId, useState, type ReactNode } from "react";
+import { ChevronDownIcon } from "lucide-react";
+import { slotAttributes } from "@simplix-react/ui/design";
+
+import { formFoldBodyStyle, formFoldChevronStyle, formFoldDescriptionStyle, formFoldHeadingStyle, formFoldHeadStyle, formFoldStyle } from "./record-form-fold.style";
+
+/** Props for {@link RecordFoldSection}. */
+export interface RecordFoldSectionProps {
+  /** The section's key, marked on the card as `data-record-section`. */
+  readonly sectionKey: string;
+  readonly title?: string;
+  readonly description?: string;
+  readonly columns?: 1 | 2;
+  /** Whether a field inside the section shows an error now. */
+  readonly alerted: boolean;
+  /**
+   * Counts the form's submit attempts. A change while a field inside shows an error opens the
+   * section again, so a reader who folded it over its error meets the error at the next attempt.
+   */
+  readonly attempts: number;
+  readonly children?: ReactNode;
+}
+
+/**
+ * A section of a form the reader may fold away (`RecordFormSection.foldable`): a card whose title
+ * stands on a header button that says whether the fields are shown and which region it shows.
+ * It opens open. Folded, the fields stay mounted with their values but are hidden, so the Tab key
+ * passes over them and reaches the next header. It opens again by itself when an error comes to a
+ * field inside it, and at each later attempt while the error stands.
+ */
+export function RecordFoldSection({ sectionKey, title, description, columns = 1, alerted, attempts, children }: RecordFoldSectionProps) {
+  const id = useId();
+  const headId = `${id}-head`;
+  const bodyId = `${id}-body`;
+  const [open, setOpen] = useState(true);
+  // The attempt an error was last shown at; a new one opens the section, during the render so the
+  // focus the form moves to the first refused field finds it shown.
+  const signal = alerted ? attempts : -1;
+  const [seen, setSeen] = useState(signal);
+  if (signal !== seen) {
+    setSeen(signal);
+    if (alerted && !open) setOpen(true);
+  }
+  return (
+    <section data-record-section={sectionKey} {...slotAttributes(formFoldStyle, {})}>
+      <h3 {...slotAttributes(formFoldHeadingStyle, {})}>
+        <button type="button" id={headId} aria-expanded={open} aria-controls={bodyId} onClick={() => setOpen((now) => !now)} {...slotAttributes(formFoldHeadStyle, { open })}>
+          <span>{title ?? sectionKey}</span>
+          <ChevronDownIcon aria-hidden {...slotAttributes(formFoldChevronStyle, { open })} />
+        </button>
+      </h3>
+      <div id={bodyId} role="region" aria-labelledby={headId} hidden={!open} {...slotAttributes(formFoldBodyStyle, { columns: String(columns) as "1" | "2" })}>
+        {description ? <p {...slotAttributes(formFoldDescriptionStyle, {})}>{description}</p> : null}
+        {children}
+      </div>
+    </section>
+  );
+}

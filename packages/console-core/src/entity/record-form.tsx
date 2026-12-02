@@ -9,6 +9,7 @@ import { FormErrorSummary } from "./form-error-summary";
 import { PACKAGE_NAMESPACE } from "./locales";
 import { formMoreStyle } from "./record-form.style";
 import { RecordFieldView } from "./record-form-fields";
+import { RecordFoldSection } from "./record-form-fold";
 import { RecordFormReview, type RecordFormStepOptions } from "./record-form-steps";
 import { stepFlowStyle } from "./record-form-steps.style";
 import { fieldShown, formFieldErrors, initialFieldValue, requiredProgress, sectionFieldsDrawn } from "./record-form-rules";
@@ -183,6 +184,7 @@ export function useRecordFormValues(sections: readonly RecordFormSection[], deri
     });
   }, [writtenKey]);
   const [shown, setShown] = useState(false);
+  const [attempts, setAttempts] = useState(0);
   const errors = formFieldErrors(sections, values);
   const missing = Object.keys(errors);
   return {
@@ -205,9 +207,14 @@ export function useRecordFormValues(sections: readonly RecordFormSection[], deri
      */
     showErrors: (within?: readonly string[]) => {
       setShown(true);
+      setAttempts((count) => count + 1);
       focusField((within ? missing.filter((key) => within.includes(key)) : missing)[0]);
     },
     errorsShown: shown,
+    /** How many times the reader tried to finish, which a foldable section opens again on while an error inside stands. */
+    attempts,
+    /** Counts an attempt to finish that goes out to the screen, whose refusal may come back later. */
+    attempt: () => setAttempts((count) => count + 1),
   };
 }
 
@@ -240,23 +247,35 @@ export function RecordFormSections({
         serverLabels={refusal?.labels}
       />
       {/* A section none of whose fields is drawn for the values as they stand is not drawn either. */}
-      {sections.filter((section) => section.fields.some((field) => fieldShown(field, form.values))).map((section) => (
-        <CrudForm.Section key={section.key} title={section.title} variant={flat ? "flat" : undefined} layout={section.columns === 2 ? "two-column" : "single-column"}>
-          {sectionFieldsDrawn(section, form.values).map((field) => (
-            <RecordFieldView
-              key={field.key}
-              field={live[field.key] ? { ...field, hint: live[field.key] } : field}
-              value={form.values[field.key]}
-              onChange={(value) => form.set(field.key, value)}
-              error={form.errorsShown ? form.errors[field.key] : undefined}
-              errorsShown={form.errorsShown}
-              serverError={refusal?.fields[field.key]}
-              values={form.values}
-              refusedPaths={refusal?.paths}
-            />
-          ))}
-        </CrudForm.Section>
-      ))}
+      {sections.filter((section) => section.fields.some((field) => fieldShown(field, form.values))).map((section) => {
+        const drawn = sectionFieldsDrawn(section, form.values);
+        const fields = drawn.map((field) => (
+          <RecordFieldView
+            key={field.key}
+            field={live[field.key] ? { ...field, hint: live[field.key] } : field}
+            value={form.values[field.key]}
+            onChange={(value) => form.set(field.key, value)}
+            error={form.errorsShown ? form.errors[field.key] : undefined}
+            errorsShown={form.errorsShown}
+            serverError={refusal?.fields[field.key]}
+            values={form.values}
+            refusedPaths={refusal?.paths}
+          />
+        ));
+        if (section.foldable) {
+          const alerted = drawn.some((field) => (form.errorsShown && form.errors[field.key] !== undefined) || refusal?.fields[field.key] !== undefined);
+          return (
+            <RecordFoldSection key={section.key} sectionKey={section.key} title={section.title} description={section.description} columns={section.columns} alerted={alerted} attempts={form.attempts}>
+              {fields}
+            </RecordFoldSection>
+          );
+        }
+        return (
+          <CrudForm.Section key={section.key} title={section.title} variant={flat ? "flat" : undefined} layout={section.columns === 2 ? "two-column" : "single-column"}>
+            {fields}
+          </CrudForm.Section>
+        );
+      })}
     </>
   );
 }
@@ -355,7 +374,8 @@ export function RecordForm({ title, sections, notices, note, submitLabel, runnin
   const reviewing = stepped && step >= sections.length;
   const active = stepped && !reviewing ? sections[step] : undefined;
   const activeKeys = (active ? sectionFieldsDrawn(active, form.values) : []).map((field) => field.key);
-  const drawnSections = stepped ? (active ? [active] : []) : sections;
+  // A stepped form shows one section at a time, so none of them folds.
+  const drawnSections = stepped ? (active ? [{ ...active, foldable: false }] : []) : sections;
   // The errors of the steps that are not on the screen are not the reader's to read yet.
   const drawnForm = stepped ? { ...form, errors: Object.fromEntries(Object.entries(form.errors).filter(([key]) => activeKeys.includes(key))), missing: form.missing.filter((key) => activeKeys.includes(key)) } : form;
   const stepLabels = [...sections.map((section) => section.title ?? section.key), t("recordForm.stepReview")];
@@ -420,6 +440,7 @@ export function RecordForm({ title, sections, notices, note, submitLabel, runnin
       return;
     }
     setRefusal(undefined);
+    form.attempt();
     const sent = onSubmit?.(form.values);
     if (!sent || typeof (sent as Promise<unknown>).then !== "function") return;
     setPending(true);
