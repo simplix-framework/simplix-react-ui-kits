@@ -154,6 +154,7 @@ export { ConsoleProviders, refreshOnLocaleChange, type ConsoleProvidersProps, ty
 export { createConsoleQueryClient, isSessionExpiry } from "./query-client";
 export type { ConsoleQueryClientOptions } from "./query-client";
 export { guarded, guardedBy } from "./guarded-route";
+export { setDocumentProductTitle } from "./document-title";
 export { RouteErrorFallback } from "./route-error";
 export { useSidebarCollapse, type SidebarCollapse } from "./sidebar-collapse";
 export { createRememberMe, type RememberMe } from "@simplix-react/auth";
