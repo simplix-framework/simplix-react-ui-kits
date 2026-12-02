@@ -1875,6 +1875,9 @@
   :where([data-part="console-history-main"])[data-part][data-p-console-history-main] {
     @apply flex min-h-0 min-w-0 flex-1 flex-col [&>*]:min-h-0 [&>*]:flex-1;
   }
+  :where([data-part="console-record-list-sort"])[data-part][data-p-console-record-list-sort] {
+    @apply h-8 [&_svg]:size-3.5 !h-8 gap-1 px-2.5 text-(length:--fs-caption) leading-(--lh-caption) font-(--fw-semibold) [&_svg]:!size-3.5;
+  }
   :where([data-part="console-record-list-toolbar"])[data-part][data-p-console-record-list-toolbar] {
     @apply px-3 py-2.5;
   }

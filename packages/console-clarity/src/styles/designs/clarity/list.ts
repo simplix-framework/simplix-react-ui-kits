@@ -2,6 +2,9 @@
 export const listSlots: Record<string, string> = {
     // A list on a page: the card on the surface radius and hairline.
     "console-record-list nested=false": "rounded-[var(--radius-surface)] border-[var(--border)]",
+    // The sort menu's button over cards: the outline button at the 32px of the filter and view
+    // segments beside it, its label 12px semibold, the 14px direction arrow after it.
+    "console-record-list-sort": "!h-8 gap-1 px-2.5 text-(length:--fs-caption) leading-(--lh-caption) font-(--fw-semibold) [&_svg]:!size-3.5",
     // A person as letters on a ground tinted by their hue.
     "console-initials-avatar": "font-(--fw-heavy)",
     // A boolean drawn as a mark: an 18px circle, the glyph 12px, on the soft ground of the badge's tone
