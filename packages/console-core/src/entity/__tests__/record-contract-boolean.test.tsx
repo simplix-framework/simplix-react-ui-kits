@@ -6,6 +6,7 @@ import { UIProvider } from "@simplix-react/ui";
 import { describe, expect, it } from "vitest";
 
 import features from "../locales/features/en.json";
+import { ConsoleProductProvider } from "../../identity/console-product";
 import { booleanBadge, useRecordContract, type ContractField } from "../record-contract";
 
 type Contract = ReturnType<typeof useRecordContract>;
@@ -15,7 +16,7 @@ type Contract = ReturnType<typeof useRecordContract>;
  * words for its two values and toned as SimpliX Meta declares, so the header badge a design names on
  * a boolean says 「Offered」 in the entity's tone rather than 「Yes」 in the kit's.
  */
-async function probe<T>(read: (contract: Contract) => T, entity = "catalogVoice"): Promise<T> {
+async function probe<T>(read: (contract: Contract) => T, entity = "catalogVoice", booleans?: "badge" | "mark"): Promise<T> {
   const adapter = new I18nextAdapter({
     defaultLocale: "en",
     fallbackLocale: "en",
@@ -32,7 +33,8 @@ async function probe<T>(read: (contract: Contract) => T, entity = "catalogVoice"
     const contract = useRecordContract(entity);
     return createElement("pre", null, JSON.stringify(read(contract)));
   }
-  const html = renderToStaticMarkup(createElement(I18nProvider, { adapter, children: createElement(UIProvider, { children: createElement(Probe) }) }));
+  const probed = booleans ? createElement(ConsoleProductProvider, { subjects: {}, brand: null, booleans, children: createElement(Probe) }) : createElement(Probe);
+  const html = renderToStaticMarkup(createElement(I18nProvider, { adapter, children: createElement(UIProvider, { children: probed }) }));
   const json = /<pre>([\s\S]*)<\/pre>/.exec(html)?.[1] ?? "null";
   return JSON.parse(json.replace(/&quot;/g, '"').replace(/&amp;/g, "&").replace(/&#x27;/g, "'")) as T;
 }
@@ -51,6 +53,39 @@ describe("a boolean drawn by the record contract", () => {
     const [on, off] = await probe((contract) => [contract.value(plain, { featured: true }), contract.value(plain, { featured: false })]);
     expect(on).toEqual({ badge: { label: "Yes", tone: "success" } });
     expect(off).toEqual({ badge: { label: "No", tone: "neutral" } });
+  });
+});
+
+describe("a boolean under a product that draws booleans as marks", () => {
+  it("is a round check or cross in the badge's tone, named by the badge's words", async () => {
+    const [on, off] = await probe((contract) => [contract.value(active, { active: true }), contract.value(active, { active: false })], "catalogVoice", "mark");
+    expect(on).toEqual({ badge: { label: "Offered", tone: "success", mark: "check" } });
+    expect(off).toEqual({ badge: { label: "Withdrawn", tone: "warning", mark: "cross" } });
+  });
+
+  it("keeps the yes or no wording and the success or neutral tone as the mark's name and tone", async () => {
+    const [on, off] = await probe((contract) => [contract.value(plain, { featured: true }), contract.value(plain, { featured: false })], "catalogVoice", "mark");
+    expect(on).toEqual({ badge: { label: "Yes", tone: "success", mark: "check" } });
+    expect(off).toEqual({ badge: { label: "No", tone: "neutral", mark: "cross" } });
+  });
+
+  it("marks the detail field as the list cell", async () => {
+    const field = await probe((contract) => contract.detailField(plain, { featured: false }).value, "catalogVoice", "mark");
+    expect(field).toEqual({ badge: { label: "No", tone: "neutral", mark: "cross" } });
+  });
+
+  it("puts every marked boolean on a card's labelled lines, since a mark alone names nothing", async () => {
+    const place = await probe((contract) => contract.column(active).cardPlace ?? null, "catalogVoice", "mark");
+    expect(place).toBe("lines");
+  });
+
+  it("leaves a mark drawn only when true worded by the field's name", async () => {
+    const value = await probe((contract) => contract.value({ ...active, markWhenTrue: true }, { active: true }), "catalogVoice", "mark");
+    expect(value).toEqual({ badge: { label: "Offered", tone: "success" } });
+  });
+
+  it("draws badges where the product chose them", async () => {
+    expect(await probe((contract) => contract.value(plain, { featured: true }), "catalogVoice", "badge")).toEqual({ badge: { label: "Yes", tone: "success" } });
   });
 });
 

@@ -23,6 +23,7 @@ vi.mock("../use-theme", () => ({ useTheme: () => ({ colorTheme: "light" }) }));
 vi.mock("../../layout/tiles-collapse", () => ({ TilesCollapseProvider: passThrough }));
 
 const { ConsoleProviders } = await import("../console-providers");
+const { useConsoleBooleans } = await import("../../identity/console-product");
 
 
 function draw(drawToasts?: boolean, drawErrors?: boolean): string {
@@ -65,5 +66,23 @@ describe("ConsoleProviders error dialog", () => {
     const markup = draw(undefined, false);
     expect(markup).not.toContain("data-error-surface");
     expect(markup).toContain("data-toast-surface");
+  });
+});
+
+describe("ConsoleProviders product values", () => {
+  function Booleans() {
+    return <b data-booleans={useConsoleBooleans()} />;
+  }
+  const props = (product: object) =>
+    ({ namespace: "test", i18nAdapter: {}, auth: {}, accessPolicy: {}, queryClient: {}, product }) as unknown as Parameters<typeof ConsoleProviders>[0];
+
+  it("hands the product's boolean look to the kit parts beneath it", () => {
+    const markup = renderToStaticMarkup(<ConsoleProviders {...props({ subjects: {}, brand: null, booleans: "mark" })}><Booleans /></ConsoleProviders>);
+    expect(markup).toContain('data-booleans="mark"');
+  });
+
+  it("draws booleans as badges for a product that names no look", () => {
+    const markup = renderToStaticMarkup(<ConsoleProviders {...props({ subjects: {}, brand: null })}><Booleans /></ConsoleProviders>);
+    expect(markup).toContain('data-booleans="badge"');
   });
 });

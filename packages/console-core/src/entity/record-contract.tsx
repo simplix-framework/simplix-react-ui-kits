@@ -4,6 +4,7 @@ import { i18nBaseValue, seedI18nDefaults } from "@simplix-react/i18n";
 import { useEntityTranslation, useI18nEditLanguage, useLocale, useTranslation } from "@simplix-react/i18n/react";
 
 import { useRecordTimeZone } from "../datetime/screen-time-zone";
+import { useConsoleBooleans } from "../identity/console-product";
 
 import {
   CONTRACT_COLUMN_SIZE,
@@ -60,7 +61,8 @@ import { useReferenceValue } from "./reference-value";
  *
  * <p>`value` gives a list cell or a detail field: an enum as a badge with its translated label, a
  * boolean as a badge worded by the entity catalog's `values.<field>.true` / `.false` (yes or no where
- * the catalog has none) and toned as SimpliX Meta declares, an instant in the zone of the entity's records, a day as a calendar label, a
+ * the catalog has none) and toned as SimpliX Meta declares (a round check or cross in that tone where the
+ * product draws booleans as marks, `ConsoleProduct.booleans`), an instant in the zone of the entity's records, a day as a calendar label, a
  * number grouped, a reference as the referenced record's name that opens its peek. `formField` gives
  * the control: a select, a switch, a date, a number, a reference picker, a text area.
  *
@@ -79,6 +81,8 @@ export function useRecordContract(entity: string, overrides: ContractOverrides =
   const referenceValue = useReferenceValue();
   const { languages } = useI18nEditLanguage();
   const { tones, searches, facets } = overrides;
+  // A product that draws booleans as marks (`ConsoleProduct.booleans`) keeps the badge's words and tone.
+  const marked = useConsoleBooleans() === "mark";
 
   const value = useCallback(
     (field: ContractField, row: Row | undefined): RecordValue => {
@@ -92,16 +96,16 @@ export function useRecordContract(entity: string, overrides: ContractOverrides =
           // The screen's tone first, then the one SimpliX Meta declares on the value.
           return { badge: { label, tone: tones?.[field.name]?.[constant] ?? field.tones?.[constant] ?? "neutral" } };
         }
-        case "boolean":
+        case "boolean": {
           // A mark for the rows it is true of, drawn under the field's own name; nothing on the others.
           if (field.markWhenTrue) return raw ? { badge: { label: fieldLabel(field.name), tone: tones?.[field.name]?.["true"] ?? field.tones?.["true"] ?? "info" } } : null;
-          return {
-            badge: booleanBadge(Boolean(raw), field, tones?.[field.name], {
-              word: (key) => (entityHasWord(key) ? entityWord(key) : undefined),
-              yes: t("recordForm.yes"),
-              no: t("recordForm.no"),
-            }),
-          };
+          const badge = booleanBadge(Boolean(raw), field, tones?.[field.name], {
+            word: (key) => (entityHasWord(key) ? entityWord(key) : undefined),
+            yes: t("recordForm.yes"),
+            no: t("recordForm.no"),
+          });
+          return { badge: marked ? { ...badge, mark: raw ? "check" : "cross" } : badge };
+        }
         case "instant":
           return zoneDateTimeText(zone, String(raw), locale);
         case "date":
@@ -151,7 +155,7 @@ export function useRecordContract(entity: string, overrides: ContractOverrides =
         }
       }
     },
-    [entityHasWord, entityWord, enumLabel, fieldLabel, locale, referenceValue, t, tones, zone],
+    [entityHasWord, entityWord, enumLabel, fieldLabel, locale, marked, referenceValue, t, tones, zone],
   );
 
   const formField = useCallback(
@@ -258,11 +262,12 @@ export function useRecordContract(entity: string, overrides: ContractOverrides =
       ...(field.kind === "boolean" && field.markWhenTrue ? { cardKeep: false } : {}),
       // A boolean the entity words in neither value reads only 「Yes」 or 「No」, which says nothing
       // without its name, so a card draws it as a labelled line instead of in the unlabelled badge row.
-      ...(field.kind === "boolean" && !field.markWhenTrue && !(entityHasWord(`values.${field.name}.true`) && entityHasWord(`values.${field.name}.false`)) ? { cardPlace: "lines" as const } : {}),
+      // A boolean drawn as a mark shows no words at all, so it takes a labelled line whatever its words.
+      ...(field.kind === "boolean" && !field.markWhenTrue && (marked || !(entityHasWord(`values.${field.name}.true`) && entityHasWord(`values.${field.name}.false`))) ? { cardPlace: "lines" as const } : {}),
       ...(field.keep ? { keep: true } : {}),
       value: (row: R) => value(field, row as unknown as Row),
     }),
-    [entityHasWord, enumLabel, labelOf, value, locale],
+    [entityHasWord, enumLabel, labelOf, marked, value, locale],
   );
 
   /**

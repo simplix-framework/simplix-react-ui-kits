@@ -1,6 +1,6 @@
 import type { MouseEvent, ReactNode } from "react";
 import { Button, EmptyValue, Flex, PhoneCell, StatusBadge, Text, type StatusTone, DetailFields } from "@simplix-react/ui";
-import { EyeOffIcon, Trash2Icon } from "lucide-react";
+import { CheckIcon, EyeOffIcon, Trash2Icon, XIcon } from "lucide-react";
 
 import { slotAttributes } from "@simplix-react/ui/design";
 import { PlateViewer } from "@simplix-react/ui/plate-viewer";
@@ -15,12 +15,18 @@ import { RecordExcerpt } from "./record-excerpt";
 import { useReferenceState } from "./reference-state";
 import { RecordMeter, type RecordMeterValue } from "./record-meter";
 import { recordFigureStyle } from "./record-excerpt.style";
+import { recordMarkStyle } from "./record-value.style";
 import type { FigureSign } from "./record-figure";
 
 /** A badge a value is drawn as: a standing, a role, a period. */
 export interface RecordBadge {
   readonly label: string;
   readonly tone?: StatusTone;
+  /**
+   * Draws the badge as a round mark in its tone, a check or a cross, with the label kept as the
+   * mark's accessible name: a boolean drawn by a product that chose marks (`ConsoleProduct.booleans`).
+   */
+  readonly mark?: "check" | "cross";
 }
 
 /**
@@ -365,9 +371,20 @@ export function RecordValueView({ value }: { readonly value: RecordValue }): Rea
       </Flex>
     );
   }
+  if (value.badge.mark) return <RecordMark badge={value.badge} mark={value.badge.mark} />;
   return (
     <span className="whitespace-nowrap">
       <StatusBadge tone={value.badge.tone ?? "neutral"} label={value.badge.label} />
+    </span>
+  );
+}
+
+/** A badge drawn as a round check or cross in its tone, named by the badge's label. */
+function RecordMark({ badge, mark }: { readonly badge: RecordBadge; readonly mark: "check" | "cross" }): ReactNode {
+  const Glyph = mark === "check" ? CheckIcon : XIcon;
+  return (
+    <span role="img" aria-label={badge.label} title={badge.label} {...slotAttributes(recordMarkStyle, { tone: badge.tone ?? "neutral" })}>
+      <Glyph aria-hidden strokeWidth={3} />
     </span>
   );
 }

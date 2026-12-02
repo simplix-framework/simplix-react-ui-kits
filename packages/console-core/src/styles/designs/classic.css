@@ -565,6 +565,30 @@
   [data-slot="record-meter-track"][data-slot][data-s-record-meter-track] {
     @apply relative h-1.5 w-full overflow-hidden rounded-full bg-muted;
   }
+  [data-slot="console-record-mark"][data-slot][data-s-console-record-mark] {
+    @apply inline-flex size-4.5 shrink-0 items-center justify-center rounded-full align-middle;
+  }
+  [data-slot="console-record-mark"][data-tone="success"][data-s-console-record-mark] {
+    @apply bg-success-soft text-success;
+  }
+  [data-slot="console-record-mark"][data-tone="warning"][data-s-console-record-mark] {
+    @apply bg-warn-soft text-warning;
+  }
+  [data-slot="console-record-mark"][data-tone="pending"][data-s-console-record-mark] {
+    @apply bg-warn-soft text-warning;
+  }
+  [data-slot="console-record-mark"][data-tone="danger"][data-s-console-record-mark] {
+    @apply bg-danger-soft text-destructive;
+  }
+  [data-slot="console-record-mark"][data-tone="info"][data-s-console-record-mark] {
+    @apply bg-primary-soft text-primary;
+  }
+  [data-slot="console-record-mark"][data-tone="processing"][data-s-console-record-mark] {
+    @apply bg-primary-soft text-primary;
+  }
+  [data-slot="console-record-mark"][data-tone="neutral"][data-s-console-record-mark] {
+    @apply bg-muted text-muted-foreground;
+  }
   [data-slot="console-error-glyph"][data-kind="server"][data-s-console-error-glyph] {
     @apply text-red-500;
   }
@@ -2306,6 +2330,9 @@
   }
   :where([data-slot="console-record-list"][data-nested="false"])[data-s-console-record-list] {
     @apply [&>[data-testid=crud-list]]:gap-0;
+  }
+  :where([data-slot="console-record-mark"])[data-s-console-record-mark] {
+    @apply [&_svg]:size-3;
   }
   :where([data-slot="console-admin-destination-link"])[data-s-console-admin-destination-link] {
     @apply hover:underline;

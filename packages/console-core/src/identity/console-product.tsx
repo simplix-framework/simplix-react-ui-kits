@@ -11,7 +11,16 @@ export interface ConsoleProduct {
   readonly subjects: Readonly<Record<string, string>>;
   /** The mark the sign-in chrome shows above the form. */
   readonly brand: ReactNode;
+  /**
+   * How a boolean field is drawn in list cells, cards and detail fields: `"badge"` (the default) as
+   * a badge worded yes or no, `"mark"` as a round check or cross in the same tone, the same words
+   * kept as its accessible name.
+   */
+  readonly booleans?: ConsoleBooleanLook;
 }
+
+/** How a boolean field is drawn: a worded badge, or a round check or cross mark. */
+export type ConsoleBooleanLook = "badge" | "mark";
 
 const ConsoleProductContext = createContext<ConsoleProduct | null>(null);
 
@@ -21,8 +30,8 @@ export interface ConsoleProductProviderProps extends ConsoleProduct {
 }
 
 /** Supplies the product's values to every kit part beneath it. Mount once at the app root. */
-export function ConsoleProductProvider({ subjects, brand, children }: ConsoleProductProviderProps) {
-  return <ConsoleProductContext.Provider value={{ subjects, brand }}>{children}</ConsoleProductContext.Provider>;
+export function ConsoleProductProvider({ subjects, brand, booleans, children }: ConsoleProductProviderProps) {
+  return <ConsoleProductContext.Provider value={{ subjects, brand, ...(booleans ? { booleans } : {}) }}>{children}</ConsoleProductContext.Provider>;
 }
 
 function useConsoleProduct(): ConsoleProduct {
@@ -43,4 +52,12 @@ export function useConsoleSubject(key: string): string {
 /** The product's mark for the sign-in chrome. */
 export function useConsoleBrand(): ReactNode {
   return useConsoleProduct().brand;
+}
+
+/**
+ * How the product draws a boolean field. A part drawn with no provider above it (a test, a story)
+ * draws the worded badge, so a boolean never needs the product's values to be drawn.
+ */
+export function useConsoleBooleans(): ConsoleBooleanLook {
+  return useContext(ConsoleProductContext)?.booleans ?? "badge";
 }

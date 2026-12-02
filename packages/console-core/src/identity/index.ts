@@ -11,8 +11,10 @@ export { avatarInitials, avatarTone, AVATAR_TONE_COUNT, InitialsAvatar, type Ini
 export { usePermissionGroupName } from "./permission-groups";
 export {
   ConsoleProductProvider,
+  useConsoleBooleans,
   useConsoleBrand,
   useConsoleSubject,
+  type ConsoleBooleanLook,
   type ConsoleProduct,
   type ConsoleProductProviderProps,
 } from "./console-product";
