@@ -39,6 +39,21 @@
   --avatar-5-ink: #723a3b;
   --avatar-6: #ebe3fc;
   --avatar-6-ink: #544272;
+
+  /* Category hues: a soft ground and a strong ink per hue, for what tells kinds apart rather than
+     states (a building, a floor, a zone). A badge or a value's icon tile names one (`RecordHue`). */
+  --hue-blue: #dbeafe;
+  --hue-blue-ink: #1d4ed8;
+  --hue-violet: #ede9fe;
+  --hue-violet-ink: #6d28d9;
+  --hue-green: #dcfce7;
+  --hue-green-ink: #15803d;
+  --hue-amber: #fef3c7;
+  --hue-amber-ink: #b45309;
+  --hue-rose: #ffe4e6;
+  --hue-rose-ink: #be123c;
+  --hue-slate: #f1f5f9;
+  --hue-slate-ink: #334155;
 }
 
 .dark {
@@ -54,6 +69,19 @@
   --avatar-5-ink: #f7cbca;
   --avatar-6: #3c324e;
   --avatar-6-ink: #dcd1f4;
+
+  --hue-blue: #172554;
+  --hue-blue-ink: #93c5fd;
+  --hue-violet: #2e1065;
+  --hue-violet-ink: #c4b5fd;
+  --hue-green: #052e16;
+  --hue-green-ink: #86efac;
+  --hue-amber: #451a03;
+  --hue-amber-ink: #fcd34d;
+  --hue-rose: #4c0519;
+  --hue-rose-ink: #fda4af;
+  --hue-slate: #1e293b;
+  --hue-slate-ink: #cbd5e1;
 }
 
 /* The instant the reader's colour scheme or colour theme changes, `drawSchemeChange` marks the

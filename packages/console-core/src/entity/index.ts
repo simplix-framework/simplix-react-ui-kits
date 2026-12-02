@@ -53,7 +53,7 @@ export type { MeterTone, RecordMeterValue } from "./record-meter";
 export { RecordExcerpt, excerptLine } from "./record-excerpt";
 export { bytesText, durationText, figureSign, ratioText, signedText } from "./record-figure";
 export type { FigureSign } from "./record-figure";
-export type { RecordBadge, RecordFileValue, RecordGone, RecordReferenceCheck, RecordValue } from "./record-value";
+export type { RecordBadge, RecordFileValue, RecordHue, RecordGone, RecordReferenceCheck, RecordValue } from "./record-value";
 export { REFERENCE_BATCH_SIZE, createReferenceStateLoader, lookupFromList, referenceLookupFor, referenceStateKey, registerReferenceLookup, useReferenceState } from "./reference-state";
 export type { ReferenceLookup, ReferenceState, ReferenceStateLoader } from "./reference-state";
 export { PERSON_KIND, useReferenceValue } from "./reference-value";

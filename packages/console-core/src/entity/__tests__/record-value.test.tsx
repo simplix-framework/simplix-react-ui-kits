@@ -108,3 +108,41 @@ describe("a RecordValue text with a leading icon", () => {
     expect(renderToStaticMarkup(createElement(RecordValueView, { value: { text: "Main building" } }))).not.toContain("console-record-value-icon");
   });
 });
+
+describe("a RecordValue badge in a categorical hue", () => {
+  const draw = (value: Parameters<typeof RecordValueView>[0]["value"]) => renderToStaticMarkup(createElement(RecordValueView, { value }));
+
+  it("draws the badge inside the hue slot, neutral underneath so the hue wins over its tone", () => {
+    const html = draw({ badge: { label: "Building", tone: "info", hue: "blue" } });
+    expect(html).toMatch(/^<span[^>]*data-slot="console-record-badge-hue"[^>]*data-hue="blue"[^>]*><span[^>]*data-slot="status-badge"[^>]*data-tone="neutral"[^>]*><span>Building<\/span><\/span><\/span>$/);
+  });
+
+  it("draws each badge of a row in its own hue", () => {
+    const html = draw({ badges: [{ label: "Floor", hue: "violet" }, { label: "Open", tone: "success" }] });
+    expect(html).toMatch(/data-slot="console-record-badge-hue"[^>]*data-hue="violet"[^>]*><span[^>]*data-tone="neutral"[^>]*><span>Floor</);
+    expect(html).toMatch(/data-slot="status-badge"[^>]*data-tone="success"[^>]*><span>Open</);
+    expect(html.match(/data-slot="console-record-badge-hue"/g)).toHaveLength(1);
+  });
+
+  it("draws the hue on a badge beside a text", () => {
+    expect(draw({ text: "Main", badge: { label: "Zone", hue: "green" } })).toMatch(/data-slot="console-record-badge-hue"[^>]*data-hue="green"[^>]*><span[^>]*data-tone="neutral"[^>]*><span>Zone</);
+  });
+
+  it("leaves a badge without a hue as it was", () => {
+    expect(draw({ badge: { label: "Active", tone: "success" } })).toMatch(/^<span class="whitespace-nowrap"><span[^>]*data-slot="status-badge"[^>]*data-tone="success"[^>]*><span>Active<\/span><\/span><\/span>$/);
+  });
+});
+
+describe("a RecordValue text with its icon in a hue", () => {
+  it("draws the icon as a tile in the hue, hidden from assistive technology, in place of the muted glyph", () => {
+    const html = renderToStaticMarkup(createElement(RecordValueView, { value: { text: "Main building", icon: createElement("svg", { "data-testid": "glyph" }), iconHue: "blue" } }));
+    expect(html).toMatch(/<span aria-hidden="true"[^>]*data-slot="console-record-icon-tile"[^>]*data-hue="blue"[^>]*><svg data-testid="glyph"><\/svg><\/span><span[^>]*>Main building<\/span>/);
+    expect(html).not.toContain("console-record-value-icon");
+  });
+
+  it("draws no tile for an icon without a hue", () => {
+    const html = renderToStaticMarkup(createElement(RecordValueView, { value: { text: "Main building", icon: createElement("svg") } }));
+    expect(html).toContain("console-record-value-icon");
+    expect(html).not.toContain("console-record-icon-tile");
+  });
+});

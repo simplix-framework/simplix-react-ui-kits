@@ -18,7 +18,7 @@ import { RecordExcerpt } from "./record-excerpt";
 import { useReferenceState } from "./reference-state";
 import { RecordMeter, type RecordMeterValue } from "./record-meter";
 import { recordFigureStyle } from "./record-excerpt.style";
-import { recordMarkStyle, recordReferenceStyle, recordValueIconStyle } from "./record-value.style";
+import { recordBadgeHueStyle, recordIconTileStyle, recordMarkStyle, recordReferenceStyle, recordValueIconStyle } from "./record-value.style";
 import { PACKAGE_NAMESPACE } from "./locales";
 import type { FigureSign } from "./record-figure";
 
@@ -31,7 +31,15 @@ export interface RecordBadge {
    * mark's accessible name: a boolean drawn by a product that chose marks (`ConsoleProduct.booleans`).
    */
   readonly mark?: "check" | "cross";
+  /**
+   * A category hue the badge is drawn in, in place of its tone's colours: for what tells kinds apart
+   * (a building, a floor, a zone) rather than a state. A badge without one keeps its tone.
+   */
+  readonly hue?: RecordHue;
 }
+
+/** A category hue: a soft ground and a strong ink a badge or an icon tile is drawn in, for kinds, never states. */
+export type RecordHue = "blue" | "violet" | "green" | "amber" | "rose" | "slate";
 
 /**
  * What one cell or one detail field shows, declared rather than drawn.
@@ -84,6 +92,8 @@ export type RecordValue =
       readonly block?: boolean;
       /** A small glyph drawn before the text, hidden from assistive technology: what kind of thing the text names. */
       readonly icon?: ReactNode;
+      /** Draws {@link icon} as a tile in this category hue (the kind's own colour) instead of a muted glyph. */
+      readonly iconHue?: RecordHue;
     }
   | { readonly badge: RecordBadge }
   | { readonly badges: readonly RecordBadge[] }
@@ -248,7 +258,7 @@ export function RecordValueView({ value }: { readonly value: RecordValue }): Rea
       <Flex gap="xs" wrap className="[&>*]:whitespace-nowrap">
         {value.badges.map((badge, index) => (
           // Two badges may read the same (two files of one name), so the place in the row tells them apart.
-          <StatusBadge key={`${index}:${badge.label}`} tone={badge.tone ?? "neutral"} label={badge.label} />
+          <RecordBadgeView key={`${index}:${badge.label}`} badge={badge} />
         ))}
       </Flex>
     );
@@ -311,7 +321,7 @@ export function RecordValueView({ value }: { readonly value: RecordValue }): Rea
         <Flex align="center" gap="xs" minSize>
           <RecordValueView value={name} />
           <span className="shrink-0">
-            <StatusBadge tone={badge.tone ?? "neutral"} label={badge.label} />
+            <RecordBadgeView badge={badge} />
           </span>
         </Flex>
       );
@@ -334,7 +344,7 @@ export function RecordValueView({ value }: { readonly value: RecordValue }): Rea
       <Flex direction="column" gap="none" minSize>
         <Flex align="center" gap="xs">
           {value.icon ? (
-            <span aria-hidden {...slotAttributes(recordValueIconStyle, {})}>
+            <span aria-hidden {...(value.iconHue ? slotAttributes(recordIconTileStyle, { hue: value.iconHue }) : slotAttributes(recordValueIconStyle, {}))}>
               {value.icon}
             </span>
           ) : null}
@@ -345,7 +355,7 @@ export function RecordValueView({ value }: { readonly value: RecordValue }): Rea
           ) : (
             <span className={TEXT_FITS}>{value.text}</span>
           )}
-          {value.badge ? <StatusBadge tone={value.badge.tone ?? "neutral"} label={value.badge.label} /> : null}
+          {value.badge ? <RecordBadgeView badge={value.badge} /> : null}
         </Flex>
         {value.sub ? (
           <Text size="caption" tone="muted" className={TEXT_FITS}>
@@ -363,9 +373,23 @@ export function RecordValueView({ value }: { readonly value: RecordValue }): Rea
     );
   }
   if (value.badge.mark) return <RecordMark badge={value.badge} mark={value.badge.mark} />;
+  if (value.badge.hue) return <RecordBadgeView badge={value.badge} />;
   return (
     <span className="whitespace-nowrap">
       <StatusBadge tone={value.badge.tone ?? "neutral"} label={value.badge.label} />
+    </span>
+  );
+}
+
+/**
+ * A badge in its tone, or, where it names a category hue, a neutral badge inside the hue's slot, which
+ * draws it in the hue's colours: the hue wins over the tone.
+ */
+function RecordBadgeView({ badge }: { readonly badge: RecordBadge }): ReactNode {
+  if (!badge.hue) return <StatusBadge tone={badge.tone ?? "neutral"} label={badge.label} />;
+  return (
+    <span {...slotAttributes(recordBadgeHueStyle, { hue: badge.hue })}>
+      <StatusBadge tone="neutral" label={badge.label} />
     </span>
   );
 }

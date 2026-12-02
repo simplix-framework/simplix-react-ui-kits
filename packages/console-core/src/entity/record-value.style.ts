@@ -40,3 +40,43 @@ export const recordReferenceStyle = defineSlotStyle({
   variants: {},
   defaultVariants: {},
 });
+
+/**
+ * A badge drawn in a category hue (`RecordBadge.hue`) rather than a status tone: the badge inside keeps
+ * its size and type and takes the hue's soft ground and strong ink, with no border.
+ */
+export const recordBadgeHueStyle = defineSlotStyle({
+  slot: "console-record-badge-hue",
+  base: "inline-flex whitespace-nowrap [&>[data-slot=status-badge]]:!border-transparent",
+  variants: {
+    hue: {
+      blue: "[&>[data-slot=status-badge]]:!bg-[var(--hue-blue)] [&>[data-slot=status-badge]]:!text-[var(--hue-blue-ink)]",
+      violet: "[&>[data-slot=status-badge]]:!bg-[var(--hue-violet)] [&>[data-slot=status-badge]]:!text-[var(--hue-violet-ink)]",
+      green: "[&>[data-slot=status-badge]]:!bg-[var(--hue-green)] [&>[data-slot=status-badge]]:!text-[var(--hue-green-ink)]",
+      amber: "[&>[data-slot=status-badge]]:!bg-[var(--hue-amber)] [&>[data-slot=status-badge]]:!text-[var(--hue-amber-ink)]",
+      rose: "[&>[data-slot=status-badge]]:!bg-[var(--hue-rose)] [&>[data-slot=status-badge]]:!text-[var(--hue-rose-ink)]",
+      slate: "[&>[data-slot=status-badge]]:!bg-[var(--hue-slate)] [&>[data-slot=status-badge]]:!text-[var(--hue-slate-ink)]",
+    },
+  },
+  defaultVariants: { hue: "slate" },
+});
+
+/**
+ * The glyph before a text value drawn as a tile in a category hue (`iconHue`): a 22px rounded square
+ * on the hue's soft ground, the 14px glyph in its strong ink.
+ */
+export const recordIconTileStyle = defineSlotStyle({
+  slot: "console-record-icon-tile",
+  base: "inline-flex size-5.5 shrink-0 items-center justify-center rounded-md [&_svg]:size-3.5",
+  variants: {
+    hue: {
+      blue: "bg-[var(--hue-blue)] text-[var(--hue-blue-ink)]",
+      violet: "bg-[var(--hue-violet)] text-[var(--hue-violet-ink)]",
+      green: "bg-[var(--hue-green)] text-[var(--hue-green-ink)]",
+      amber: "bg-[var(--hue-amber)] text-[var(--hue-amber-ink)]",
+      rose: "bg-[var(--hue-rose)] text-[var(--hue-rose-ink)]",
+      slate: "bg-[var(--hue-slate)] text-[var(--hue-slate-ink)]",
+    },
+  },
+  defaultVariants: { hue: "slate" },
+});
