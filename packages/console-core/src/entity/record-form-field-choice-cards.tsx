@@ -3,7 +3,7 @@ import { FieldWrapper, RadioGroup, RadioGroupItem } from "@simplix-react/ui";
 import { partAttributes, slotAttributes } from "@simplix-react/ui/design";
 
 import type { Common, FieldOf } from "./record-form-field-parts";
-import { choiceCardDescriptionStyle, choiceCardLabelStyle, choiceCardRadioStyle, choiceCardsStyle, choiceCardStyle } from "./record-form.style";
+import { choiceCardDescriptionStyle, choiceCardLabelStyle, choiceCardRadioStyle, choiceCardsFrameStyle, choiceCardsStyle, choiceCardStyle } from "./record-form.style";
 
 /**
  * A `radio` field with `cards`: the options as a grid of cards, each a label over what choosing it
@@ -17,32 +17,34 @@ export function ChoiceCardsField({ field, common, value, onChange }: { readonly 
   return (
     <FieldWrapper {...common}>
       {({ labelId }) => (
-        <RadioGroup
-          value={value}
-          onValueChange={onChange}
-          disabled={Boolean(common.disabled)}
-          aria-labelledby={labelId}
-          aria-label={field.labelHidden ? common.label : undefined}
-          {...partAttributes(choiceCardsStyle, {})}
-        >
-          {field.options.map((option, at) => {
-            const labelOf = `${id}-${at}-label`;
-            const descriptionOf = `${id}-${at}-description`;
-            return (
-              <label key={option.value} {...slotAttributes(choiceCardStyle, { chosen: option.value === value })}>
-                <RadioGroupItem value={option.value} aria-labelledby={labelOf} aria-describedby={option.description ? descriptionOf : undefined} {...partAttributes(choiceCardRadioStyle, {})} />
-                <span id={labelOf} {...slotAttributes(choiceCardLabelStyle, {})}>
-                  {option.label}
-                </span>
-                {option.description ? (
-                  <span id={descriptionOf} {...slotAttributes(choiceCardDescriptionStyle, {})}>
-                    {option.description}
+        <div {...slotAttributes(choiceCardsFrameStyle, {})}>
+          <RadioGroup
+            value={value}
+            onValueChange={onChange}
+            disabled={Boolean(common.disabled)}
+            aria-labelledby={labelId}
+            aria-label={field.labelHidden ? common.label : undefined}
+            {...partAttributes(choiceCardsStyle, {})}
+          >
+            {field.options.map((option, at) => {
+              const labelOf = `${id}-${at}-label`;
+              const descriptionOf = `${id}-${at}-description`;
+              return (
+                <label key={option.value} {...slotAttributes(choiceCardStyle, { chosen: option.value === value })}>
+                  <RadioGroupItem value={option.value} aria-labelledby={labelOf} aria-describedby={option.description ? descriptionOf : undefined} {...partAttributes(choiceCardRadioStyle, {})} />
+                  <span id={labelOf} {...slotAttributes(choiceCardLabelStyle, {})}>
+                    {option.label}
                   </span>
-                ) : null}
-              </label>
-            );
-          })}
-        </RadioGroup>
+                  {option.description ? (
+                    <span id={descriptionOf} {...slotAttributes(choiceCardDescriptionStyle, {})}>
+                      {option.description}
+                    </span>
+                  ) : null}
+                </label>
+              );
+            })}
+          </RadioGroup>
+        </div>
       )}
     </FieldWrapper>
   );

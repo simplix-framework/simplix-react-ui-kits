@@ -78,6 +78,14 @@ export const choiceFieldStyle = defineSlotStyle({
   defaultVariants: {},
 });
 
+/** What the cards of a choice measure their columns against: the width the field has. */
+export const choiceCardsFrameStyle = defineSlotStyle({
+  slot: "console-choice-cards-frame",
+  base: "@container",
+  variants: {},
+  defaultVariants: {},
+});
+
 /** The radio group of a choice drawn as cards: one column, two where they fit, three where space allows. */
 export const choiceCardsStyle = defineSlotStyle({
   slot: "console-choice-cards",

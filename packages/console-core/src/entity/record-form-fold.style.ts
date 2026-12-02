@@ -36,18 +36,27 @@ export const formFoldChevronStyle = defineSlotStyle({
   defaultVariants: { open: true },
 });
 
-/** The fields under the header: 14px in from the card's edge and 12px apart, in one or two columns. */
+/** The body under the header: 14px in from the card's edge, its description and fields 12px apart. */
 export const formFoldBodyStyle = defineSlotStyle({
   slot: "console-form-fold-body",
-  base: "grid grid-cols-1 gap-3 p-3.5",
-  variants: { columns: { "1": "", "2": "@sm:grid-cols-2" } },
-  defaultVariants: { columns: "1" },
+  base: "flex flex-col gap-3 p-3.5",
+  variants: {},
+  defaultVariants: {},
 });
 
-/** What the section is for, over its fields, across every column. */
+/** The grid of the section's fields, 12px apart in both directions. */
+export const formFoldFieldsStyle = defineSlotStyle({
+  slot: "console-form-fold-fields",
+  as: "part",
+  base: "gap-3",
+  variants: {},
+  defaultVariants: {},
+});
+
+/** What the section is for, over its fields. */
 export const formFoldDescriptionStyle = defineSlotStyle({
   slot: "console-form-fold-description",
-  base: "col-span-full text-sm text-muted-foreground",
+  base: "text-sm text-muted-foreground",
   variants: {},
   defaultVariants: {},
 });

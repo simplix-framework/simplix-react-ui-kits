@@ -1,8 +1,9 @@
 import { useId, useState, type ReactNode } from "react";
 import { ChevronDownIcon } from "lucide-react";
-import { slotAttributes } from "@simplix-react/ui/design";
+import { Grid } from "@simplix-react/ui";
+import { partAttributes, slotAttributes } from "@simplix-react/ui/design";
 
-import { formFoldBodyStyle, formFoldChevronStyle, formFoldDescriptionStyle, formFoldHeadingStyle, formFoldHeadStyle, formFoldStyle } from "./record-form-fold.style";
+import { formFoldBodyStyle, formFoldChevronStyle, formFoldDescriptionStyle, formFoldFieldsStyle, formFoldHeadingStyle, formFoldHeadStyle, formFoldStyle } from "./record-form-fold.style";
 
 /** Props for {@link RecordFoldSection}. */
 export interface RecordFoldSectionProps {
@@ -49,9 +50,12 @@ export function RecordFoldSection({ sectionKey, title, description, columns = 1,
           <ChevronDownIcon aria-hidden {...slotAttributes(formFoldChevronStyle, { open })} />
         </button>
       </h3>
-      <div id={bodyId} role="region" aria-labelledby={headId} hidden={!open} {...slotAttributes(formFoldBodyStyle, { columns: String(columns) as "1" | "2" })}>
+      <div id={bodyId} role="region" aria-labelledby={headId} hidden={!open} {...slotAttributes(formFoldBodyStyle, {})}>
         {description ? <p {...slotAttributes(formFoldDescriptionStyle, {})}>{description}</p> : null}
-        {children}
+        {/* The columns of a form section: two collapse to one where the card is narrow. */}
+        <Grid columns={columns} gap="sm" {...partAttributes(formFoldFieldsStyle, {})}>
+          {children}
+        </Grid>
       </div>
     </section>
   );
