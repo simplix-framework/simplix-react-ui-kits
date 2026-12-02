@@ -187,6 +187,7 @@ export type RecordFormField =
    * `languageSelectorPlacement` overrides the installation's choice (`UIProvider`
    * `defaults.languageSelectorPlacement`) of where the language selector is drawn.
    */
+  | ({ readonly kind: "i18nRichText"; readonly value?: Readonly<Record<string, string>>; readonly tools?: "basic" | "standard" | "advanced"; readonly height?: number } & FieldCommon)
   | ({ readonly kind: "i18nText"; readonly value?: Readonly<Record<string, string>>; readonly multiline?: boolean; readonly languageSelectorPlacement?: LanguageSelectorPlacement } & FieldCommon)
   | ({ readonly kind: "number"; readonly value?: number | null; readonly unit?: string; readonly min?: number; readonly max?: number } & FieldCommon)
   /**

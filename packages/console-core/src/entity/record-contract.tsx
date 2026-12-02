@@ -124,7 +124,7 @@ export function useRecordContract(entity: string, overrides: ContractOverrides =
         case "prose":
           return proseExcerpt(String(raw), field.proseLength);
         case "richText":
-          return { rich: String(raw) };
+          return field.tools ? { rich: String(raw), variant: field.tools } : { rich: String(raw) };
         case "language":
           return languageName(String(raw), locale);
         case "phone":
@@ -206,7 +206,12 @@ export function useRecordContract(entity: string, overrides: ContractOverrides =
         case "json":
           return { ...common, kind: "textarea", value: raw == null ? "" : jsonText(raw) };
         case "richText":
-          return { ...common, kind: "richText", value: raw == null ? "" : String(raw) };
+          return { ...common, kind: "richText", value: raw == null ? "" : String(raw), tools: field.tools, height: field.height };
+        case "i18nRichText": {
+          const plain = field.plainField ? record?.[field.plainField] : undefined;
+          const map = raw && typeof raw === "object" ? (raw as I18nMap) : undefined;
+          return { ...common, kind: "i18nRichText", tools: field.tools, height: field.height, value: seedI18nDefaults(map, typeof plain === "string" ? plain : undefined, languages) };
+        }
         case "email":
           return { ...common, kind: "email", value: raw == null ? "" : String(raw) };
         case "phone":
@@ -234,9 +239,12 @@ export function useRecordContract(entity: string, overrides: ContractOverrides =
         if (isBlankChoice(field, values[field.name])) body[field.name] = null;
         // Text that does not parse is sent as written, so the server's refusal names the field.
         if (field.kind === "json" && typeof values[field.name] === "string") body[field.name] = parsedJson(values[field.name] as string);
-        if (field.kind !== "i18nText" || !field.plainField) continue;
+        if ((field.kind !== "i18nText" && field.kind !== "i18nRichText") || !field.plainField) continue;
         const map = values[field.name];
-        body[field.plainField] = i18nBaseValue(map && typeof map === "object" ? (map as I18nMap) : undefined, languages);
+        const typed = map && typeof map === "object" ? (map as I18nMap) : undefined;
+        body[field.plainField] = i18nBaseValue(typed, languages);
+        // A language whose editor was emptied is no translation: the server then falls back to another language's body.
+        if (field.kind === "i18nRichText" && typed) body[field.name] = Object.fromEntries(Object.entries(typed).filter(([, text]) => typeof text === "string" && text.trim() !== ""));
       }
       return body;
     },
@@ -299,6 +307,11 @@ export function useRecordContract(entity: string, overrides: ContractOverrides =
         const raw = row?.[field.name];
         const text = raw == null || raw === "" ? undefined : String(raw);
         return { label: labelOf(field), value: text ? { text, code: true, block: true } : null, wide: true, copy: text !== undefined };
+      }
+      if (field.kind === "i18nRichText") {
+        const raw = field.plainField ? row?.[field.plainField] : undefined;
+        const text = raw == null || raw === "" ? null : { rich: String(raw), ...(field.tools ? { variant: field.tools } : {}) };
+        return { label: labelOf(field), value: text, wide: true, copy: false };
       }
       return {
         label: labelOf(field),

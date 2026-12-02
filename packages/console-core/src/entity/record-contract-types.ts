@@ -30,6 +30,8 @@ export type ContractFieldKind =
   | "reference"
   /** A text written once per content language (`<field>I18n`), whose plain sibling the server reads. */
   | "i18nText"
+  /** A formatted document written once per content language (`<field>I18n`), whose plain sibling the server reads. */
+  | "i18nRichText"
   /** A value the client writes and no response returns (SimpliX Meta's `format: "secret"`), such as a provider key. */
   | "secret"
   /** A structured value (an object or an array), drawn and edited as indented JSON. */
@@ -134,12 +136,16 @@ export interface ContractField {
    * text value drawn in the monospaced face.
    */
   readonly code?: boolean;
-  /** For an `i18nText` field, the plain field the request carries the base language's text in. */
+  /** For an `i18nText` or `i18nRichText` field, the plain field the request carries the base language's text in. */
   readonly plainField?: string;
   /** For an `i18nText` field whose plain sibling is long text, the per-language editor is a text area. */
   readonly multiline?: boolean;
   /** For an `i18nText` field, where its language selector is drawn; absent, the installation's default. */
   readonly languageSelectorPlacement?: LanguageSelectorPlacement;
+  /** For a `richText` or `i18nRichText` field, the editor tools the form offers and the viewer plugin set the detail draws. */
+  readonly tools?: "basic" | "standard" | "advanced";
+  /** For a `richText` or `i18nRichText` field, the editor's height in pixels. */
+  readonly height?: number;
   /** For a `money` field, the ISO 4217 currency the amount is in. */
   readonly currency?: string;
   /** For a `money` field, the decimal places the stored whole number carries: 6 stores millionths. */

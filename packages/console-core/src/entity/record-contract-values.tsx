@@ -50,6 +50,7 @@ export const CONTRACT_COLUMN_SIZE: Readonly<Record<ContractFieldKind, { readonly
   money: { width: 128, align: "end" },
   reference: { minWidth: 160 },
   i18nText: { minWidth: 140 },
+  i18nRichText: { minWidth: 220, wrap: true },
   secret: { minWidth: 140 },
   json: { minWidth: 220, wrap: true },
   credits: { width: 120, align: "end" },
@@ -459,7 +460,7 @@ export function recordNameOf(values: readonly RecordValue[], separator: string =
  * @param field the contract field
  */
 export function detailFieldIsWide(field: ContractField): boolean {
-  return field.kind === "longText" || field.kind === "json" || field.kind === "excerpt" || field.kind === "prose" || field.kind === "richText";
+  return field.kind === "longText" || field.kind === "json" || field.kind === "excerpt" || field.kind === "prose" || field.kind === "richText" || field.kind === "i18nRichText";
 }
 
 /**

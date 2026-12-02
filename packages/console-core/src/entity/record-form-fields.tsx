@@ -125,6 +125,8 @@ function FieldBody({ field, value, onChange, error, errorsShown, serverError, va
       return <FormFields.SwitchField {...common} value={Boolean(value)} onChange={onChange} />;
     case "i18nText":
       return <I18nTextBody common={common} multiline={field.multiline === true} placement={field.languageSelectorPlacement} value={(value ?? {}) as Readonly<Record<string, string>>} onChange={onChange} />;
+    case "i18nRichText":
+      return <I18nRichTextBody common={common} tools={field.tools} height={field.height} value={(value ?? {}) as Readonly<Record<string, string>>} onChange={onChange} />;
     case "textarea":
       return <FormFields.TextareaField {...common} value={(value as string) ?? ""} onChange={onChange} placeholder={field.placeholder} />;
     case "icon":
@@ -275,6 +277,23 @@ function I18nTextBody({ common, multiline, placement, value, onChange }: { reado
       selectedLanguage={language.selectedLanguage}
       onLanguageChange={language.onLanguageChange}
       languageSelectorPlacement={placement}
+    />
+  );
+}
+
+/** A multilingual formatted document, one language at a time, on the language the reader picked last. */
+function I18nRichTextBody({ common, tools, height, value, onChange }: { readonly common: Common; readonly tools?: "basic" | "standard" | "advanced"; readonly height?: number; readonly value: Readonly<Record<string, string>>; readonly onChange: (value: unknown) => void }) {
+  const language = useI18nEditLanguage();
+  return (
+    <FormFields.PlateEditorI18nField
+      {...common}
+      value={{ ...value }}
+      onChange={onChange}
+      languages={language.languages}
+      selectedLanguage={language.selectedLanguage}
+      onLanguageChange={language.onLanguageChange}
+      variant={tools ?? "basic"}
+      defaultHeight={height ?? 240}
     />
   );
 }

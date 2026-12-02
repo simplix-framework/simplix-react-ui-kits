@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { useLocale, useTranslation } from "@simplix-react/i18n/react";
 import { Heading, Text } from "@simplix-react/ui";
 import { partAttributes, slotAttributes } from "@simplix-react/ui/design";
+import { plateValueToText } from "@simplix-react/ui/plate-viewer";
 
 import { PACKAGE_NAMESPACE } from "./locales";
 import { sectionFieldsDrawn } from "./record-form-rules";
@@ -65,6 +66,12 @@ export function reviewTextOf(
   switch (field.kind) {
     case "password":
       return t("recordForm.entered");
+    case "i18nRichText": {
+      // The summary shows words, never the editor's JSON.
+      const texts = value as Readonly<Record<string, string>>;
+      const pick = texts[locale] || Object.values(texts).find(Boolean);
+      return (pick ? plateValueToText(pick) : "") || unset;
+    }
     case "i18nText": {
       const texts = value as Readonly<Record<string, string>>;
       return texts[locale] || Object.values(texts).find(Boolean) || unset;
