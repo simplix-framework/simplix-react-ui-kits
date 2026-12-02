@@ -1,6 +1,6 @@
 import { FormFields } from "@simplix-react/ui";
 import { partAttributes } from "@simplix-react/ui/design";
-import type { ReactNode } from "react";
+import { type ReactNode, useEffect, useRef } from "react";
 
 import { siteComboboxStyle } from "./combobox.style";
 import type { SiteSelectOption } from "./select";
@@ -32,8 +32,15 @@ export interface SiteComboboxControlProps<T extends string> {
  * trigger as a site select and names the control by `label`, which the framework hides from sight.
  */
 export function SiteComboboxControl<T extends string>({ options, value, onValueChange, label, placeholder, emptyMessage, footer, disabled = false, invalid = false }: SiteComboboxControlProps<T>) {
+  const wrapper = useRef<HTMLDivElement>(null);
+  // The framework trigger takes no invalid state of its own (only an `error` message, which draws a line this control does not), so the state reaches assistive technology as `aria-invalid` on the trigger.
+  useEffect(() => {
+    const trigger = wrapper.current?.querySelector('[role="combobox"]');
+    if (invalid) trigger?.setAttribute("aria-invalid", "true");
+    else trigger?.removeAttribute("aria-invalid");
+  });
   return (
-    <div {...partAttributes(siteComboboxStyle, { invalid })}>
+    <div ref={wrapper} {...partAttributes(siteComboboxStyle, { invalid })}>
       <FormFields.ComboboxField<T>
         layout="hidden"
         label={label}

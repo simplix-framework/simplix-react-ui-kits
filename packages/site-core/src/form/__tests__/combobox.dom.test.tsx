@@ -27,12 +27,12 @@ const options = [
   { value: "c2", label: "Daehan Logistics" },
 ] as const;
 
-function draw(onValueChange: (value: string | null) => void = () => {}, footer?: string) {
+function draw(onValueChange: (value: string | null) => void = () => {}, footer?: string, invalid = false) {
   host = document.createElement("div");
   document.body.append(host);
   root = createRoot(host);
   act(() =>
-    root?.render(createElement(UIProvider, { children: createElement(SiteComboboxControl<string>, { label: "Company", options, value: null, onValueChange, footer: footer === undefined ? undefined : createElement("p", { "data-testid": "footer" }, footer) }) })),
+    root?.render(createElement(UIProvider, { children: createElement(SiteComboboxControl<string>, { label: "Company", options, value: null, onValueChange, invalid, footer: footer === undefined ? undefined : createElement("p", { "data-testid": "footer" }, footer) }) })),
   );
 }
 
@@ -82,5 +82,22 @@ describe("SiteComboboxControl", () => {
     const row = [...document.querySelectorAll<HTMLElement>('[role="option"]')].find((one) => one.textContent === "Daehan Logistics");
     act(() => row?.click());
     expect(onValueChange).toHaveBeenCalledWith("c2");
+  });
+
+  it("takes its accessible name from the label", () => {
+    draw();
+    const trigger = document.querySelector<HTMLElement>('[role="combobox"]');
+    const named = trigger?.getAttribute("aria-labelledby");
+    expect(named).toBeTruthy();
+    expect(document.getElementById(named ?? "")?.textContent).toBe("Company");
+  });
+
+  it("tells assistive technology while its value is refused, and not otherwise", () => {
+    draw(() => {}, undefined, true);
+    expect(document.querySelector('[role="combobox"]')?.getAttribute("aria-invalid")).toBe("true");
+    act(() => root?.unmount());
+    host?.remove();
+    draw();
+    expect(document.querySelector('[role="combobox"]')?.hasAttribute("aria-invalid")).toBe(false);
   });
 });
