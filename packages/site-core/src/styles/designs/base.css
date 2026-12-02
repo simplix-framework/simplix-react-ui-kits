@@ -2484,6 +2484,12 @@
   :where([data-part="site-toggle"])[data-part][data-p-site-toggle] {
     @apply relative inline-flex h-4.5 w-7.5 shrink-0 cursor-pointer items-center rounded-(--site-radius-full) border border-(--site-control-line) bg-(--site-surface-sunken) p-px shadow-none outline-none transition-colors duration-(--site-duration-fast) ease-(--site-ease) hover:border-(--site-accent) focus-visible:shadow-[var(--site-focus-ring)] data-[state=checked]:border-(--site-accent) data-[state=checked]:bg-(--site-accent) data-[state=checked]:hover:border-(--site-accent-strong) data-[state=checked]:hover:bg-(--site-accent-strong) disabled:cursor-not-allowed disabled:opacity-(--site-dim) [&>[data-slot=switch-thumb]]:block [&>[data-slot=switch-thumb]]:size-3.5 [&>[data-slot=switch-thumb]]:translate-x-0 [&>[data-slot=switch-thumb]]:rounded-(--site-radius-full) [&>[data-slot=switch-thumb]]:bg-(--site-control-line) [&>[data-slot=switch-thumb]]:shadow-none [&>[data-slot=switch-thumb]]:transition-transform [&>[data-slot=switch-thumb]]:duration-(--site-duration-base) data-[state=checked]:[&>[data-slot=switch-thumb]]:translate-x-3 data-[state=checked]:[&>[data-slot=switch-thumb]]:bg-(--site-on-accent);
   }
+  :where([data-part="site-combobox"])[data-part][data-p-site-combobox] {
+    @apply block w-full min-w-0 font-(family-name:--site-font-sans) text-(length:--site-fs-body-pane) leading-(--site-lh-body-pane) text-(--site-ink) [&_fieldset]:m-0 [&_fieldset]:min-w-0 [&_fieldset]:border-0 [&_fieldset]:p-0 [&_[role=combobox]]:h-(--site-control) [&_[role=combobox]]:w-full [&_[role=combobox]]:cursor-pointer [&_[role=combobox]]:rounded-(--site-radius-md) [&_[role=combobox]]:border [&_[role=combobox]]:border-(--site-control-line) [&_[role=combobox]]:bg-(--site-surface) [&_[role=combobox]]:text-(--site-ink) [&_[role=combobox]]:shadow-none [&_[role=combobox]]:outline-none [&_[role=combobox]]:hover:border-(--site-ink-muted) [&_[role=combobox]]:focus-visible:shadow-[var(--site-focus-ring)] [&_[role=combobox][aria-expanded=true]]:border-(--site-accent) [&_[role=combobox]:disabled]:cursor-not-allowed [&_[role=combobox]:disabled]:opacity-(--site-dim);
+  }
+  :where([data-part="site-combobox"][data-part-invalid="true"])[data-part][data-p-site-combobox] {
+    @apply [&_[role=combobox]]:border-(--site-bad);
+  }
   :where([data-part="site-dialog-description"])[data-part][data-p-site-dialog-description] {
     @apply m-0 text-(length:--site-fs-body-pane) leading-(--site-lh-body-pane) text-(--site-ink-muted);
   }
