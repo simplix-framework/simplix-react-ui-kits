@@ -97,3 +97,14 @@ describe("a RecordValue marked as a block", () => {
     expect(html).toMatch(/class="[^"]*\bw-full\b/);
   });
 });
+
+describe("a RecordValue text with a leading icon", () => {
+  it("draws the icon before the text, hidden from assistive technology", () => {
+    const html = renderToStaticMarkup(createElement(RecordValueView, { value: { text: "Main building", icon: createElement("svg", { "data-testid": "glyph" }) } }));
+    expect(html).toMatch(/<span aria-hidden="true"[^>]*data-slot="console-record-value-icon"[^>]*><svg data-testid="glyph"><\/svg><\/span><span[^>]*>Main building<\/span>/);
+  });
+
+  it("draws no icon slot for a text that passes none", () => {
+    expect(renderToStaticMarkup(createElement(RecordValueView, { value: { text: "Main building" } }))).not.toContain("console-record-value-icon");
+  });
+});

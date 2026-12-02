@@ -589,6 +589,9 @@
   [data-slot="console-record-mark"][data-tone="neutral"][data-s-console-record-mark] {
     @apply bg-muted text-muted-foreground;
   }
+  [data-slot="console-record-value-icon"][data-slot][data-s-console-record-value-icon] {
+    @apply inline-flex shrink-0 text-muted-foreground;
+  }
   [data-slot="console-error-glyph"][data-kind="server"][data-s-console-error-glyph] {
     @apply text-red-500;
   }
@@ -2333,6 +2336,9 @@
   }
   :where([data-slot="console-record-mark"])[data-s-console-record-mark] {
     @apply [&_svg]:size-3;
+  }
+  :where([data-slot="console-record-value-icon"])[data-s-console-record-value-icon] {
+    @apply [&_svg]:size-3.5;
   }
   :where([data-slot="console-admin-destination-link"])[data-s-console-admin-destination-link] {
     @apply hover:underline;

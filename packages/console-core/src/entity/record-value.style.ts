@@ -20,3 +20,11 @@ export const recordMarkStyle = defineSlotStyle({
   },
   defaultVariants: { tone: "neutral" },
 });
+
+/** A small glyph before a text value (a building, a floor): 14px, in the muted ink. */
+export const recordValueIconStyle = defineSlotStyle({
+  slot: "console-record-value-icon",
+  base: "inline-flex shrink-0 text-muted-foreground [&_svg]:size-3.5",
+  variants: {},
+  defaultVariants: {},
+});

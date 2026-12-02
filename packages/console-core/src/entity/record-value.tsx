@@ -15,7 +15,7 @@ import { RecordExcerpt } from "./record-excerpt";
 import { useReferenceState } from "./reference-state";
 import { RecordMeter, type RecordMeterValue } from "./record-meter";
 import { recordFigureStyle } from "./record-excerpt.style";
-import { recordMarkStyle } from "./record-value.style";
+import { recordMarkStyle, recordValueIconStyle } from "./record-value.style";
 import type { FigureSign } from "./record-figure";
 
 /** A badge a value is drawn as: a standing, a role, a period. */
@@ -78,6 +78,8 @@ export type RecordValue =
        * a scrolling monospaced block that keeps its line breaks.
        */
       readonly block?: boolean;
+      /** A small glyph drawn before the text, hidden from assistive technology: what kind of thing the text names. */
+      readonly icon?: ReactNode;
     }
   | { readonly badge: RecordBadge }
   | { readonly badges: readonly RecordBadge[] }
@@ -347,6 +349,11 @@ export function RecordValueView({ value }: { readonly value: RecordValue }): Rea
     const lines = (
       <Flex direction="column" gap="none" minSize>
         <Flex align="center" gap="xs">
+          {value.icon ? (
+            <span aria-hidden {...slotAttributes(recordValueIconStyle, {})}>
+              {value.icon}
+            </span>
+          ) : null}
           {value.code ? (
             <Text as="code" font="mono" className={TEXT_FITS}>
               {value.text}
