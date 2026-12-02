@@ -1,6 +1,6 @@
 import { useLayoutEffect, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { Flex } from "@simplix-react/ui";
-import { areaInkStyle, areaSwitchStyle, areaTabStyle } from "./area-switch.style";
+import { areaInkStyle, areaSwitchStyle, areaTabIconStyle, areaTabStyle } from "./area-switch.style";
 import { partAttributes, slotAttributes } from "@simplix-react/ui/design";
 
 /** One area in the switch. */
@@ -9,6 +9,8 @@ export interface ConsoleArea {
   readonly key: string;
   /** What the row prints. */
   readonly label: ReactNode;
+  /** A mark drawn before the label; absent, the tab is its label alone. */
+  readonly icon?: ReactNode;
   /** An area's own destination where it has no menu groups, such as the console's home. */
   readonly href?: string;
 }
@@ -108,6 +110,11 @@ export function ConsoleAreaSwitch({ areas, current, onSelect }: ConsoleAreaSwitc
           className="whitespace-nowrap min-h-11 md:min-h-0"
           {...slotAttributes(areaTabStyle, { current: area.key === current })}
         >
+          {area.icon && (
+            <span aria-hidden {...slotAttributes(areaTabIconStyle, {})}>
+              {area.icon}
+            </span>
+          )}
           {area.label}
         </button>
       ))}

@@ -3,6 +3,12 @@ import { slotAttributes } from "@simplix-react/ui/design";
 
 import { menuInkStyle, menuSlotStyle } from "./menu-tree.style";
 
+/** An element's width with its side margins, which is the room it takes in the slot. */
+function marginBoxWidth(element: HTMLElement): number {
+  const style = getComputedStyle(element);
+  return element.getBoundingClientRect().width + (parseFloat(style.marginLeft) || 0) + (parseFloat(style.marginRight) || 0);
+}
+
 /**
  * Holds the navigation column or its rail and animates the width between them.
  *
@@ -27,7 +33,9 @@ export function ConsoleMenuSlot({ children }: { readonly children: ReactNode }) 
     // than the pinned width.
     element.style.width = "";
     const held = element.firstElementChild;
-    const next = held instanceof HTMLElement ? held.getBoundingClientRect().width : 0;
+    // The margin box: a column a design insets from the window takes its side margins inside the
+    // slot, and a border-box figure would clip them for the length of the move.
+    const next = held instanceof HTMLElement ? marginBoxWidth(held) : 0;
     const from = last.current;
     last.current = next;
     if (from === null || Math.abs(from - next) < 1) return;
