@@ -20,4 +20,8 @@ export const listSlots: Record<string, string> = {
     // body, a little open, in the foreground ink.
     "console-record-cell-emphasis":
       "font-(--fw-semibold) tabular-nums text-[length:calc(var(--fs-body-sm)+1.5px)] tracking-wide text-foreground",
+    // A reference with its open button: the name in the foreground ink, then a 20px ghost square
+    // with a 14px glyph in the muted ink that darkens on hover.
+    "console-record-reference":
+      "gap-1 text-foreground [&>button]:my-0 [&>button]:size-5 [&>button_svg]:size-3.5 [&>button]:text-muted-foreground [&>button:hover]:text-foreground",
 };
