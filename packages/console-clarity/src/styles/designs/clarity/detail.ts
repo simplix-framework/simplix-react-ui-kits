@@ -18,4 +18,12 @@ export const detailSlots: Record<string, string> = {
   // surface radius, its sentence at 12.5px.
   "console-record-note": "text-(length:--fs-control) leading-(--lh-control) text-secondary-foreground",
   "console-record-note framed=true": "rounded-[var(--radius-surface)] border-[var(--border)] bg-[var(--surface-2)]",
+  // A section the reader may fold away: a card on the hairline with a 10px radius, its 42px header row
+  // on the second surface with the title at 13.5px semibold, ruled off from the fields while they show.
+  "console-form-fold": "rounded-xl border-[var(--border)]",
+  "console-form-fold-heading": "text-(length:--fs-cell) leading-(--lh-cell) font-(--fw-semibold)",
+  "console-form-fold-head": "bg-[var(--surface-2)]",
+  "console-form-fold-head open=true": "border-[var(--border)]",
+  "console-form-fold-chevron": "text-muted-foreground duration-[var(--dur-base)] ease-[var(--ease)]",
+  "console-form-fold-description": "text-(length:--fs-control) leading-(--lh-control) text-muted-foreground",
 };

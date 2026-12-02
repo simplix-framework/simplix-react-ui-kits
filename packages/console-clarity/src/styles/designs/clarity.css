@@ -514,6 +514,33 @@
   [data-slot="record-figure"][data-sign="negative"][data-s-record-figure] {
     @apply text-destructive;
   }
+  [data-slot="console-form-fold-body"][data-slot][data-s-console-form-fold-body] {
+    @apply grid grid-cols-1 gap-3 p-3.5;
+  }
+  [data-slot="console-form-fold-chevron"][data-slot][data-s-console-form-fold-chevron] {
+    @apply size-4 shrink-0 transition-transform text-muted-foreground duration-[var(--dur-base)] ease-[var(--ease)];
+  }
+  [data-slot="console-form-fold-chevron"][data-open="false"][data-s-console-form-fold-chevron] {
+    @apply -rotate-90;
+  }
+  [data-slot="console-form-fold-description"][data-slot][data-s-console-form-fold-description] {
+    @apply col-span-full text-(length:--fs-control) leading-(--lh-control) text-muted-foreground;
+  }
+  [data-slot="console-form-fold-head"][data-slot][data-s-console-form-fold-head] {
+    @apply flex h-10.5 w-full cursor-pointer items-center justify-between gap-2 rounded-t-[inherit] px-4 text-left bg-[var(--surface-2)];
+  }
+  [data-slot="console-form-fold-head"][data-open="true"][data-s-console-form-fold-head] {
+    @apply border-b border-[var(--border)];
+  }
+  [data-slot="console-form-fold-head"][data-open="false"][data-s-console-form-fold-head] {
+    @apply rounded-b-[inherit];
+  }
+  [data-slot="console-form-fold-heading"][data-slot][data-s-console-form-fold-heading] {
+    @apply m-0 text-(length:--fs-cell) leading-(--lh-cell) font-(--fw-semibold);
+  }
+  [data-slot="console-form-fold"][data-slot][data-s-console-form-fold] {
+    @apply flex flex-col border bg-card text-card-foreground rounded-xl border-[var(--border)];
+  }
   [data-slot="console-step-review-term"][data-slot][data-s-console-step-review-term] {
     @apply m-0 basis-36 shrink-0 text-xs text-muted-foreground;
   }
@@ -2372,6 +2399,12 @@
   }
   :where([data-slot="console-record-sublist"][data-kind="full"])[data-s-console-record-sublist] {
     @apply [&>[data-slot=console-record-list]]:overflow-clip [&>[data-slot=console-record-list]]:border [&>[data-slot=console-record-list]]:bg-card [&_[data-testid=crud-list]]:gap-0 [&_[data-slot=table-card-frame]]:rounded-none [&_[data-slot=table-card-frame]]:border-0 [&_[data-slot=table-card-frame]]:border-t [&_[data-part=crud-list-toolbar]]:px-3 [&_[data-part=crud-list-toolbar]]:py-2 [&>[data-slot=console-record-list]]:rounded-[var(--radius-surface)] [&>[data-slot=console-record-list]]:border-[var(--border)];
+  }
+  :where([data-slot="console-form-fold-body"][data-columns="2"])[data-s-console-form-fold-body] {
+    @apply @sm:grid-cols-2;
+  }
+  :where([data-slot="console-form-fold-head"])[data-s-console-form-fold-head] {
+    @apply focus-visible:outline-none focus-visible:shadow-[var(--focus-halo)];
   }
   :where([data-slot="console-record-list"][data-nested="false"])[data-s-console-record-list] {
     @apply [&>[data-testid=crud-list]]:gap-0;
