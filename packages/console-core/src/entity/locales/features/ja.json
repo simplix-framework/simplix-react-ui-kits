@@ -114,6 +114,7 @@
     "sort": "並べ替え",
     "sortBy": "並べ替え: {{column}}",
     "sortLabel": "並べ替え: {{column}}、{{direction}}",
+    "sortOrder": "並べ替え: {{direction}}",
     "sortColumn": "並べ替えの基準",
     "sortDirection": "並び順",
     "sortAscending": "昇順",

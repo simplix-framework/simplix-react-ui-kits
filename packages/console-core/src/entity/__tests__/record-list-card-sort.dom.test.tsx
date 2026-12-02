@@ -2,7 +2,7 @@ import { act, createElement } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { I18nextAdapter } from "@simplix-react/i18n";
 import { I18nProvider } from "@simplix-react/i18n/react";
-import { UIProvider } from "@simplix-react/ui";
+import { UIProvider, useCrudList, type ListHook } from "@simplix-react/ui";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 
 import features from "../locales/features/en.json";
@@ -56,7 +56,15 @@ afterEach(() => {
   localStorage.clear();
 });
 
-async function mount(props: Partial<RecordListProps<Row>> = {}) {
+const useRows: ListHook<Row> = () => ({ data: [...rows], total: rows.length, isLoading: false, error: null });
+
+/** A screen's own list controller, opened sorted by a field no column sorts by (the stored order, a stamp). */
+function ScreenSorted(props: Partial<RecordListProps<Row>>) {
+  const list = useCrudList(useRows, { stateMode: "client", filterMode: "immediate", defaultSort: { field: "code", direction: "desc" } });
+  return createElement(RecordList<Row>, { rows, columns, list, rowId: (row) => row.id, cardBreakpoint: false, features: { pagination: false }, ...props });
+}
+
+async function mount(props: Partial<RecordListProps<Row>> = {}, screenSorted = false) {
   const adapter = new I18nextAdapter({
     defaultLocale: "en",
     fallbackLocale: "en",
@@ -72,7 +80,9 @@ async function mount(props: Partial<RecordListProps<Row>> = {}) {
       createElement(I18nProvider, {
         adapter,
         children: createElement(UIProvider, {
-          children: createElement(RecordList<Row>, { rows, columns, rowId: (row) => row.id, cardBreakpoint: false, features: { pagination: false }, ...props }),
+          children: screenSorted
+            ? createElement(ScreenSorted, props)
+            : createElement(RecordList<Row>, { rows, columns, rowId: (row) => row.id, cardBreakpoint: false, features: { pagination: false }, ...props }),
         }),
       }),
     ),
@@ -136,6 +146,17 @@ describe("the sort of a list drawn as cards", () => {
     expect(host!.querySelector("table")).not.toBeNull();
     expect(sortTrigger()).toBeNull();
     expect(order()).toEqual(["Gamma", "Beta", "Alpha"]);
+  });
+
+  it("turns the direction of a sort by a field no column offers, naming no column", async () => {
+    await mount({ presentation: "cards" }, true);
+    expect(order()).toEqual(["Gamma", "Beta", "Alpha"]);
+    expect(sortTrigger()!.getAttribute("aria-label")).toBe("Sort: Descending");
+    press(sortTrigger()!);
+    expect(item("Ascending").getAttribute("aria-disabled")).toBeNull();
+    act(() => item("Ascending").click());
+    expect(order()).toEqual(["Alpha", "Beta", "Gamma"]);
+    expect(sortTrigger()!.getAttribute("aria-label")).toBe("Sort: Ascending");
   });
 
   it("opens from the keyboard and chooses a direction from it", async () => {

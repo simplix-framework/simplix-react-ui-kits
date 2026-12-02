@@ -114,6 +114,7 @@
     "sort": "정렬",
     "sortBy": "정렬: {{column}}",
     "sortLabel": "정렬: {{column}}, {{direction}}",
+    "sortOrder": "정렬: {{direction}}",
     "sortColumn": "정렬 기준",
     "sortDirection": "정렬 방향",
     "sortAscending": "오름차순",

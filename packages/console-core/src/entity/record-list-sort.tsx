@@ -42,14 +42,18 @@ export function RecordListSortMenu({ choices, sort }: { readonly choices: readon
   if (!columnCtx?.isCardMode || choices.length === 0) return null;
   const chosen = choices.find((choice) => choice.field === sort.field);
   const direction = sort.direction === "desc" ? t("recordList.sortDescending") : t("recordList.sortAscending");
-  const Arrow = !chosen ? ArrowUpDownIcon : sort.direction === "desc" ? ArrowDownIcon : ArrowUpIcon;
+  // A screen may sort by a field no column offers (a stamp, the stored order): the menu names no
+  // column then, and the direction still turns that sort.
+  const sorted = sort.field ?? undefined;
+  const Arrow = !sorted ? ArrowUpDownIcon : sort.direction === "desc" ? ArrowDownIcon : ArrowUpIcon;
+  const label = chosen ? t("recordList.sortLabel", { column: chosen.header, direction }) : sorted ? t("recordList.sortOrder", { direction }) : t("recordList.sort");
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
         <Button
           size="sm"
           variant="outline"
-          aria-label={chosen ? t("recordList.sortLabel", { column: chosen.header, direction }) : t("recordList.sort")}
+          aria-label={label}
           {...partAttributes(recordListSortStyle, {})}
         >
           {chosen ? t("recordList.sortBy", { column: chosen.header }) : t("recordList.sort")}
@@ -67,11 +71,11 @@ export function RecordListSortMenu({ choices, sort }: { readonly choices: readon
         </DropdownMenuRadioGroup>
         <DropdownMenuSeparator />
         <DropdownMenuLabel>{t("recordList.sortDirection")}</DropdownMenuLabel>
-        <DropdownMenuRadioGroup value={sort.direction} onValueChange={(next) => chosen && sort.setSort(chosen.field, next === "desc" ? "desc" : "asc")}>
-          <DropdownMenuRadioItem value="asc" disabled={!chosen}>
+        <DropdownMenuRadioGroup value={sort.direction} onValueChange={(next) => sorted && sort.setSort(sorted, next === "desc" ? "desc" : "asc")}>
+          <DropdownMenuRadioItem value="asc" disabled={!sorted}>
             {t("recordList.sortAscending")}
           </DropdownMenuRadioItem>
-          <DropdownMenuRadioItem value="desc" disabled={!chosen}>
+          <DropdownMenuRadioItem value="desc" disabled={!sorted}>
             {t("recordList.sortDescending")}
           </DropdownMenuRadioItem>
         </DropdownMenuRadioGroup>

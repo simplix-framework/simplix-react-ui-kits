@@ -116,6 +116,7 @@
     "sort": "Sort",
     "sortBy": "Sort: {{column}}",
     "sortLabel": "Sort: {{column}}, {{direction}}",
+    "sortOrder": "Sort: {{direction}}",
     "sortColumn": "Sort by",
     "sortDirection": "Order",
     "sortAscending": "Ascending",
