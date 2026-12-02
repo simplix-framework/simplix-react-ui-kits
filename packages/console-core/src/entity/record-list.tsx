@@ -21,9 +21,10 @@ import {
 import { partAttributes, slotAttributes } from "@simplix-react/ui/design";
 import { BulkActionBar } from "@simplix-react/ui/interaction";
 
+import { useConsoleChips } from "../identity/console-product";
 import { useReflowFlip } from "../layout/use-reflow-flip";
 import { PACKAGE_NAMESPACE } from "./locales";
-import { recordListStyle, recordListToolbarStyle } from "./record-list.style";
+import { recordChipDotStyle, recordListStyle, recordListToolbarStyle } from "./record-list.style";
 import { CARD_LINES_GRID, CARD_LINE_WIDE_VALUE, cardLayout, isBadge, isEmpty, keptColumns, packedLines, wideColumns } from "./record-card";
 import { RecordValueView } from "./record-value";
 import { enumValueOf } from "./record-contract";
@@ -103,6 +104,10 @@ export function RecordList<Row>({
   more,
 }: RecordListProps<Row>) {
   const { t } = useTranslation(PACKAGE_NAMESPACE + "/features");
+  // A product that tones its chips dots each one in the tone its value's badge takes in the column
+  // over the same field; a chip row over a field no column draws stays plain.
+  const chipTones =
+    useConsoleChips() === "tone" && chips ? columns.find((column) => column.key === chips.field || column.field === chips.field)?.tones : undefined;
   const nested = useContext(RecordListNestingContext);
   const inheritedFrame = useTableCardFrame();
   // Own one surface while retaining a containing card's height and scroll constraints.
@@ -200,7 +205,15 @@ export function RecordList<Row>({
   const leading = narrowing ? <CrudList.ChipFilter field={narrowing.field} state={narrowing.state} options={[...narrowing.options]} /> : null;
   const chipRow =
     on("chips") && chips ? (
-      <CrudList.ChipFilter field={`${chips.field}.${SearchOperator.IN}`} state={list.filters} options={countedChips(chips, (label, count) => t("recordList.chipCount", { label, count }))} />
+      <CrudList.ChipFilter
+        field={`${chips.field}.${SearchOperator.IN}`}
+        state={list.filters}
+        options={countedChips(chips, (label, count) => t("recordList.chipCount", { label, count })).map((option) => {
+          const tone = chipTones?.[option.value];
+          // A dot only for a tone that says something; the chip's ground still tells a lit chip apart.
+          return tone && tone !== "neutral" ? { ...option, icon: <span aria-hidden {...slotAttributes(recordChipDotStyle, { tone })} /> } : option;
+        })}
+      />
     ) : null;
   // Beside a filter control the search starts narrow and grows to its full width, so a list beside a
   // detail panel keeps the count, the chips, the search and the filter on one row instead of wrapping

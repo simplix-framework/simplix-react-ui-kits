@@ -23,7 +23,7 @@ vi.mock("../use-theme", () => ({ useTheme: () => ({ colorTheme: "light" }) }));
 vi.mock("../../layout/tiles-collapse", () => ({ TilesCollapseProvider: passThrough }));
 
 const { ConsoleProviders } = await import("../console-providers");
-const { useConsoleBooleans, useConsoleReferences } = await import("../../identity/console-product");
+const { useConsoleBooleans, useConsoleChips, useConsoleReferences } = await import("../../identity/console-product");
 
 
 function draw(drawToasts?: boolean, drawErrors?: boolean): string {
@@ -98,5 +98,19 @@ describe("ConsoleProviders product values", () => {
   it("draws references as links for a product that names no look", () => {
     const markup = renderToStaticMarkup(<ConsoleProviders {...props({ subjects: {}, brand: null })}><References /></ConsoleProviders>);
     expect(markup).toContain('data-references="link"');
+  });
+
+  function Chips() {
+    return <b data-chips={useConsoleChips()} />;
+  }
+
+  it("hands the product's chip look to the kit parts beneath it", () => {
+    const markup = renderToStaticMarkup(<ConsoleProviders {...props({ subjects: {}, brand: null, chips: "tone" })}><Chips /></ConsoleProviders>);
+    expect(markup).toContain('data-chips="tone"');
+  });
+
+  it("draws chips plain for a product that names no look", () => {
+    const markup = renderToStaticMarkup(<ConsoleProviders {...props({ subjects: {}, brand: null })}><Chips /></ConsoleProviders>);
+    expect(markup).toContain('data-chips="plain"');
   });
 });

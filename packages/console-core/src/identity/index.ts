@@ -12,10 +12,12 @@ export { usePermissionGroupName } from "./permission-groups";
 export {
   ConsoleProductProvider,
   useConsoleBooleans,
+  useConsoleChips,
   useConsoleBrand,
   useConsoleReferences,
   useConsoleSubject,
   type ConsoleBooleanLook,
+  type ConsoleChipLook,
   type ConsoleProduct,
   type ConsoleProductProviderProps,
   type ConsoleReferenceLook,

@@ -592,6 +592,27 @@
   [data-slot="console-record-cell-emphasis"][data-slot][data-s-console-record-cell-emphasis] {
     @apply font-semibold tabular-nums text-foreground;
   }
+  [data-slot="console-record-chip-dot"][data-slot][data-s-console-record-chip-dot] {
+    @apply inline-block size-1.5 shrink-0 rounded-full;
+  }
+  [data-slot="console-record-chip-dot"][data-tone="success"][data-s-console-record-chip-dot] {
+    @apply bg-emerald-500;
+  }
+  [data-slot="console-record-chip-dot"][data-tone="warning"][data-s-console-record-chip-dot] {
+    @apply bg-amber-500;
+  }
+  [data-slot="console-record-chip-dot"][data-tone="pending"][data-s-console-record-chip-dot] {
+    @apply bg-orange-500;
+  }
+  [data-slot="console-record-chip-dot"][data-tone="danger"][data-s-console-record-chip-dot] {
+    @apply bg-red-500;
+  }
+  [data-slot="console-record-chip-dot"][data-tone="info"][data-s-console-record-chip-dot] {
+    @apply bg-blue-500;
+  }
+  [data-slot="console-record-chip-dot"][data-tone="processing"][data-s-console-record-chip-dot] {
+    @apply bg-blue-500;
+  }
   [data-slot="console-record-list"][data-nested="false"][data-s-console-record-list] {
     @apply shrink-0 overflow-clip rounded-lg border bg-card;
   }
@@ -2396,6 +2417,9 @@
   }
   :where([data-slot="console-choice-card"][data-chosen="false"])[data-s-console-choice-card] {
     @apply hover:bg-muted/40;
+  }
+  :where([data-slot="console-record-chip-dot"])[data-s-console-record-chip-dot] {
+    @apply [[aria-pressed=true]>&]:ring-1 [[aria-pressed=true]>&]:ring-primary-foreground;
   }
   :where([data-slot="console-record-list"][data-nested="false"])[data-s-console-record-list] {
     @apply [&>[data-testid=crud-list]]:gap-0;

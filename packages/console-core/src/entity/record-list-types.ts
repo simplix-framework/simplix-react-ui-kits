@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { type ActionType, type CrudListFilters, type EntityFacet, SearchOperator, type UseCrudListResult } from "@simplix-react/ui";
+import { type ActionType, type CrudListFilters, type EntityFacet, SearchOperator, type StatusTone, type UseCrudListResult } from "@simplix-react/ui";
 
 import type { CardPlace } from "./record-card";
 import type { RecordValue } from "./record-value";
@@ -66,6 +66,12 @@ export interface RecordColumn<Row> {
    * keep one height whatever the data (the line reads as a dash).
    */
   readonly cardKeep?: boolean;
+  /**
+   * The tone each value of the column's badge takes, keyed by the value: an enum column the record
+   * contract draws carries the tones it draws with. A chip row over the column's field dots each
+   * chip in its value's tone where the product chose toned chips (`ConsoleProduct.chips`).
+   */
+  readonly tones?: Readonly<Record<string, StatusTone>>;
 }
 
 /** A filter the list's filter bar offers. */

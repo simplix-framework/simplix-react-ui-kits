@@ -2,6 +2,7 @@ import { useCallback, useMemo } from "react";
 import { calendarDayLabel, zoneDateTimeText } from "@simplix-react/headless";
 import { i18nBaseValue, seedI18nDefaults } from "@simplix-react/i18n";
 import { useEntityTranslation, useI18nEditLanguage, useLocale, useTranslation } from "@simplix-react/i18n/react";
+import type { StatusTone } from "@simplix-react/ui";
 
 import { useRecordTimeZone } from "../datetime/screen-time-zone";
 import { useConsoleBooleans } from "../identity/console-product";
@@ -265,9 +266,11 @@ export function useRecordContract(entity: string, overrides: ContractOverrides =
       // A boolean drawn as a mark shows no words at all, so it takes a labelled line whatever its words.
       ...(field.kind === "boolean" && !field.markWhenTrue && (marked || !(entityHasWord(`values.${field.name}.true`) && entityHasWord(`values.${field.name}.false`))) ? { cardPlace: "lines" as const } : {}),
       ...(field.keep ? { keep: true } : {}),
+      // The tones the badges take, for a chip row over the same field to dot its chips in.
+      ...(field.kind === "enum" ? toneEntries(field.tones, tones?.[field.name]) : {}),
       value: (row: R) => value(field, row as unknown as Row),
     }),
-    [entityHasWord, enumLabel, labelOf, marked, value, locale],
+    [entityHasWord, enumLabel, labelOf, marked, tones, value, locale],
   );
 
   /**
@@ -375,3 +378,12 @@ export function useRecordContract(entity: string, overrides: ContractOverrides =
 
 export * from "./record-contract-types";
 export * from "./record-contract-values";
+
+/** The tones of an enum field's values, the screen's over the declared ones; nothing where neither names one. */
+function toneEntries(
+  declared: Readonly<Record<string, StatusTone>> | undefined,
+  screen: Readonly<Record<string, StatusTone>> | undefined,
+): { readonly tones?: Readonly<Record<string, StatusTone>> } {
+  const merged = { ...declared, ...screen };
+  return Object.keys(merged).length > 0 ? { tones: merged } : {};
+}

@@ -23,6 +23,12 @@ export interface ConsoleProduct {
    * followed by the peek trigger the detail panel draws, named 「<name> open」.
    */
   readonly references?: ConsoleReferenceLook;
+  /**
+   * How the chips of a list's chip row are drawn: `"plain"` (the default) as the label alone,
+   * `"tone"` with a small dot in the tone the value's badge takes before the label, where that tone
+   * is not neutral. The dot is decoration; the chip keeps its label as its name.
+   */
+  readonly chips?: ConsoleChipLook;
 }
 
 /** How a boolean field is drawn: a worded badge, or a round check or cross mark. */
@@ -30,6 +36,9 @@ export type ConsoleBooleanLook = "badge" | "mark";
 
 /** How a reference that opens its record's peek is drawn: a linked name, or a name with an open button. */
 export type ConsoleReferenceLook = "link" | "open";
+
+/** How a chip row's chips are drawn: the label alone, or a dot in the value's tone before it. */
+export type ConsoleChipLook = "plain" | "tone";
 
 const ConsoleProductContext = createContext<ConsoleProduct | null>(null);
 
@@ -39,9 +48,9 @@ export interface ConsoleProductProviderProps extends ConsoleProduct {
 }
 
 /** Supplies the product's values to every kit part beneath it. Mount once at the app root. */
-export function ConsoleProductProvider({ subjects, brand, booleans, references, children }: ConsoleProductProviderProps) {
+export function ConsoleProductProvider({ subjects, brand, booleans, references, chips, children }: ConsoleProductProviderProps) {
   return (
-    <ConsoleProductContext.Provider value={{ subjects, brand, ...(booleans ? { booleans } : {}), ...(references ? { references } : {}) }}>
+    <ConsoleProductContext.Provider value={{ subjects, brand, ...(booleans ? { booleans } : {}), ...(references ? { references } : {}), ...(chips ? { chips } : {}) }}>
       {children}
     </ConsoleProductContext.Provider>
   );
@@ -81,4 +90,12 @@ export function useConsoleBooleans(): ConsoleBooleanLook {
  */
 export function useConsoleReferences(): ConsoleReferenceLook {
   return useContext(ConsoleProductContext)?.references ?? "link";
+}
+
+/**
+ * How the product draws a chip row's chips. A part drawn with no provider above it (a test, a story)
+ * draws the label alone, so a chip row never needs the product's values to be drawn.
+ */
+export function useConsoleChips(): ConsoleChipLook {
+  return useContext(ConsoleProductContext)?.chips ?? "plain";
 }

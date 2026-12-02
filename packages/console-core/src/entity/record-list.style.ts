@@ -30,3 +30,23 @@ export const recordCellEmphasisStyle = defineSlotStyle({
   variants: {},
   defaultVariants: {},
 });
+
+/**
+ * The dot a toned chip draws before its label (`ConsoleProduct.chips`): a 6px circle in the tone the
+ * value's badge takes, ringed in the chip's ink while the chip is lit, so it reads on either ground.
+ */
+export const recordChipDotStyle = defineSlotStyle({
+  slot: "console-record-chip-dot",
+  base: "inline-block size-1.5 shrink-0 rounded-full [[aria-pressed=true]>&]:ring-1 [[aria-pressed=true]>&]:ring-primary-foreground",
+  variants: {
+    tone: {
+      success: "bg-emerald-500",
+      warning: "bg-amber-500",
+      pending: "bg-orange-500",
+      danger: "bg-red-500",
+      info: "bg-blue-500",
+      processing: "bg-blue-500",
+    },
+  },
+  defaultVariants: { tone: "info" },
+});
