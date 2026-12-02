@@ -24,4 +24,31 @@ export const listSlots: Record<string, string> = {
     // with a 14px glyph in the muted ink that darkens on hover.
     "console-record-reference":
       "gap-1 text-foreground [&>button]:!my-0 [&>button]:size-5 [&>button_svg]:!size-3.5 [&>button]:text-muted-foreground [&>button:hover]:text-foreground",
+    // A toned chip's dot: 6px, in the ink the status badge's dot takes for the same tone, ringed in the
+    // page ground while its chip is lit (a lit chip is drawn in the foreground ink).
+    "console-record-chip-dot": "size-1.5 [[aria-pressed=true]>&]:ring-1 [[aria-pressed=true]>&]:ring-background",
+    "console-record-chip-dot tone=success": "bg-[var(--success-text)]",
+    "console-record-chip-dot tone=warning": "bg-[var(--warning-text)]",
+    "console-record-chip-dot tone=pending": "bg-[var(--warning-text)]",
+    "console-record-chip-dot tone=danger": "bg-[var(--destructive-text)]",
+    "console-record-chip-dot tone=info": "bg-[var(--info-text)]",
+    "console-record-chip-dot tone=processing": "bg-[var(--info-text)]",
+    // A badge in a category hue keeps the status badge's geometry, on the hue's soft ground in its ink
+    // with no border (blue a soft blue with a dark blue word, violet and green alike).
+    "console-record-badge-hue": "[&>[data-slot=status-badge]]:!border-transparent",
+    "console-record-badge-hue hue=blue": "[&>[data-slot=status-badge]]:!bg-[var(--hue-blue)] [&>[data-slot=status-badge]]:!text-[var(--hue-blue-ink)]",
+    "console-record-badge-hue hue=violet": "[&>[data-slot=status-badge]]:!bg-[var(--hue-violet)] [&>[data-slot=status-badge]]:!text-[var(--hue-violet-ink)]",
+    "console-record-badge-hue hue=green": "[&>[data-slot=status-badge]]:!bg-[var(--hue-green)] [&>[data-slot=status-badge]]:!text-[var(--hue-green-ink)]",
+    "console-record-badge-hue hue=amber": "[&>[data-slot=status-badge]]:!bg-[var(--hue-amber)] [&>[data-slot=status-badge]]:!text-[var(--hue-amber-ink)]",
+    "console-record-badge-hue hue=rose": "[&>[data-slot=status-badge]]:!bg-[var(--hue-rose)] [&>[data-slot=status-badge]]:!text-[var(--hue-rose-ink)]",
+    "console-record-badge-hue hue=slate": "[&>[data-slot=status-badge]]:!bg-[var(--hue-slate)] [&>[data-slot=status-badge]]:!text-[var(--hue-slate-ink)]",
+    // A text value's icon as a tile in a category hue: a 22px square on the control radius, the hue's
+    // soft ground, the 14px glyph in its ink.
+    "console-record-icon-tile": "size-5.5 rounded-[var(--radius-control)] [&_svg]:size-3.5",
+    "console-record-icon-tile hue=blue": "bg-[var(--hue-blue)] text-[var(--hue-blue-ink)]",
+    "console-record-icon-tile hue=violet": "bg-[var(--hue-violet)] text-[var(--hue-violet-ink)]",
+    "console-record-icon-tile hue=green": "bg-[var(--hue-green)] text-[var(--hue-green-ink)]",
+    "console-record-icon-tile hue=amber": "bg-[var(--hue-amber)] text-[var(--hue-amber-ink)]",
+    "console-record-icon-tile hue=rose": "bg-[var(--hue-rose)] text-[var(--hue-rose-ink)]",
+    "console-record-icon-tile hue=slate": "bg-[var(--hue-slate)] text-[var(--hue-slate-ink)]",
 };
