@@ -23,5 +23,5 @@ export const listSlots: Record<string, string> = {
     // A reference with its open button: the name in the foreground ink, then a 20px ghost square
     // with a 14px glyph in the muted ink that darkens on hover.
     "console-record-reference":
-      "gap-1 text-foreground [&>button]:my-0 [&>button]:size-5 [&>button_svg]:size-3.5 [&>button]:text-muted-foreground [&>button:hover]:text-foreground",
+      "gap-1 text-foreground [&>button]:!my-0 [&>button]:size-5 [&>button_svg]:!size-3.5 [&>button]:text-muted-foreground [&>button:hover]:text-foreground",
 };

@@ -36,7 +36,7 @@ export const recordValueIconStyle = defineSlotStyle({
  */
 export const recordReferenceStyle = defineSlotStyle({
   slot: "console-record-reference",
-  base: "inline-flex min-w-0 max-w-full items-center gap-1 [&>button]:-my-0.5 [&>button]:size-6 [&>button]:text-muted-foreground [&>button:hover]:text-foreground [&>button_svg]:size-3.5",
+  base: "inline-flex min-w-0 max-w-full items-center gap-1 [&>button]:!-my-0.5 [&>button]:size-6 [&>button]:text-muted-foreground [&>button:hover]:text-foreground [&>button_svg]:!size-3.5",
   variants: {},
   defaultVariants: {},
 });

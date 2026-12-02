@@ -2380,7 +2380,7 @@
     @apply [&_svg]:size-3;
   }
   :where([data-slot="console-record-reference"])[data-s-console-record-reference] {
-    @apply [&>button]:my-0 [&>button]:size-5 [&>button_svg]:size-3.5 [&>button]:text-muted-foreground [&>button:hover]:text-foreground;
+    @apply [&>button]:!my-0 [&>button]:size-5 [&>button_svg]:!size-3.5 [&>button]:text-muted-foreground [&>button:hover]:text-foreground;
   }
   :where([data-slot="console-record-value-icon"])[data-s-console-record-value-icon] {
     @apply [&_svg]:size-3.5;
