@@ -1,0 +1,86 @@
+import { act, createElement } from "react";
+import { createRoot, type Root } from "react-dom/client";
+import { UIProvider } from "@simplix-react/ui";
+import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
+
+import { SiteComboboxControl } from "../combobox";
+
+let root: Root | undefined;
+let host: HTMLElement | undefined;
+
+beforeAll(() => {
+  vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
+  // The popover measures and scrolls; the DOM does neither.
+  vi.stubGlobal("ResizeObserver", class { observe() {} unobserve() {} disconnect() {} });
+  Element.prototype.scrollIntoView = () => {};
+});
+
+afterEach(() => {
+  act(() => root?.unmount());
+  host?.remove();
+  root = undefined;
+  host = undefined;
+});
+
+const options = [
+  { value: "c1", label: "Sejin Pest Control" },
+  { value: "c2", label: "Daehan Logistics" },
+] as const;
+
+function draw(onValueChange: (value: string | null) => void = () => {}, footer?: string) {
+  host = document.createElement("div");
+  document.body.append(host);
+  root = createRoot(host);
+  act(() =>
+    root?.render(createElement(UIProvider, { children: createElement(SiteComboboxControl<string>, { label: "Company", options, value: null, onValueChange, footer: footer === undefined ? undefined : createElement("p", { "data-testid": "footer" }, footer) }) })),
+  );
+}
+
+function open() {
+  const trigger = document.querySelector<HTMLButtonElement>('[role="combobox"]');
+  act(() => trigger?.click());
+}
+
+const rows = () => [...document.querySelectorAll('[role="option"]')].map((row) => row.textContent);
+
+function type(text: string) {
+  const input = document.querySelector<HTMLInputElement>('input[type="search"]');
+  const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")?.set;
+  act(() => {
+    setter?.call(input, text);
+    input?.dispatchEvent(new Event("input", { bubbles: true }));
+  });
+}
+
+describe("SiteComboboxControl", () => {
+  it("marks its wrapper as the site's combobox part", () => {
+    draw();
+    expect(host?.querySelector('[data-part="site-combobox"]')).not.toBeNull();
+  });
+
+  it("filters options by the typed query", () => {
+    draw();
+    open();
+    expect(rows()).toHaveLength(2);
+    type("Sejin");
+    expect(rows()).toEqual(["Sejin Pest Control"]);
+  });
+
+  it("renders the footer under the list", () => {
+    draw(() => {}, "More results");
+    open();
+    const footer = document.querySelector('[data-testid="footer"]');
+    const list = document.querySelector('[role="listbox"]');
+    expect(footer?.textContent).toBe("More results");
+    expect(list?.compareDocumentPosition(footer as Node)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+  });
+
+  it("reports the picked value", () => {
+    const onValueChange = vi.fn();
+    draw(onValueChange);
+    open();
+    const row = [...document.querySelectorAll<HTMLElement>('[role="option"]')].find((one) => one.textContent === "Daehan Logistics");
+    act(() => row?.click());
+    expect(onValueChange).toHaveBeenCalledWith("c2");
+  });
+});

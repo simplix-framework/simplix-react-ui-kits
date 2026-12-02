@@ -6,6 +6,9 @@ export { SiteDateControl, SiteDateField, SiteTimeControl, SiteTimeField } from "
 export type { SiteDateControlProps, SiteDateFieldProps, SiteTimeControlProps, SiteTimeFieldProps } from "./date-time";
 export { siteDateStyle, siteTimeStyle } from "./date-time.style";
 export { SiteSelect } from "./select";
+export { SiteComboboxControl } from "./combobox";
+export type { SiteComboboxControlProps } from "./combobox";
+export { siteComboboxStyle } from "./combobox.style";
 export { SiteSignature, SiteSignatureImage } from "./signature";
 export type { SiteSignatureImageProps, SiteSignatureProps } from "./signature";
 export { siteSignatureImageStyle, siteSignatureStyle } from "./signature.style";

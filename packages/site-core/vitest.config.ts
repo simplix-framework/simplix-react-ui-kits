@@ -22,5 +22,12 @@ const alias = (name: string) => [
 // the slot declarations as a whole, which read no design kit.
 export default defineConfig({
   resolve: { dedupe: ["react", "react-dom"], alias: [...alias("react"), ...alias("react-dom"), ...alias("lucide-react")] },
-  test: { include: ["src/**/*.test.{ts,tsx}", "tests/core/**/*.test.ts"], server: { deps: { inline: [/@simplix-react\//] } } },
+  test: {
+    server: { deps: { inline: [/@simplix-react\//] } },
+    projects: [
+      { extends: true, test: { name: "node", include: ["src/**/*.test.{ts,tsx}", "tests/core/**/*.test.ts"], exclude: ["src/**/*.dom.test.{ts,tsx}"] } },
+      // A test that needs a DOM (a popover, a typed query, a press) is named `*.dom.test.tsx`; the DOM is the framework checkout's `jsdom`.
+      { extends: true, test: { name: "dom", include: ["src/**/*.dom.test.{ts,tsx}"], environment: "./vitest-jsdom.mjs" } },
+    ],
+  },
 });
