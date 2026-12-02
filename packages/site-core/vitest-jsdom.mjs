@@ -5,7 +5,8 @@ import { fileURLToPath } from "node:url";
 
 import { populateGlobal } from "vitest/runtime";
 
-// The environment of the `*.dom.test.*` files (vitest.config.ts). The kit installs no DOM of its own: the framework checkout carries `jsdom` for its own list tests, and this package
+// The environment of the `*.dom.test.*` files (vitest.config.ts). The kit's root package.json lists `jsdom`, but a kit install does not always put it in this package's reach (it is
+// absent from the kit's own node_modules here), while the framework checkout carries `jsdom` for its own list tests. This package
 // already reads React from that checkout (see vitest.config.ts), so the DOM is read from there too.
 const frameworkUi = realpathSync(fileURLToPath(new URL("../../node_modules/@simplix-react/ui", import.meta.url)));
 const { JSDOM } = createRequire(join(frameworkUi, "package.json"))("jsdom");
