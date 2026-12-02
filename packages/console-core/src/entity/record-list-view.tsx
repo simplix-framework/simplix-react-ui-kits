@@ -1,10 +1,12 @@
 import type { ReactNode } from "react";
 import { type CrudListViewMode, type FilterDef, SearchOperator, type UseCrudListResult } from "@simplix-react/ui";
+import { slotAttributes } from "@simplix-react/ui/design";
 
 import { DEFAULT_TEXT_FILTER_OPERATORS, NUMBER_FILTER_OPERATORS } from "./filter-operators";
 import { FLUID_COLUMN_MIN } from "./column-priority";
 import type { RecordColumn, RecordFilter, RecordPresentation } from "./record-list-types";
 import { type RecordValue, RecordValueView } from "./record-value";
+import { recordCellEmphasisStyle } from "./record-list.style";
 
 /**
  * The positions a drag writes: the order values the rows held, handed out again in the new
@@ -103,8 +105,13 @@ export function valueOf<Row>(column: RecordColumn<Row>, row: Row): RecordValue {
   return raw === undefined || raw === null ? null : String(raw);
 }
 
-/** What a column shows for one row: its own value, or the field's text. */
+/** What a column shows for one row: its own value, or the field's text; emphasised where the column says so. */
 export function cellOf<Row>(column: RecordColumn<Row>, row: Row): ReactNode {
+  const cell = plainCellOf(column, row);
+  return column.emphasis && cell !== null ? <span {...slotAttributes(recordCellEmphasisStyle, {})}>{cell}</span> : cell;
+}
+
+function plainCellOf<Row>(column: RecordColumn<Row>, row: Row): ReactNode {
   if (column.value) return <RecordValueView value={column.value(row)} />;
   if (!column.field) return null;
   const raw = (row as Record<string, unknown>)[column.field];

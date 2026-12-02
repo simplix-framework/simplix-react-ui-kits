@@ -37,6 +37,12 @@ export interface RecordColumn<Row> {
    * reader compares down the column: an amount, a balance, a count. Absent, the start edge.
    */
   readonly align?: "start" | "end";
+  /**
+   * Draws the cell's text emphasised (heavier, in figures that line up), for the value a reader
+   * finds a row by when it is not the first column's name: a card's printed label. It applies to
+   * the table cell and to the card title drawn from this column; a card's labelled lines stay plain.
+   */
+  readonly emphasis?: boolean;
   /** The width the table needs before this column is drawn; it is dropped from a narrow pane. */
   readonly minTableWidth?: number;
   /**

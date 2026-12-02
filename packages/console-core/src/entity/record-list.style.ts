@@ -22,3 +22,11 @@ export const recordListToolbarStyle = defineSlotStyle({
   variants: {},
   defaultVariants: {},
 });
+
+/** A column's text drawn emphasised, as the row's name is read (a card's label): heavier, in figures that line up. */
+export const recordCellEmphasisStyle = defineSlotStyle({
+  slot: "console-record-cell-emphasis",
+  base: "font-semibold tabular-nums text-foreground",
+  variants: {},
+  defaultVariants: {},
+});

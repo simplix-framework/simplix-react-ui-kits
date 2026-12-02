@@ -547,6 +547,9 @@
   [data-slot="console-history-aside"][data-bleed="true"][data-s-console-history-aside] {
     @apply -my-5 -mr-5;
   }
+  [data-slot="console-record-cell-emphasis"][data-slot][data-s-console-record-cell-emphasis] {
+    @apply font-semibold tabular-nums text-foreground;
+  }
   [data-slot="console-record-list"][data-nested="false"][data-s-console-record-list] {
     @apply shrink-0 overflow-clip rounded-lg border bg-card;
   }

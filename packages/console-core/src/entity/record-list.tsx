@@ -422,7 +422,7 @@ export function RecordList<Row>({
             align={column.align}
             sortable={on("sort") && column.field !== undefined && column.sortable !== false}
           >
-            {column.value || column.wrap || column.minWidth !== undefined ? ({ row }) => cellIn(column, row) : undefined}
+            {column.value || column.wrap || column.emphasis || column.minWidth !== undefined ? ({ row }) => cellIn(column, row) : undefined}
           </CrudList.Column>
         ))}
       </CrudList.Table>
