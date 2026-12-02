@@ -98,7 +98,7 @@ export type RecordValue =
   /** A spent-of-limit reading, drawn as a bar coloured by how near the limit it stands. */
   | { readonly meter: RecordMeterValue }
   /** A formatted document, as the editor stored it: drawn formatted, read-only. */
-  | { readonly rich: string; readonly variant?: "basic" | "standard" | "advanced" }
+  | { readonly rich: string }
   /** A stored file of the record: a button that opens it in the viewer, read when it opens. */
   | { readonly file: RecordFileValue }
   /** A stored picture of the record, drawn small and read when it is drawn. */
@@ -210,7 +210,7 @@ export function RecordValueView({ value }: { readonly value: RecordValue }): Rea
   }
   if ("phone" in value) return value.phone === "" ? <EmptyValue /> : <PhoneCell value={value.phone} />;
   if ("meter" in value) return <RecordMeter meter={value.meter} />;
-  if ("rich" in value) return value.rich === "" ? <EmptyValue /> : <PlateViewer value={value.rich} variant={value.variant} />;
+  if ("rich" in value) return value.rich === "" ? <EmptyValue /> : <PlateViewer value={value.rich} />;
   if ("image" in value) return "src" in value.image ? <PictureThumbnail src={value.image.src} alt={value.image.alt} size={value.image.size} /> : <AttachmentThumbnail address={value.image.address} alt={value.image.alt} size={value.image.size} />;
   if ("lines" in value) {
     if (value.lines.length === 0) return <EmptyValue />;

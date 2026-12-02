@@ -53,7 +53,6 @@ export function initialFieldValue(field: RecordFormField): unknown {
       return field.value ?? null;
     case "range":
     case "i18nText":
-    case "i18nRichText":
       return field.value ?? {};
     case "row":
       return field.value ?? {};
@@ -152,7 +151,6 @@ export function validateField(field: RecordFormField, value: unknown): FieldErro
       return required && blank(choice.choice) ? "required" : null;
     }
     case "i18nText":
-    case "i18nRichText":
       // A multilingual text is filled once any language carries words.
       return required && !Object.values((value ?? {}) as Readonly<Record<string, string>>).some((entry) => typeof entry === "string" && entry.trim() !== "") ? "required" : null;
     case "otp":
