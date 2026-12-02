@@ -23,6 +23,18 @@ export const recordListToolbarStyle = defineSlotStyle({
   defaultVariants: {},
 });
 
+/**
+ * The sort menu's button a list drawn as cards puts in its toolbar, where no header row is left to
+ * press: as tall as the toolbar's filter and view controls, outlined, its label in the control type.
+ */
+export const recordListSortStyle = defineSlotStyle({
+  slot: "console-record-list-sort",
+  as: "part",
+  base: "h-8 gap-1 [&_svg]:size-3.5",
+  variants: {},
+  defaultVariants: {},
+});
+
 /** A column's text drawn emphasised, as the row's name is read (a card's label): heavier, in figures that line up. */
 export const recordCellEmphasisStyle = defineSlotStyle({
   slot: "console-record-cell-emphasis",

@@ -112,7 +112,14 @@
     "loadingMore": "Loading…",
     "chipCount": "{{label}} · {{count}}",
     "ungrouped": "Not set",
-    "openRow": "Open"
+    "openRow": "Open",
+    "sort": "Sort",
+    "sortBy": "Sort: {{column}}",
+    "sortLabel": "Sort: {{column}}, {{direction}}",
+    "sortColumn": "Sort by",
+    "sortDirection": "Order",
+    "sortAscending": "Ascending",
+    "sortDescending": "Descending"
   },
   "stageGate": {
     "title": "Left before {{command}}",

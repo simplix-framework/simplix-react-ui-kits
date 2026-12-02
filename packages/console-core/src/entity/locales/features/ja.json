@@ -110,7 +110,14 @@
     "loadingMore": "読み込み中…",
     "chipCount": "{{label}} · {{count}}",
     "ungrouped": "未設定",
-    "openRow": "開く"
+    "openRow": "開く",
+    "sort": "並べ替え",
+    "sortBy": "並べ替え: {{column}}",
+    "sortLabel": "並べ替え: {{column}}、{{direction}}",
+    "sortColumn": "並べ替えの基準",
+    "sortDirection": "並び順",
+    "sortAscending": "昇順",
+    "sortDescending": "降順"
   },
   "stageGate": {
     "title": "{{command}}の前に残る条件",

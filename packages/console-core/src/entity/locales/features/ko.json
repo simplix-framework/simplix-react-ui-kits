@@ -110,7 +110,14 @@
     "loadingMore": "불러오는 중…",
     "chipCount": "{{label}} · {{count}}",
     "ungrouped": "지정 안 함",
-    "openRow": "열기"
+    "openRow": "열기",
+    "sort": "정렬",
+    "sortBy": "정렬: {{column}}",
+    "sortLabel": "정렬: {{column}}, {{direction}}",
+    "sortColumn": "정렬 기준",
+    "sortDirection": "정렬 방향",
+    "sortAscending": "오름차순",
+    "sortDescending": "내림차순"
   },
   "stageGate": {
     "title": "{{command}} 전에 남은 조건",

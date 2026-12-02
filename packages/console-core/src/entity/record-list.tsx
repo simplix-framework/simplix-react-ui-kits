@@ -27,6 +27,7 @@ import { PACKAGE_NAMESPACE } from "./locales";
 import { recordChipDotStyle, recordListStyle, recordListToolbarStyle } from "./record-list.style";
 import { CARD_LINES_GRID, CARD_LINE_WIDE_VALUE, cardLayout, isBadge, isEmpty, keptColumns, packedLines, wideColumns } from "./record-card";
 import { RecordValueView } from "./record-value";
+import { RecordListSortMenu, sortChoicesOf } from "./record-list-sort";
 import { enumValueOf } from "./record-contract";
 import { missingTileFacets, useTileFacets } from "./tile-facets";
 import { tableColumnsOf } from "./column-priority";
@@ -128,6 +129,11 @@ export function RecordList<Row>({
     if (on && reorder) list.sort.setSort(reorder.orderField, "asc");
   };
   const arranged = arranging && reorder !== undefined;
+  // Cards have no header row to press, so while the rows are drawn as cards the toolbar offers the
+  // sort the headers would; it draws nothing over the table, and nothing while the rows are arranged
+  // by hand, which holds them in their stored order.
+  const sortChoices = useMemo(() => sortChoicesOf(columns), [columns]);
+  const sortMenu = on("sort") && !arranged && sortChoices.length > 0 ? <RecordListSortMenu choices={sortChoices} sort={list.sort} /> : null;
   const arrangeControl = reorder ? (
     <Button size="sm" variant={arranged ? "default" : "outline"} aria-pressed={arranged} onClick={() => arrange(!arranged)}>
       {arranged ? t("recordList.reorderDone") : t("recordList.reorder")}
@@ -272,11 +278,12 @@ export function RecordList<Row>({
           count={counted ? total : undefined}
           countLoading={counted && total === undefined}
           leading={
-            leading || chipRow || arrangeControl ? (
+            leading || chipRow || arrangeControl || sortMenu ? (
               <>
                 {leading}
                 {chipRow}
                 {arrangeControl}
+                {sortMenu}
               </>
             ) : undefined
           }
@@ -296,6 +303,7 @@ export function RecordList<Row>({
             {chipRow}
             {arrangeControl}
             {viewToggle ? <CrudList.ViewToggle /> : null}
+            {sortMenu}
           </Flex>
           {search}
         </Flex>
