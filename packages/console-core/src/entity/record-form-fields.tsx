@@ -5,7 +5,8 @@ import { Button, FieldWrapper, Flex, FormFields, Grid, Stack, TreeMultiSelectFie
 import { partAttributes } from "@simplix-react/ui/design";
 
 import { PACKAGE_NAMESPACE } from "./locales";
-import { repeatRowStyle } from "./record-form.style";
+import { choiceFieldStyle, repeatRowStyle } from "./record-form.style";
+import { ChoiceCardsField } from "./record-form-field-choice-cards";
 import { emptyRow, fieldDescription, fieldShown, movedRow, offeredSuggestions, partRefusals, validateField, type FieldErrorCode } from "./record-form-rules";
 import type {
   CheckPairValue,
@@ -66,7 +67,7 @@ export interface RecordFieldViewProps {
  */
 export function RecordFieldView(props: RecordFieldViewProps) {
   return (
-    <Stack gap="none" data-record-field={props.field.key}>
+    <Stack gap="none" data-record-field={props.field.key} {...(props.field.kind === "radio" && props.field.cards ? partAttributes(choiceFieldStyle, {}) : {})}>
       <FieldBody {...props} />
     </Stack>
   );
@@ -87,6 +88,7 @@ function FieldBody({ field, value, onChange, error, errorsShown, serverError, va
       return <FormFields.SelectField {...common} description={fieldDescription(field.disabled, chosen ?? field.hint)} value={value as string} onChange={onChange} options={options} clearable={field.clearable} clearLabel={field.clearLabel} placeholder={field.placeholder ?? choicePrompt(t, field.options)} />;
     }
     case "radio":
+      if (field.cards) return <ChoiceCardsField field={field} common={common} value={(value as string) ?? ""} onChange={onChange} />;
       return <FormFields.RadioGroupField {...common} direction="row" value={(value as string) ?? ""} onChange={onChange} options={[...field.options]} />;
     case "multi":
       return <FormFields.MultiSelectField {...common} value={[...((value as string[]) ?? [])]} onChange={onChange} options={[...field.options]} placeholder={field.placeholder ?? choicePrompt(t, field.options)} />;

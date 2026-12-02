@@ -1,0 +1,49 @@
+import { useId } from "react";
+import { FieldWrapper, RadioGroup, RadioGroupItem } from "@simplix-react/ui";
+import { partAttributes, slotAttributes } from "@simplix-react/ui/design";
+
+import type { Common, FieldOf } from "./record-form-field-parts";
+import { choiceCardDescriptionStyle, choiceCardLabelStyle, choiceCardRadioStyle, choiceCardsStyle, choiceCardStyle } from "./record-form.style";
+
+/**
+ * A `radio` field with `cards`: the options as a grid of cards, each a label over what choosing it
+ * means. It is the framework's radio group underneath, so it is one tab stop, the arrow keys move
+ * the choice, and the field keeps its label, required mark and error through the field wrapper.
+ * Each card holds its radio, named by the label and described by the description, and a press
+ * anywhere on the card chooses it.
+ */
+export function ChoiceCardsField({ field, common, value, onChange }: { readonly field: FieldOf<"radio">; readonly common: Common; readonly value: string; readonly onChange: (next: string) => void }) {
+  const id = useId();
+  return (
+    <FieldWrapper {...common}>
+      {({ labelId }) => (
+        <RadioGroup
+          value={value}
+          onValueChange={onChange}
+          disabled={Boolean(common.disabled)}
+          aria-labelledby={labelId}
+          aria-label={field.labelHidden ? common.label : undefined}
+          {...partAttributes(choiceCardsStyle, {})}
+        >
+          {field.options.map((option, at) => {
+            const labelOf = `${id}-${at}-label`;
+            const descriptionOf = `${id}-${at}-description`;
+            return (
+              <label key={option.value} {...slotAttributes(choiceCardStyle, { chosen: option.value === value })}>
+                <RadioGroupItem value={option.value} aria-labelledby={labelOf} aria-describedby={option.description ? descriptionOf : undefined} {...partAttributes(choiceCardRadioStyle, {})} />
+                <span id={labelOf} {...slotAttributes(choiceCardLabelStyle, {})}>
+                  {option.label}
+                </span>
+                {option.description ? (
+                  <span id={descriptionOf} {...slotAttributes(choiceCardDescriptionStyle, {})}>
+                    {option.description}
+                  </span>
+                ) : null}
+              </label>
+            );
+          })}
+        </RadioGroup>
+      )}
+    </FieldWrapper>
+  );
+}

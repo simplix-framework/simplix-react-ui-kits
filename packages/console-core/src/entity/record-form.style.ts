@@ -68,3 +68,58 @@ export const imageInputStyle = defineSlotStyle({
   variants: {},
   defaultVariants: {},
 });
+
+/** A choice drawn as cards takes the whole row of its section, whatever the section's columns. */
+export const choiceFieldStyle = defineSlotStyle({
+  slot: "console-choice-field",
+  as: "part",
+  base: "col-span-full",
+  variants: {},
+  defaultVariants: {},
+});
+
+/** The radio group of a choice drawn as cards: one column, two where they fit, three where space allows. */
+export const choiceCardsStyle = defineSlotStyle({
+  slot: "console-choice-cards",
+  as: "part",
+  base: "grid-cols-1 gap-2 @sm:grid-cols-2 @2xl:grid-cols-3",
+  variants: {},
+  defaultVariants: {},
+});
+
+/**
+ * One option of a choice drawn as cards: a bordered card holding the option's label over its
+ * description. The chosen one takes a 2px border in the foreground ink, its padding a pixel less
+ * so the text does not move; the card shows the focus of the radio it holds.
+ */
+export const choiceCardStyle = defineSlotStyle({
+  slot: "console-choice-card",
+  base: "relative flex cursor-pointer flex-col gap-0.5 rounded-md border bg-card px-3 py-2.5 has-[:focus-visible]:shadow-[var(--focus-halo)] has-[:disabled]:cursor-not-allowed has-[:disabled]:opacity-50",
+  variants: { chosen: { true: "border-2 border-foreground px-2.75 py-2.25", false: "hover:bg-muted/40" } },
+  defaultVariants: { chosen: false },
+});
+
+/** The radio a card holds: kept for the keyboard and assistive technology, drawn by the card instead. */
+export const choiceCardRadioStyle = defineSlotStyle({
+  slot: "console-choice-card-radio",
+  as: "part",
+  base: "sr-only",
+  variants: {},
+  defaultVariants: {},
+});
+
+/** The option's label on its card. */
+export const choiceCardLabelStyle = defineSlotStyle({
+  slot: "console-choice-card-label",
+  base: "text-sm font-semibold",
+  variants: {},
+  defaultVariants: {},
+});
+
+/** What choosing the option means, under its label. */
+export const choiceCardDescriptionStyle = defineSlotStyle({
+  slot: "console-choice-card-description",
+  base: "text-xs text-muted-foreground",
+  variants: {},
+  defaultVariants: {},
+});

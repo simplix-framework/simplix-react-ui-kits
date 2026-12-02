@@ -196,8 +196,13 @@ export type RecordFormField =
    * the entry reads as the field's prompt.
    */
   | ({ readonly kind: "select"; readonly value?: string; readonly options: readonly RecordOption[]; readonly clearable?: boolean; readonly clearLabel?: string } & FieldCommon)
-  /** One choice of a few, every option visible at once as a row of radio buttons. */
-  | ({ readonly kind: "radio"; readonly value?: string; readonly options: readonly RecordOption[] } & FieldCommon)
+  /**
+   * One choice of a few, every option visible at once as a row of radio buttons. `cards` is for
+   * options that are each read with what choosing them means (a way of sending mail, a plan): they
+   * are drawn as a grid of cards across the section's row, a label and its `description` on each,
+   * still one radio group.
+   */
+  | ({ readonly kind: "radio"; readonly value?: string; readonly options: readonly RecordOption[]; readonly cards?: boolean } & FieldCommon)
   | ({ readonly kind: "multi"; readonly value?: readonly string[]; readonly options: readonly RecordOption[] } & FieldCommon)
   /** One choice from a hierarchy, picked on its tree. `disabledValue` is a node that cannot be chosen (a record cannot stand under itself). */
   | ({ readonly kind: "tree"; readonly value?: string; readonly nodes: readonly RecordTreeChoice[]; readonly loading?: boolean; readonly disabledValue?: string } & FieldCommon)

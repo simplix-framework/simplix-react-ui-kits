@@ -550,6 +550,18 @@
   [data-slot="console-attachment-drop"][data-dragging="true"][data-s-console-attachment-drop] {
     @apply bg-primary/10 outline-primary;
   }
+  [data-slot="console-choice-card-description"][data-slot][data-s-console-choice-card-description] {
+    @apply text-xs text-muted-foreground;
+  }
+  [data-slot="console-choice-card-label"][data-slot][data-s-console-choice-card-label] {
+    @apply text-sm font-semibold;
+  }
+  [data-slot="console-choice-card"][data-slot][data-s-console-choice-card] {
+    @apply relative flex cursor-pointer flex-col gap-0.5 rounded-md border bg-card px-3 py-2.5;
+  }
+  [data-slot="console-choice-card"][data-chosen="true"][data-s-console-choice-card] {
+    @apply border-2 border-foreground px-2.75 py-2.25;
+  }
   [data-slot="console-form-more"][data-overflow="true"][data-s-console-form-more] {
     @apply bg-gradient-to-t from-card to-transparent;
   }
@@ -1770,6 +1782,15 @@
   :where([data-part="console-step-review"])[data-part][data-p-console-step-review] {
     @apply flex min-w-0 flex-col gap-5;
   }
+  :where([data-part="console-choice-card-radio"])[data-part][data-p-console-choice-card-radio] {
+    @apply sr-only;
+  }
+  :where([data-part="console-choice-cards"])[data-part][data-p-console-choice-cards] {
+    @apply grid-cols-1 gap-2 @sm:grid-cols-2 @2xl:grid-cols-3;
+  }
+  :where([data-part="console-choice-field"])[data-part][data-p-console-choice-field] {
+    @apply col-span-full;
+  }
   :where([data-part="console-otp-digit"])[data-part][data-p-console-otp-digit] {
     @apply h-14 w-12 rounded-lg border border-border bg-card p-0 text-center text-2xl font-semibold tabular-nums shadow-sm focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary/30 aria-invalid:border-destructive aria-invalid:ring-destructive/30 disabled:bg-muted disabled:opacity-60;
   }
@@ -2366,6 +2387,12 @@
   }
   :where([data-slot="console-form-fold-head"])[data-s-console-form-fold-head] {
     @apply focus-visible:outline-none focus-visible:shadow-[var(--focus-halo)];
+  }
+  :where([data-slot="console-choice-card"])[data-s-console-choice-card] {
+    @apply has-[:focus-visible]:shadow-[var(--focus-halo)] has-[:disabled]:cursor-not-allowed has-[:disabled]:opacity-50;
+  }
+  :where([data-slot="console-choice-card"][data-chosen="false"])[data-s-console-choice-card] {
+    @apply hover:bg-muted/40;
   }
   :where([data-slot="console-record-list"][data-nested="false"])[data-s-console-record-list] {
     @apply [&>[data-testid=crud-list]]:gap-0;
