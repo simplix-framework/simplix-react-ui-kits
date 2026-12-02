@@ -23,7 +23,7 @@ vi.mock("../use-theme", () => ({ useTheme: () => ({ colorTheme: "light" }) }));
 vi.mock("../../layout/tiles-collapse", () => ({ TilesCollapseProvider: passThrough }));
 
 const { ConsoleProviders } = await import("../console-providers");
-const { useConsoleBooleans } = await import("../../identity/console-product");
+const { useConsoleBooleans, useConsoleReferences } = await import("../../identity/console-product");
 
 
 function draw(drawToasts?: boolean, drawErrors?: boolean): string {
@@ -84,5 +84,19 @@ describe("ConsoleProviders product values", () => {
   it("draws booleans as badges for a product that names no look", () => {
     const markup = renderToStaticMarkup(<ConsoleProviders {...props({ subjects: {}, brand: null })}><Booleans /></ConsoleProviders>);
     expect(markup).toContain('data-booleans="badge"');
+  });
+
+  function References() {
+    return <b data-references={useConsoleReferences()} />;
+  }
+
+  it("hands the product's reference look to the kit parts beneath it", () => {
+    const markup = renderToStaticMarkup(<ConsoleProviders {...props({ subjects: {}, brand: null, references: "open" })}><References /></ConsoleProviders>);
+    expect(markup).toContain('data-references="open"');
+  });
+
+  it("draws references as links for a product that names no look", () => {
+    const markup = renderToStaticMarkup(<ConsoleProviders {...props({ subjects: {}, brand: null })}><References /></ConsoleProviders>);
+    expect(markup).toContain('data-references="link"');
   });
 });

@@ -28,3 +28,15 @@ export const recordValueIconStyle = defineSlotStyle({
   variants: {},
   defaultVariants: {},
 });
+
+/**
+ * A reference drawn with its open button (`ConsoleProduct.references: "open"`): the name in body text,
+ * ellipsized in a narrow column, and after it the peek trigger as a 24px ghost square whose 14px glyph
+ * sits in the muted ink and darkens on hover. Its outer box gives the line 20px, as a value's line is.
+ */
+export const recordReferenceStyle = defineSlotStyle({
+  slot: "console-record-reference",
+  base: "inline-flex min-w-0 max-w-full items-center gap-1 [&>button]:-my-0.5 [&>button]:size-6 [&>button]:text-muted-foreground [&>button:hover]:text-foreground [&>button_svg]:size-3.5",
+  variants: {},
+  defaultVariants: {},
+});

@@ -161,6 +161,7 @@
   },
   "recordValue": {
     "unnamedReference": "{{label}} {{id}}",
+    "openReference": "開く",
     "credits_other": "{{value}}クレジット"
   },
   "recordGone": {

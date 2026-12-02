@@ -17,10 +17,19 @@ export interface ConsoleProduct {
    * kept as its accessible name.
    */
   readonly booleans?: ConsoleBooleanLook;
+  /**
+   * How a reference to another record that opens its peek is drawn in list cells, cards and detail
+   * fields: `"link"` (the default) as the name drawn as a link, `"open"` as the name in body text
+   * followed by the peek trigger the detail panel draws, named 「<name> open」.
+   */
+  readonly references?: ConsoleReferenceLook;
 }
 
 /** How a boolean field is drawn: a worded badge, or a round check or cross mark. */
 export type ConsoleBooleanLook = "badge" | "mark";
+
+/** How a reference that opens its record's peek is drawn: a linked name, or a name with an open button. */
+export type ConsoleReferenceLook = "link" | "open";
 
 const ConsoleProductContext = createContext<ConsoleProduct | null>(null);
 
@@ -30,8 +39,12 @@ export interface ConsoleProductProviderProps extends ConsoleProduct {
 }
 
 /** Supplies the product's values to every kit part beneath it. Mount once at the app root. */
-export function ConsoleProductProvider({ subjects, brand, booleans, children }: ConsoleProductProviderProps) {
-  return <ConsoleProductContext.Provider value={{ subjects, brand, ...(booleans ? { booleans } : {}) }}>{children}</ConsoleProductContext.Provider>;
+export function ConsoleProductProvider({ subjects, brand, booleans, references, children }: ConsoleProductProviderProps) {
+  return (
+    <ConsoleProductContext.Provider value={{ subjects, brand, ...(booleans ? { booleans } : {}), ...(references ? { references } : {}) }}>
+      {children}
+    </ConsoleProductContext.Provider>
+  );
 }
 
 function useConsoleProduct(): ConsoleProduct {
@@ -60,4 +73,12 @@ export function useConsoleBrand(): ReactNode {
  */
 export function useConsoleBooleans(): ConsoleBooleanLook {
   return useContext(ConsoleProductContext)?.booleans ?? "badge";
+}
+
+/**
+ * How the product draws a reference that opens its record's peek. A part drawn with no provider above
+ * it (a test, a story) draws the linked name, so a reference never needs the product's values to be drawn.
+ */
+export function useConsoleReferences(): ConsoleReferenceLook {
+  return useContext(ConsoleProductContext)?.references ?? "link";
 }

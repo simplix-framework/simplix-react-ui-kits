@@ -165,6 +165,7 @@
   },
   "recordValue": {
     "unnamedReference": "{{label}} {{id}}",
+    "openReference": "Open",
     "credits_one": "{{value}} credit",
     "credits_other": "{{value}} credits"
   },

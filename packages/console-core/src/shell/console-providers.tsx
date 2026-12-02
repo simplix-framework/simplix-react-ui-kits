@@ -33,7 +33,7 @@ export interface ConsoleProvidersProps {
   readonly accessPolicy: Parameters<typeof AccessProvider>[0]["policy"];
   /** The client the console's two caches were built into. */
   readonly queryClient: QueryClient;
-  /** The product's values the kit parts read: permission subjects, the sign-in mark and how a boolean is drawn. */
+  /** The product's values the kit parts read: permission subjects, the sign-in mark and how a boolean and a reference are drawn. */
   readonly product: ConsoleProduct;
   /**
    * The design this console draws in until the reader picks another in the display settings.
@@ -173,7 +173,7 @@ export function ConsoleProviders({
                     layout a navigation remounts. */}
                 <PreferenceNamespaceContext.Provider value={namespace}>
                 <TilesCollapseProvider namespace={namespace}>
-                  <ConsoleProductProvider subjects={product.subjects} brand={product.brand} booleans={product.booleans}>
+                  <ConsoleProductProvider subjects={product.subjects} brand={product.brand} booleans={product.booleans} references={product.references}>
                     <ConsoleDesignContext.Provider value={design}>
                       <ConsoleDesignsContext.Provider value={designs}>{children}</ConsoleDesignsContext.Provider>
                     </ConsoleDesignContext.Provider>

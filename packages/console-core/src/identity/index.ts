@@ -13,10 +13,12 @@ export {
   ConsoleProductProvider,
   useConsoleBooleans,
   useConsoleBrand,
+  useConsoleReferences,
   useConsoleSubject,
   type ConsoleBooleanLook,
   type ConsoleProduct,
   type ConsoleProductProviderProps,
+  type ConsoleReferenceLook,
 } from "./console-product";
 export { AdminDestination, type AdminDestinationProps } from "./admin-destination";
 export {

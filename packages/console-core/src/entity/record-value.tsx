@@ -2,12 +2,15 @@ import type { MouseEvent, ReactNode } from "react";
 import { Button, EmptyValue, Flex, PhoneCell, StatusBadge, Text, type StatusTone, DetailFields } from "@simplix-react/ui";
 import { CheckIcon, EyeOffIcon, Trash2Icon, XIcon } from "lucide-react";
 
+import { useTranslation } from "@simplix-react/i18n/react";
 import { slotAttributes } from "@simplix-react/ui/design";
 import { PlateViewer } from "@simplix-react/ui/plate-viewer";
 
 import { AttachmentViewerButton, type AttachmentAddress } from "../attachment/attachment-viewer";
 import { AttachmentThumbnail, PictureThumbnail, type ThumbnailSize } from "../attachment/attachment-thumbnail";
+import { useConsoleReferences } from "../identity/console-product";
 import { InitialsAvatar } from "../identity/initials-avatar";
+import { PeekTriggerButton } from "../layout/detail-peek-dialog";
 import { MonoBlock } from "../notice/mono-block";
 
 import { isPlace, type RecordPlace } from "./record-place";
@@ -15,7 +18,8 @@ import { RecordExcerpt } from "./record-excerpt";
 import { useReferenceState } from "./reference-state";
 import { RecordMeter, type RecordMeterValue } from "./record-meter";
 import { recordFigureStyle } from "./record-excerpt.style";
-import { recordMarkStyle, recordValueIconStyle } from "./record-value.style";
+import { recordMarkStyle, recordReferenceStyle, recordValueIconStyle } from "./record-value.style";
+import { PACKAGE_NAMESPACE } from "./locales";
 import type { FigureSign } from "./record-figure";
 
 /** A badge a value is drawn as: a standing, a role, a period. */
@@ -321,28 +325,8 @@ export function RecordValueView({ value }: { readonly value: RecordValue }): Rea
       value.link
     );
     if (!value.onClick && !value.href) return <>{name}</>;
-    const { onClick, href } = value;
-    const press = (event: MouseEvent) => {
-      event.stopPropagation();
-      if (onClick) {
-        event.preventDefault();
-        onClick();
-      }
-    };
-    // An address on another origin (a public page of another app) opens beside the console, so the
-    // record the reader came from stays where it was.
-    const elsewhere = href !== undefined && isOtherOrigin(href);
-    return (
-      <Button variant="link" size="link" asChild={href !== undefined} onClick={press}>
-        {href !== undefined ? (
-          <a href={href} {...(elsewhere ? { target: "_blank", rel: "noreferrer" } : {})}>
-            {name}
-          </a>
-        ) : (
-          name
-        )}
-      </Button>
-    );
+    if (value.onClick && value.href === undefined) return <PeekableReference text={value.link} name={name} onPeek={value.onClick} />;
+    return <ReferenceLink name={name} onClick={value.onClick} href={value.href} />;
   }
   if ("text" in value && value.block) return <MonoBlock className="w-full">{value.text}</MonoBlock>;
   if ("text" in value) {
@@ -382,6 +366,48 @@ export function RecordValueView({ value }: { readonly value: RecordValue }): Rea
   return (
     <span className="whitespace-nowrap">
       <StatusBadge tone={value.badge.tone ?? "neutral"} label={value.badge.label} />
+    </span>
+  );
+}
+
+/** A reference's name drawn as a link that opens its record; the press does not reach the row beneath it. */
+function ReferenceLink({ name, onClick, href }: { readonly name: ReactNode; readonly onClick?: () => void; readonly href?: string }): ReactNode {
+  const press = (event: MouseEvent) => {
+    event.stopPropagation();
+    if (onClick) {
+      event.preventDefault();
+      onClick();
+    }
+  };
+  // An address on another origin (a public page of another app) opens beside the console, so the
+  // record the reader came from stays where it was.
+  const elsewhere = href !== undefined && isOtherOrigin(href);
+  return (
+    <Button variant="link" size="link" asChild={href !== undefined} onClick={press}>
+      {href !== undefined ? (
+        <a href={href} {...(elsewhere ? { target: "_blank", rel: "noreferrer" } : {})}>
+          {name}
+        </a>
+      ) : (
+        name
+      )}
+    </Button>
+  );
+}
+
+/**
+ * A reference that opens its record's peek, drawn as the product chose (`ConsoleProduct.references`):
+ * the linked name, or the name in body text followed by the detail panel's peek trigger, named
+ * 「<name> open」. The name is no control of its own then, so a press on it reaches the row.
+ */
+function PeekableReference({ text, name, onPeek }: { readonly text: string; readonly name: ReactNode; readonly onPeek: () => void }): ReactNode {
+  const look = useConsoleReferences();
+  const { t } = useTranslation(`${PACKAGE_NAMESPACE}/features`);
+  if (look !== "open") return <ReferenceLink name={name} onClick={onPeek} />;
+  return (
+    <span {...slotAttributes(recordReferenceStyle, {})}>
+      {typeof name === "string" ? <span className={TEXT_FITS}>{name}</span> : name}
+      <PeekTriggerButton label={t("recordValue.openReference")} target={text} onClick={onPeek} />
     </span>
   );
 }
