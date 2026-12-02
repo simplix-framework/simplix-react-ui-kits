@@ -173,4 +173,21 @@ describe("the sort of a list drawn as cards", () => {
     });
     expect(order()).toEqual(["Gamma", "Beta", "Alpha"]);
   });
+
+  it("adds no toolbar group to a table list that has filters and nothing to lead with", async () => {
+    await mount({ presentation: "table", filters: [{ kind: "text", field: "name", label: "Name" }], features: { pagination: false, count: false } });
+    expect(host!.querySelector("[data-slot=crud-filter-bar-leading]")).toBeNull();
+  });
+
+  it("offers the sort on a card list that has no other toolbar item", async () => {
+    await mount({ presentation: "cards", viewToggle: false, features: { pagination: false, count: false, search: false } });
+    expect(sortTrigger()).not.toBeNull();
+  });
+
+  it("checks no direction while the list is not sorted", async () => {
+    await mount({ presentation: "cards" });
+    press(sortTrigger()!);
+    expect(item("Ascending").getAttribute("aria-checked")).toBe("false");
+    expect(item("Descending").getAttribute("aria-checked")).toBe("false");
+  });
 });

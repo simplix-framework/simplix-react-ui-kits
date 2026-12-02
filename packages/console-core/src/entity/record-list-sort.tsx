@@ -12,6 +12,7 @@ import {
   useCrudListColumns,
   type CrudListSort,
 } from "@simplix-react/ui";
+import type { ReactNode } from "react";
 import { partAttributes } from "@simplix-react/ui/design";
 
 import { PACKAGE_NAMESPACE } from "./locales";
@@ -71,7 +72,7 @@ export function RecordListSortMenu({ choices, sort }: { readonly choices: readon
         </DropdownMenuRadioGroup>
         <DropdownMenuSeparator />
         <DropdownMenuLabel>{t("recordList.sortDirection")}</DropdownMenuLabel>
-        <DropdownMenuRadioGroup value={sort.direction} onValueChange={(next) => sorted && sort.setSort(sorted, next === "desc" ? "desc" : "asc")}>
+        <DropdownMenuRadioGroup value={sorted ? sort.direction : ""} onValueChange={(next) => sorted && sort.setSort(sorted, next === "desc" ? "desc" : "asc")}>
           <DropdownMenuRadioItem value="asc" disabled={!sorted}>
             {t("recordList.sortAscending")}
           </DropdownMenuRadioItem>
@@ -82,4 +83,12 @@ export function RecordListSortMenu({ choices, sort }: { readonly choices: readon
       </DropdownMenuContent>
     </DropdownMenu>
   );
+}
+
+/**
+ * Hands its child whether the list around it draws its rows as cards, which only the list's own
+ * context knows: the toolbar reads it to leave the sort menu out over a table altogether.
+ */
+export function CardModeAware({ children }: { readonly children: (cardMode: boolean) => ReactNode }) {
+  return <>{children(useCrudListColumns()?.isCardMode ?? false)}</>;
 }

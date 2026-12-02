@@ -27,7 +27,7 @@ import { PACKAGE_NAMESPACE } from "./locales";
 import { recordChipDotStyle, recordListStyle, recordListToolbarStyle } from "./record-list.style";
 import { CARD_LINES_GRID, CARD_LINE_WIDE_VALUE, cardLayout, isBadge, isEmpty, keptColumns, packedLines, wideColumns } from "./record-card";
 import { RecordValueView } from "./record-value";
-import { RecordListSortMenu, sortChoicesOf } from "./record-list-sort";
+import { CardModeAware, RecordListSortMenu, sortChoicesOf } from "./record-list-sort";
 import { enumValueOf } from "./record-contract";
 import { missingTileFacets, useTileFacets } from "./tile-facets";
 import { tableColumnsOf } from "./column-priority";
@@ -271,43 +271,52 @@ export function RecordList<Row>({
     <div ref={rootRef} className="@container/record-list" data-pager={on("pagination") ? undefined : "off"} {...slotAttributes(recordListStyle, { nested })}>
     <TableCardFrameContext.Provider value={listFrame}>
     <CrudList defaultViewMode={openView} onViewModeChange={viewToggle ? remembered.remember : undefined}>
-      {filtered ? (
-        <CrudList.FilterBar
-          filters={filterDefs}
-          state={list.filters}
-          count={counted ? total : undefined}
-          countLoading={counted && total === undefined}
-          leading={
-            leading || chipRow || arrangeControl || sortMenu ? (
-              <>
-                {leading}
-                {chipRow}
-                {arrangeControl}
-                {sortMenu}
-              </>
-            ) : undefined
-          }
-          trailing={search ?? undefined}
-          maxBadges={3}
-          className="[&>[data-slot=crud-filter-bar-trailing]]:min-w-0 [&>[data-slot=crud-filter-bar-trailing]]:flex-1 [&>[data-slot=crud-filter-bar-trailing]]:basis-48 [&>[data-slot=crud-filter-bar-trailing]]:justify-end @max-md/record-list:[&>[data-slot=crud-filter-bar-trailing]]:ml-0 @max-md/record-list:[&>[data-slot=crud-filter-bar-trailing]]:basis-full @max-md/record-list:[&>[data-slot=crud-filter-bar-trailing]]:flex-nowrap"
-        />
-      ) : counted || leading || chipRow || search || arrangeControl || viewToggle ? (
-        // No filters to offer: the count, the chips and the search stand on their own row rather
-        // than beside a filter control that would open onto nothing.
-        // The same inset as the filter bar, so the toolbar's first item lines up with the table's
-        // first-column text whatever the toolbar holds.
-        <Flex align="center" gap="sm" wrap justify="between" {...partAttributes(recordListToolbarStyle, {})}>
-          <Flex align="center" gap="sm" wrap>
-            {counted ? <ListTotalBadge count={total} /> : null}
-            {leading}
-            {chipRow}
-            {arrangeControl}
-            {viewToggle ? <CrudList.ViewToggle /> : null}
-            {sortMenu}
-          </Flex>
-          {search}
-        </Flex>
-      ) : null}
+      {/* The sort menu stands only over cards, which the list knows inside its own context: over a
+          table it adds nothing, so a toolbar group is never opened for it there. */}
+      <CardModeAware>
+        {(cardMode) => {
+          const sortItem = cardMode ? sortMenu : null;
+          return (
+            filtered ? (
+              <CrudList.FilterBar
+                filters={filterDefs}
+                state={list.filters}
+                count={counted ? total : undefined}
+                countLoading={counted && total === undefined}
+                leading={
+                  leading || chipRow || arrangeControl || sortItem ? (
+                    <>
+                      {leading}
+                      {chipRow}
+                      {arrangeControl}
+                      {sortItem}
+                    </>
+                  ) : undefined
+                }
+                trailing={search ?? undefined}
+                maxBadges={3}
+                className="[&>[data-slot=crud-filter-bar-trailing]]:min-w-0 [&>[data-slot=crud-filter-bar-trailing]]:flex-1 [&>[data-slot=crud-filter-bar-trailing]]:basis-48 [&>[data-slot=crud-filter-bar-trailing]]:justify-end @max-md/record-list:[&>[data-slot=crud-filter-bar-trailing]]:ml-0 @max-md/record-list:[&>[data-slot=crud-filter-bar-trailing]]:basis-full @max-md/record-list:[&>[data-slot=crud-filter-bar-trailing]]:flex-nowrap"
+              />
+            ) : counted || leading || chipRow || search || arrangeControl || viewToggle || sortItem ? (
+              // No filters to offer: the count, the chips and the search stand on their own row rather
+              // than beside a filter control that would open onto nothing.
+              // The same inset as the filter bar, so the toolbar's first item lines up with the table's
+              // first-column text whatever the toolbar holds.
+              <Flex align="center" gap="sm" wrap justify="between" {...partAttributes(recordListToolbarStyle, {})}>
+                <Flex align="center" gap="sm" wrap>
+                  {counted ? <ListTotalBadge count={total} /> : null}
+                  {leading}
+                  {chipRow}
+                  {arrangeControl}
+                  {sortItem}
+                  {viewToggle ? <CrudList.ViewToggle /> : null}
+                </Flex>
+                {search}
+              </Flex>
+            ) : null
+          );
+        }}
+      </CardModeAware>
       <CrudList.Table<Row>
         data={list.data}
         rowId={rowId}
