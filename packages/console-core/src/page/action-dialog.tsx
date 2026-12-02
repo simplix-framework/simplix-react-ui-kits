@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { flushSync } from "react-dom";
 import { useTranslation } from "@simplix-react/i18n/react";
 import { Button, CrudDetail, DetailFieldWrapper, Dialog, DialogFooter, DialogHeader, DialogTitle, Flex, Stack, Stepline, useUnsavedChanges } from "@simplix-react/ui";
 
@@ -150,7 +151,11 @@ function ActionDialogBody({
   // Leaving with typed input asks first, by the cancel button or any other way the root closes, and
   // closing the tab warns too. A decision on its way to the server is not unsaved, so it never asks.
   const [baseline] = useState(() => initialValues(fields));
-  const { guardedNavigate, dialog: unsavedDialog } = useUnsavedChanges({ isDirty: valuesChanged(baseline, form.values) && !pending });
+  // Pressing the main button is a decision, not leaving: the guard stands down before the decision
+  // runs, so a decision that moves the address itself (a choice that opens a form on a new address)
+  // is not held by it. A refusal brings the guard back, since the typed input is still there.
+  const [deciding, setDeciding] = useState(false);
+  const { guardedNavigate, dialog: unsavedDialog } = useUnsavedChanges({ isDirty: valuesChanged(baseline, form.values) && !pending && !deciding });
   const leave = () => guardedNavigate(() => onOpenChange(false));
   useEffect(() => {
     requestClose.current = leave;
@@ -220,11 +225,16 @@ function ActionDialogBody({
                     pending: pending ? (submit.runningLabel ?? t("actionDialog.running")) : undefined,
                     onClick: () => {
                       setRefusal(undefined);
+                      // The render that switches the guard off happens before the decision runs.
+                      flushSync(() => setDeciding(true));
                       settleSubmit(submit.onSubmit(form.values), {
                         pending: setPending,
                         done: () => onOpenChange(false),
                         // The typed reason stays in the form, which this dialog still holds.
-                        refused: (error) => setRefusal(refusalOf(error, fields.flatMap((section) => section.fields.map((field) => field.key)), fieldLabelsOf(fields))),
+                        refused: (error) => {
+                          setDeciding(false);
+                          setRefusal(refusalOf(error, fields.flatMap((section) => section.fields.map((field) => field.key)), fieldLabelsOf(fields)));
+                        },
                       });
                     },
                   }}
