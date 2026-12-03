@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 
 /**
  * The title the document had before any page named itself: the title its HTML gives, which is the
@@ -19,8 +19,21 @@ export function documentTitleOf(product: string, heading: string | undefined): s
   return product === "" ? name : `${name} - ${product}`;
 }
 
-/** The heading the page on screen published, so a product renamed later can be put after it. */
-let currentHeading: string | undefined;
+/**
+ * The headers on screen, in the order they named themselves. The tab follows the last one, and when
+ * it closes the one beneath it names the tab again, so two headers open at once (a page and a panel
+ * over it) never leave the tab on the product's name while one is still showing.
+ */
+const openHeadings: { heading: string | undefined }[] = [];
+
+/** The heading the tab follows: the header that named itself last, or none. */
+const currentHeading = (): string | undefined => openHeadings[openHeadings.length - 1]?.heading;
+
+/** Names the tab after the current heading and the product's title. */
+function retitle(): void {
+  const next = documentTitleOf(productTitle ?? "", currentHeading());
+  if (document.title !== next) document.title = next;
+}
 
 /**
  * Sets the product's title the pages append to, replacing the title the HTML gave. A product whose
@@ -31,8 +44,7 @@ let currentHeading: string | undefined;
  */
 export function setDocumentProductTitle(title: string): void {
   productTitle = title;
-  const next = documentTitleOf(title, currentHeading);
-  if (document.title !== next) document.title = next;
+  retitle();
 }
 
 /**
@@ -44,15 +56,20 @@ export function setDocumentProductTitle(title: string): void {
  * @param heading the page header's title
  */
 export function useDocumentTitle(heading: string | undefined): void {
+  // One place per header for as long as it is on screen: a header that renames itself keeps its
+  // place, so it does not climb over a header opened after it.
+  const entry = useRef<{ heading: string | undefined }>({ heading });
   useEffect(() => {
     productTitle ??= document.title;
-    currentHeading = heading;
-    const next = documentTitleOf(productTitle, heading);
-    if (document.title !== next) document.title = next;
+    const own = entry.current;
+    openHeadings.push(own);
     return () => {
-      if (currentHeading === heading) currentHeading = undefined;
-      const product = productTitle ?? "";
-      if (document.title !== product) document.title = product;
+      openHeadings.splice(openHeadings.indexOf(own), 1);
+      retitle();
     };
+  }, []);
+  useEffect(() => {
+    entry.current.heading = heading;
+    retitle();
   }, [heading]);
 }

@@ -51,3 +51,51 @@ describe("setDocumentProductTitle", () => {
     expect(document.title).toBe("Visitor System");
   });
 });
+
+describe("two page headers at once", () => {
+  function Both({ outer, inner }: { readonly outer: string; readonly inner?: string }) {
+    useDocumentTitle(outer);
+    return inner === undefined ? null : createElement(Page, { heading: inner });
+  }
+
+  function mount(element: ReturnType<typeof createElement>) {
+    const host = document.createElement("div");
+    document.body.appendChild(host);
+    root = createRoot(host);
+    act(() => root?.render(element));
+  }
+
+  it("names the tab after the header opened last, and after the one left when that closes", () => {
+    act(() => setDocumentProductTitle("Visitor System"));
+    mount(createElement(Both, { outer: "Spaces" }));
+    act(() => root?.render(createElement(Both, { outer: "Spaces", inner: "Main building" })));
+    expect(document.title).toBe("Main building - Visitor System");
+
+    act(() => root?.render(createElement(Both, { outer: "Spaces" })));
+
+    expect(document.title).toBe("Spaces - Visitor System");
+  });
+
+  it("keeps the header opened last on the tab when the one beneath it renames itself", () => {
+    act(() => setDocumentProductTitle("Visitor System"));
+    mount(createElement(Both, { outer: "Spaces" }));
+    act(() => root?.render(createElement(Both, { outer: "Spaces", inner: "Main building" })));
+
+    act(() => root?.render(createElement(Both, { outer: "Spaces (3)", inner: "Main building" })));
+    expect(document.title).toBe("Main building - Visitor System");
+
+    act(() => root?.render(createElement(Both, { outer: "Spaces (3)" })));
+    expect(document.title).toBe("Spaces (3) - Visitor System");
+  });
+
+  it("keeps the remaining header when a product renamed after one closed", () => {
+    act(() => setDocumentProductTitle("Visitor System"));
+    mount(createElement(Both, { outer: "Spaces" }));
+    act(() => root?.render(createElement(Both, { outer: "Spaces", inner: "Main building" })));
+    act(() => root?.render(createElement(Both, { outer: "Spaces" })));
+
+    act(() => setDocumentProductTitle("VMS"));
+
+    expect(document.title).toBe("Spaces - VMS");
+  });
+});
