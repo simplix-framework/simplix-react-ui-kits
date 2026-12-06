@@ -7,6 +7,8 @@ import { partAttributes } from "@simplix-react/ui/design";
 import { PACKAGE_NAMESPACE } from "./locales";
 import { RecordFieldInfoButton } from "./record-field-info";
 import { choiceFieldStyle, repeatRowStyle } from "./record-form.style";
+import { RecordPreviousValue } from "./record-form-changes";
+import { recordFieldMarkStyle } from "./record-form-changes.style";
 import { ChoiceCardsField } from "./record-form-field-choice-cards";
 import { emptyRow, fieldDescription, fieldShown, infoOf, movedRow, offeredSuggestions, partRefusals, validateField, type FieldErrorCode } from "./record-form-rules";
 import type {
@@ -15,6 +17,7 @@ import type {
   FieldEvidence,
   RangeValue,
   RecordFormField,
+  RecordMarkTone,
   RecordRowColumn,
   SignatureValue,
   VerdictChoice,
@@ -65,6 +68,10 @@ export interface RecordFieldViewProps {
   readonly controlId?: string;
   /** The ids of what describes the input, space separated (`aria-describedby`). */
   readonly describedBy?: string;
+  /** The state the field is marked with (`markChanges`); an unmarked field carries no mark part. */
+  readonly mark?: RecordMarkTone;
+  /** The amount a `number` field held when the form opened, drawn beside the input while the field stands changed. */
+  readonly previous?: { readonly amount: number | null; readonly unit: string };
 }
 
 /**
@@ -75,25 +82,28 @@ export interface RecordFieldViewProps {
  */
 export function RecordFieldView(props: RecordFieldViewProps) {
   return (
-    <Stack gap="none" data-record-field={props.field.key} {...(props.field.kind === "radio" && props.field.cards ? partAttributes(choiceFieldStyle, {}) : {})}>
+    <Stack gap="none" data-record-field={props.field.key} {...(props.field.kind === "radio" && props.field.cards ? partAttributes(choiceFieldStyle, {}) : props.mark ? partAttributes(recordFieldMarkStyle, { mark: props.mark }) : {})}>
       <FieldBody {...props} />
     </Stack>
   );
 }
 
-function FieldBody({ field, value, onChange, error, errorsShown, serverError, values, refusedPaths, onUnitChange, controlId, describedBy }: RecordFieldViewProps) {
+function FieldBody({ field, value, onChange, error, errorsShown, serverError, values, refusedPaths, onUnitChange, controlId, describedBy, previous }: RecordFieldViewProps) {
   const { t } = useTranslation(PACKAGE_NAMESPACE + "/features");
+  const previousId = useId();
   const message = error ? t(`recordForm.errors.${error}`) : serverError;
   const disabled = Boolean(field.disabled);
-  const bound = { id: controlId, "aria-describedby": describedBy };
+  // The framework spreads `inputProps` after its own attributes, so a key it does not set is left out, not undefined.
+  const described = [describedBy, previous ? previousId : undefined].filter(Boolean).join(" ");
+  const bound = { ...(controlId ? { id: controlId } : {}), ...(described ? { "aria-describedby": described } : {}) };
   const common = { label: field.label, description: fieldDescription(field.disabled, field.hint), required: field.required, disabled, error: message, ...(field.labelHidden ? { layout: "hidden" as const } : {}) };
   // The kinds the kit wraps itself take the info button on their label line; a hidden label line draws none.
   const info = field.labelHidden ? undefined : infoOf(field, values ?? {});
   const labelled = info ? { ...common, labelExtra: <RecordFieldInfoButton label={field.label} info={info} alerted={Boolean(message)} /> } : common;
   switch (field.kind) {
     case "number":
-      if (field.units && onUnitChange) return <UnitNumberField field={{ ...field, units: field.units }} common={labelled} value={(value as number | null) ?? null} unit={String(values?.[field.units.key] ?? field.units.value)} onChange={onChange} onUnitChange={onUnitChange} controlId={controlId} describedBy={describedBy} />;
-      return <FormFields.NumberField {...common} value={(value as number | null) ?? null} onChange={onChange} suffix={field.unit} min={field.min} max={field.max} placeholder={field.placeholder} inputProps={controlId || describedBy ? bound : undefined} />;
+      if (field.units && onUnitChange) return <UnitNumberField field={{ ...field, units: field.units }} common={labelled} value={(value as number | null) ?? null} unit={String(values?.[field.units.key] ?? field.units.value)} onChange={onChange} onUnitChange={onUnitChange} controlId={controlId} describedBy={describedBy} previous={previous} />;
+      return <FormFields.NumberField {...common} value={(value as number | null) ?? null} onChange={onChange} suffix={field.unit} min={field.min} max={field.max} placeholder={field.placeholder} prefixControl={previous ? <RecordPreviousValue id={previousId} previous={previous} /> : undefined} inputProps={controlId || described ? bound : undefined} />;
     case "select": {
       // The chosen option's meaning reads under the field; before a choice the field's own hint does.
       const chosen = field.options.find((option) => option.value === value)?.description;

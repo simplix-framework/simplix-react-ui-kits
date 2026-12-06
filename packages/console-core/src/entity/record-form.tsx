@@ -15,10 +15,11 @@ import { RecordSettingRow, RecordSettingRows } from "./record-form-setting-row";
 import { RecordFormReview, type RecordFormStepOptions } from "./record-form-steps";
 import { stepFlowStyle } from "./record-form-steps.style";
 import { fieldShown, formFieldErrors, infoOf, initialFieldValue, requiredProgress, sectionFieldsDrawn } from "./record-form-rules";
-import type { RecordFormField, RecordFormSection } from "./record-form-types";
+import type { RecordFormField, RecordFormSection, RecordMarkTone } from "./record-form-types";
 
 export type { RecordFieldOffer, RecordFormField, RecordFormPart, RecordFormSection, RecordOption } from "./record-form-types";
 export type { RecordFormStepOptions } from "./record-form-steps";
+export type { RecordMarkTone } from "./record-form-types";
 
 type Values = Record<string, unknown>;
 
@@ -48,6 +49,37 @@ export function initialValues(sections: readonly RecordFormSection[]): Values {
  */
 export function valuesChanged(baseline: Readonly<Record<string, unknown>>, values: Readonly<Record<string, unknown>>): boolean {
   return Object.keys(values).some((key) => key in baseline && JSON.stringify(values[key]) !== JSON.stringify(baseline[key]));
+}
+
+/**
+ * The keys of the fields whose value, or unit, differs from the baseline, in declaration order. A
+ * unit is folded into the field it belongs to, so an amount and its unit changed together name the
+ * field once; a field with `changeMark: false` is left out.
+ *
+ * @param sections the form's sections
+ * @param baseline the values the form started with
+ * @param values the values as they stand
+ */
+export function changedFields(sections: readonly RecordFormSection[], baseline: Readonly<Record<string, unknown>>, values: Readonly<Record<string, unknown>>): string[] {
+  const differs = (key: string) => key in baseline && JSON.stringify(values[key]) !== JSON.stringify(baseline[key]);
+  return sections.flatMap((section) =>
+    section.fields.filter((field) => field.changeMark !== false && (differs(field.key) || (field.kind === "number" && field.units !== undefined && differs(field.units.key)))).map((field) => field.key),
+  );
+}
+
+/**
+ * A number field's amount and unit label at the baseline: the label of the unit option the baseline
+ * held, else the field's own `unit`.
+ *
+ * @param field the field
+ * @param baseline the values the form started with
+ */
+export function previousValueOf(field: RecordFormField, baseline: Readonly<Record<string, unknown>>): { readonly amount: number | null; readonly unit: string } | undefined {
+  if (field.kind !== "number") return undefined;
+  const amount = (baseline[field.key] as number | null | undefined) ?? null;
+  if (!field.units) return { amount, unit: field.unit ?? "" };
+  const held = baseline[field.units.key];
+  return { amount, unit: field.units.options.find((option) => option.value === held)?.label ?? String(held ?? "") };
 }
 
 /** Where a field's focus lands, in order: the control that opens a choice, a typed input, then anything focusable. */
@@ -182,6 +214,8 @@ export function refusalTitleKey(refusal: SubmitRefusal): "recordForm.refusedChec
 /** The fields of a form's sections with their values, shared by {@link RecordForm} and {@link SettingsForm}. */
 export function useRecordFormValues(sections: readonly RecordFormSection[], derive?: RecordFormProps["derive"], written?: RecordFormProps["written"]) {
   const [values, setValues] = useState<Values>(() => initialValues(sections));
+  // The values the form measures its change against: what it opened with, until a save moves it.
+  const [baseline, setBaseline] = useState<Values>(() => initialValues(sections));
   // What the screen writes after a read is applied once per key, over the values as they stand at
   // that moment and not as they stood when the read was asked for.
   const writtenKey = written?.key;
@@ -201,6 +235,12 @@ export function useRecordFormValues(sections: readonly RecordFormSection[], deri
   const missing = Object.keys(errors);
   return {
     values,
+    /** The values the form opened with, or the ones last given to `rebase`. */
+    baseline: baseline as Readonly<Record<string, unknown>>,
+    /** The keys of the fields that differ from the baseline, in declaration order. */
+    changed: changedFields(sections, baseline, values) as readonly string[],
+    /** Takes the given values as the new baseline, after a save. */
+    rebase: (next: Readonly<Record<string, unknown>>) => setBaseline({ ...next }),
     set: (key: string, value: unknown) =>
       setValues((current) => {
         const next = { ...current, [key]: value };
@@ -244,6 +284,7 @@ export function RecordFormSections({
   flat = false,
   refusal,
   fieldNotices,
+  markChanges = false,
 }: {
   readonly sections: readonly RecordFormSection[];
   readonly form: ReturnType<typeof useRecordFormValues>;
@@ -253,6 +294,8 @@ export function RecordFormSections({
   readonly refusal?: SubmitRefusal;
   /** What each field says beside it for the values as they stand ({@link RecordFormProps.fieldNotices}). */
   readonly fieldNotices?: RecordFormProps["fieldNotices"];
+  /** Marks each field that differs from the baseline ({@link RecordFormProps.markChanges}). */
+  readonly markChanges?: boolean;
 }) {
   const live = fieldNotices?.(form.values) ?? {};
   const fieldLabels = new Map(sections.flatMap((section) => section.fields).map((field) => [field.key, field.label]));
@@ -268,6 +311,13 @@ export function RecordFormSections({
       {/* A section none of whose fields is drawn for the values as they stand is not drawn either. */}
       {sections.filter((section) => section.fields.some((field) => fieldShown(field, form.values))).map((section) => {
         const drawn = sectionFieldsDrawn(section, form.values);
+        // Error over reserved over changed; a form that does not mark draws none of them.
+        const markOf = (field: RecordFormField): RecordMarkTone | undefined => {
+          if (!markChanges) return undefined;
+          if (errorShownOn(form, refusal, field.key)) return "error";
+          if (field.changeMark === "reserved") return "reserved";
+          return form.changed.includes(field.key) ? "changed" : undefined;
+        };
         const drawnField = (field: RecordFormField, extra?: { readonly controlId: string; readonly describedBy: string | undefined }) => (
           <RecordFieldView
             key={field.key}
@@ -281,6 +331,8 @@ export function RecordFormSections({
             values={form.values}
             refusedPaths={refusal?.paths}
             onUnitChange={field.kind === "number" && field.units ? (unit) => form.set(field.units!.key, unit) : undefined}
+            mark={markOf(field)}
+            previous={markChanges && field.changeMark !== "reserved" && form.changed.includes(field.key) ? previousValueOf(field, form.baseline) : undefined}
           />
         );
         const rowInfo = (field: RecordFormField) => {
@@ -289,7 +341,7 @@ export function RecordFormSections({
         };
         const fields = section.rows
           ? drawn.map((field) => (
-              <RecordSettingRow key={field.key} field={field} nameExtra={rowInfo(field)}>
+              <RecordSettingRow key={field.key} field={field} nameExtra={rowInfo(field)} mark={markOf(field)}>
                 {(ids) => drawnField({ ...field, labelHidden: true }, ids)}
               </RecordSettingRow>
             ))
@@ -379,6 +431,12 @@ export interface RecordFormProps {
    * ignores it, since its fields are not all on the screen.
    */
   readonly openAt?: string;
+  /**
+   * Marks each field whose value, or unit, differs from the one the form opened with, its previous
+   * amount beside the input. A field declares `changeMark: false` to stay out of the marks, or
+   * `"reserved"` for a value set to change later. Left out, nothing is marked.
+   */
+  readonly markChanges?: boolean;
 }
 
 /**
@@ -386,7 +444,7 @@ export interface RecordFormProps {
  * fields, the messages that explain them, and the finishing verbs. Required fields left empty are
  * marked when the reader tries to finish, and nothing is sent until they are filled.
  */
-export function RecordForm({ title, sections, notices, note, submitLabel, runningLabel, onSubmit, onCancel, actions = [], children, fieldNotices, derive, onValuesChange, written, steps, openAt }: RecordFormProps) {
+export function RecordForm({ title, sections, notices, note, submitLabel, runningLabel, onSubmit, onCancel, actions = [], children, fieldNotices, derive, onValuesChange, written, steps, openAt, markChanges }: RecordFormProps) {
   const { t: tUi } = useTranslation("simplix/ui");
   const { t } = useTranslation(PACKAGE_NAMESPACE + "/features");
   const form = useRecordFormValues(sections, derive, written);
@@ -439,8 +497,7 @@ export function RecordForm({ title, sections, notices, note, submitLabel, runnin
   });
   // Leaving with typed input asks first, whether by the cancel button or the panel's close, and
   // closing the tab warns too. A save in flight is not unsaved, so it never asks.
-  const [baseline] = useState(() => initialValues(sections));
-  const { guardedNavigate, dialog } = useUnsavedChanges({ isDirty: valuesChanged(baseline, form.values) && !pending });
+  const { guardedNavigate, dialog } = useUnsavedChanges({ isDirty: valuesChanged(form.baseline, form.values) && !pending });
   const leave = onCancel ? () => guardedNavigate(onCancel) : undefined;
   const fieldKeys = sections.flatMap((section) => section.fields.map((field) => field.key));
   const fieldLabels = fieldLabelsOf(sections);
@@ -542,10 +599,10 @@ export function RecordForm({ title, sections, notices, note, submitLabel, runnin
               selectDisabled={pending}
             />
             {active?.description ? <Text tone="muted">{active.description}</Text> : null}
-            {reviewing ? <RecordFormReview sections={sections} values={form.values} options={steps} /> : <RecordFormSections sections={drawnSections} form={drawnForm} refusal={refusal} fieldNotices={fieldNotices} />}
+            {reviewing ? <RecordFormReview sections={sections} values={form.values} options={steps} /> : <RecordFormSections sections={drawnSections} form={drawnForm} refusal={refusal} fieldNotices={fieldNotices} markChanges={markChanges} />}
           </div>
         ) : (
-          <RecordFormSections sections={sections} form={form} refusal={refusal} fieldNotices={fieldNotices} />
+          <RecordFormSections sections={sections} form={form} refusal={refusal} fieldNotices={fieldNotices} markChanges={markChanges} />
         )}
         {children}
         <RecordNote text={note} />
@@ -593,24 +650,26 @@ export interface SettingsFormProps {
    * keeps the form dirty until it resolves, so a refused save leaves the edits in place to retry.
    */
   readonly onSave?: (values: Readonly<Record<string, unknown>>) => void | Promise<void>;
+  /** Marks each field that differs from the values last saved ({@link RecordFormProps.markChanges}). */
+  readonly markChanges?: boolean;
 }
 
 /**
  * An installation's settings on a page of their own: sections of declared fields with their units
  * and hints. Saved from the page header's action, so it draws no footer of its own.
  */
-export function SettingsForm({ sections, notices, note, onSave }: SettingsFormProps) {
+export function SettingsForm({ sections, notices, note, onSave, markChanges }: SettingsFormProps) {
   const { t: tUi } = useTranslation("simplix/ui");
   const { t } = useTranslation(PACKAGE_NAMESPACE + "/features");
-  const [saved, setSaved] = useState(() => initialValues(sections));
   const [saving, setSaving] = useState(false);
   const form = useRecordFormValues(sections);
+  const saved = form.baseline;
   const changed = Object.keys(form.values).some((key) => JSON.stringify(form.values[key]) !== JSON.stringify(saved[key]));
   // Sections stand apart by the form's section gap, as they do in every other form.
   return (
     <Stack gap="md">
       <RecordNotices notices={notices} />
-      <RecordFormSections sections={sections} form={form} />
+      <RecordFormSections sections={sections} form={form} markChanges={markChanges} />
       <RecordNote text={note} />
       {onSave ? (
         <Flex gap="xs" justify="end">
@@ -631,11 +690,11 @@ export function SettingsForm({ sections, notices, note, onSave }: SettingsFormPr
               const values = form.values;
               const result = onSave(values);
               if (!(result instanceof Promise)) {
-                setSaved(values);
+                form.rebase(values);
                 return;
               }
               setSaving(true);
-              result.then(() => setSaved(values), () => undefined).finally(() => setSaving(false));
+              result.then(() => form.rebase(values), () => undefined).finally(() => setSaving(false));
             }}
           >
             {tUi("common.save")}

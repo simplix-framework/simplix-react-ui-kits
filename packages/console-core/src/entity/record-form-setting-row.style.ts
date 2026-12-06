@@ -12,7 +12,13 @@ export const settingRowsStyle = defineSlotStyle({
 export const settingRowStyle = defineSlotStyle({
   slot: "console-setting-row",
   base: "grid gap-x-6 gap-y-1.5 border-t border-border px-4 py-3 first:border-t-0 @xl:grid-cols-2 @3xl:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)_minmax(0,20rem)]",
-  variants: {},
+  variants: {
+    mark: {
+      changed: "bg-info/10 shadow-[var(--shadow-row-changed)]",
+      reserved: "bg-warning/10 shadow-[var(--shadow-row-reserved)]",
+      error: "bg-destructive/10 shadow-[var(--shadow-row-error)]",
+    },
+  },
   defaultVariants: {},
 });
 

@@ -514,6 +514,9 @@
   [data-slot="console-field-info-check"][data-slot][data-s-console-field-info-check] {
     @apply flex items-start gap-1.5 text-foreground;
   }
+  [data-slot="console-field-previous"][data-slot][data-s-console-field-previous] {
+    @apply inline-flex items-center gap-1.5 whitespace-nowrap px-2 text-sm tabular-nums text-foreground/70;
+  }
   [data-slot="console-unit-number"][data-slot][data-s-console-unit-number] {
     @apply inline-flex items-stretch rounded-md border border-input bg-background;
   }
@@ -564,6 +567,15 @@
   }
   [data-slot="console-setting-row"][data-slot][data-s-console-setting-row] {
     @apply grid gap-x-6 gap-y-1.5 border-t border-border px-4 py-3;
+  }
+  [data-slot="console-setting-row"][data-mark="changed"][data-s-console-setting-row] {
+    @apply bg-info/10 shadow-[var(--shadow-row-changed)];
+  }
+  [data-slot="console-setting-row"][data-mark="reserved"][data-s-console-setting-row] {
+    @apply bg-warning/10 shadow-[var(--shadow-row-reserved)];
+  }
+  [data-slot="console-setting-row"][data-mark="error"][data-s-console-setting-row] {
+    @apply bg-destructive/10 shadow-[var(--shadow-row-error)];
   }
   [data-slot="console-setting-rows"][data-slot][data-s-console-setting-rows] {
     @apply @container flex flex-col;
@@ -1908,6 +1920,12 @@
   :where([data-part="console-field-info"][data-part-alerted="true"])[data-part][data-p-console-field-info] {
     @apply border-destructive text-destructive;
   }
+  :where([data-part="console-record-field"][data-part-mark="changed"])[data-part][data-p-console-record-field] {
+    @apply [&_[data-slot=number-input]]:border-(--change) [&_[data-slot=console-unit-number]]:border-(--change);
+  }
+  :where([data-part="console-record-field"][data-part-mark="reserved"])[data-part][data-p-console-record-field] {
+    @apply [&_[data-slot=number-input]]:border-warning [&_[data-slot=console-unit-number]]:border-warning;
+  }
   :where([data-part="console-unit-select"])[data-part][data-p-console-unit-select] {
     @apply border-0 border-l border-input rounded-none rounded-r-md bg-transparent text-xs;
   }
@@ -2540,6 +2558,9 @@
   }
   :where([data-slot="console-field-info-check"][data-state="warning"])[data-s-console-field-info-check] {
     @apply [&>[aria-hidden=true]]:text-warning;
+  }
+  :where([data-slot="console-field-previous"])[data-s-console-field-previous] {
+    @apply [&_del]:decoration-muted-foreground [&_[aria-hidden]]:font-bold [&_[aria-hidden]]:text-(--change);
   }
   :where([data-slot="console-unit-number"])[data-s-console-unit-number] {
     @apply focus-within:border-foreground focus-within:shadow-[var(--focus-halo)] has-[[aria-invalid=true]]:border-destructive has-[:disabled]:bg-muted [&_[data-slot=number-input]]:border-0 [&_[data-slot=number-input]]:shadow-none;

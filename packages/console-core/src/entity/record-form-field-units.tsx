@@ -1,10 +1,11 @@
-import type { ReactNode } from "react";
+import { useId, type ReactNode } from "react";
 import { useTranslation } from "@simplix-react/i18n/react";
 import { FieldWrapper, NumberInput, Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@simplix-react/ui";
 import { partAttributes, slotAttributes } from "@simplix-react/ui/design";
 
 import { PACKAGE_NAMESPACE } from "./locales";
 import type { Common, FieldOf } from "./record-form-field-parts";
+import { RecordPreviousValue } from "./record-form-changes";
 import { numberBounds } from "./record-form-rules";
 import type { RecordFieldUnits } from "./record-form-types";
 import { unitNumberStyle, unitSelectStyle } from "./record-form-field-units.style";
@@ -35,6 +36,8 @@ export interface UnitNumberFieldProps {
   readonly controlId?: string;
   /** The ids of what describes the amount, space separated. */
   readonly describedBy?: string;
+  /** The amount and unit the field held when the form opened, drawn first in the group while the field stands changed. */
+  readonly previous?: { readonly amount: number | null; readonly unit: string };
 }
 
 /**
@@ -42,16 +45,19 @@ export interface UnitNumberFieldProps {
  * field's label. The chosen unit gives the amount its bounds, and the box keeps the width the
  * widest unit needs, so it does not change size when the unit does.
  */
-export function UnitNumberField({ field, common, value, unit, onChange, onUnitChange, controlId, describedBy }: UnitNumberFieldProps): ReactNode {
+export function UnitNumberField({ field, common, value, unit, onChange, onUnitChange, controlId, describedBy, previous }: UnitNumberFieldProps): ReactNode {
+  const previousId = useId();
+  const described = [describedBy, previous ? previousId : undefined].filter(Boolean).join(" ") || undefined;
   const { t } = useTranslation(PACKAGE_NAMESPACE + "/features");
   const { min, max } = numberBounds(field, { [field.units.key]: unit });
   return (
     <FieldWrapper {...common}>
       {({ id }) => (
         <div {...slotAttributes(unitNumberStyle, {})}>
+          {previous ? <RecordPreviousValue id={previousId} previous={previous} /> : null}
           <NumberInput
             id={controlId ?? id}
-            aria-describedby={describedBy}
+            aria-describedby={described}
             value={value === null ? "" : String(value)}
             onChange={onChange}
             // The number input ignores an empty box (nothing to parse); catch it here so clearing propagates null.

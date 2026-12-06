@@ -20,6 +20,8 @@
     "infoMet": "充足",
     "infoUnmet": "未充足",
     "infoWarning": "注意",
+    "previousValue": "以前の値 {{value}}",
+    "previousAmount": "{{amount}}{{unit}}",
     "yes": "はい",
     "no": "いいえ",
     "from": "開始",

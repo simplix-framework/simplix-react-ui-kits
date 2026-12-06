@@ -72,7 +72,16 @@ export interface FieldCommon {
    * draws no button.
    */
   readonly info?: RecordFieldInfo | ((values: Readonly<Record<string, unknown>>) => RecordFieldInfo);
+  /**
+   * With `markChanges`, `false` leaves the field out of the change marks and counts: a value that
+   * only follows others (a template choice). `"reserved"` is the screen's own mark, for a value
+   * set to change on a later date: the field is marked as reserved and shows no previous value.
+   */
+  readonly changeMark?: false | "reserved";
 }
+
+/** The state a field is marked with: changed since the form opened, reserved to change later, or refused. */
+export type RecordMarkTone = "changed" | "reserved" | "error";
 
 /** What a field explains of itself behind its info button: a text and the conditions its value meets. */
 export interface RecordFieldInfo {

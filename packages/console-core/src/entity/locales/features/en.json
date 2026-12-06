@@ -21,6 +21,8 @@
     "infoMet": "met",
     "infoUnmet": "not met",
     "infoWarning": "caution",
+    "previousValue": "Previous value {{value}}",
+    "previousAmount": "{{amount}} {{unit}}",
     "yes": "Yes",
     "no": "No",
     "from": "From",

@@ -20,6 +20,8 @@
     "infoMet": "충족",
     "infoUnmet": "미충족",
     "infoWarning": "주의",
+    "previousValue": "이전 값 {{value}}",
+    "previousAmount": "{{amount}}{{unit}}",
     "yes": "예",
     "no": "아니요",
     "from": "시작",
