@@ -520,6 +520,9 @@
   [data-slot="console-unit-number"][data-slot][data-s-console-unit-number] {
     @apply inline-flex items-stretch rounded-md border border-input bg-background;
   }
+  [data-slot="console-form-fold-badges"][data-slot][data-s-console-form-fold-badges] {
+    @apply me-auto flex flex-wrap gap-2;
+  }
   [data-slot="console-form-fold-body"][data-slot][data-s-console-form-fold-body] {
     @apply flex flex-col gap-3 p-3.5;
   }
@@ -1928,6 +1931,9 @@
   }
   :where([data-part="console-unit-select"])[data-part][data-p-console-unit-select] {
     @apply border-0 border-l border-input rounded-none rounded-r-md bg-transparent text-xs;
+  }
+  :where([data-part="console-form-fold-all"])[data-part][data-p-console-form-fold-all] {
+    @apply justify-end gap-2;
   }
   :where([data-part="console-form-fold-fields"])[data-part][data-p-console-form-fold-fields] {
     @apply gap-3;

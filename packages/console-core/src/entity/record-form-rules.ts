@@ -26,7 +26,9 @@ export type FieldErrorCode =
   /** A required evidence kind has nothing attached. */
   | "evidenceMissing"
   /** A row of a repeat field has a required sub-field left empty. */
-  | "rowIncomplete";
+  | "rowIncomplete"
+  /** A `number` field that refuses an out-of-range value holds one outside its bounds. */
+  | "outOfRange";
 
 function blank(value: unknown): boolean {
   return value === null || value === undefined || (typeof value === "string" && value.trim() === "") || (Array.isArray(value) && value.length === 0);
@@ -184,7 +186,7 @@ export function formFieldErrors(sections: readonly RecordFormSection[], values: 
   for (const section of sections)
     for (const field of section.fields) {
       if (!fieldShown(field, values)) continue;
-      const code = validateField(field, values[field.key]);
+      const code = validateField(field, values[field.key]) ?? (outsideBounds(field, values) ? "outOfRange" : null);
       if (code) errors[field.key] = code;
     }
   return errors;
@@ -311,6 +313,22 @@ export function numberBounds(
   if (!field.units) return { min: field.min, max: field.max, unit: field.unit };
   const chosen = field.units.options.find((option) => option.value === values[field.units!.key]);
   return chosen ? { min: chosen.min, max: chosen.max, unit: chosen.label } : { min: field.min, max: field.max, unit: field.unit };
+}
+
+/** Whether a number field refuses a value outside its bounds: it asks for `refuse` and has both bounds, those of the chosen unit when it offers units. */
+export function refusesRange(field: RecordFormField, values: Readonly<Record<string, unknown>>): boolean {
+  if (field.kind !== "number" || field.outOfRange !== "refuse") return false;
+  const { min, max } = numberBounds(field, values);
+  return min !== undefined && max !== undefined;
+}
+
+/** Whether a field that refuses an out-of-range value holds a number outside its bounds; an empty box is left to `required`. */
+function outsideBounds(field: RecordFormField, values: Readonly<Record<string, unknown>>): boolean {
+  if (field.kind !== "number" || !refusesRange(field, values)) return false;
+  const value = values[field.key];
+  if (typeof value !== "number" || Number.isNaN(value)) return false;
+  const { min, max } = numberBounds(field, values);
+  return value < (min as number) || value > (max as number);
 }
 
 /** What a field explains of itself for the values as they stand; a function `info` reads them. An info with neither a text nor a check says nothing, so it is none. */

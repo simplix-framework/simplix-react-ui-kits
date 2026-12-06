@@ -1,6 +1,6 @@
 import { useId, type ReactNode } from "react";
 import { ArrowDownIcon, ArrowUpIcon, PlusIcon, Trash2Icon, XIcon } from "lucide-react";
-import { useI18nEditLanguage, useTranslation } from "@simplix-react/i18n/react";
+import { useI18nEditLanguage, useTranslation, type TranslateFunction } from "@simplix-react/i18n/react";
 import { Button, FieldWrapper, Flex, FormFields, Grid, Stack, TreeMultiSelectField, TreeSelectField, type LanguageSelectorPlacement } from "@simplix-react/ui";
 import { partAttributes } from "@simplix-react/ui/design";
 
@@ -10,7 +10,7 @@ import { choiceFieldStyle, repeatRowStyle } from "./record-form.style";
 import { RecordPreviousValue } from "./record-form-changes";
 import { recordFieldMarkStyle } from "./record-form-changes.style";
 import { ChoiceCardsField } from "./record-form-field-choice-cards";
-import { emptyRow, fieldDescription, fieldShown, infoOf, movedRow, offeredSuggestions, partRefusals, validateField, type FieldErrorCode } from "./record-form-rules";
+import { emptyRow, fieldDescription, fieldShown, infoOf, movedRow, numberBounds, offeredSuggestions, partRefusals, refusesRange, validateField, type FieldErrorCode } from "./record-form-rules";
 import type {
   CheckPairValue,
   ChoiceDetailValue,
@@ -41,7 +41,7 @@ import {
 } from "./record-form-field-parts";
 import { FileField } from "./record-form-field-file";
 import { ImageField } from "./record-form-field-image";
-import { UnitNumberField } from "./record-form-field-units";
+import { numberDigits, UnitNumberField } from "./record-form-field-units";
 import { SealedFileField } from "./record-form-field-sealed-file";
 import { choicePrompt, encodeInstant, formatLocalDate, pad, parseTime } from "./record-form-field-values";
 import type { RecordPlace } from "./record-place";
@@ -54,6 +54,10 @@ export interface RecordFieldViewProps {
   readonly onChange: (value: unknown) => void;
   /** What is wrong with the value, once the form shows its errors. */
   readonly error?: FieldErrorCode;
+  /** What the screen's own check says about the value as it stands; it is drawn before any submit and wins over the code's text. */
+  readonly liveError?: string;
+  /** A warning line the form draws in place of the field's hint. */
+  readonly warning?: string;
   /** Whether the form shows its errors, which a repeat field passes on to its rows. */
   readonly errorsShown?: boolean;
   /** What the server said about the value when it refused the last submit, in the reader's language. */
@@ -88,22 +92,42 @@ export function RecordFieldView(props: RecordFieldViewProps) {
   );
 }
 
-function FieldBody({ field, value, onChange, error, errorsShown, serverError, values, refusedPaths, onUnitChange, controlId, describedBy, previous }: RecordFieldViewProps) {
+/**
+ * The sentence a field's error code says. A value outside the bounds names them, with the unit
+ * where there is one.
+ *
+ * @param t the form's translate function
+ * @param field the field
+ * @param values the form's values, which hold a chosen unit
+ * @param code the field's error code
+ */
+export function fieldErrorText(t: TranslateFunction, field: RecordFormField, values: Readonly<Record<string, unknown>> | undefined, code: FieldErrorCode): string {
+  if (code === "outOfRange" && field.kind === "number") {
+    const { min, max, unit } = numberBounds(field, values ?? {});
+    return unit ? t("recordForm.errors.outOfRange", { min: min ?? "", max: max ?? "", unit }) : t("recordForm.errors.outOfRangePlain", { min: min ?? "", max: max ?? "" });
+  }
+  return t(`recordForm.errors.${code}`);
+}
+
+function FieldBody({ field, value, onChange, error, liveError, warning, errorsShown, serverError, values, refusedPaths, onUnitChange, controlId, describedBy, previous }: RecordFieldViewProps) {
   const { t } = useTranslation(PACKAGE_NAMESPACE + "/features");
   const previousId = useId();
-  const message = error ? t(`recordForm.errors.${error}`) : serverError;
+  const message = liveError ?? (error ? fieldErrorText(t, field, values, error) : serverError);
   const disabled = Boolean(field.disabled);
   // The framework spreads `inputProps` after its own attributes, so a key it does not set is left out, not undefined.
   const described = [describedBy, previous ? previousId : undefined].filter(Boolean).join(" ");
   const bound = { ...(controlId ? { id: controlId } : {}), ...(described ? { "aria-describedby": described } : {}) };
-  const common = { label: field.label, description: fieldDescription(field.disabled, field.hint), required: field.required, disabled, error: message, ...(field.labelHidden ? { layout: "hidden" as const } : {}) };
+  const common = { label: field.label, description: fieldDescription(field.disabled, field.hint), required: field.required, disabled, error: message, ...(warning ? { warning } : {}), ...(field.labelHidden ? { layout: "hidden" as const } : {}) };
   // The kinds the kit wraps itself take the info button on their label line; a hidden label line draws none.
   const info = field.labelHidden ? undefined : infoOf(field, values ?? {});
   const labelled = info ? { ...common, labelExtra: <RecordFieldInfoButton label={field.label} info={info} alerted={Boolean(message)} /> } : common;
   switch (field.kind) {
-    case "number":
+    case "number": {
       if (field.units && onUnitChange) return <UnitNumberField field={{ ...field, units: field.units }} common={labelled} value={(value as number | null) ?? null} unit={String(values?.[field.units.key] ?? field.units.value)} onChange={onChange} onUnitChange={onUnitChange} controlId={controlId} describedBy={describedBy} previous={previous} />;
-      return <FormFields.NumberField {...common} value={(value as number | null) ?? null} onChange={onChange} suffix={field.unit} min={field.min} max={field.max} placeholder={field.placeholder} prefixControl={previous ? <RecordPreviousValue id={previousId} previous={previous} /> : undefined} inputProps={controlId || described ? bound : undefined} />;
+      // A box that refuses a value outside its bounds gets none of them: the framework's input clamps whatever reaches it, and keeps the width its bounds measure.
+      const refuse = refusesRange(field, values ?? {});
+      return <FormFields.NumberField {...common} value={(value as number | null) ?? null} onChange={onChange} suffix={field.unit} min={refuse ? undefined : field.min} max={refuse ? undefined : field.max} digits={refuse ? numberDigits([{ min: field.min, max: field.max }]) : undefined} placeholder={field.placeholder} prefixControl={previous ? <RecordPreviousValue id={previousId} previous={previous} /> : undefined} inputProps={controlId || described ? bound : undefined} />;
+    }
     case "select": {
       // The chosen option's meaning reads under the field; before a choice the field's own hint does.
       const chosen = field.options.find((option) => option.value === value)?.description;

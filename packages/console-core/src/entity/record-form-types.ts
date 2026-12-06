@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import type { EntitySearch, LanguageSelectorPlacement } from "@simplix-react/ui";
 
 import type { EvidenceItem } from "../attachment";
+import type { RecordVerb } from "./record-blocks";
 import type { RecordFileRule, RecordFileSource } from "./record-form-file";
 import type { RecordPlace } from "./record-place";
 import type { RecordTreeChoice } from "./record-tree-choice";
@@ -249,7 +250,10 @@ export type RecordFormField =
    * of its own under `units.key`, the chosen option gives the amount its `min`, `max` and unit label
    * in place of the field's, and the screen's `derive` converts the amount when the unit changes.
    */
-  | ({ readonly kind: "number"; readonly value?: number | null; readonly unit?: string; readonly min?: number; readonly max?: number; readonly units?: RecordFieldUnits } & FieldCommon)
+  | ({ readonly kind: "number"; readonly value?: number | null; readonly unit?: string; readonly min?: number; readonly max?: number; readonly units?: RecordFieldUnits;
+      /** `refuse`: a value outside the bounds stays as typed and is refused with a message at once; needs both bounds, else `clamp`. Default `clamp`. */
+      readonly outOfRange?: "clamp" | "refuse";
+    } & FieldCommon)
   /**
    * One choice from a list. `clearable` draws a control that returns an optional field to no value,
    * which a select otherwise cannot do once something is picked (frontend invariant #75), and
@@ -387,6 +391,19 @@ export interface RecordFormPart {
 /** The kinds a field can be. */
 export type RecordFormFieldKind = RecordFormField["kind"];
 
+/** What a section's `badges` read: the values as they stand, the keys that differ from the baseline, and the keys that show an error. */
+export interface RecordSectionState {
+  readonly values: Readonly<Record<string, unknown>>;
+  readonly changed: readonly string[];
+  readonly errors: readonly string[];
+}
+
+/** What the form says beside a field: a hint, or a warning that draws in the warning tone in place of the hint. */
+export interface RecordFieldNotice {
+  readonly text: string;
+  readonly tone?: "hint" | "warning";
+}
+
 /** One section of fields. */
 export interface RecordFormSection {
   readonly key: string;
@@ -416,4 +433,8 @@ export interface RecordFormSection {
    * ignored.
    */
   readonly rows?: boolean;
+  /** Badges on the header: a foldable section shows them while folded; another at the end of its title line. */
+  readonly badges?: (state: RecordSectionState) => readonly RecordBadge[];
+  /** A verb at the end of the title line (「원문 확인」). Drawn on a section that does not fold; a foldable section ignores it. */
+  readonly action?: RecordVerb;
 }

@@ -60,3 +60,20 @@ export const formFoldDescriptionStyle = defineSlotStyle({
   variants: {},
   defaultVariants: {},
 });
+
+/** The badges a section carries on its header: in a row after the title, wrapping where the card is narrow, the chevron kept at the end. */
+export const formFoldBadgesStyle = defineSlotStyle({
+  slot: "console-form-fold-badges",
+  base: "me-auto flex flex-wrap gap-2",
+  variants: {},
+  defaultVariants: {},
+});
+
+/** The open-all and close-all buttons above the foldable sections, at the end of their row. */
+export const formFoldAllStyle = defineSlotStyle({
+  slot: "console-form-fold-all",
+  as: "part",
+  base: "justify-end gap-2",
+  variants: {},
+  defaultVariants: {},
+});

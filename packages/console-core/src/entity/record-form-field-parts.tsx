@@ -45,6 +45,8 @@ export interface Common {
   readonly required?: boolean;
   readonly disabled: boolean;
   readonly error?: string;
+  /** A warning line in place of the hint, shown while the field has no error. */
+  readonly warning?: string;
   /** The field's info button, drawn at the end of the label line by the wrappers the kit calls itself. */
   readonly labelExtra?: ReactNode;
 }

@@ -19,6 +19,8 @@ version and date, then opens a fresh `Unreleased` section for the following deve
 - A section of a record form takes `rows`: each field is drawn as a settings row, its name and what it says of itself (`row.facts`) at the start, what it covers (`row.covers`) in the middle and the input at the end, the name bound to the input and the facts and covers describing it.
 - A field of a record form takes `info`: a short explanation and the conditions its value meets, behind a button beside its name that opens on a press and closes on Escape; a function reads the values as they stand.
 - `RecordForm` and `SettingsForm` take `markChanges`: a field whose value or unit differs from the one the form opened with is marked, its previous amount beside the input, and a field declares `changeMark: false` to stay out of the marks or `"reserved"` for a value set to change later.
+- `RecordForm` takes `fieldErrors`, the screen's own check shown on its field as the values stand and holding the submit while one stands; a `number` field takes `outOfRange: "refuse"` to keep a value outside its bounds and say why, and a notice of `fieldNotices` may be a warning.
+- A section of a record form takes `badges` (shown on a foldable section while it is folded) and an `action` on its title line, and `RecordForm` takes `foldAll` to open or fold every foldable section at once.
 
 ## [0.1.1] - 2026-11-30
 

@@ -6,7 +6,7 @@ import { partAttributes, slotAttributes } from "@simplix-react/ui/design";
 import { PACKAGE_NAMESPACE } from "./locales";
 import type { Common, FieldOf } from "./record-form-field-parts";
 import { RecordPreviousValue } from "./record-form-changes";
-import { numberBounds } from "./record-form-rules";
+import { numberBounds, refusesRange } from "./record-form-rules";
 import type { RecordFieldUnits } from "./record-form-types";
 import { unitNumberStyle, unitSelectStyle } from "./record-form-field-units.style";
 
@@ -49,7 +49,10 @@ export function UnitNumberField({ field, common, value, unit, onChange, onUnitCh
   const previousId = useId();
   const described = [describedBy, previous ? previousId : undefined].filter(Boolean).join(" ") || undefined;
   const { t } = useTranslation(PACKAGE_NAMESPACE + "/features");
-  const { min, max } = numberBounds(field, { [field.units.key]: unit });
+  const chosen = { [field.units.key]: unit };
+  // A box that refuses a value outside the unit's bounds is given none of them, since the input clamps what it is given.
+  const refuse = refusesRange(field, chosen);
+  const { min, max } = numberBounds(field, chosen);
   return (
     <FieldWrapper {...common}>
       {({ id }) => (
@@ -64,8 +67,8 @@ export function UnitNumberField({ field, common, value, unit, onChange, onUnitCh
             onChangeCapture={(e) => {
               if ((e.target as HTMLInputElement).value === "") onChange(null);
             }}
-            min={min}
-            max={max}
+            min={refuse ? undefined : min}
+            max={refuse ? undefined : max}
             placeholder={field.placeholder}
             disabled={common.disabled}
             required={common.required}

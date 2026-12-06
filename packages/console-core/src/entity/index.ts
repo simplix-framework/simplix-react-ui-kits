@@ -75,7 +75,7 @@ export { reviewTextOf } from "./record-form-steps";
 export type { RecordFormStepOptions } from "./record-form-steps";
 export { changedSettings, settingField, settingOptions, settingSection } from "./setting-catalogue";
 export type { SettingCatalogueRow, SettingCatalogueWords, SettingChange, SettingValueType } from "./setting-catalogue";
-export type { RecordFieldOffer, RecordFormField, RecordFormPart, RecordFormProps, RecordFormSection, RecordMarkTone, RecordOption, SettingsFormProps } from "./record-form";
+export type { RecordFieldOffer, RecordFieldNotice, RecordFormField, RecordFormPart, RecordFormProps, RecordFormSection, RecordMarkTone, RecordOption, RecordSectionState, SettingsFormProps } from "./record-form";
 export type { RecordFileRule, RecordFileSource } from "./record-form-file";
 export type { CrudDetailBlocks, CrudFormBlocks } from "./crud-widget-blocks";
 export { PermissionMatrix } from "./permission-matrix";

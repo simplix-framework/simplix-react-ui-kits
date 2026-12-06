@@ -43,7 +43,9 @@
       "noteRequired": "該当なしの理由を入力してください",
       "detailRequired": "その他の内容を入力してください",
       "evidenceMissing": "必須の証跡をすべて添付してください",
-      "rowIncomplete": "すべての行の必須項目を入力してください"
+      "rowIncomplete": "すべての行の必須項目を入力してください",
+      "outOfRange": "{{min}}~{{max}}{{unit}}の範囲で入力してください",
+      "outOfRangePlain": "{{min}}~{{max}}の範囲で入力してください"
     },
     "noEvidence": "添付ファイルはありません",
     "chooseFile": "ファイルを選択",
@@ -68,6 +70,8 @@
     "stepReview": "最終確認",
     "next": "次のステップ",
     "back": "前のステップ",
+    "openAll": "すべて開く",
+    "closeAll": "すべて閉じる",
     "reviewLead": "送信する内容を確認します。変更するにはそのステップに戻ります。",
     "notSet": "未設定",
     "entered": "入力済み",
