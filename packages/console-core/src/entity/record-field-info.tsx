@@ -34,7 +34,7 @@ export function RecordFieldInfoButton({ label, info, alerted }: RecordFieldInfoB
           <InfoIcon />
         </Button>
       </PopoverTrigger>
-      <PopoverContent {...partAttributes(fieldInfoBodyStyle, {})}>
+      <PopoverContent aria-label={t("recordForm.infoOf", { label })} {...partAttributes(fieldInfoBodyStyle, {})}>
         {info.text ? <p>{info.text}</p> : null}
         {info.checks && info.checks.length > 0 ? (
           <ul>

@@ -124,6 +124,13 @@ describe("a field with info in a settings row", () => {
     expect(bodyOf()?.querySelector('[aria-hidden="true"]')?.textContent).toBe("✔");
   });
 
+  it("names the opened popover after the field", async () => {
+    rowsForm();
+    await press(infoButton());
+    expect(bodyOf()?.getAttribute("role")).toBe("dialog");
+    expect(bodyOf()?.getAttribute("aria-label")).toBe("recordForm.infoOf");
+  });
+
   it("closes on Escape and gives the focus back to its button", async () => {
     rowsForm();
     await press(infoButton());
