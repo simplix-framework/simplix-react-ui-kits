@@ -102,7 +102,7 @@ export function TargetBar({ rows, max, reading, layout, legend }: TargetBarProps
     const rowLayout = layout ?? "stacked";
     const comparison = reading === "comparison";
     return (
-      <div data-layout={rowLayout} {...slotAttributes(targetBarsStyle, {})}>
+      <div {...slotAttributes(targetBarsStyle, { layout: rowLayout })}>
         {legend ? (
           <ul {...slotAttributes(targetLegendStyle, {})}>
             <li>

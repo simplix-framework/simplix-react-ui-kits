@@ -4,6 +4,7 @@ import { UIProvider } from "@simplix-react/ui";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 
 import { TargetBar, type TargetBarProps } from "../target-bar";
+import { targetBarsStyle, targetFiguresStyle, targetLegendStyle, targetRowStyle } from "../target-bar.style";
 
 let root: Root | undefined;
 let host: HTMLElement;
@@ -30,6 +31,7 @@ const fill = () => host.querySelector('[data-slot="console-target-fill"]') as HT
 const row = () => host.querySelector('[data-slot="console-target-row"]') as HTMLElement;
 const figures = () => host.querySelector('[data-slot="console-target-figures"]') as HTMLElement;
 const legend = () => host.querySelector('[data-slot="console-target-legend"]') as HTMLElement;
+const bars = () => host.querySelector('[data-slot="console-target-bars"]') as HTMLElement;
 
 const rows = [{ key: "a", label: "Access log", value: 12, target: 24, unit: "mo" }];
 
@@ -80,5 +82,39 @@ describe("TargetBar", () => {
     render({ reading: "comparison", rows: [{ key: "z", label: "Zero", value: 0, target: 0, valueText: "0 d" }] });
     expect(fill().style.width).toBe("0%");
     expect(img().getAttribute("aria-label")).toBe("targetBar.comparison");
+  });
+  it("lays the rows of an inline set on the set's own columns, so every track has one left edge and one width", () => {
+    render({
+      layout: "inline",
+      reading: "comparison",
+      legend: { value: "Entered", target: "In force" },
+      rows: [
+        { ...rows[0], tone: "changed", valueText: { from: "36 mo", to: "48 mo", delta: "12 mo", direction: "up" } },
+        { key: "b", label: "Sign-in log", value: 36, target: 36, unit: "mo" },
+      ],
+    });
+    expect(bars().getAttribute("data-layout")).toBe("inline");
+    // The rows are the set's direct children, so they can take its columns.
+    const children = [...bars().children].map((child) => child.getAttribute("data-slot"));
+    expect(children).toEqual(["console-target-legend", "console-target-row", "console-target-row"]);
+    // The set owns the three columns; the figures column is as wide as the widest row's figures.
+    expect(targetBarsStyle.variants.layout.inline).toContain("grid");
+    expect(targetBarsStyle.variants.layout.inline).toContain("grid-cols-[minmax(0,11rem)_minmax(0,1fr)_auto]");
+    expect(targetBarsStyle.variants.layout.stacked).toContain("flex-col");
+    // A row spans the set and takes its columns rather than sizing its own.
+    expect(targetRowStyle.variants.layout.inline).toContain("col-span-full");
+    expect(targetRowStyle.variants.layout.inline).toContain("grid-cols-subgrid");
+    expect(targetRowStyle.variants.layout.inline).not.toContain("grid-cols-[");
+    // The legend spans the set's columns.
+    expect(targetLegendStyle.base).toContain("col-span-full");
+    // A shorter row's figures end at the column's end, as they did when the column was its own.
+    expect(targetFiguresStyle.base).toContain("text-end");
+  });
+
+  it("draws a legend-only inline set with no rows", () => {
+    render({ rows: [], layout: "inline", reading: "comparison", legend: { value: "Entered", target: "In force" } });
+    expect(bars().getAttribute("data-layout")).toBe("inline");
+    expect(legend().querySelectorAll("li")).toHaveLength(2);
+    expect(host.querySelector('[data-slot="console-target-row"]')).toBeNull();
   });
 });

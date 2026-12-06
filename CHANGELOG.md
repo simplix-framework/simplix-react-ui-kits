@@ -26,6 +26,7 @@ version and date, then opens a fresh `Unreleased` section for the following deve
 ### Fixed
 
 - The amount of a `number` field with `units` keeps room for four digits and its unit select the width of its longest option, instead of the select taking the group's whole width and the group following the width of the hint under it. In a settings row the field fills the input column, its control sits at the column's end from a wide frame, a number box keeps room for four digits, and a fact's caption keeps its width beside a long value.
+- The rows of an inline `TargetBar` lay their cells on the set's columns (CSS subgrid), so every track starts at the same edge and has the same width and one value draws one length down the set, instead of a row with longer figures (a changed value with its move) drawing a shorter track. The figures column is as wide as the widest row's figures, and each row's figures end at its end.
 
 ## [0.1.1] - 2026-11-30
 
