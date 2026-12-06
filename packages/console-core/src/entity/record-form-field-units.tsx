@@ -1,0 +1,81 @@
+import type { ReactNode } from "react";
+import { useTranslation } from "@simplix-react/i18n/react";
+import { FieldWrapper, NumberInput, Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@simplix-react/ui";
+import { partAttributes, slotAttributes } from "@simplix-react/ui/design";
+
+import { PACKAGE_NAMESPACE } from "./locales";
+import type { Common, FieldOf } from "./record-form-field-parts";
+import { numberBounds } from "./record-form-rules";
+import type { RecordFieldUnits } from "./record-form-types";
+import { unitNumberStyle, unitSelectStyle } from "./record-form-field-units.style";
+
+/** Characters the framework's number field gives a value with no upper bound (`UI/fields/form/number-field.tsx:43-59`, no step). */
+const UNBOUNDED_DIGITS = 8;
+
+/** The framework's digit measure (`UI/fields/form/number-field.tsx:43-59`, no step), the largest over the bounds given. */
+export function numberDigits(bounds: readonly { readonly min?: number; readonly max?: number }[]): number {
+  const whole = (value: number) => String(Math.floor(Math.abs(value))).length;
+  return Math.max(
+    ...bounds.map(({ min, max }) => {
+      const integers = max === undefined ? UNBOUNDED_DIGITS : Math.max(whole(max), min === undefined ? 1 : whole(min));
+      return integers + (min !== undefined && min < 0 ? 1 : 0);
+    }),
+  );
+}
+
+/** Props for {@link UnitNumberField}. */
+export interface UnitNumberFieldProps {
+  readonly field: FieldOf<"number"> & { readonly units: RecordFieldUnits };
+  readonly common: Common;
+  readonly value: number | null;
+  readonly unit: string;
+  readonly onChange: (next: number | null) => void;
+  readonly onUnitChange: (next: string) => void;
+}
+
+/**
+ * A `number` field with `units`: the amount and a select of its unit as one group under the
+ * field's label. The chosen unit gives the amount its bounds, and the box keeps the width the
+ * widest unit needs, so it does not change size when the unit does.
+ */
+export function UnitNumberField({ field, common, value, unit, onChange, onUnitChange }: UnitNumberFieldProps): ReactNode {
+  const { t } = useTranslation(PACKAGE_NAMESPACE + "/features");
+  const { min, max } = numberBounds(field, { [field.units.key]: unit });
+  return (
+    <FieldWrapper {...common}>
+      {({ id }) => (
+        <div {...slotAttributes(unitNumberStyle, {})}>
+          <NumberInput
+            id={id}
+            value={value === null ? "" : String(value)}
+            onChange={onChange}
+            // The number input ignores an empty box (nothing to parse); catch it here so clearing propagates null.
+            onChangeCapture={(e) => {
+              if ((e.target as HTMLInputElement).value === "") onChange(null);
+            }}
+            min={min}
+            max={max}
+            placeholder={field.placeholder}
+            disabled={common.disabled}
+            required={common.required}
+            digits={numberDigits(field.units.options)}
+            aria-invalid={!!common.error}
+            aria-label={field.labelHidden ? common.label : undefined}
+          />
+          <Select value={unit} onValueChange={onUnitChange} disabled={common.disabled}>
+            <SelectTrigger size="sm" aria-label={t("recordForm.unitOf", { label: common.label })} {...partAttributes(unitSelectStyle, {})}>
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              {field.units.options.map((option) => (
+                <SelectItem key={option.value} value={option.value}>
+                  {option.label}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </div>
+      )}
+    </FieldWrapper>
+  );
+}

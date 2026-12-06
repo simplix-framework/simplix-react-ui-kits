@@ -37,6 +37,7 @@ import {
 } from "./record-form-field-parts";
 import { FileField } from "./record-form-field-file";
 import { ImageField } from "./record-form-field-image";
+import { UnitNumberField } from "./record-form-field-units";
 import { SealedFileField } from "./record-form-field-sealed-file";
 import { choicePrompt, encodeInstant, formatLocalDate, pad, parseTime } from "./record-form-field-values";
 import type { RecordPlace } from "./record-place";
@@ -57,6 +58,8 @@ export interface RecordFieldViewProps {
   readonly values?: Readonly<Record<string, unknown>>;
   /** What the server said about each field path it named when it refused the last submit, which a `part` reads its own from. */
   readonly refusedPaths?: Readonly<Record<string, string>>;
+  /** Writes the unit a `units` number field's reader chose; without it the field is drawn as a plain number. */
+  readonly onUnitChange?: (unit: string) => void;
 }
 
 /**
@@ -73,13 +76,14 @@ export function RecordFieldView(props: RecordFieldViewProps) {
   );
 }
 
-function FieldBody({ field, value, onChange, error, errorsShown, serverError, values, refusedPaths }: RecordFieldViewProps) {
+function FieldBody({ field, value, onChange, error, errorsShown, serverError, values, refusedPaths, onUnitChange }: RecordFieldViewProps) {
   const { t } = useTranslation(PACKAGE_NAMESPACE + "/features");
   const message = error ? t(`recordForm.errors.${error}`) : serverError;
   const disabled = Boolean(field.disabled);
   const common = { label: field.label, description: fieldDescription(field.disabled, field.hint), required: field.required, disabled, error: message, ...(field.labelHidden ? { layout: "hidden" as const } : {}) };
   switch (field.kind) {
     case "number":
+      if (field.units && onUnitChange) return <UnitNumberField field={{ ...field, units: field.units }} common={common} value={(value as number | null) ?? null} unit={String(values?.[field.units.key] ?? field.units.value)} onChange={onChange} onUnitChange={onUnitChange} />;
       return <FormFields.NumberField {...common} value={(value as number | null) ?? null} onChange={onChange} suffix={field.unit} min={field.min} max={field.max} placeholder={field.placeholder} />;
     case "select": {
       // The chosen option's meaning reads under the field; before a choice the field's own hint does.

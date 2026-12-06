@@ -295,3 +295,19 @@ export function offeredSuggestions(suggestions: readonly string[] | undefined): 
 export function partRefusals(key: string, paths: Readonly<Record<string, string>> | undefined): Readonly<Record<string, string>> {
   return Object.fromEntries(Object.entries(paths ?? {}).filter(([path]) => path === key || path.startsWith(`${key}.`) || path.startsWith(`${key}[`)));
 }
+
+/**
+ * The bounds and unit label an amount is held to: those of the unit chosen in the form when the
+ * field offers `units`, else the field's own.
+ *
+ * @param field the number field
+ * @param values the form's values, which hold the chosen unit under `units.key`
+ */
+export function numberBounds(
+  field: Extract<RecordFormField, { kind: "number" }>,
+  values: Readonly<Record<string, unknown>>,
+): { readonly min?: number; readonly max?: number; readonly unit?: string } {
+  if (!field.units) return { min: field.min, max: field.max, unit: field.unit };
+  const chosen = field.units.options.find((option) => option.value === values[field.units!.key]);
+  return chosen ? { min: chosen.min, max: chosen.max, unit: chosen.label } : { min: field.min, max: field.max, unit: field.unit };
+}

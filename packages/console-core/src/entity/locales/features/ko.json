@@ -15,6 +15,7 @@
     "fixBeforeSave": "필수 항목 {{count, number}}개를 입력해야 저장할 수 있습니다",
     "progress": "필수 {{total, number}}칸 중 {{filled, number}}칸 입력",
     "clear": "지우기",
+    "unitOf": "{{label}} 단위",
     "yes": "예",
     "no": "아니요",
     "from": "시작",

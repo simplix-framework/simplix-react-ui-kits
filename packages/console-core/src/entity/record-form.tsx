@@ -27,7 +27,12 @@ type Values = Record<string, unknown>;
  */
 export function initialValues(sections: readonly RecordFormSection[]): Values {
   const values: Values = {};
-  for (const section of sections) for (const field of section.fields) values[field.key] = initialFieldValue(field);
+  for (const section of sections) {
+    for (const field of section.fields) {
+      values[field.key] = initialFieldValue(field);
+      if (field.kind === "number" && field.units) values[field.units.key] = field.units.value;
+    }
+  }
   return values;
 }
 
@@ -44,7 +49,7 @@ export function valuesChanged(baseline: Readonly<Record<string, unknown>>, value
 }
 
 /** Where a field's focus lands, in order: the control that opens a choice, a typed input, then anything focusable. */
-const FOCUS_ORDER = ["[role='combobox']", "input:not([type='hidden']), textarea, select", "button, [tabindex]:not([tabindex='-1'])"] as const;
+const FOCUS_ORDER = ["[role='combobox']:not([data-part='console-unit-select'])", "input:not([type='hidden']), textarea, select", "button, [tabindex]:not([tabindex='-1'])"] as const;
 
 /**
  * Moves the focus to the control of a field, after the error marks have been drawn.
@@ -136,20 +141,25 @@ export function fieldNamedBy(label: string | undefined, fieldLabels: Readonly<Re
  * ({@link refusedFieldKey}), and one the form does not draw to the drawn field its label names
  * ({@link fieldNamedBy}).
  */
-export function refusalOf(error: unknown, fieldKeys: readonly string[], fieldLabels?: Readonly<Record<string, string>>): SubmitRefusal {
+export function refusalOf(error: unknown, fieldKeys: readonly string[], fieldLabels?: Readonly<Record<string, string>>, owners?: Readonly<Record<string, string>>): SubmitRefusal {
   const invalid = getValidationErrors(error) ?? [];
   const fields: Record<string, string> = {};
   const labels: Record<string, string> = {};
   const paths: Record<string, string> = {};
   for (const one of invalid) {
     const own = refusedFieldKey(one.field, fieldKeys);
-    const key = fieldKeys.includes(own) ? own : (fieldNamedBy(one.label, fieldLabels) ?? own);
+    const key = fieldKeys.includes(own) ? own : (owners?.[own] ?? fieldNamedBy(one.label, fieldLabels) ?? own);
     if (!paths[one.field]) paths[one.field] = one.message;
     if (!fields[key]) fields[key] = one.message;
     if (one.label && !labels[key]) labels[key] = one.label;
   }
   const drawn = Object.keys(fields).some((key) => fieldKeys.includes(key));
   return { source: isClientRefusal(error) ? "client" : "server", message: drawn ? undefined : getErrorMessage(error), fields, labels, paths };
+}
+
+/** The field key each unit key belongs to. */
+export function unitOwners(sections: readonly RecordFormSection[]): Readonly<Record<string, string>> {
+  return Object.fromEntries(sections.flatMap((section) => section.fields.flatMap((field) => (field.kind === "number" && field.units ? [[field.units.key, field.key]] : []))));
 }
 
 /** The label of each field the sections draw, by its key. */
@@ -260,6 +270,7 @@ export function RecordFormSections({
             serverError={refusal?.fields[field.key]}
             values={form.values}
             refusedPaths={refusal?.paths}
+            onUnitChange={field.kind === "number" && field.units ? (unit) => form.set(field.units!.key, unit) : undefined}
           />
         ));
         if (section.foldable) {
@@ -412,6 +423,7 @@ export function RecordForm({ title, sections, notices, note, submitLabel, runnin
   const leave = onCancel ? () => guardedNavigate(onCancel) : undefined;
   const fieldKeys = sections.flatMap((section) => section.fields.map((field) => field.key));
   const fieldLabels = fieldLabelsOf(sections);
+  const owners = unitOwners(sections);
   const submit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (stepped && !reviewing) {
@@ -424,7 +436,7 @@ export function RecordForm({ title, sections, notices, note, submitLabel, runnin
       try {
         steps.validateStep?.(activeKeys, form.values);
       } catch (error) {
-        setRefusal(refusalOf(error, activeKeys, fieldLabels));
+        setRefusal(refusalOf(error, activeKeys, fieldLabels, owners));
         return;
       }
       goTo(step + 1);
@@ -445,7 +457,7 @@ export function RecordForm({ title, sections, notices, note, submitLabel, runnin
     if (!sent || typeof (sent as Promise<unknown>).then !== "function") return;
     setPending(true);
     (sent as Promise<unknown>)
-      .catch((error: unknown) => setRefusal(refusalOf(error, fieldKeys, fieldLabels)))
+      .catch((error: unknown) => setRefusal(refusalOf(error, fieldKeys, fieldLabels, owners)))
       .finally(() => setPending(false));
   };
   return (

@@ -15,6 +15,7 @@
     "fixBeforeSave": "必須項目を{{count, number}}件入力すると保存できます",
     "progress": "必須 {{total, number}}項目中 {{filled, number}}項目入力済み",
     "clear": "クリア",
+    "unitOf": "{{label}}の単位",
     "yes": "はい",
     "no": "いいえ",
     "from": "開始",

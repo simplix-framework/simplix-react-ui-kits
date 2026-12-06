@@ -19,6 +19,21 @@ export interface RecordOption {
   readonly badge?: RecordBadge;
 }
 
+/** A unit a `units` number field offers; `min` and `max` bound the amount while it is the chosen one. */
+export interface RecordUnitOption extends RecordOption {
+  readonly min?: number;
+  readonly max?: number;
+}
+
+/** A unit the reader selects beside a number: its form key, the unit the form opens on and the units on offer. */
+export interface RecordFieldUnits {
+  /** The form value the chosen unit is kept under, beside the amount's own. */
+  readonly key: string;
+  /** The `value` of the option the form opens on. */
+  readonly value: string;
+  readonly options: readonly RecordUnitOption[];
+}
+
 /** What every field kind carries besides its value. */
 export interface FieldCommon {
   readonly key: string;
@@ -193,7 +208,12 @@ export type RecordFormField =
    * `defaults.languageSelectorPlacement`) of where the language selector is drawn.
    */
   | ({ readonly kind: "i18nText"; readonly value?: Readonly<Record<string, string>>; readonly multiline?: boolean; readonly languageSelectorPlacement?: LanguageSelectorPlacement } & FieldCommon)
-  | ({ readonly kind: "number"; readonly value?: number | null; readonly unit?: string; readonly min?: number; readonly max?: number } & FieldCommon)
+  /**
+   * A number. `units` offers a unit the reader selects beside the amount: it is kept as a form value
+   * of its own under `units.key`, the chosen option gives the amount its `min`, `max` and unit label
+   * in place of the field's, and the screen's `derive` converts the amount when the unit changes.
+   */
+  | ({ readonly kind: "number"; readonly value?: number | null; readonly unit?: string; readonly min?: number; readonly max?: number; readonly units?: RecordFieldUnits } & FieldCommon)
   /**
    * One choice from a list. `clearable` draws a control that returns an optional field to no value,
    * which a select otherwise cannot do once something is picked (frontend invariant #75), and
