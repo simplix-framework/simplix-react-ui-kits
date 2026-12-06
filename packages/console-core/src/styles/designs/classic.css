@@ -511,6 +511,9 @@
   [data-slot="record-figure"][data-sign="negative"][data-s-record-figure] {
     @apply text-destructive;
   }
+  [data-slot="console-field-info-check"][data-slot][data-s-console-field-info-check] {
+    @apply flex items-start gap-1.5 text-foreground;
+  }
   [data-slot="console-unit-number"][data-slot][data-s-console-unit-number] {
     @apply inline-flex items-stretch rounded-md border border-input bg-background;
   }
@@ -552,6 +555,9 @@
   }
   [data-slot="console-setting-row-input"][data-slot][data-s-console-setting-row-input] {
     @apply flex items-start;
+  }
+  [data-slot="console-setting-row-name-line"][data-slot][data-s-console-setting-row-name-line] {
+    @apply flex items-center gap-1.5;
   }
   [data-slot="console-setting-row-name"][data-slot][data-s-console-setting-row-name] {
     @apply flex flex-col gap-1 text-sm font-medium;
@@ -1893,6 +1899,15 @@
   :where([data-part="console-record-head"])[data-part][data-p-console-record-head] {
     @apply gap-3 [&_[data-slot=heading]]:truncate [&>[data-slot=console-initials-avatar]]:shrink-0;
   }
+  :where([data-part="console-field-info-body"])[data-part][data-p-console-field-info-body] {
+    @apply flex max-w-72 flex-col gap-2 text-xs text-muted-foreground;
+  }
+  :where([data-part="console-field-info"])[data-part][data-p-console-field-info] {
+    @apply rounded-full border-(--border-strong) text-muted-foreground;
+  }
+  :where([data-part="console-field-info"][data-part-alerted="true"])[data-part][data-p-console-field-info] {
+    @apply border-destructive text-destructive;
+  }
   :where([data-part="console-unit-select"])[data-part][data-p-console-unit-select] {
     @apply border-0 border-l border-input rounded-none rounded-r-md bg-transparent text-xs;
   }
@@ -2513,6 +2528,18 @@
   }
   :where([data-slot="console-record-sublist"][data-kind="full"])[data-s-console-record-sublist] {
     @apply [&>[data-slot=console-record-list]]:overflow-clip [&>[data-slot=console-record-list]]:rounded-lg [&>[data-slot=console-record-list]]:border [&>[data-slot=console-record-list]]:bg-card [&_[data-testid=crud-list]]:gap-0 [&_[data-slot=table-card-frame]]:rounded-none [&_[data-slot=table-card-frame]]:border-0 [&_[data-slot=table-card-frame]]:border-t [&_[data-part=crud-list-toolbar]]:px-3 [&_[data-part=crud-list-toolbar]]:py-2;
+  }
+  :where([data-slot="console-field-info-check"])[data-s-console-field-info-check] {
+    @apply [&>[aria-hidden=true]]:shrink-0;
+  }
+  :where([data-slot="console-field-info-check"][data-state="met"])[data-s-console-field-info-check] {
+    @apply [&>[aria-hidden=true]]:text-success;
+  }
+  :where([data-slot="console-field-info-check"][data-state="unmet"])[data-s-console-field-info-check] {
+    @apply [&>[aria-hidden=true]]:text-destructive;
+  }
+  :where([data-slot="console-field-info-check"][data-state="warning"])[data-s-console-field-info-check] {
+    @apply [&>[aria-hidden=true]]:text-warning;
   }
   :where([data-slot="console-unit-number"])[data-s-console-unit-number] {
     @apply focus-within:border-foreground focus-within:shadow-[var(--focus-halo)] has-[[aria-invalid=true]]:border-destructive has-[:disabled]:bg-muted [&_[data-slot=number-input]]:border-0 [&_[data-slot=number-input]]:shadow-none;

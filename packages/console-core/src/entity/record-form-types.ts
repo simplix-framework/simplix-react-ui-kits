@@ -62,6 +62,20 @@ export interface FieldCommon {
   readonly shownWhen?: RecordFieldCondition | readonly RecordFieldCondition[];
   /** What the field says of itself in a settings row (`RecordFormSection.rows`); ignored elsewhere. */
   readonly row?: RecordFieldRow;
+  /**
+   * A short explanation behind a button beside the field's name; a function reads the values as
+   * they stand. It is drawn in a settings row and on the label line of the `units` number, the
+   * `cards` radio, `row` and `part` kinds, and ignored on a kind the framework draws, which takes
+   * no control on its label line.
+   */
+  readonly info?: RecordFieldInfo | ((values: Readonly<Record<string, unknown>>) => RecordFieldInfo);
+}
+
+/** What a field explains of itself behind its info button: a text and the conditions its value meets. */
+export interface RecordFieldInfo {
+  readonly text?: string;
+  /** Conditions the value meets or not (longer than the send log), each marked met, unmet or a caution. */
+  readonly checks?: readonly { readonly label: string; readonly state: "met" | "unmet" | "warning" }[];
 }
 
 /** What a field says of itself in a settings row: facts under its name and what it covers. */

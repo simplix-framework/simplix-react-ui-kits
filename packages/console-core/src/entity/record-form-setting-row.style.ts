@@ -24,6 +24,14 @@ export const settingRowNameStyle = defineSlotStyle({
   defaultVariants: {},
 });
 
+/** The name with the field's info button right after it. */
+export const settingRowNameLineStyle = defineSlotStyle({
+  slot: "console-setting-row-name-line",
+  base: "flex items-center gap-1.5",
+  variants: {},
+  defaultVariants: {},
+});
+
 /** The facts under the name, each a caption and its value. */
 export const settingRowFactsStyle = defineSlotStyle({
   slot: "console-setting-row-facts",

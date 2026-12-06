@@ -8,12 +8,13 @@ import { RecordNote, RecordNotices, RecordVerbButton, RefusalNotice, type Record
 import { FormErrorSummary } from "./form-error-summary";
 import { PACKAGE_NAMESPACE } from "./locales";
 import { formMoreStyle } from "./record-form.style";
+import { RecordFieldInfoButton } from "./record-field-info";
 import { RecordFieldView } from "./record-form-fields";
 import { RecordFoldSection } from "./record-form-fold";
 import { RecordSettingRow, RecordSettingRows } from "./record-form-setting-row";
 import { RecordFormReview, type RecordFormStepOptions } from "./record-form-steps";
 import { stepFlowStyle } from "./record-form-steps.style";
-import { fieldShown, formFieldErrors, initialFieldValue, requiredProgress, sectionFieldsDrawn } from "./record-form-rules";
+import { fieldShown, formFieldErrors, infoOf, initialFieldValue, requiredProgress, sectionFieldsDrawn } from "./record-form-rules";
 import type { RecordFormField, RecordFormSection } from "./record-form-types";
 
 export type { RecordFieldOffer, RecordFormField, RecordFormPart, RecordFormSection, RecordOption } from "./record-form-types";
@@ -229,6 +230,13 @@ export function useRecordFormValues(sections: readonly RecordFormSection[], deri
   };
 }
 
+type RecordFormValues = ReturnType<typeof useRecordFormValues>;
+
+/** Whether the form shows an error on the field: its own check once errors are shown, or what the server refused. */
+function errorShownOn(form: RecordFormValues, refusal: SubmitRefusal | undefined, key: string): boolean {
+  return (form.errorsShown && form.errors[key] !== undefined) || refusal?.fields[key] !== undefined;
+}
+
 /** Draws form sections against their values; for a form inside something else (a dialog). */
 export function RecordFormSections({
   sections,
@@ -275,15 +283,19 @@ export function RecordFormSections({
             onUnitChange={field.kind === "number" && field.units ? (unit) => form.set(field.units!.key, unit) : undefined}
           />
         );
+        const rowInfo = (field: RecordFormField) => {
+          const info = infoOf(field, form.values);
+          return info ? <RecordFieldInfoButton label={field.label} info={info} alerted={errorShownOn(form, refusal, field.key)} /> : undefined;
+        };
         const fields = section.rows
           ? drawn.map((field) => (
-              <RecordSettingRow key={field.key} field={field}>
+              <RecordSettingRow key={field.key} field={field} nameExtra={rowInfo(field)}>
                 {(ids) => drawnField({ ...field, labelHidden: true }, ids)}
               </RecordSettingRow>
             ))
           : drawn.map((field) => drawnField(field));
         if (section.foldable) {
-          const alerted = drawn.some((field) => (form.errorsShown && form.errors[field.key] !== undefined) || refusal?.fields[field.key] !== undefined);
+          const alerted = drawn.some((field) => errorShownOn(form, refusal, field.key));
           return (
             <RecordFoldSection key={section.key} sectionKey={section.key} title={section.title} description={section.description} columns={section.columns} rows={section.rows} alerted={alerted} attempts={form.attempts}>
               {section.rows ? <RecordSettingRows>{fields}</RecordSettingRows> : fields}

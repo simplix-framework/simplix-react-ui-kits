@@ -1,7 +1,7 @@
 import { useId, type ReactNode } from "react";
 import { slotAttributes } from "@simplix-react/ui/design";
 
-import { settingRowCoversStyle, settingRowFactsStyle, settingRowInputStyle, settingRowNameStyle, settingRowsStyle, settingRowStyle } from "./record-form-setting-row.style";
+import { settingRowCoversStyle, settingRowFactsStyle, settingRowInputStyle, settingRowNameLineStyle, settingRowNameStyle, settingRowsStyle, settingRowStyle } from "./record-form-setting-row.style";
 import type { RecordFormField } from "./record-form-types";
 
 /** Whether a row can bind its visible name to the field's input: number (with or without units), text, email. */
@@ -12,6 +12,8 @@ export function settingRowBindsLabel(field: RecordFormField): boolean {
 /** Props for {@link RecordSettingRow}. */
 export interface RecordSettingRowProps {
   readonly field: RecordFormField;
+  /** Drawn right after the visible name (the field's info button). */
+  readonly nameExtra?: ReactNode;
   /** Draws the input, handed the id the visible name points at and the ids of the facts and covers. */
   readonly children: (ids: { readonly controlId: string; readonly describedBy: string | undefined }) => ReactNode;
 }
@@ -22,7 +24,7 @@ export interface RecordSettingRowProps {
  * input where the kind takes an id, else it is hidden from assistive technology and the field's
  * own hidden label names the input. The facts and the covers describe the input.
  */
-export function RecordSettingRow({ field, children }: RecordSettingRowProps): ReactNode {
+export function RecordSettingRow({ field, nameExtra, children }: RecordSettingRowProps): ReactNode {
   const id = useId();
   const controlId = `${id}-control`;
   const factsId = `${id}-facts`;
@@ -30,10 +32,18 @@ export function RecordSettingRow({ field, children }: RecordSettingRowProps): Re
   const facts = field.row?.facts ?? [];
   const covers = field.row?.covers ?? [];
   const describedBy = [facts.length > 0 ? factsId : undefined, covers.length > 0 ? coversId : undefined].filter(Boolean).join(" ") || undefined;
+  const name = settingRowBindsLabel(field) ? <label htmlFor={controlId}>{field.label}</label> : <span aria-hidden="true">{field.label}</span>;
   return (
     <div {...slotAttributes(settingRowStyle, {})}>
       <div {...slotAttributes(settingRowNameStyle, {})}>
-        {settingRowBindsLabel(field) ? <label htmlFor={controlId}>{field.label}</label> : <span aria-hidden="true">{field.label}</span>}
+        {nameExtra ? (
+          <div {...slotAttributes(settingRowNameLineStyle, {})}>
+            {name}
+            {nameExtra}
+          </div>
+        ) : (
+          name
+        )}
         {facts.length > 0 ? (
           <dl id={factsId} {...slotAttributes(settingRowFactsStyle, {})}>
             {facts.map((fact) => (

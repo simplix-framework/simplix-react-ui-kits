@@ -4,6 +4,7 @@ import type {
   FieldEvidence,
   RangeValue,
   RecordFieldCondition,
+  RecordFieldInfo,
   RecordFormField,
   RecordFormSection,
   RecordOption,
@@ -310,4 +311,9 @@ export function numberBounds(
   if (!field.units) return { min: field.min, max: field.max, unit: field.unit };
   const chosen = field.units.options.find((option) => option.value === values[field.units!.key]);
   return chosen ? { min: chosen.min, max: chosen.max, unit: chosen.label } : { min: field.min, max: field.max, unit: field.unit };
+}
+
+/** What a field explains of itself for the values as they stand; a function `info` reads them. */
+export function infoOf(field: RecordFormField, values: Readonly<Record<string, unknown>>): RecordFieldInfo | undefined {
+  return typeof field.info === "function" ? field.info(values) : field.info;
 }

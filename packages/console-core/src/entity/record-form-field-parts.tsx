@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useRef, useState, type ReactNode } from "react";
 import {
   Badge,
   Button,
@@ -45,6 +45,8 @@ export interface Common {
   readonly required?: boolean;
   readonly disabled: boolean;
   readonly error?: string;
+  /** The field's info button, drawn at the end of the label line by the wrappers the kit calls itself. */
+  readonly labelExtra?: ReactNode;
 }
 
 export type FieldOf<K extends RecordFormField["kind"]> = Extract<RecordFormField, { kind: K }>;

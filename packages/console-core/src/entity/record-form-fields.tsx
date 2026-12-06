@@ -5,9 +5,10 @@ import { Button, FieldWrapper, Flex, FormFields, Grid, Stack, TreeMultiSelectFie
 import { partAttributes } from "@simplix-react/ui/design";
 
 import { PACKAGE_NAMESPACE } from "./locales";
+import { RecordFieldInfoButton } from "./record-field-info";
 import { choiceFieldStyle, repeatRowStyle } from "./record-form.style";
 import { ChoiceCardsField } from "./record-form-field-choice-cards";
-import { emptyRow, fieldDescription, fieldShown, movedRow, offeredSuggestions, partRefusals, validateField, type FieldErrorCode } from "./record-form-rules";
+import { emptyRow, fieldDescription, fieldShown, infoOf, movedRow, offeredSuggestions, partRefusals, validateField, type FieldErrorCode } from "./record-form-rules";
 import type {
   CheckPairValue,
   ChoiceDetailValue,
@@ -86,9 +87,12 @@ function FieldBody({ field, value, onChange, error, errorsShown, serverError, va
   const disabled = Boolean(field.disabled);
   const bound = { id: controlId, "aria-describedby": describedBy };
   const common = { label: field.label, description: fieldDescription(field.disabled, field.hint), required: field.required, disabled, error: message, ...(field.labelHidden ? { layout: "hidden" as const } : {}) };
+  // The kinds the kit wraps itself take the info button on their label line; a hidden label line draws none.
+  const info = field.labelHidden ? undefined : infoOf(field, values ?? {});
+  const labelled = info ? { ...common, labelExtra: <RecordFieldInfoButton label={field.label} info={info} alerted={Boolean(message)} /> } : common;
   switch (field.kind) {
     case "number":
-      if (field.units && onUnitChange) return <UnitNumberField field={{ ...field, units: field.units }} common={common} value={(value as number | null) ?? null} unit={String(values?.[field.units.key] ?? field.units.value)} onChange={onChange} onUnitChange={onUnitChange} controlId={controlId} describedBy={describedBy} />;
+      if (field.units && onUnitChange) return <UnitNumberField field={{ ...field, units: field.units }} common={labelled} value={(value as number | null) ?? null} unit={String(values?.[field.units.key] ?? field.units.value)} onChange={onChange} onUnitChange={onUnitChange} controlId={controlId} describedBy={describedBy} />;
       return <FormFields.NumberField {...common} value={(value as number | null) ?? null} onChange={onChange} suffix={field.unit} min={field.min} max={field.max} placeholder={field.placeholder} inputProps={controlId || describedBy ? bound : undefined} />;
     case "select": {
       // The chosen option's meaning reads under the field; before a choice the field's own hint does.
@@ -97,7 +101,7 @@ function FieldBody({ field, value, onChange, error, errorsShown, serverError, va
       return <FormFields.SelectField {...common} description={fieldDescription(field.disabled, chosen ?? field.hint)} value={value as string} onChange={onChange} options={options} clearable={field.clearable} clearLabel={field.clearLabel} placeholder={field.placeholder ?? choicePrompt(t, field.options)} />;
     }
     case "radio":
-      if (field.cards) return <ChoiceCardsField field={field} common={common} value={(value as string) ?? ""} onChange={onChange} />;
+      if (field.cards) return <ChoiceCardsField field={field} common={labelled} value={(value as string) ?? ""} onChange={onChange} />;
       return <FormFields.RadioGroupField {...common} direction="row" value={(value as string) ?? ""} onChange={onChange} options={[...field.options]} />;
     case "multi":
       return <FormFields.MultiSelectField {...common} value={[...((value as string[]) ?? [])]} onChange={onChange} options={[...field.options]} placeholder={field.placeholder ?? choicePrompt(t, field.options)} />;
@@ -161,7 +165,7 @@ function FieldBody({ field, value, onChange, error, errorsShown, serverError, va
     case "row":
       // Wrapped like every other kind, so a reason the field is locked (and its hint and error) is drawn under it.
       return (
-        <FieldWrapper {...common}>
+        <FieldWrapper {...labelled}>
           <RowCells columns={field.columns} value={(value ?? {}) as Readonly<Record<string, string>>} disabled={disabled} label={field.label} onChange={onChange} />
         </FieldWrapper>
       );
@@ -205,7 +209,7 @@ function FieldBody({ field, value, onChange, error, errorsShown, serverError, va
     case "part":
       // What a refusal says of something inside the part is the body's to draw where it belongs, so
       // the field itself says only what was said of the part as a whole.
-      return <FieldWrapper {...common} error={error ? message : refusedPaths?.[field.key]}>{field.render({ value, onChange, values: values ?? {}, refused: partRefusals(field.key, refusedPaths), errorsShown: Boolean(errorsShown), disabled })}</FieldWrapper>;
+      return <FieldWrapper {...labelled} error={error ? message : refusedPaths?.[field.key]}>{field.render({ value, onChange, values: values ?? {}, refused: partRefusals(field.key, refusedPaths), errorsShown: Boolean(errorsShown), disabled })}</FieldWrapper>;
     case "place": {
       const place = (value ?? { latitude: 0, longitude: 0 }) as RecordPlace;
       return <FormFields.LocationPickerField {...common} latitude={place.latitude} longitude={place.longitude} onLocationChange={(latitude, longitude) => onChange({ latitude, longitude })} />;

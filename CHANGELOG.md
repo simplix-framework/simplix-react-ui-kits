@@ -17,6 +17,7 @@ version and date, then opens a fresh `Unreleased` section for the following deve
 - A card of a `radio` field drawn with `cards` can be disabled (`RecordOption.disabled`; a string says why under the cards, and the arrow keys pass over it) and can carry a badge beside its label (`RecordOption.badge`), read as part of the card's description.
 - A `number` field of a record form takes `units`: a unit the reader selects beside the amount, kept as a form value of its own, whose option gives the bounds; the screen's `derive` converts the amount when the unit changes.
 - A section of a record form takes `rows`: each field is drawn as a settings row, its name and what it says of itself (`row.facts`) at the start, what it covers (`row.covers`) in the middle and the input at the end, the name bound to the input and the facts and covers describing it.
+- A field of a record form takes `info`: a short explanation and the conditions its value meets, behind a button beside its name that opens on a press and closes on Escape; a function reads the values as they stand.
 
 ## [0.1.1] - 2026-11-30
 
