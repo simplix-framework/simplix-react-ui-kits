@@ -12,6 +12,8 @@ export interface RecordFoldSectionProps {
   readonly title?: string;
   readonly description?: string;
   readonly columns?: 1 | 2;
+  /** The children are settings rows, drawn edge to edge without the grid. */
+  readonly rows?: boolean;
   /** Whether a field inside the section shows an error now. */
   readonly alerted: boolean;
   /**
@@ -29,7 +31,7 @@ export interface RecordFoldSectionProps {
  * passes over them and reaches the next header. It opens again by itself when an error comes to a
  * field inside it, and at each later attempt while the error stands.
  */
-export function RecordFoldSection({ sectionKey, title, description, columns = 1, alerted, attempts, children }: RecordFoldSectionProps) {
+export function RecordFoldSection({ sectionKey, title, description, columns = 1, rows, alerted, attempts, children }: RecordFoldSectionProps) {
   const id = useId();
   const headId = `${id}-head`;
   const bodyId = `${id}-body`;
@@ -50,12 +52,16 @@ export function RecordFoldSection({ sectionKey, title, description, columns = 1,
           <ChevronDownIcon aria-hidden {...slotAttributes(formFoldChevronStyle, { open })} />
         </button>
       </h3>
-      <div id={bodyId} role="region" aria-labelledby={headId} hidden={!open} {...slotAttributes(formFoldBodyStyle, {})}>
+      <div id={bodyId} role="region" aria-labelledby={headId} hidden={!open} {...slotAttributes(formFoldBodyStyle, rows ? { rows: true } : {})}>
         {description ? <p {...slotAttributes(formFoldDescriptionStyle, {})}>{description}</p> : null}
         {/* The columns of a form section: two collapse to one where the card is narrow. */}
-        <Grid columns={columns} gap="sm" {...partAttributes(formFoldFieldsStyle, {})}>
-          {children}
-        </Grid>
+        {rows ? (
+          children
+        ) : (
+          <Grid columns={columns} gap="sm" {...partAttributes(formFoldFieldsStyle, {})}>
+            {children}
+          </Grid>
+        )}
       </div>
     </section>
   );

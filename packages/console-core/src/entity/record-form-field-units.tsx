@@ -31,6 +31,10 @@ export interface UnitNumberFieldProps {
   readonly unit: string;
   readonly onChange: (next: number | null) => void;
   readonly onUnitChange: (next: string) => void;
+  /** The id the amount takes in place of the wrapper's, so a visible name elsewhere can point at it. */
+  readonly controlId?: string;
+  /** The ids of what describes the amount, space separated. */
+  readonly describedBy?: string;
 }
 
 /**
@@ -38,7 +42,7 @@ export interface UnitNumberFieldProps {
  * field's label. The chosen unit gives the amount its bounds, and the box keeps the width the
  * widest unit needs, so it does not change size when the unit does.
  */
-export function UnitNumberField({ field, common, value, unit, onChange, onUnitChange }: UnitNumberFieldProps): ReactNode {
+export function UnitNumberField({ field, common, value, unit, onChange, onUnitChange, controlId, describedBy }: UnitNumberFieldProps): ReactNode {
   const { t } = useTranslation(PACKAGE_NAMESPACE + "/features");
   const { min, max } = numberBounds(field, { [field.units.key]: unit });
   return (
@@ -46,7 +50,8 @@ export function UnitNumberField({ field, common, value, unit, onChange, onUnitCh
       {({ id }) => (
         <div {...slotAttributes(unitNumberStyle, {})}>
           <NumberInput
-            id={id}
+            id={controlId ?? id}
+            aria-describedby={describedBy}
             value={value === null ? "" : String(value)}
             onChange={onChange}
             // The number input ignores an empty box (nothing to parse); catch it here so clearing propagates null.

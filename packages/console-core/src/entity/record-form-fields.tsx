@@ -60,6 +60,10 @@ export interface RecordFieldViewProps {
   readonly refusedPaths?: Readonly<Record<string, string>>;
   /** Writes the unit a `units` number field's reader chose; without it the field is drawn as a plain number. */
   readonly onUnitChange?: (unit: string) => void;
+  /** The id the input takes, so a visible name drawn elsewhere (a settings row) can point at it. */
+  readonly controlId?: string;
+  /** The ids of what describes the input, space separated (`aria-describedby`). */
+  readonly describedBy?: string;
 }
 
 /**
@@ -76,15 +80,16 @@ export function RecordFieldView(props: RecordFieldViewProps) {
   );
 }
 
-function FieldBody({ field, value, onChange, error, errorsShown, serverError, values, refusedPaths, onUnitChange }: RecordFieldViewProps) {
+function FieldBody({ field, value, onChange, error, errorsShown, serverError, values, refusedPaths, onUnitChange, controlId, describedBy }: RecordFieldViewProps) {
   const { t } = useTranslation(PACKAGE_NAMESPACE + "/features");
   const message = error ? t(`recordForm.errors.${error}`) : serverError;
   const disabled = Boolean(field.disabled);
+  const bound = { id: controlId, "aria-describedby": describedBy };
   const common = { label: field.label, description: fieldDescription(field.disabled, field.hint), required: field.required, disabled, error: message, ...(field.labelHidden ? { layout: "hidden" as const } : {}) };
   switch (field.kind) {
     case "number":
-      if (field.units && onUnitChange) return <UnitNumberField field={{ ...field, units: field.units }} common={common} value={(value as number | null) ?? null} unit={String(values?.[field.units.key] ?? field.units.value)} onChange={onChange} onUnitChange={onUnitChange} />;
-      return <FormFields.NumberField {...common} value={(value as number | null) ?? null} onChange={onChange} suffix={field.unit} min={field.min} max={field.max} placeholder={field.placeholder} />;
+      if (field.units && onUnitChange) return <UnitNumberField field={{ ...field, units: field.units }} common={common} value={(value as number | null) ?? null} unit={String(values?.[field.units.key] ?? field.units.value)} onChange={onChange} onUnitChange={onUnitChange} controlId={controlId} describedBy={describedBy} />;
+      return <FormFields.NumberField {...common} value={(value as number | null) ?? null} onChange={onChange} suffix={field.unit} min={field.min} max={field.max} placeholder={field.placeholder} inputProps={controlId || describedBy ? bound : undefined} />;
     case "select": {
       // The chosen option's meaning reads under the field; before a choice the field's own hint does.
       const chosen = field.options.find((option) => option.value === value)?.description;
@@ -229,7 +234,7 @@ function FieldBody({ field, value, onChange, error, errorsShown, serverError, va
     default: {
       const offer = "offer" in field ? field.offer : undefined;
       const suggestions = "suggestions" in field ? offeredSuggestions(field.suggestions) : [];
-      if (suggestions.length > 0) return <SuggestedTextField common={common} email={field.kind === "email"} value={(value as string) ?? ""} onChange={onChange} placeholder={field.placeholder} suggestions={suggestions} />;
+      if (suggestions.length > 0) return <SuggestedTextField common={common} email={field.kind === "email"} value={(value as string) ?? ""} onChange={onChange} placeholder={field.placeholder} suggestions={suggestions} bound={bound} />;
       return (
         <FormFields.TextField
           {...common}
@@ -237,6 +242,7 @@ function FieldBody({ field, value, onChange, error, errorsShown, serverError, va
           value={(value as string) ?? ""}
           onChange={onChange}
           placeholder={field.placeholder}
+          inputProps={controlId || describedBy ? bound : undefined}
           suffixControl={
             offer ? (
               <Button type="button" size="sm" variant="outline" disabled={Boolean(field.disabled)} onClick={() => writeOffer(offer, onChange)}>
@@ -254,11 +260,11 @@ function FieldBody({ field, value, onChange, error, errorsShown, serverError, va
  * A text the reader types freely, with the values already in use offered under the input. The list
  * is the browser's own: it narrows as the reader types and the arrow keys reach it.
  */
-function SuggestedTextField({ common, email, value, onChange, placeholder, suggestions }: { readonly common: Common; readonly email: boolean; readonly value: string; readonly onChange: (value: unknown) => void; readonly placeholder?: string; readonly suggestions: readonly string[] }) {
+function SuggestedTextField({ common, email, value, onChange, placeholder, suggestions, bound }: { readonly bound: { readonly id?: string; readonly "aria-describedby"?: string }; readonly common: Common; readonly email: boolean; readonly value: string; readonly onChange: (value: unknown) => void; readonly placeholder?: string; readonly suggestions: readonly string[] }) {
   const listId = useId();
   return (
     <>
-      <FormFields.TextField {...common} type={email ? "email" : "text"} value={value} onChange={onChange} placeholder={placeholder} inputProps={{ list: listId, autoComplete: "off" }} />
+      <FormFields.TextField {...common} type={email ? "email" : "text"} value={value} onChange={onChange} placeholder={placeholder} inputProps={{ ...bound, list: listId, autoComplete: "off" }} />
       <datalist id={listId}>
         {suggestions.map((suggestion) => (
           <option key={suggestion} value={suggestion} />

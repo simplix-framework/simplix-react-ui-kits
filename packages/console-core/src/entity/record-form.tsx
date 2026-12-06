@@ -10,10 +10,11 @@ import { PACKAGE_NAMESPACE } from "./locales";
 import { formMoreStyle } from "./record-form.style";
 import { RecordFieldView } from "./record-form-fields";
 import { RecordFoldSection } from "./record-form-fold";
+import { RecordSettingRow, RecordSettingRows } from "./record-form-setting-row";
 import { RecordFormReview, type RecordFormStepOptions } from "./record-form-steps";
 import { stepFlowStyle } from "./record-form-steps.style";
 import { fieldShown, formFieldErrors, initialFieldValue, requiredProgress, sectionFieldsDrawn } from "./record-form-rules";
-import type { RecordFormSection } from "./record-form-types";
+import type { RecordFormField, RecordFormSection } from "./record-form-types";
 
 export type { RecordFieldOffer, RecordFormField, RecordFormPart, RecordFormSection, RecordOption } from "./record-form-types";
 export type { RecordFormStepOptions } from "./record-form-steps";
@@ -259,9 +260,10 @@ export function RecordFormSections({
       {/* A section none of whose fields is drawn for the values as they stand is not drawn either. */}
       {sections.filter((section) => section.fields.some((field) => fieldShown(field, form.values))).map((section) => {
         const drawn = sectionFieldsDrawn(section, form.values);
-        const fields = drawn.map((field) => (
+        const drawnField = (field: RecordFormField, extra?: { readonly controlId: string; readonly describedBy: string | undefined }) => (
           <RecordFieldView
             key={field.key}
+            {...extra}
             field={live[field.key] ? { ...field, hint: live[field.key] } : field}
             value={form.values[field.key]}
             onChange={(value) => form.set(field.key, value)}
@@ -272,18 +274,25 @@ export function RecordFormSections({
             refusedPaths={refusal?.paths}
             onUnitChange={field.kind === "number" && field.units ? (unit) => form.set(field.units!.key, unit) : undefined}
           />
-        ));
+        );
+        const fields = section.rows
+          ? drawn.map((field) => (
+              <RecordSettingRow key={field.key} field={field}>
+                {(ids) => drawnField({ ...field, labelHidden: true }, ids)}
+              </RecordSettingRow>
+            ))
+          : drawn.map((field) => drawnField(field));
         if (section.foldable) {
           const alerted = drawn.some((field) => (form.errorsShown && form.errors[field.key] !== undefined) || refusal?.fields[field.key] !== undefined);
           return (
-            <RecordFoldSection key={section.key} sectionKey={section.key} title={section.title} description={section.description} columns={section.columns} alerted={alerted} attempts={form.attempts}>
-              {fields}
+            <RecordFoldSection key={section.key} sectionKey={section.key} title={section.title} description={section.description} columns={section.columns} rows={section.rows} alerted={alerted} attempts={form.attempts}>
+              {section.rows ? <RecordSettingRows>{fields}</RecordSettingRows> : fields}
             </RecordFoldSection>
           );
         }
         return (
-          <CrudForm.Section key={section.key} title={section.title} variant={flat ? "flat" : undefined} layout={section.columns === 2 ? "two-column" : "single-column"}>
-            {fields}
+          <CrudForm.Section key={section.key} title={section.title} variant={flat ? "flat" : undefined} layout={section.rows || section.columns !== 2 ? "single-column" : "two-column"}>
+            {section.rows ? <RecordSettingRows>{fields}</RecordSettingRows> : fields}
           </CrudForm.Section>
         );
       })}

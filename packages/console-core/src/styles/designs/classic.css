@@ -517,6 +517,9 @@
   [data-slot="console-form-fold-body"][data-slot][data-s-console-form-fold-body] {
     @apply flex flex-col gap-3 p-3.5;
   }
+  [data-slot="console-form-fold-body"][data-rows="true"][data-s-console-form-fold-body] {
+    @apply gap-0 p-0;
+  }
   [data-slot="console-form-fold-chevron"][data-slot][data-s-console-form-fold-chevron] {
     @apply size-4 shrink-0 text-muted-foreground transition-transform;
   }
@@ -540,6 +543,24 @@
   }
   [data-slot="console-form-fold"][data-slot][data-s-console-form-fold] {
     @apply flex flex-col rounded-lg border bg-card text-card-foreground;
+  }
+  [data-slot="console-setting-row-covers"][data-slot][data-s-console-setting-row-covers] {
+    @apply flex flex-col gap-0.5 text-sm text-muted-foreground;
+  }
+  [data-slot="console-setting-row-facts"][data-slot][data-s-console-setting-row-facts] {
+    @apply text-xs font-normal text-muted-foreground;
+  }
+  [data-slot="console-setting-row-input"][data-slot][data-s-console-setting-row-input] {
+    @apply flex items-start;
+  }
+  [data-slot="console-setting-row-name"][data-slot][data-s-console-setting-row-name] {
+    @apply flex flex-col gap-1 text-sm font-medium;
+  }
+  [data-slot="console-setting-row"][data-slot][data-s-console-setting-row] {
+    @apply grid gap-x-6 gap-y-1.5 border-t border-border px-4 py-3;
+  }
+  [data-slot="console-setting-rows"][data-slot][data-s-console-setting-rows] {
+    @apply @container flex flex-col;
   }
   [data-slot="console-step-review-term"][data-slot][data-s-console-step-review-term] {
     @apply m-0 basis-36 shrink-0 text-xs text-muted-foreground;
@@ -2496,8 +2517,23 @@
   :where([data-slot="console-unit-number"])[data-s-console-unit-number] {
     @apply focus-within:border-foreground focus-within:shadow-[var(--focus-halo)] has-[[aria-invalid=true]]:border-destructive has-[:disabled]:bg-muted [&_[data-slot=number-input]]:border-0 [&_[data-slot=number-input]]:shadow-none;
   }
+  :where([data-slot="console-form-fold-body"][data-rows="true"])[data-s-console-form-fold-body] {
+    @apply [&>[data-slot=console-form-fold-description]]:px-4 [&>[data-slot=console-form-fold-description]]:pt-3;
+  }
   :where([data-slot="console-form-fold-head"])[data-s-console-form-fold-head] {
     @apply focus-visible:outline-none focus-visible:shadow-[var(--focus-halo)];
+  }
+  :where([data-slot="console-setting-row-covers"])[data-s-console-setting-row-covers] {
+    @apply [&_li]:flex [&_li]:items-center [&_li]:gap-2 [&_li]:before:size-1 [&_li]:before:rounded-full [&_li]:before:bg-(--border-strong) [&_li]:before:content-[''];
+  }
+  :where([data-slot="console-setting-row-facts"])[data-s-console-setting-row-facts] {
+    @apply [&_dd]:text-foreground [&_div]:flex [&_div]:gap-1;
+  }
+  :where([data-slot="console-setting-row-input"])[data-s-console-setting-row-input] {
+    @apply @3xl:col-start-3 @3xl:justify-end;
+  }
+  :where([data-slot="console-setting-row"])[data-s-console-setting-row] {
+    @apply first:border-t-0 @xl:grid-cols-2 @3xl:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)_minmax(0,20rem)];
   }
   :where([data-slot="console-choice-card"])[data-s-console-choice-card] {
     @apply has-[:focus-visible]:shadow-[var(--focus-halo)] has-[:disabled]:cursor-not-allowed has-[:disabled]:opacity-50;

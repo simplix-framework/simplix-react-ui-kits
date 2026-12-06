@@ -40,7 +40,7 @@ export const formFoldChevronStyle = defineSlotStyle({
 export const formFoldBodyStyle = defineSlotStyle({
   slot: "console-form-fold-body",
   base: "flex flex-col gap-3 p-3.5",
-  variants: {},
+  variants: { rows: { true: "gap-0 p-0 [&>[data-slot=console-form-fold-description]]:px-4 [&>[data-slot=console-form-fold-description]]:pt-3" } },
   defaultVariants: {},
 });
 

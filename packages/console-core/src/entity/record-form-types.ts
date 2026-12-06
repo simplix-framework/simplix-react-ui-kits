@@ -60,6 +60,16 @@ export interface FieldCommon {
    * follows the last attempt while a number of attempts is set).
    */
   readonly shownWhen?: RecordFieldCondition | readonly RecordFieldCondition[];
+  /** What the field says of itself in a settings row (`RecordFormSection.rows`); ignored elsewhere. */
+  readonly row?: RecordFieldRow;
+}
+
+/** What a field says of itself in a settings row: facts under its name and what it covers. */
+export interface RecordFieldRow {
+  /** Facts under the name, each a caption and its value. */
+  readonly facts?: readonly { readonly label: string; readonly value: string }[];
+  /** What the setting covers, listed in the middle column. */
+  readonly covers?: readonly string[];
 }
 
 /**
@@ -374,4 +384,10 @@ export interface RecordFormSection {
    * not hold is passed over. Absent, the fields are drawn as declared.
    */
   readonly order?: (values: Readonly<Record<string, unknown>>) => readonly string[];
+  /**
+   * Draws each field as a settings row: its name and what it says of itself (`row.facts`) at the
+   * start, what it covers (`row.covers`) in the middle, the input at the end. `columns` is then
+   * ignored.
+   */
+  readonly rows?: boolean;
 }
