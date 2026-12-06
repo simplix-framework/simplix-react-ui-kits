@@ -3,6 +3,7 @@ import { createRoot, type Root } from "react-dom/client";
 import { UIProvider } from "@simplix-react/ui";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 
+import { settingRowCoversStyle, settingRowInputStyle } from "../record-form-setting-row.style";
 import { RecordForm, type RecordFormProps } from "../record-form";
 
 /**
@@ -39,7 +40,14 @@ const sections: RecordFormProps["sections"] = [
       { kind: "text", key: "note", label: "Note", value: "", shownWhen: { field: "notify", is: [true] } },
     ],
   },
-  { key: "plain", title: "Plain", fields: [{ kind: "number", key: "count", label: "Count", value: 1, row: { covers: ["Ignored"] } }] },
+  {
+    key: "plain",
+    title: "Plain",
+    fields: [
+      { kind: "number", key: "count", label: "Count", value: 1, row: { covers: ["Ignored"] } },
+      { kind: "text", key: "city", label: "City", value: "", suggestions: ["Seoul", "Busan"] },
+    ],
+  },
 ];
 
 function mount() {
@@ -110,5 +118,19 @@ describe("a section of a RecordForm with rows", () => {
     expect(section.querySelector('[data-record-field="count"]')).not.toBeNull();
     expect(section.querySelector('[data-slot="console-setting-row"]')).toBeNull();
     expect(section.textContent).not.toContain("Ignored");
+  });
+
+  it("default: a suggested text field outside rows keeps its id, which its label points at", () => {
+    mount();
+    const input = sectionOf("Plain").querySelector('[data-record-field="city"] input') as HTMLInputElement;
+    expect(input.id).not.toBe("");
+    expect(sectionOf("Plain").querySelector<HTMLLabelElement>('[data-record-field="city"] label')?.htmlFor).toBe(input.id);
+  });
+
+  it("declares the covers under the name and the input beside them from a medium frame", () => {
+    // jsdom has no layout and the classes live in the generated stylesheet, so the declared placement is asserted.
+    expect(settingRowCoversStyle.base).toContain("@xl:col-start-1");
+    expect(settingRowInputStyle.base).toContain("@xl:col-start-2");
+    expect(settingRowInputStyle.base).toContain("@xl:row-span-2");
   });
 });

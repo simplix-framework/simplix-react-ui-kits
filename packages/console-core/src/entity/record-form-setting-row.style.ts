@@ -19,7 +19,7 @@ export const settingRowStyle = defineSlotStyle({
 /** The name of the setting with its facts under it. */
 export const settingRowNameStyle = defineSlotStyle({
   slot: "console-setting-row-name",
-  base: "flex flex-col gap-1 text-sm font-medium",
+  base: "flex flex-col gap-1 text-sm font-medium @xl:col-start-1",
   variants: {},
   defaultVariants: {},
 });
@@ -35,7 +35,7 @@ export const settingRowFactsStyle = defineSlotStyle({
 /** What the setting covers, one item per line behind a small dot. */
 export const settingRowCoversStyle = defineSlotStyle({
   slot: "console-setting-row-covers",
-  base: "flex flex-col gap-0.5 text-sm text-muted-foreground [&_li]:flex [&_li]:items-center [&_li]:gap-2 [&_li]:before:size-1 [&_li]:before:rounded-full [&_li]:before:bg-(--border-strong) [&_li]:before:content-['']",
+  base: "flex flex-col gap-0.5 text-sm text-muted-foreground [&_li]:flex [&_li]:items-center [&_li]:gap-2 [&_li]:before:size-1 [&_li]:before:rounded-full [&_li]:before:bg-(--border-strong) [&_li]:before:content-[''] @xl:col-start-1 @3xl:col-start-2 @3xl:row-start-1",
   variants: {},
   defaultVariants: {},
 });
@@ -43,7 +43,7 @@ export const settingRowCoversStyle = defineSlotStyle({
 /** The input, at the start of its column and at the end of the row from a wide frame. */
 export const settingRowInputStyle = defineSlotStyle({
   slot: "console-setting-row-input",
-  base: "flex items-start @3xl:col-start-3 @3xl:justify-end",
+  base: "flex items-start @xl:col-start-2 @xl:row-span-2 @xl:row-start-1 @3xl:col-start-3 @3xl:row-span-1 @3xl:justify-end",
   variants: {},
   defaultVariants: {},
 });

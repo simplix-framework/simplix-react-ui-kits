@@ -264,7 +264,7 @@ function SuggestedTextField({ common, email, value, onChange, placeholder, sugge
   const listId = useId();
   return (
     <>
-      <FormFields.TextField {...common} type={email ? "email" : "text"} value={value} onChange={onChange} placeholder={placeholder} inputProps={{ ...bound, list: listId, autoComplete: "off" }} />
+      <FormFields.TextField {...common} type={email ? "email" : "text"} value={value} onChange={onChange} placeholder={placeholder} inputProps={{ ...(bound.id || bound["aria-describedby"] ? bound : {}), list: listId, autoComplete: "off" }} />
       <datalist id={listId}>
         {suggestions.map((suggestion) => (
           <option key={suggestion} value={suggestion} />

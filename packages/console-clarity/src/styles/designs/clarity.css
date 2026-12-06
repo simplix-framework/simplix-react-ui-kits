@@ -2563,13 +2563,16 @@
     @apply focus-visible:outline-none focus-visible:shadow-[var(--focus-halo)];
   }
   :where([data-slot="console-setting-row-covers"])[data-s-console-setting-row-covers] {
-    @apply [&_li]:flex [&_li]:items-center [&_li]:gap-2 [&_li]:before:size-1 [&_li]:before:rounded-full [&_li]:before:bg-(--border-strong) [&_li]:before:content-[''];
+    @apply [&_li]:flex [&_li]:items-center [&_li]:gap-2 [&_li]:before:size-1 [&_li]:before:rounded-full [&_li]:before:bg-(--border-strong) [&_li]:before:content-[''] @xl:col-start-1 @3xl:col-start-2 @3xl:row-start-1;
   }
   :where([data-slot="console-setting-row-facts"])[data-s-console-setting-row-facts] {
     @apply [&_dd]:text-foreground [&_div]:flex [&_div]:gap-1;
   }
   :where([data-slot="console-setting-row-input"])[data-s-console-setting-row-input] {
-    @apply @3xl:col-start-3 @3xl:justify-end;
+    @apply @xl:col-start-2 @xl:row-span-2 @xl:row-start-1 @3xl:col-start-3 @3xl:row-span-1 @3xl:justify-end;
+  }
+  :where([data-slot="console-setting-row-name"])[data-s-console-setting-row-name] {
+    @apply @xl:col-start-1;
   }
   :where([data-slot="console-setting-row"])[data-s-console-setting-row] {
     @apply first:border-t-0 @xl:grid-cols-2 @3xl:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)_minmax(0,20rem)];
