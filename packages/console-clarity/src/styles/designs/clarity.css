@@ -521,7 +521,13 @@
     @apply inline-flex items-center gap-1.5 whitespace-nowrap px-2 tabular-nums text-foreground/70 text-(length:--fs-control) leading-(--lh-control);
   }
   [data-slot="console-unit-number"][data-slot][data-s-console-unit-number] {
-    @apply inline-flex items-stretch rounded-[var(--radius-control)] border border-[var(--border-strong)] bg-background;
+    @apply inline-flex w-fit items-stretch rounded-[var(--radius-control)] border border-[var(--border-strong)] bg-background;
+  }
+  [data-slot="console-unit-select-box"][data-slot][data-s-console-unit-select-box] {
+    @apply inline-grid shrink-0;
+  }
+  [data-slot="console-unit-select-measure"][data-slot][data-s-console-unit-select-measure] {
+    @apply invisible h-7 appearance-none border-0 border-l bg-transparent pl-2 pr-6 text-xs;
   }
   [data-slot="console-form-fold-badges"][data-slot][data-s-console-form-fold-badges] {
     @apply me-auto flex flex-wrap gap-2;
@@ -2620,7 +2626,10 @@
     @apply [&_del]:decoration-muted-foreground [&_[aria-hidden]]:font-bold [&_[aria-hidden]]:text-(--change);
   }
   :where([data-slot="console-unit-number"])[data-s-console-unit-number] {
-    @apply focus-within:border-foreground focus-within:shadow-[var(--focus-halo)] has-[[aria-invalid=true]]:border-destructive has-[:disabled]:bg-muted [&_[data-slot=number-input]]:border-0 [&_[data-slot=number-input]]:shadow-none;
+    @apply [&_[data-slot=number-input-field]]:min-w-10 focus-within:border-foreground focus-within:shadow-[var(--focus-halo)] has-[[aria-invalid=true]]:border-destructive has-[:disabled]:bg-muted [&_[data-slot=number-input]]:border-0 [&_[data-slot=number-input]]:shadow-none;
+  }
+  :where([data-slot="console-unit-select-box"])[data-s-console-unit-select-box] {
+    @apply [&>*]:col-start-1 [&>*]:row-start-1;
   }
   :where([data-slot="console-form-fold-body"][data-rows="true"])[data-s-console-form-fold-body] {
     @apply [&>[data-slot=console-form-fold-description]]:px-4 [&>[data-slot=console-form-fold-description]]:pt-3;
@@ -2632,10 +2641,10 @@
     @apply [&_li]:flex [&_li]:items-center [&_li]:gap-2 [&_li]:before:size-1 [&_li]:before:rounded-full [&_li]:before:bg-(--border-strong) [&_li]:before:content-[''] @xl:col-start-1 @3xl:col-start-2 @3xl:row-start-1;
   }
   :where([data-slot="console-setting-row-facts"])[data-s-console-setting-row-facts] {
-    @apply [&_dd]:text-foreground [&_div]:flex [&_div]:gap-1;
+    @apply [&_dd]:min-w-0 [&_dd]:text-foreground [&_div]:flex [&_div]:gap-1 [&_dt]:shrink-0;
   }
   :where([data-slot="console-setting-row-input"])[data-s-console-setting-row-input] {
-    @apply @xl:col-start-2 @xl:row-span-2 @xl:row-start-1 @3xl:col-start-3 @3xl:row-span-1 @3xl:justify-end;
+    @apply [&>*]:min-w-0 [&>*]:flex-1 [&_[data-slot=number-input-field]]:min-w-10 @xl:col-start-2 @xl:row-span-2 @xl:row-start-1 @3xl:col-start-3 @3xl:row-span-1 @3xl:[&_[data-slot=field-wrapper]]:items-end;
   }
   :where([data-slot="console-setting-row-name"])[data-s-console-setting-row-name] {
     @apply @xl:col-start-1;

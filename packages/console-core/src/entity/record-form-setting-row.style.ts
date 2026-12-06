@@ -38,10 +38,14 @@ export const settingRowNameLineStyle = defineSlotStyle({
   defaultVariants: {},
 });
 
-/** The facts under the name, each a caption and its value. */
+/**
+ * The facts under the name, each a caption and its value. The caption keeps its own width: a
+ * flex child shrinks to its narrowest, and Korean text breaks between any two syllables, so a
+ * short caption broke onto two lines beside a long value. The value wraps instead.
+ */
 export const settingRowFactsStyle = defineSlotStyle({
   slot: "console-setting-row-facts",
-  base: "text-xs font-normal text-muted-foreground [&_dd]:text-foreground [&_div]:flex [&_div]:gap-1",
+  base: "text-xs font-normal text-muted-foreground [&_dd]:min-w-0 [&_dd]:text-foreground [&_div]:flex [&_div]:gap-1 [&_dt]:shrink-0",
   variants: {},
   defaultVariants: {},
 });
@@ -54,10 +58,17 @@ export const settingRowCoversStyle = defineSlotStyle({
   defaultVariants: {},
 });
 
-/** The input, at the start of its column and at the end of the row from a wide frame. */
+/**
+ * The input, at the start of its column and at the end of the row from a wide frame.
+ *
+ * <p>The field fills the column, so it is as wide in every row and its hint wraps inside it; a
+ * field left at its own width followed the width of its hint. From a wide frame its control sits
+ * at the column's end, so the controls of the rows line up on their right edge. A number box keeps
+ * room for four digits, whatever its bounds say.
+ */
 export const settingRowInputStyle = defineSlotStyle({
   slot: "console-setting-row-input",
-  base: "flex items-start @xl:col-start-2 @xl:row-span-2 @xl:row-start-1 @3xl:col-start-3 @3xl:row-span-1 @3xl:justify-end",
+  base: "flex items-start [&>*]:min-w-0 [&>*]:flex-1 [&_[data-slot=number-input-field]]:min-w-10 @xl:col-start-2 @xl:row-span-2 @xl:row-start-1 @3xl:col-start-3 @3xl:row-span-1 @3xl:[&_[data-slot=field-wrapper]]:items-end",
   variants: {},
   defaultVariants: {},
 });

@@ -4,6 +4,7 @@ import { RouterContext, UIProvider, type RouterAdapter } from "@simplix-react/ui
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 
 import { ClientRefusal, RecordForm, type RecordFormProps } from "../record-form";
+import { unitNumberStyle, unitSelectBoxStyle, unitSelectMeasureStyle } from "../record-form-field-units.style";
 
 /**
  * A number field with `units` draws its amount and a unit the reader selects as one group. The unit
@@ -105,6 +106,31 @@ describe("a number field of a RecordForm with units", () => {
     expect(trigger().getAttribute("data-part")).toBe("console-unit-select");
     expect(trigger().getAttribute("aria-label")).toBe("recordForm.unitOf");
     expect(trigger().textContent).toContain("months");
+  });
+
+  it("sizes the unit to its longest option with a hidden measure that no one reaches", () => {
+    mount();
+    const box = fieldOf("keep").querySelector('[data-slot="console-unit-select-box"]') as HTMLElement;
+    expect(box.contains(trigger())).toBe(true);
+    const measure = box.querySelector('[data-slot="console-unit-select-measure"]') as HTMLSelectElement;
+    expect(measure.tagName).toBe("SELECT");
+    expect(measure.getAttribute("aria-hidden")).toBe("true");
+    expect(measure.tabIndex).toBe(-1);
+    expect([...measure.options].map((option) => option.textContent)).toEqual(["days", "months"]);
+  });
+
+  it("declares an amount box of four digits at least and a unit that keeps its measured width", () => {
+    // jsdom has no layout and the classes live in the generated stylesheet, so the declared sizing is asserted.
+    // The group is as wide as its parts, never stretched to the hint under it.
+    expect(unitNumberStyle.base).toContain("w-fit");
+    // The amount keeps room for four digits; the framework's field is shrinkable to nothing (`min-w-0`).
+    expect(unitNumberStyle.base).toContain("[&_[data-slot=number-input-field]]:min-w-10");
+    // The trigger is `w-full`, which made it take the whole group as its basis; the box it sits in does not shrink.
+    expect(unitSelectBoxStyle.base).toContain("inline-grid");
+    expect(unitSelectBoxStyle.base).toContain("shrink-0");
+    expect(unitSelectBoxStyle.base).toContain("[&>*]:col-start-1");
+    expect(unitSelectBoxStyle.base).toContain("[&>*]:row-start-1");
+    expect(unitSelectMeasureStyle.base).toContain("invisible");
   });
 
   it("writes the chosen unit under its own key and hands that key to derive", async () => {

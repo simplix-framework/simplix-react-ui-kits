@@ -8,7 +8,7 @@ import type { Common, FieldOf } from "./record-form-field-parts";
 import { RecordPreviousValue } from "./record-form-changes";
 import { numberBounds, refusesRange } from "./record-form-rules";
 import type { RecordFieldUnits } from "./record-form-types";
-import { unitNumberStyle, unitSelectStyle } from "./record-form-field-units.style";
+import { unitNumberStyle, unitSelectBoxStyle, unitSelectMeasureStyle, unitSelectStyle } from "./record-form-field-units.style";
 
 /** Characters the framework's number field gives a value with no upper bound (`UI/fields/form/number-field.tsx:43-59`, no step). */
 const UNBOUNDED_DIGITS = 8;
@@ -76,18 +76,26 @@ export function UnitNumberField({ field, common, value, unit, onChange, onUnitCh
             aria-invalid={!!common.error}
             aria-label={field.labelHidden ? common.label : undefined}
           />
-          <Select value={unit} onValueChange={onUnitChange} disabled={common.disabled}>
-            <SelectTrigger size="sm" aria-label={t("recordForm.unitOf", { label: common.label })} {...partAttributes(unitSelectStyle, {})}>
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
+          <span {...slotAttributes(unitSelectBoxStyle, {})}>
+            {/* Measures the longest option for the cell the trigger fills; no one reads or reaches it. */}
+            <select aria-hidden="true" tabIndex={-1} {...slotAttributes(unitSelectMeasureStyle, {})}>
               {field.units.options.map((option) => (
-                <SelectItem key={option.value} value={option.value}>
-                  {option.label}
-                </SelectItem>
+                <option key={option.value}>{option.label}</option>
               ))}
-            </SelectContent>
-          </Select>
+            </select>
+            <Select value={unit} onValueChange={onUnitChange} disabled={common.disabled}>
+              <SelectTrigger size="sm" aria-label={t("recordForm.unitOf", { label: common.label })} {...partAttributes(unitSelectStyle, {})}>
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                {field.units.options.map((option) => (
+                  <SelectItem key={option.value} value={option.value}>
+                    {option.label}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </span>
         </div>
       )}
     </FieldWrapper>

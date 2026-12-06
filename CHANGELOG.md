@@ -23,6 +23,10 @@ version and date, then opens a fresh `Unreleased` section for the following deve
 - `RecordForm` takes `footer: "sticky"` to hold its Save area at the bottom of the window on a flowing page, `submitWhen: "changed"` to hold Save until a value changed and while a live error stands, with a line beside it saying how many, and `submitDisabled` to hold it for a reason the screen gives.
 - A section of a record form takes `badges` (shown on a foldable section while it is folded) and an `action` on its title line, and `RecordForm` takes `foldAll` to open or fold every foldable section at once.
 
+### Fixed
+
+- The amount of a `number` field with `units` keeps room for four digits and its unit select the width of its longest option, instead of the select taking the group's whole width and the group following the width of the hint under it. In a settings row the field fills the input column, its control sits at the column's end from a wide frame, a number box keeps room for four digits, and a fact's caption keeps its width beside a long value.
+
 ## [0.1.1] - 2026-11-30
 
 ### Added

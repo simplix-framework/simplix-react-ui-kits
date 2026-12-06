@@ -3,7 +3,7 @@ import { createRoot, type Root } from "react-dom/client";
 import { UIProvider } from "@simplix-react/ui";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 
-import { settingRowCoversStyle, settingRowInputStyle } from "../record-form-setting-row.style";
+import { settingRowCoversStyle, settingRowFactsStyle, settingRowInputStyle } from "../record-form-setting-row.style";
 import { RecordForm, type RecordFormProps } from "../record-form";
 
 /**
@@ -132,5 +132,19 @@ describe("a section of a RecordForm with rows", () => {
     expect(settingRowCoversStyle.base).toContain("@xl:col-start-1");
     expect(settingRowInputStyle.base).toContain("@xl:col-start-2");
     expect(settingRowInputStyle.base).toContain("@xl:row-span-2");
+  });
+
+  it("declares an input column the field fills, its control at the end and a number box of four digits", () => {
+    // The field fills the column, so its width is the column's in every row and not its hint's.
+    expect(settingRowInputStyle.base).toContain("[&>*]:min-w-0");
+    expect(settingRowInputStyle.base).toContain("[&>*]:flex-1");
+    // From a wide frame the controls line up on the column's end.
+    expect(settingRowInputStyle.base).toContain("@3xl:[&_[data-slot=field-wrapper]]:items-end");
+    expect(settingRowInputStyle.base).toContain("[&_[data-slot=number-input-field]]:min-w-10");
+  });
+
+  it("declares a fact's caption that keeps its width beside a value that wraps", () => {
+    expect(settingRowFactsStyle.base).toContain("[&_dt]:shrink-0");
+    expect(settingRowFactsStyle.base).toContain("[&_dd]:min-w-0");
   });
 });
