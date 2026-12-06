@@ -385,7 +385,7 @@ export function RecordValueView({ value }: { readonly value: RecordValue }): Rea
  * A badge in its tone, or, where it names a category hue, a neutral badge inside the hue's slot, which
  * draws it in the hue's colours: the hue wins over the tone.
  */
-function RecordBadgeView({ badge }: { readonly badge: RecordBadge }): ReactNode {
+export function RecordBadgeView({ badge }: { readonly badge: RecordBadge }): ReactNode {
   if (!badge.hue) return <StatusBadge tone={badge.tone ?? "neutral"} label={badge.label} />;
   return (
     <span {...slotAttributes(recordBadgeHueStyle, { hue: badge.hue })}>

@@ -5,6 +5,7 @@ import type { EvidenceItem } from "../attachment";
 import type { RecordFileRule, RecordFileSource } from "./record-form-file";
 import type { RecordPlace } from "./record-place";
 import type { RecordTreeChoice } from "./record-tree-choice";
+import type { RecordBadge } from "./record-value";
 
 /** A choice a select or a multi-select offers. */
 export interface RecordOption {
@@ -12,6 +13,10 @@ export interface RecordOption {
   readonly label: string;
   /** What choosing it means (the value it puts in force); a select draws the chosen one's under the field. */
   readonly description?: string;
+  /** A choice that cannot be made now; a string says why, under the cards. Drawn by `radio` with `cards` only. */
+  readonly disabled?: boolean | string;
+  /** A badge beside the label (기본값). Drawn by `radio` with `cards` only. */
+  readonly badge?: RecordBadge;
 }
 
 /** What every field kind carries besides its value. */

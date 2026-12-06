@@ -116,6 +116,14 @@ export const choiceCardRadioStyle = defineSlotStyle({
   defaultVariants: {},
 });
 
+/** The label of an option that carries a badge, with the badge beside it. */
+export const choiceCardTitleStyle = defineSlotStyle({
+  slot: "console-choice-card-title",
+  base: "flex flex-wrap items-center gap-1.5",
+  variants: {},
+  defaultVariants: {},
+});
+
 /** The option's label on its card. */
 export const choiceCardLabelStyle = defineSlotStyle({
   slot: "console-choice-card-label",

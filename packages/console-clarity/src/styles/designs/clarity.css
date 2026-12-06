@@ -565,6 +565,9 @@
   [data-slot="console-choice-card"][data-chosen="true"][data-s-console-choice-card] {
     @apply border-2 px-2.75 py-2.25 border-foreground;
   }
+  [data-slot="console-choice-card-title"][data-slot][data-s-console-choice-card-title] {
+    @apply flex flex-wrap items-center gap-1.5;
+  }
   [data-slot="console-choice-cards-frame"][data-slot][data-s-console-choice-cards-frame] {
     @apply @container;
   }

@@ -3,7 +3,9 @@ import { FieldWrapper, RadioGroup, RadioGroupItem } from "@simplix-react/ui";
 import { partAttributes, slotAttributes } from "@simplix-react/ui/design";
 
 import type { Common, FieldOf } from "./record-form-field-parts";
-import { choiceCardDescriptionStyle, choiceCardLabelStyle, choiceCardRadioStyle, choiceCardsFrameStyle, choiceCardsStyle, choiceCardStyle } from "./record-form.style";
+import { cardsDescription } from "./record-form-rules";
+import { choiceCardDescriptionStyle, choiceCardLabelStyle, choiceCardRadioStyle, choiceCardsFrameStyle, choiceCardsStyle, choiceCardStyle, choiceCardTitleStyle } from "./record-form.style";
+import { RecordBadgeView } from "./record-value";
 
 /**
  * A `radio` field with `cards`: the options as a grid of cards, each a label over what choosing it
@@ -15,7 +17,7 @@ import { choiceCardDescriptionStyle, choiceCardLabelStyle, choiceCardRadioStyle,
 export function ChoiceCardsField({ field, common, value, onChange }: { readonly field: FieldOf<"radio">; readonly common: Common; readonly value: string; readonly onChange: (next: string) => void }) {
   const id = useId();
   return (
-    <FieldWrapper {...common}>
+    <FieldWrapper {...common} description={cardsDescription(common.description, field.options)}>
       {({ labelId }) => (
         <div {...slotAttributes(choiceCardsFrameStyle, {})}>
           <RadioGroup
@@ -29,12 +31,26 @@ export function ChoiceCardsField({ field, common, value, onChange }: { readonly 
             {field.options.map((option, at) => {
               const labelOf = `${id}-${at}-label`;
               const descriptionOf = `${id}-${at}-description`;
+              const badgeOf = `${id}-${at}-badge`;
+              const describedBy = [option.badge ? badgeOf : undefined, option.description ? descriptionOf : undefined].filter(Boolean).join(" ") || undefined;
+              const labelNode = (
+                <span id={labelOf} {...slotAttributes(choiceCardLabelStyle, {})}>
+                  {option.label}
+                </span>
+              );
               return (
                 <label key={option.value} {...slotAttributes(choiceCardStyle, { chosen: option.value === value })}>
-                  <RadioGroupItem value={option.value} aria-labelledby={labelOf} aria-describedby={option.description ? descriptionOf : undefined} {...partAttributes(choiceCardRadioStyle, {})} />
-                  <span id={labelOf} {...slotAttributes(choiceCardLabelStyle, {})}>
-                    {option.label}
-                  </span>
+                  <RadioGroupItem value={option.value} disabled={option.disabled ? true : undefined} aria-labelledby={labelOf} aria-describedby={describedBy} {...partAttributes(choiceCardRadioStyle, {})} />
+                  {option.badge ? (
+                    <span {...slotAttributes(choiceCardTitleStyle, {})}>
+                      {labelNode}
+                      <span id={badgeOf}>
+                        <RecordBadgeView badge={option.badge} />
+                      </span>
+                    </span>
+                  ) : (
+                    labelNode
+                  )}
                   {option.description ? (
                     <span id={descriptionOf} {...slotAttributes(choiceCardDescriptionStyle, {})}>
                       {option.description}
