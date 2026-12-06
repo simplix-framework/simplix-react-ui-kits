@@ -1357,6 +1357,15 @@
   [data-slot="console-stage-priority-title"][data-slot][data-s-console-stage-priority-title] {
     @apply m-0 text-sm font-bold;
   }
+  [data-slot="console-target-bars"][data-slot][data-s-console-target-bars] {
+    @apply flex flex-col gap-2;
+  }
+  [data-slot="console-target-delta"][data-slot][data-s-console-target-delta] {
+    @apply text-xs font-bold text-(--change);
+  }
+  [data-slot="console-target-figures"][data-slot][data-s-console-target-figures] {
+    @apply text-xs tabular-nums text-muted-foreground;
+  }
   [data-slot="console-target-fill"][data-slot][data-s-console-target-fill] {
     @apply rounded-full;
   }
@@ -1366,11 +1375,50 @@
   [data-slot="console-target-fill"][data-reached="false"][data-s-console-target-fill] {
     @apply bg-muted-foreground/60;
   }
+  [data-slot="console-target-fill"][data-tone="changed"][data-s-console-target-fill] {
+    @apply bg-(--change);
+  }
+  [data-slot="console-target-fill"][data-tone="error"][data-s-console-target-fill] {
+    @apply bg-destructive;
+  }
+  [data-slot="console-target-label"][data-slot][data-s-console-target-label] {
+    @apply min-w-0 truncate text-sm;
+  }
+  [data-slot="console-target-legend"][data-slot][data-s-console-target-legend] {
+    @apply flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted-foreground;
+  }
   [data-slot="console-target-mark"][data-slot][data-s-console-target-mark] {
     @apply bg-foreground;
   }
+  [data-slot="console-target-row"][data-layout="stacked"][data-s-console-target-row] {
+    @apply grid grid-cols-[minmax(0,1fr)_auto] gap-x-3 gap-y-1;
+  }
+  [data-slot="console-target-row"][data-layout="inline"][data-s-console-target-row] {
+    @apply grid grid-cols-[minmax(0,11rem)_minmax(0,1fr)_auto] items-center gap-x-3;
+  }
+  [data-slot="console-target-row"][data-tone="changed"][data-s-console-target-row] {
+    @apply rounded-md bg-info/10;
+  }
+  [data-slot="console-target-row"][data-tone="error"][data-s-console-target-row] {
+    @apply rounded-md bg-destructive/10;
+  }
+  [data-slot="console-target-swatch"][data-slot][data-s-console-target-swatch] {
+    @apply inline-block size-2.5 rounded-sm me-1.5 align-middle;
+  }
+  [data-slot="console-target-swatch"][data-kind="value"][data-s-console-target-swatch] {
+    @apply bg-primary;
+  }
+  [data-slot="console-target-swatch"][data-kind="target"][data-s-console-target-swatch] {
+    @apply bg-foreground;
+  }
+  [data-slot="console-target-swatch"][data-kind="changed"][data-s-console-target-swatch] {
+    @apply bg-(--change);
+  }
   [data-slot="console-target-track"][data-slot][data-s-console-target-track] {
     @apply rounded-full bg-muted;
+  }
+  [data-slot="console-target-track"][data-framed="true"][data-s-console-target-track] {
+    @apply relative h-2 w-full overflow-hidden;
   }
   [data-slot="work-calendar-agenda-day"][data-slot][data-s-work-calendar-agenda-day] {
     @apply gap-2 text-(length:--fs-body-sm) leading-(--lh-body-sm) font-semibold;
@@ -2555,6 +2603,15 @@
   }
   :where([data-slot="console-stage-priority-item"])[data-s-console-stage-priority-item] {
     @apply hover:bg-muted;
+  }
+  :where([data-slot="console-target-figures"])[data-s-console-target-figures] {
+    @apply [&_del]:decoration-muted-foreground [&_b]:font-semibold [&_b]:text-foreground;
+  }
+  :where([data-slot="console-target-row"][data-layout="stacked"])[data-s-console-target-row] {
+    @apply [&>[role=img]]:col-span-2 [&>[role=img]]:row-start-2;
+  }
+  :where([data-slot="console-target-row"][data-tone="error"])[data-s-console-target-row] {
+    @apply [&_[data-slot=console-target-label]]:font-medium;
   }
   :where([data-slot="work-calendar-chip"])[data-s-work-calendar-chip] {
     @apply hover:bg-muted/60 focus-visible:outline-none focus-visible:shadow-[var(--focus-halo)];

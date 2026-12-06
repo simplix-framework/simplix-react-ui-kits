@@ -69,6 +69,11 @@
     "awaitingSignature": "署名待ち",
     "viewLabel": "表示"
   },
+  "targetBar": {
+    "comparison": "{{label}}、適用中 {{target}}、入力 {{value}}",
+    "up": "{{comparison}}、{{delta}} 増加",
+    "down": "{{comparison}}、{{delta}} 減少"
+  },
   "liveBoard": {
     "asOfLabel": "基準",
     "feed": {

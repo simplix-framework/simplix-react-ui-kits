@@ -13,6 +13,7 @@ version and date, then opens a fresh `Unreleased` section for the following deve
 
 ### Added
 
+- `TargetBar` takes a `comparison` reading (the fill is a new value and the rule the value it replaces), a `tone` per row, figures written as old → new with a delta (`valueText`), an `inline` layout and a `legend`; without them it draws as before.
 - A card of a `radio` field drawn with `cards` can be disabled (`RecordOption.disabled`; a string says why under the cards, and the arrow keys pass over it) and can carry a badge beside its label (`RecordOption.badge`), read as part of the card's description.
 
 ## [0.1.1] - 2026-11-30
