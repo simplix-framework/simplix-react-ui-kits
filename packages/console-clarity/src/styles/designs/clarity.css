@@ -619,6 +619,15 @@
   [data-slot="console-form-more"][data-overflow="true"][data-s-console-form-more] {
     @apply bg-gradient-to-t from-card to-transparent;
   }
+  [data-slot="console-form-status"][data-slot][data-s-console-form-status] {
+    @apply text-muted-foreground text-(length:--fs-control) leading-(--lh-control);
+  }
+  [data-slot="console-form-status"][data-alert="true"][data-s-console-form-status] {
+    @apply text-destructive;
+  }
+  [data-slot="console-form-sticky"][data-slot][data-s-console-form-sticky] {
+    @apply contents;
+  }
   [data-slot="console-form-image-input"][data-slot][data-s-console-form-image-input] {
     @apply hidden;
   }
@@ -2636,6 +2645,9 @@
   }
   :where([data-slot="console-choice-card"][data-chosen="false"])[data-s-console-choice-card] {
     @apply hover:bg-[var(--hover-bg)];
+  }
+  :where([data-slot="console-form-sticky"])[data-s-console-form-sticky] {
+    @apply [&_[data-crud-slot=footer]]:sticky [&_[data-crud-slot=footer]]:bottom-0 [&_[data-crud-slot=footer]]:z-10 [&_[data-crud-slot=footer]]:bg-background;
   }
   :where([data-slot="console-record-chip-dot"])[data-s-console-record-chip-dot] {
     @apply [[aria-pressed=true]>&]:ring-1 [[aria-pressed=true]>&]:ring-background;

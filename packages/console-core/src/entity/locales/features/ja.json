@@ -14,6 +14,8 @@
     "required": "必須項目です",
     "fixBeforeSave": "必須項目を{{count, number}}件入力すると保存できます",
     "progress": "必須 {{total, number}}項目中 {{filled, number}}項目入力済み",
+    "errorCount": "入力エラー {{count, number}}件",
+    "changeCount": "変更 {{count, number}}件",
     "clear": "クリア",
     "unitOf": "{{label}}の単位",
     "infoOf": "{{label}}の説明",

@@ -7,7 +7,7 @@ import { partAttributes, slotAttributes } from "@simplix-react/ui/design";
 import { RecordNote, RecordNotices, RecordVerbButton, RefusalNotice, type RecordNotice, type RecordVerb } from "./record-blocks";
 import { FormErrorSummary } from "./form-error-summary";
 import { PACKAGE_NAMESPACE } from "./locales";
-import { formMoreStyle } from "./record-form.style";
+import { formMoreStyle, formStatusStyle, formStickyStyle } from "./record-form.style";
 import { RecordFieldInfoButton } from "./record-field-info";
 import { fieldErrorText, RecordFieldView } from "./record-form-fields";
 import { RecordBadgeRow, RecordFoldSection } from "./record-form-fold";
@@ -509,6 +509,16 @@ export interface RecordFormProps {
    * `"reserved"` for a value set to change later. Left out, nothing is marked.
    */
   readonly markChanges?: boolean;
+  /** `sticky` holds the footer at the bottom of the window while the form is longer than it, on a flowing page. Default `inline`. A stepped form ignores it. */
+  readonly footer?: "inline" | "sticky";
+  /**
+   * `changed`: Save is held until a value changed and while an error of `fieldErrors` stands, and a
+   * line beside it says which: 「입력 오류 2개」 as a button to the first, else 「변경 3개」.
+   * Default `always`. A stepped form ignores it.
+   */
+  readonly submitWhen?: "always" | "changed";
+  /** Holds Save for a reason the screen knows (a change already reserved); the reason is the line beside it. A stepped form ignores it. */
+  readonly submitDisabled?: string;
 }
 
 /**
@@ -516,7 +526,7 @@ export interface RecordFormProps {
  * fields, the messages that explain them, and the finishing verbs. Required fields left empty are
  * marked when the reader tries to finish, and nothing is sent until they are filled.
  */
-export function RecordForm({ title, sections, notices, note, submitLabel, runningLabel, onSubmit, onCancel, actions = [], children, fieldNotices, derive, onValuesChange, written, steps, openAt, markChanges, fieldErrors, foldAll }: RecordFormProps) {
+export function RecordForm({ title, sections, notices, note, submitLabel, runningLabel, onSubmit, onCancel, actions = [], children, fieldNotices, derive, onValuesChange, written, steps, openAt, markChanges, fieldErrors, foldAll, footer = "inline", submitWhen = "always", submitDisabled }: RecordFormProps) {
   const { t: tUi } = useTranslation("simplix/ui");
   const { t } = useTranslation(PACKAGE_NAMESPACE + "/features");
   const form = useRecordFormValues(sections, derive, written, fieldErrors);
@@ -579,6 +589,12 @@ export function RecordForm({ title, sections, notices, note, submitLabel, runnin
   // closing the tab warns too. A save in flight is not unsaved, so it never asks.
   const { guardedNavigate, dialog } = useUnsavedChanges({ isDirty: valuesChanged(form.baseline, form.values) && !pending });
   const leave = onCancel ? () => guardedNavigate(onCancel) : undefined;
+  // A stepped form's footer is Back and Next: it holds none of the three.
+  const holdsOnChange = !stepped && submitWhen === "changed";
+  const reason = stepped ? undefined : submitDisabled;
+  const erring = erringKeys(sections, form, refusal);
+  const held = pending || reason !== undefined || (holdsOnChange && (form.changed.length === 0 || form.alerts.length > 0));
+  const statusShown = holdsOnChange || reason !== undefined;
   const fieldKeys = sections.flatMap((section) => section.fields.map((field) => field.key));
   const fieldLabels = fieldLabelsOf(sections);
   const owners = unitOwners(sections);
@@ -618,76 +634,91 @@ export function RecordForm({ title, sections, notices, note, submitLabel, runnin
       .catch((error: unknown) => setRefusal(refusalOf(error, fieldKeys, fieldLabels, owners)))
       .finally(() => setPending(false));
   };
-  return (
-    // The form checks its own values and says why in the field and the summary, in the reader's
-    // language; the browser's constraint bubble would stop the submit first, in its own.
-    <>
-      <CrudForm
-        variant="panel"
-        noValidate
-        onSubmit={submit}
-        onClose={leave}
-        header={
-          // How many required fields are answered, so a reader who sees the first few fields of a long
-          // form knows how much is still below.
-          <Stack gap="none" minSize>
-            <Heading level={4}>{title}</Heading>
-            {stepped ? (
-              <Text as="span" size="caption" tone="muted" aria-live="polite" data-form-progress>
-                {t("recordForm.stepProgress", { step: step + 1, total: sections.length + 1, label: stepLabels[step] })}
-              </Text>
-            ) : progress.total > 0 ? (
-              <Text as="span" size="caption" tone="muted" aria-live="polite" data-form-progress>
-                {t("recordForm.progress", { total: progress.total, filled: progress.filled })}
-              </Text>
-            ) : null}
-          </Stack>
-        }
-        footer={
-          <CrudForm.Actions spread={Boolean(onCancel) || (stepped && step > 0)}>
-            {stepped && step > 0 ? (
-              <Button type="button" size="sm" variant="outline" onClick={() => goTo(step - 1)} disabled={pending}>
-                {t("recordForm.back")}
-              </Button>
-            ) : onCancel ? (
-              <Button type="button" size="sm" variant="outline" onClick={leave}>
-                {tUi("common.cancel")}
-              </Button>
-            ) : null}
-            {!stepped || reviewing
-              ? actions.map((action) => (
-                  <RecordVerbButton key={action.label} verb={action} />
-                ))
-              : null}
-            <Button type="submit" size="sm" loading={pending} loadingText={runningLabel ?? t("recordForm.saving")} disabled={pending}>
-              {stepped && !reviewing ? t("recordForm.next") : submitLabel}
+  // The form checks its own values and says why in the field and the summary, in the reader's
+  // language; the browser's constraint bubble would stop the submit first, in its own.
+  const formNode = (
+    <CrudForm
+      variant="panel"
+      noValidate
+      onSubmit={submit}
+      onClose={leave}
+      header={
+        // How many required fields are answered, so a reader who sees the first few fields of a long
+        // form knows how much is still below.
+        <Stack gap="none" minSize>
+          <Heading level={4}>{title}</Heading>
+          {stepped ? (
+            <Text as="span" size="caption" tone="muted" aria-live="polite" data-form-progress>
+              {t("recordForm.stepProgress", { step: step + 1, total: sections.length + 1, label: stepLabels[step] })}
+            </Text>
+          ) : progress.total > 0 ? (
+            <Text as="span" size="caption" tone="muted" aria-live="polite" data-form-progress>
+              {t("recordForm.progress", { total: progress.total, filled: progress.filled })}
+            </Text>
+          ) : null}
+        </Stack>
+      }
+      footer={
+        <CrudForm.Actions spread={Boolean(onCancel) || (stepped && step > 0) || statusShown}>
+          {statusShown ? (
+            <span aria-live="polite" {...slotAttributes(formStatusStyle, { alert: erring.length > 0 ? true : undefined })}>
+              {erring.length > 0 ? (
+                <Button type="button" variant="link" size="link" onClick={() => focusField(erring[0])}>
+                  {t("recordForm.errorCount", { count: erring.length })}
+                </Button>
+              ) : (
+                (reason ?? (form.changed.length > 0 ? t("recordForm.changeCount", { count: form.changed.length }) : ""))
+              )}
+            </span>
+          ) : null}
+          {stepped && step > 0 ? (
+            <Button type="button" size="sm" variant="outline" onClick={() => goTo(step - 1)} disabled={pending}>
+              {t("recordForm.back")}
             </Button>
-          </CrudForm.Actions>
-        }
-      >
-        {/* Notices come first: a reason the form cannot go through is read before any field is filled. */}
-        {refusal ? <RefusalNotice refusal={refusal} title={t(refusalTitleKey(refusal))} body={refusal.message} /> : null}
-        <RecordNotices notices={notices} />
-        {stepped ? (
-          <div {...partAttributes(stepFlowStyle, {})}>
-            <StepIndicator
-              variant="cells"
-              label={t("recordForm.steps")}
-              steps={stepLabels.map((label) => ({ title: label }))}
-              currentStep={step}
-              onSelect={goTo}
-              selectDisabled={pending}
-            />
-            {active?.description ? <Text tone="muted">{active.description}</Text> : null}
-            {reviewing ? <RecordFormReview sections={sections} values={form.values} options={steps} /> : <RecordFormSections sections={drawnSections} form={drawnForm} refusal={refusal} fieldNotices={fieldNotices} markChanges={markChanges} foldAll={foldAll} />}
-          </div>
-        ) : (
-          <RecordFormSections sections={sections} form={form} refusal={refusal} fieldNotices={fieldNotices} markChanges={markChanges} foldAll={foldAll} />
-        )}
-        {children}
-        <RecordNote text={note} />
-        <FormMore />
-      </CrudForm>
+          ) : onCancel ? (
+            <Button type="button" size="sm" variant="outline" onClick={leave}>
+              {tUi("common.cancel")}
+            </Button>
+          ) : null}
+          {!stepped || reviewing
+            ? actions.map((action) => (
+                <RecordVerbButton key={action.label} verb={action} />
+              ))
+            : null}
+          <Button type="submit" size="sm" loading={pending} loadingText={runningLabel ?? t("recordForm.saving")} disabled={held}>
+            {stepped && !reviewing ? t("recordForm.next") : submitLabel}
+          </Button>
+        </CrudForm.Actions>
+      }
+    >
+      {/* Notices come first: a reason the form cannot go through is read before any field is filled. */}
+      {refusal ? <RefusalNotice refusal={refusal} title={t(refusalTitleKey(refusal))} body={refusal.message} /> : null}
+      <RecordNotices notices={notices} />
+      {stepped ? (
+        <div {...partAttributes(stepFlowStyle, {})}>
+          <StepIndicator
+            variant="cells"
+            label={t("recordForm.steps")}
+            steps={stepLabels.map((label) => ({ title: label }))}
+            currentStep={step}
+            onSelect={goTo}
+            selectDisabled={pending}
+          />
+          {active?.description ? <Text tone="muted">{active.description}</Text> : null}
+          {reviewing ? <RecordFormReview sections={sections} values={form.values} options={steps} /> : <RecordFormSections sections={drawnSections} form={drawnForm} refusal={refusal} fieldNotices={fieldNotices} markChanges={markChanges} foldAll={foldAll} />}
+        </div>
+      ) : (
+        <RecordFormSections sections={sections} form={form} refusal={refusal} fieldNotices={fieldNotices} markChanges={markChanges} foldAll={foldAll} />
+      )}
+      {children}
+      <RecordNote text={note} />
+      <FormMore />
+    </CrudForm>
+  );
+  return (
+    <>
+      {/* The wrapper exists only when asked for, so the panel's height chain is untouched elsewhere. */}
+      {footer === "sticky" && !stepped ? <div {...slotAttributes(formStickyStyle, {})}>{formNode}</div> : formNode}
       {dialog}
     </>
   );

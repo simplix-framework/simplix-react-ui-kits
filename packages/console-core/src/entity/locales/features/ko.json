@@ -14,6 +14,8 @@
     "required": "필수 항목입니다",
     "fixBeforeSave": "필수 항목 {{count, number}}개를 입력해야 저장할 수 있습니다",
     "progress": "필수 {{total, number}}칸 중 {{filled, number}}칸 입력",
+    "errorCount": "입력 오류 {{count, number}}개",
+    "changeCount": "변경 {{count, number}}개",
     "clear": "지우기",
     "unitOf": "{{label}} 단위",
     "infoOf": "{{label}} 설명",

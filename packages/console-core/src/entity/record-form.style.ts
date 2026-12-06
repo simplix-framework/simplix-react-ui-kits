@@ -27,6 +27,26 @@ export const formMoreStyle = defineSlotStyle({
   defaultVariants: { overflow: false },
 });
 
+/**
+ * Holds the footer of the form inside it at the bottom of the window while the form is taller
+ * than it, on a flowing page. `contents` leaves the panel's height chain as it is.
+ */
+export const formStickyStyle = defineSlotStyle({
+  slot: "console-form-sticky",
+  base: "contents [&_[data-crud-slot=footer]]:sticky [&_[data-crud-slot=footer]]:bottom-0 [&_[data-crud-slot=footer]]:z-10 [&_[data-crud-slot=footer]]:bg-background",
+  variants: {},
+  defaultVariants: {},
+});
+
+/** The line beside Save that says why it is held, or how many values changed. */
+export const formStatusStyle = defineSlotStyle({
+  slot: "console-form-status",
+  base: "text-sm text-muted-foreground",
+  // No default: a line drawn without an error carries no `data-alert`.
+  variants: { alert: { true: "text-destructive" } },
+  defaultVariants: {},
+});
+
 /** A one-time code: one card per digit, in a row centred in the form and read as one control. */
 export const otpGroupStyle = defineSlotStyle({
   slot: "console-otp",
