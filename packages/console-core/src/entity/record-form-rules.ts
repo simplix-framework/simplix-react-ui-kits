@@ -313,7 +313,8 @@ export function numberBounds(
   return chosen ? { min: chosen.min, max: chosen.max, unit: chosen.label } : { min: field.min, max: field.max, unit: field.unit };
 }
 
-/** What a field explains of itself for the values as they stand; a function `info` reads them. */
+/** What a field explains of itself for the values as they stand; a function `info` reads them. An info with neither a text nor a check says nothing, so it is none. */
 export function infoOf(field: RecordFormField, values: Readonly<Record<string, unknown>>): RecordFieldInfo | undefined {
-  return typeof field.info === "function" ? field.info(values) : field.info;
+  const info = typeof field.info === "function" ? field.info(values) : field.info;
+  return info && (info.text || (info.checks && info.checks.length > 0)) ? info : undefined;
 }

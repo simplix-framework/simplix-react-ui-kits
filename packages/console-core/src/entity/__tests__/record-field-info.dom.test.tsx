@@ -172,6 +172,45 @@ describe("a field with info in a grid section", () => {
   });
 });
 
+describe("a disabled field with info", () => {
+  it("keeps its button usable in a settings row and opens on a press", async () => {
+    mount([{ key: "s", rows: true, fields: [{ ...keep, disabled: true }] }]);
+    expect(infoButton().disabled).toBe(false);
+    expect(infoButton().matches(":disabled")).toBe(false);
+    await press(infoButton());
+    expect(infoButton().getAttribute("aria-expanded")).toBe("true");
+    expect(bodyOf()?.textContent).toContain("Why twelve");
+  });
+
+  it("has its button disabled with the field on a label line outside a settings row (the wrapper is a disabled fieldset)", async () => {
+    mount([{ key: "s", fields: [{ ...withUnits, disabled: true }] }]);
+    expect(infoButton().closest("fieldset")?.disabled).toBe(true);
+    expect(infoButton().matches(":disabled")).toBe(true);
+    await press(infoButton());
+    expect(bodyOf()).toBeNull();
+  });
+});
+
+describe("an info that says nothing", () => {
+  it.each([
+    ["no text and no checks", {}],
+    ["no text and empty checks", { checks: [] }],
+  ])("draws no button for %s, in a row or on a label line", (_name, info) => {
+    mount([{ key: "r", rows: true, fields: [{ ...keep, info }] }, { key: "g", fields: [{ ...withUnits, info }] }]);
+    expect(host?.querySelector('[data-part="console-field-info"]')).toBeNull();
+    const name = host?.querySelector('[data-slot="console-setting-row-name"]') as HTMLElement;
+    expect([...name.children].map((child) => child.tagName)).toEqual(["LABEL"]);
+  });
+});
+
+describe("two checks with one label", () => {
+  it("draws both", async () => {
+    mount([{ key: "s", rows: true, fields: [{ ...keep, info: { checks: [{ label: "Same", state: "met" }, { label: "Same", state: "unmet" }] } }] }]);
+    await press(infoButton());
+    expect(bodyOf()?.querySelectorAll("li")).toHaveLength(2);
+  });
+});
+
 describe("default: fields without info", () => {
   const before = (sections: RecordFormProps["sections"]) => {
     mount(sections);

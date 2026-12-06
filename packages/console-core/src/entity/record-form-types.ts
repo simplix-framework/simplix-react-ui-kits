@@ -66,7 +66,10 @@ export interface FieldCommon {
    * A short explanation behind a button beside the field's name; a function reads the values as
    * they stand. It is drawn in a settings row and on the label line of the `units` number, the
    * `cards` radio, `row` and `part` kinds, and ignored on a kind the framework draws, which takes
-   * no control on its label line.
+   * no control on its label line. On a disabled field drawn outside a settings row the button is
+   * disabled with the field, because the framework's field wrapper is a disabled fieldset; in a
+   * settings row it sits beside the name and stays usable. An info with neither text nor checks
+   * draws no button.
    */
   readonly info?: RecordFieldInfo | ((values: Readonly<Record<string, unknown>>) => RecordFieldInfo);
 }

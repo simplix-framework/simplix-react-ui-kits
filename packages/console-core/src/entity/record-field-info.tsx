@@ -38,8 +38,10 @@ export function RecordFieldInfoButton({ label, info, alerted }: RecordFieldInfoB
         {info.text ? <p>{info.text}</p> : null}
         {info.checks && info.checks.length > 0 ? (
           <ul>
-            {info.checks.map((check) => (
-              <li key={check.label} {...slotAttributes(fieldInfoCheckStyle, { state: check.state })}>
+            {info.checks.map((check, at) => (
+              // A check has no identity but its place: two may share a label.
+              // oxlint-disable-next-line no-array-index-key
+              <li key={at} {...slotAttributes(fieldInfoCheckStyle, { state: check.state })}>
                 <span aria-hidden="true">{MARKS[check.state]}</span>
                 <span>{check.label}</span>
                 <span className="sr-only">{t(WORDS[check.state])}</span>
