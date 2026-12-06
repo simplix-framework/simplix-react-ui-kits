@@ -1,4 +1,4 @@
-import { Fragment, useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
+import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { getErrorMessage, getValidationErrors } from "@simplix-react/api";
 import { useTranslation } from "@simplix-react/i18n/react";
 import { Button, CrudForm, Flex, Heading, Stack, StepIndicator, Text, useUnsavedChanges } from "@simplix-react/ui";
@@ -7,7 +7,7 @@ import { partAttributes, slotAttributes } from "@simplix-react/ui/design";
 import { RecordNote, RecordNotices, RecordVerbButton, RefusalNotice, type RecordNotice, type RecordVerb } from "./record-blocks";
 import { FormErrorSummary } from "./form-error-summary";
 import { PACKAGE_NAMESPACE } from "./locales";
-import { formMoreStyle, formStatusStyle, formStickyStyle } from "./record-form.style";
+import { formMoreStyle, formStatusCountStyle, formStatusStyle, formStickyStyle } from "./record-form.style";
 import { RecordFieldInfoButton } from "./record-field-info";
 import { fieldErrorText, RecordFieldView } from "./record-form-fields";
 import { RecordBadgeRow, RecordFoldSection } from "./record-form-fold";
@@ -272,6 +272,15 @@ export function useRecordFormValues(sections: readonly RecordFormSection[], deri
       setAttempts((count) => count + 1);
       focusField((within ? missing.filter((key) => within.includes(key)) : missing)[0]);
     },
+    /**
+     * Takes the reader to a field that shows an error without claiming an attempt to finish: the
+     * foldable section around it opens, as it does at a submit, and the focus moves to the field.
+     * The summary of a submit stays as it is.
+     */
+    reveal: (key: string) => {
+      setAttempts((count) => count + 1);
+      focusField(key);
+    },
     errorsShown: shown,
     /** How many times the reader tried to finish, which a foldable section opens again on while an error inside stands. */
     attempts,
@@ -327,7 +336,7 @@ export function RecordFormSections({
         form.missing.map((key) => {
           const field = fieldsByKey.get(key);
           const code = form.errors[key];
-          return [key, form.liveErrors[key] ?? (field && code ? fieldErrorText(t, field, form.values, code) : String(code))];
+          return [key, form.liveErrors[key] ?? (field && code ? fieldErrorText(t, field, form.values, code) : t(`recordForm.errors.${code}`))];
         }),
       )
     : undefined;
@@ -341,7 +350,7 @@ export function RecordFormSections({
         serverLabels={refusal?.labels}
       />
       {/* A section none of whose fields is drawn for the values as they stand is not drawn either. */}
-      {sectionsDrawn.map((section) => {
+      {sectionsDrawn.flatMap((section) => {
         const drawn = sectionFieldsDrawn(section, form.values);
         // Error over reserved over changed; a form that does not mark draws none of them.
         const markOf = (field: RecordFormField): RecordMarkTone | undefined => {
@@ -393,20 +402,19 @@ export function RecordFormSections({
               {section.rows ? <RecordSettingRows>{fields}</RecordSettingRows> : fields}
             </RecordFoldSection>
           );
-          if (!foldAll || section.key !== firstFoldable) return folding;
-          return (
-            <Fragment key={section.key}>
-              <Flex {...partAttributes(formFoldAllStyle, {})}>
-                <Button type="button" size="sm" variant="outline" onClick={() => setCommand((now) => ({ open: true, seq: now.seq + 1 }))}>
-                  {t("recordForm.openAll")}
-                </Button>
-                <Button type="button" size="sm" variant="outline" onClick={() => setCommand((now) => ({ open: false, seq: now.seq + 1 }))}>
-                  {t("recordForm.closeAll")}
-                </Button>
-              </Flex>
-              {folding}
-            </Fragment>
-          );
+          if (!foldAll || section.key !== firstFoldable) return [folding];
+          // The row is a keyed sibling of the sections, so a change of which section is first leaves every section's own state alone.
+          return [
+            <Flex key="console-fold-all" {...partAttributes(formFoldAllStyle, {})}>
+              <Button type="button" size="sm" variant="outline" onClick={() => setCommand((now) => ({ open: true, seq: now.seq + 1 }))}>
+                {t("recordForm.openAll")}
+              </Button>
+              <Button type="button" size="sm" variant="outline" onClick={() => setCommand((now) => ({ open: false, seq: now.seq + 1 }))}>
+                {t("recordForm.closeAll")}
+              </Button>
+            </Flex>,
+            folding,
+          ];
         }
         // A section that does not fold carries its badges and its action at the end of its title line.
         const trailing =
@@ -416,11 +424,11 @@ export function RecordFormSections({
               {section.action ? <RecordVerbButton verb={section.action} /> : null}
             </>
           ) : undefined;
-        return (
+        return [
           <CrudForm.Section key={section.key} title={section.title} trailing={trailing} variant={flat ? "flat" : undefined} layout={section.rows || section.columns !== 2 ? "single-column" : "two-column"}>
             {section.rows ? <RecordSettingRows>{fields}</RecordSettingRows> : fields}
-          </CrudForm.Section>
-        );
+          </CrudForm.Section>,
+        ];
       })}
     </>
   );
@@ -663,7 +671,7 @@ export function RecordForm({ title, sections, notices, note, submitLabel, runnin
           {statusShown ? (
             <span aria-live="polite" {...slotAttributes(formStatusStyle, { alert: erring.length > 0 ? true : undefined })}>
               {erring.length > 0 ? (
-                <Button type="button" variant="link" size="link" onClick={() => focusField(erring[0])}>
+                <Button type="button" variant="link" size="link" onClick={() => form.reveal(erring[0]!)} {...partAttributes(formStatusCountStyle, {})}>
                   {t("recordForm.errorCount", { count: erring.length })}
                 </Button>
               ) : (

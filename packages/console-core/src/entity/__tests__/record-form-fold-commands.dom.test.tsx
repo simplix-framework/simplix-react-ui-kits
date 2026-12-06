@@ -3,7 +3,7 @@ import { createRoot, type Root } from "react-dom/client";
 import { RouterContext, UIProvider, type RouterAdapter } from "@simplix-react/ui";
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { RecordForm, type RecordFormProps } from "../record-form";
+import { RecordForm, RecordFormSections, useRecordFormValues, type RecordFormProps } from "../record-form";
 import type { RecordFormSection } from "../record-form-types";
 
 /**
@@ -143,6 +143,44 @@ describe("open all and close all", () => {
     await nextFrame();
     expect(head("a").getAttribute("aria-expanded")).toBe("true");
     expect(document.activeElement).toBe(inputOf("x"));
+  });
+});
+
+describe("the first foldable section changing", () => {
+  it("keeps the next foldable section folded when the first one's fields go", async () => {
+    mount({
+      foldAll: true,
+      sections: [
+        { key: "overview", title: "Overview", fields: [{ key: "o", kind: "text", label: "O", value: "" }] },
+        { key: "a", title: "Section A", foldable: true, fields: [{ key: "x", kind: "text", label: "X", value: "", shownWhen: { field: "o", filled: false } }] },
+        { key: "b", title: "Section B", foldable: true, fields: [{ key: "y", kind: "text", label: "Y", value: "" }] },
+      ],
+    });
+    await press(head("b"));
+    expect(head("b").getAttribute("aria-expanded")).toBe("false");
+    type(inputOf("o"), "typed");
+    expect(head("a")).toBeNull();
+    expect(head("b").getAttribute("aria-expanded")).toBe("false");
+    expect(buttonNamed(host, "recordForm.closeAll")).toBeDefined();
+  });
+});
+
+describe("the error summary of RecordFormSections", () => {
+  it("translates the code of a key whose field is outside the sections it draws", async () => {
+    const wide: RecordFormSection[] = [
+      { key: "a", fields: [{ key: "x", kind: "text", label: "X", value: "kept" }] },
+      { key: "b", fields: [{ key: "hidden", kind: "text", label: "Hidden", value: "", required: true }] },
+    ];
+    function Harness() {
+      const form = useRecordFormValues(wide);
+      return createElement("div", null, createElement("button", { type: "button", "data-test": "show", onClick: () => form.showErrors() }), createElement(RecordFormSections, { sections: [wide[0]!], form }));
+    }
+    host = document.createElement("div");
+    document.body.append(host);
+    root = createRoot(host);
+    act(() => root?.render(createElement(UIProvider, { children: createElement(Harness) })));
+    await press(host.querySelector('[data-test="show"]'));
+    expect(host.textContent).toContain("recordForm.errors.required");
   });
 });
 

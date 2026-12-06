@@ -4,6 +4,7 @@ import { RouterContext, UIProvider, type RouterAdapter } from "@simplix-react/ui
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { RecordForm, SettingsForm, type RecordFormProps } from "../record-form";
+import { formStatusCountStyle, formStickyStyle } from "../record-form.style";
 
 /**
  * The footer of a record form: `footer: "sticky"` wraps the form in a slot that holds the Save
@@ -138,6 +139,34 @@ describe("submitWhen changed", () => {
   });
 });
 
+describe("the error count button and a folded section", () => {
+  const span = { kind: "number", key: "span", label: "Span", value: 12, units: { key: "spanUnit", value: "MONTH", options: [{ value: "MONTH", label: "months", min: 1, max: 36 }, { value: "YEAR", label: "years", min: 1, max: 3 }] } } as const;
+  const folded: RecordFormProps["sections"] = [
+    { key: "a", title: "A", foldable: true, fields: [name, span] },
+    { key: "b", title: "B", foldable: true, fields: [{ kind: "text", key: "other", label: "Other", value: "" }] },
+  ];
+  const shortSpan: NonNullable<RecordFormProps["fieldErrors"]> = (values) => ({ span: Number(values.span) < 10 ? "Too short" : undefined });
+  const headOf = (key: string) => host?.querySelector(`[data-record-section="${key}"] button[aria-expanded]`) as HTMLButtonElement;
+
+  it("opens the section and focuses the amount, not the unit select", async () => {
+    mount({ sections: folded, foldAll: true, submitWhen: "changed", fieldErrors: shortSpan });
+    type(host?.querySelector('[data-record-field="span"] input') as HTMLInputElement, "6");
+    await press([...(host?.querySelectorAll("button") ?? [])].find((one) => one.textContent === "recordForm.closeAll"));
+    expect(headOf("a").getAttribute("aria-expanded")).toBe("false");
+    await press(status().querySelector("button"));
+    await nextFrame();
+    expect(headOf("a").getAttribute("aria-expanded")).toBe("true");
+    expect(document.activeElement).toBe(host?.querySelector('[data-record-field="span"] input'));
+  });
+
+  it("draws the count in the destructive tone", () => {
+    expect(formStatusCountStyle.base).toContain("text-destructive");
+    mount({ submitWhen: "changed", fieldErrors: shortKeep });
+    type(amount(), "6");
+    expect(status().querySelector("button")?.getAttribute("data-part")).toBe("console-form-status-count");
+  });
+});
+
 describe("submitDisabled", () => {
   it("holds Save with the screen's reason, and releases it when the reason goes", async () => {
     mount({ submitDisabled: "Cancel the reservation first" });
@@ -166,6 +195,11 @@ describe("footer", () => {
     host?.remove();
     mount({ footer: "inline" });
     expect(host?.querySelector('[data-slot="console-form-sticky"]')).toBeNull();
+  });
+
+  it("sticky: leaves room under the footer for a field the keyboard reaches", () => {
+    // jsdom lays nothing out, so the declaration is asserted; the browser check confirms the scroll.
+    expect(formStickyStyle.base).toContain("[&_[data-crud-slot=body]_*]:scroll-mb-16");
   });
 
   it("a stepped form ignores all three", () => {

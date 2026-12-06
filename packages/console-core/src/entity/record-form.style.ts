@@ -29,11 +29,12 @@ export const formMoreStyle = defineSlotStyle({
 
 /**
  * Holds the footer of the form inside it at the bottom of the window while the form is taller
- * than it, on a flowing page. `contents` leaves the panel's height chain as it is.
+ * than it, on a flowing page. The scroll margin on the body's content keeps a field the keyboard
+ * moves to, at the bottom of the window, out from under the footer. `contents` leaves the panel's height chain as it is.
  */
 export const formStickyStyle = defineSlotStyle({
   slot: "console-form-sticky",
-  base: "contents [&_[data-crud-slot=footer]]:sticky [&_[data-crud-slot=footer]]:bottom-0 [&_[data-crud-slot=footer]]:z-10 [&_[data-crud-slot=footer]]:bg-background",
+  base: "contents [&_[data-crud-slot=body]_*]:scroll-mb-16 [&_[data-crud-slot=footer]]:sticky [&_[data-crud-slot=footer]]:bottom-0 [&_[data-crud-slot=footer]]:z-10 [&_[data-crud-slot=footer]]:bg-background",
   variants: {},
   defaultVariants: {},
 });
@@ -44,6 +45,15 @@ export const formStatusStyle = defineSlotStyle({
   base: "text-sm text-muted-foreground",
   // No default: a line drawn without an error carries no `data-alert`.
   variants: { alert: { true: "text-destructive" } },
+  defaultVariants: {},
+});
+
+/** The button of the status line that counts the errors: the line's alert tone, not the link colour. */
+export const formStatusCountStyle = defineSlotStyle({
+  slot: "console-form-status-count",
+  as: "part",
+  base: "text-destructive",
+  variants: {},
   defaultVariants: {},
 });
 
