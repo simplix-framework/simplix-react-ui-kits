@@ -232,6 +232,9 @@ describe("the nine additions composed as a settings tab", () => {
     expect(titleLineOf("Overview").textContent).toContain("Unified in force");
     expect(titleLineOf("Template").textContent).toContain("View sources");
     expect(save().disabled).toBe(true);
+    // `layout: "inline"` and `reading: "comparison"` each have a mark of their own on the bars.
+    expect(host?.querySelector('[data-slot="console-target-bars"]')?.getAttribute("data-layout")).toBe("inline");
+    expect(barRow("keep").querySelector('[role="img"]')?.getAttribute("aria-label")).toBe("targetBar.comparison");
   });
 
   it("carries a unit change through derive, the mark, the fold badge and Save", async () => {
@@ -239,6 +242,8 @@ describe("the nine additions composed as a settings tab", () => {
     await choose(trigger("keep"), "days");
     expect(amountOf("keep").value).toBe("360");
     expect(rowOf("keep").getAttribute("data-mark")).toBe("changed");
+    // An open section shows no badge; it appears in the folded header only.
+    expect(head("visitor").textContent).not.toContain("Changed 1");
     await press(head("visitor"));
     expect(head("visitor").textContent).toContain("Changed 1");
     expect(save().disabled).toBe(false);
@@ -285,6 +290,8 @@ describe("the nine additions composed as a settings tab", () => {
     expect([head("visitor"), head("device")].map((one) => one.getAttribute("aria-expanded"))).toEqual(["false", "false"]);
     expect(host?.textContent).toContain("Overview");
     expect(host?.textContent).toContain("Template");
+    // The plain sections do not fold: only the two foldable ones carry a fold header.
+    expect([...(host?.querySelectorAll("[data-record-section]") ?? [])].map((one) => one.getAttribute("data-record-section"))).toEqual(["visitor", "device"]);
     await press(buttonNamed(host, "recordForm.openAll"));
     expect([head("visitor"), head("device")].map((one) => one.getAttribute("aria-expanded"))).toEqual(["true", "true"]);
   });
@@ -356,8 +363,13 @@ describe("the nine additions composed as a settings tab", () => {
 });
 
 describe("the same sections without any of the nine options", () => {
-  it("draws none of the new slots, parts or attributes", () => {
+  it("draws none of the new slots, parts or attributes", async () => {
     mount(false);
+    // The vacuous half: a default form must stay unmarked after the reader edits two values and folds a section.
+    type(amountOf("keep"), "7");
+    type(amountOf("log"), "30");
+    await press(head("visitor"));
+    expect(head("visitor").getAttribute("aria-expanded")).toBe("false");
     for (const selector of [
       '[data-slot="console-target-legend"]',
       '[data-slot="console-target-bars"]',
