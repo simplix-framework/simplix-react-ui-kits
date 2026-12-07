@@ -434,7 +434,16 @@ export function RecordFormSections({
 
 /** Props for {@link RecordForm}. */
 export interface RecordFormProps {
+  /** What the form is, drawn as the heading of its header; with `titleHidden`, kept for assistive technology only. */
   readonly title: string;
+  /**
+   * Hides the title from sight where the page already shows the same words above the form (a
+   * settings tab titled as its page). The title stays a visually hidden heading, so a screen reader
+   * still meets it where the form starts. The header row is drawn only for what else it holds: the
+   * required-fields line, a stepped form's step line, the close control. Left out, the title is the
+   * header's visible heading.
+   */
+  readonly titleHidden?: boolean;
   readonly sections: readonly RecordFormSection[];
   readonly notices?: readonly RecordNotice[];
   readonly note?: string;
@@ -535,7 +544,7 @@ export interface RecordFormProps {
  * fields, the messages that explain them, and the finishing verbs. Required fields left empty are
  * marked when the reader tries to finish, and nothing is sent until they are filled.
  */
-export function RecordForm({ title, sections, notices, note, submitLabel, runningLabel, onSubmit, onCancel, actions = [], children, fieldNotices, derive, onValuesChange, written, steps, openAt, markChanges, fieldErrors, foldAll, footer = "inline", submitWhen = "always", submitDisabled }: RecordFormProps) {
+export function RecordForm({ title, titleHidden = false, sections, notices, note, submitLabel, runningLabel, onSubmit, onCancel, actions = [], children, fieldNotices, derive, onValuesChange, written, steps, openAt, markChanges, fieldErrors, foldAll, footer = "inline", submitWhen = "always", submitDisabled }: RecordFormProps) {
   const { t: tUi } = useTranslation("simplix/ui");
   const { t } = useTranslation(PACKAGE_NAMESPACE + "/features");
   const form = useRecordFormValues(sections, derive, written, fieldErrors);
@@ -604,6 +613,8 @@ export function RecordForm({ title, sections, notices, note, submitLabel, runnin
   const erring = erringKeys(sections, form, refusal);
   const held = pending || reason !== undefined || (holdsOnChange && (form.changed.length === 0 || form.alerts.length > 0));
   const statusShown = holdsOnChange || reason !== undefined;
+  // The header holds the title, or with the title hidden only what stands beside it.
+  const headed = !titleHidden || stepped || progress.total > 0;
   const fieldKeys = sections.flatMap((section) => section.fields.map((field) => field.key));
   const fieldLabels = fieldLabelsOf(sections);
   const owners = unitOwners(sections);
@@ -653,19 +664,21 @@ export function RecordForm({ title, sections, notices, note, submitLabel, runnin
       onClose={leave}
       header={
         // How many required fields are answered, so a reader who sees the first few fields of a long
-        // form knows how much is still below.
-        <Stack gap="none" minSize>
-          <Heading level={4}>{title}</Heading>
-          {stepped ? (
-            <Text as="span" size="caption" tone="muted" aria-live="polite" data-form-progress>
-              {t("recordForm.stepProgress", { step: step + 1, total: sections.length + 1, label: stepLabels[step] })}
-            </Text>
-          ) : progress.total > 0 ? (
-            <Text as="span" size="caption" tone="muted" aria-live="polite" data-form-progress>
-              {t("recordForm.progress", { total: progress.total, filled: progress.filled })}
-            </Text>
-          ) : null}
-        </Stack>
+        // form knows how much is still below. A hidden title with nothing beside it leaves no header.
+        headed ? (
+          <Stack gap="none" minSize>
+            <Heading level={4} className={titleHidden ? "sr-only" : undefined}>{title}</Heading>
+            {stepped ? (
+              <Text as="span" size="caption" tone="muted" aria-live="polite" data-form-progress>
+                {t("recordForm.stepProgress", { step: step + 1, total: sections.length + 1, label: stepLabels[step] })}
+              </Text>
+            ) : progress.total > 0 ? (
+              <Text as="span" size="caption" tone="muted" aria-live="polite" data-form-progress>
+                {t("recordForm.progress", { total: progress.total, filled: progress.filled })}
+              </Text>
+            ) : null}
+          </Stack>
+        ) : undefined
       }
       footer={
         <CrudForm.Actions spread={Boolean(onCancel) || (stepped && step > 0) || statusShown}>
@@ -700,6 +713,11 @@ export function RecordForm({ title, sections, notices, note, submitLabel, runnin
         </CrudForm.Actions>
       }
     >
+      {headed ? null : (
+        <Heading level={4} className="sr-only">
+          {title}
+        </Heading>
+      )}
       {/* Notices come first: a reason the form cannot go through is read before any field is filled. */}
       {refusal ? <RefusalNotice refusal={refusal} title={t(refusalTitleKey(refusal))} body={refusal.message} /> : null}
       <RecordNotices notices={notices} />
