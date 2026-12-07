@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type MouseEvent, type ReactNode } from "react";
+import { useRef, type MouseEvent, type ReactNode } from "react";
 import { Button, EmptyValue, Flex, PhoneCell, StatusBadge, Text, type StatusTone, DetailFields } from "@simplix-react/ui";
 import { CheckIcon, EyeOffIcon, Trash2Icon, XIcon } from "lucide-react";
 
@@ -15,12 +15,14 @@ import { MonoBlock } from "../notice/mono-block";
 import { noticeBoxStyle } from "../notice/notice-box.style";
 
 import { isPlace, type RecordPlace } from "./record-place";
+import { MarkdownBlock } from "./record-markdown";
 import { RecordExcerpt } from "./record-excerpt";
 import { useReferenceState } from "./reference-state";
 import { RecordMeter, type RecordMeterValue } from "./record-meter";
 import { recordFigureStyle } from "./record-excerpt.style";
 import { recordBadgeHueStyle, recordIconTileStyle, recordMarkStyle, recordProseBlockStyle, recordReferenceStyle, recordValueIconStyle } from "./record-value.style";
 import { PACKAGE_NAMESPACE } from "./locales";
+import { useOverflows } from "./use-overflows";
 import type { FigureSign } from "./record-figure";
 
 /** A badge a value is drawn as: a standing, a role, a period. */
@@ -98,8 +100,16 @@ export type RecordValue =
        * that scrolls inside; its text is selected as ordinary text, so one sentence can be copied. The
        * text is a text node, never read as markup. In a detail field the box is a region named by the
        * field's label, and it takes the keyboard to scroll while the text overflows it.
+       *
+       * <p>`"markdown"`: a document a person reads, written in Markdown (a stored standard), drawn
+       * formatted in the prose block's frame: headings below the page's own, paragraphs, bullet and
+       * numbered lists, bold, italic, inline code, code blocks, block quotes, rules, links and GFM
+       * tables, the tables in the kit's table card scrolling sideways inside their own container.
+       * Nothing is written as HTML: HTML in the text is shown as the text it is, an image as its
+       * alternative text, and only an `http`, `https` or `mailto` address becomes a link, opening
+       * outside.
        */
-      readonly block?: boolean | "prose";
+      readonly block?: boolean | "prose" | "markdown";
       /** A small glyph drawn before the text, hidden from assistive technology: what kind of thing the text names. */
       readonly icon?: ReactNode;
       /** Draws {@link icon} as a tile in this category hue (the kind's own colour) instead of a muted glyph. */
@@ -239,17 +249,7 @@ const TEXT_FITS = "min-w-0 overflow-clip text-ellipsis";
  */
 function ProseBlock({ text, label }: { readonly text: string; readonly label?: string }): ReactNode {
   const ref = useRef<HTMLDivElement | null>(null);
-  const [overflow, setOverflow] = useState(false);
-  useEffect(() => {
-    const box = ref.current;
-    if (!box) return;
-    // One pixel of slack: fractional layout leaves scrollHeight a subpixel past the box.
-    const measure = () => setOverflow(box.scrollHeight > box.clientHeight + 1);
-    measure();
-    const observer = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(measure);
-    observer?.observe(box);
-    return () => observer?.disconnect();
-  }, [text]);
+  const overflow = useOverflows(ref, text);
   return (
     <div
       ref={ref}
@@ -266,8 +266,9 @@ function ProseBlock({ text, label }: { readonly text: string; readonly label?: s
 /**
  * Draws a {@link RecordValue}.
  *
- * <p>`label` is the name of the field the value stands in; a prose block (`block: "prose"`) takes it
- * as the name of its scrolling region. Every other value draws without it.
+ * <p>`label` is the name of the field the value stands in; a prose or Markdown block
+ * (`block: "prose"`, `block: "markdown"`) takes it as the name of its scrolling region. Every other
+ * value draws without it.
  */
 export function RecordValueView({ value, label }: { readonly value: RecordValue; readonly label?: string }): ReactNode {
   if (value === null || value === undefined || value === "") return <EmptyValue />;
@@ -384,6 +385,7 @@ export function RecordValueView({ value, label }: { readonly value: RecordValue;
     return <ReferenceLink name={name} onClick={value.onClick} href={value.href} />;
   }
   if ("text" in value && value.block === "prose") return <ProseBlock text={value.text} label={label} />;
+  if ("text" in value && value.block === "markdown") return <MarkdownBlock text={value.text} label={label} />;
   if ("text" in value && value.block) return <MonoBlock className="w-full">{value.text}</MonoBlock>;
   if ("text" in value) {
     const lines = (
