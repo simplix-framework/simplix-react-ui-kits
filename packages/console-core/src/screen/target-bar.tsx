@@ -32,7 +32,9 @@ export interface TargetBarRow {
   readonly tone?: "changed" | "error";
   /**
    * The figures text. A string replaces the `value / target` text; an object writes the old figure
-   * struck through, an arrow, the new figure and, where given, the move with its direction.
+   * struck through, an arrow, the new figure and, where given, the move with its direction. A
+   * `direction` without a `delta` draws the mark alone: a move whose size cannot be stated (two
+   * lengths in different units) still says which way it goes.
    */
   readonly valueText?:
     | string
@@ -134,10 +136,10 @@ export function TargetBar({ rows, max, reading, layout, legend }: TargetBarProps
                 <del>{text.from}</del>
                 <span aria-hidden>→</span>
                 <b>{text.to}</b>
-                {text.delta !== undefined ? (
+                {text.delta !== undefined || text.direction ? (
                   <span {...slotAttributes(targetDeltaStyle, {})}>
                     {text.direction ? <span aria-hidden>{text.direction === "up" ? "▲" : "▼"}</span> : null}
-                    {` ${text.delta}`}
+                    {text.delta !== undefined ? ` ${text.delta}` : null}
                   </span>
                 ) : null}
               </>
@@ -152,13 +154,17 @@ export function TargetBar({ rows, max, reading, layout, legend }: TargetBarProps
               target: typeof text === "object" ? text.from : `${row.target}${unit}`,
               value: typeof text === "object" ? text.to : (text ?? `${row.value}${unit}`),
             });
-            name =
-              typeof text === "object" && text.delta !== undefined && text.direction
-                ? t(text.direction === "up" ? "targetBar.up" : "targetBar.down", {
-                    comparison: named,
-                    delta: text.delta,
-                  })
-                : named;
+            if (typeof text === "object" && text.direction && text.delta !== undefined) {
+              name = t(text.direction === "up" ? "targetBar.up" : "targetBar.down", {
+                comparison: named,
+                delta: text.delta,
+              });
+            } else if (typeof text === "object" && text.direction) {
+              // The mark is hidden from assistive technology, so the name says the direction it draws.
+              name = t(text.direction === "up" ? "targetBar.upOnly" : "targetBar.downOnly", { comparison: named });
+            } else {
+              name = named;
+            }
           }
           return (
             <div key={row.key} {...slotAttributes(targetRowStyle, { layout: rowLayout, tone: row.tone })}>

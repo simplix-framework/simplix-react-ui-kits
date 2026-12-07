@@ -72,7 +72,9 @@
   "targetBar": {
     "comparison": "{{label}}, 적용 중 {{target}}, 입력 {{value}}",
     "up": "{{comparison}}, {{delta}} 늘어남",
-    "down": "{{comparison}}, {{delta}} 줄어듦"
+    "down": "{{comparison}}, {{delta}} 줄어듦",
+    "upOnly": "{{comparison}}, 늘어남",
+    "downOnly": "{{comparison}}, 줄어듦"
   },
   "liveBoard": {
     "asOfLabel": "기준",

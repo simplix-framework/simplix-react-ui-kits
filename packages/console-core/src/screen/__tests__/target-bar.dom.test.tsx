@@ -64,7 +64,38 @@ describe("TargetBar", () => {
     expect(figures().querySelector("del")?.textContent).toBe("24 mo");
     expect(figures().querySelector("b")?.textContent).toBe("12 mo");
     expect(figures().querySelector('[data-slot="console-target-delta"]')?.textContent).toContain("12");
+    expect(figures().querySelector('[data-slot="console-target-delta"]')?.textContent).toBe("▼ 12");
     expect(img().getAttribute("aria-label")).toBe("targetBar.down");
+  });
+
+  it("marks a direction that has no figure and names it", () => {
+    render({
+      reading: "comparison",
+      rows: [{ ...rows[0], tone: "changed", valueText: { from: "12 mo", to: "360 d", direction: "down" } }],
+    });
+    const delta = figures().querySelector('[data-slot="console-target-delta"]');
+    expect(delta?.textContent).toBe("▼");
+    expect(delta?.querySelector("[aria-hidden]")?.textContent).toBe("▼");
+    expect(img().getAttribute("aria-label")).toBe("targetBar.downOnly");
+  });
+
+  it("marks an upward direction that has no figure and names it", () => {
+    render({
+      reading: "comparison",
+      rows: [{ ...rows[0], tone: "changed", valueText: { from: "30 d", to: "2 mo", direction: "up" } }],
+    });
+    expect(figures().querySelector('[data-slot="console-target-delta"]')?.textContent).toBe("▲");
+    expect(img().getAttribute("aria-label")).toBe("targetBar.upOnly");
+  });
+
+  it("draws no mark and names no move without a direction", () => {
+    render({
+      reading: "comparison",
+      rows: [{ ...rows[0], tone: "changed", valueText: { from: "12 mo", to: "366 d" } }],
+    });
+    expect(figures().querySelector('[data-slot="console-target-delta"]')).toBeNull();
+    expect(figures().textContent).not.toMatch(/[▲▼]/);
+    expect(img().getAttribute("aria-label")).toBe("targetBar.comparison");
   });
 
   it("lays label, track and figures on one line", () => {
