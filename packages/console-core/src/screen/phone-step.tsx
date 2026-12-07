@@ -91,7 +91,7 @@ export interface PhoneStepProps {
   /** The steps, in order. */
   readonly steps: readonly PhoneStepDefinition[];
   /** The final submit's label and, when it cannot be pressed, the reason. */
-  readonly primary: Omit<RecordVerb, "onClick" | "kind">;
+  readonly primary: Omit<RecordVerb, "onClick" | "kind" | "icon" | "iconOnly">;
   /** Called once every step is complete. */
   readonly onSubmit: (submission: PhoneStepSubmission) => void;
   /** Whether the device is offline, as the caller knows it; an offline submit completes as waiting to sync. */
