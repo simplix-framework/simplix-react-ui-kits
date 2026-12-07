@@ -26,7 +26,7 @@ export function ChoiceCardsField({ field, common, value, onChange }: { readonly 
             disabled={Boolean(common.disabled)}
             aria-labelledby={labelId}
             aria-label={field.labelHidden ? common.label : undefined}
-            {...partAttributes(choiceCardsStyle, {})}
+            {...partAttributes(choiceCardsStyle, { count: cardCount(field.options.length) })}
           >
             {field.options.map((option, at) => {
               const labelOf = `${id}-${at}-label`;
@@ -64,4 +64,13 @@ export function ChoiceCardsField({ field, common, value, onChange }: { readonly 
       )}
     </FieldWrapper>
   );
+}
+
+/** The `count` of the card grid: the number of cards up to four, `more` past that. */
+function cardCount(length: number): "1" | "2" | "3" | "4" | "more" {
+  if (length <= 1) return "1";
+  if (length === 2) return "2";
+  if (length === 3) return "3";
+  if (length === 4) return "4";
+  return "more";
 }

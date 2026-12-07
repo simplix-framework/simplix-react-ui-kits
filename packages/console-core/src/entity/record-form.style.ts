@@ -116,13 +116,27 @@ export const choiceCardsFrameStyle = defineSlotStyle({
   defaultVariants: {},
 });
 
-/** The radio group of a choice drawn as cards: one column, two where they fit, three where space allows. */
+/**
+ * The radio group of a choice drawn as cards: one column, two from a small frame, and the widest
+ * step taken from how many cards there are so that the last row is never a lone card: four cards
+ * go four across from a frame of 56rem (four cards of at least 13rem with their gaps) and two and
+ * two below it; one card takes the whole width; two, three, five and more go three across where
+ * space allows (`count` is the number of cards, `more` five or more).
+ */
 export const choiceCardsStyle = defineSlotStyle({
   slot: "console-choice-cards",
   as: "part",
-  base: "grid-cols-1 gap-2 @sm:grid-cols-2 @2xl:grid-cols-3",
-  variants: {},
-  defaultVariants: {},
+  base: "grid-cols-1 gap-2",
+  variants: {
+    count: {
+      "1": "",
+      "2": "@sm:grid-cols-2 @2xl:grid-cols-3",
+      "3": "@sm:grid-cols-2 @2xl:grid-cols-3",
+      "4": "@sm:grid-cols-2 @4xl:grid-cols-4",
+      more: "@sm:grid-cols-2 @2xl:grid-cols-3",
+    },
+  },
+  defaultVariants: { count: "3" },
 });
 
 /**

@@ -1984,7 +1984,19 @@
     @apply sr-only;
   }
   :where([data-part="console-choice-cards"])[data-part][data-p-console-choice-cards] {
-    @apply grid-cols-1 gap-2 @sm:grid-cols-2 @2xl:grid-cols-3;
+    @apply grid-cols-1 gap-2;
+  }
+  :where([data-part="console-choice-cards"][data-part-count="2"])[data-part][data-p-console-choice-cards] {
+    @apply @sm:grid-cols-2 @2xl:grid-cols-3;
+  }
+  :where([data-part="console-choice-cards"][data-part-count="3"])[data-part][data-p-console-choice-cards] {
+    @apply @sm:grid-cols-2 @2xl:grid-cols-3;
+  }
+  :where([data-part="console-choice-cards"][data-part-count="4"])[data-part][data-p-console-choice-cards] {
+    @apply @sm:grid-cols-2 @4xl:grid-cols-4;
+  }
+  :where([data-part="console-choice-cards"][data-part-count="more"])[data-part][data-p-console-choice-cards] {
+    @apply @sm:grid-cols-2 @2xl:grid-cols-3;
   }
   :where([data-part="console-choice-field"])[data-part][data-p-console-choice-field] {
     @apply col-span-full;
