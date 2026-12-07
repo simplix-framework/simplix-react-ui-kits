@@ -102,12 +102,15 @@ export type RecordValue =
        * field's label, and it takes the keyboard to scroll while the text overflows it.
        *
        * <p>`"markdown"`: a document a person reads, written in Markdown (a stored standard), drawn
-       * formatted in the prose block's frame: headings below the page's own, paragraphs, bullet and
-       * numbered lists, bold, italic, inline code, code blocks, block quotes, rules, links and GFM
-       * tables, the tables in the kit's table card scrolling sideways inside their own container.
-       * Nothing is written as HTML: HTML in the text is shown as the text it is, an image as its
-       * alternative text, and only an `http`, `https` or `mailto` address becomes a link, opening
-       * outside.
+       * formatted in the prose block's frame: headings, paragraphs, bullet and numbered lists, bold,
+       * italic, inline code, code blocks, block quotes, rules, links and GFM tables, each table
+       * scrolling sideways inside its own container, which is named by the heading before it. The
+       * headings sit below the record's own level-4 title: `#` is a level-5 heading, `##` and deeper
+       * level 6, each sized by its depth below the page's headings. Nothing is written as HTML: HTML
+       * in the text is shown as the text it is, an image as its alternative text, and only an
+       * `http`, `https` or `mailto` address becomes a link, opening outside. Column alignment,
+       * strikethrough, task lists, footnotes and bare addresses as links are not read; their source
+       * shows as written.
        */
       readonly block?: boolean | "prose" | "markdown";
       /** A small glyph drawn before the text, hidden from assistive technology: what kind of thing the text names. */

@@ -105,8 +105,8 @@ export const recordMarkdownLinkStyle = defineSlotStyle({
 });
 
 /**
- * A table of the document, in the kit's table card (the read-only table's border, header ground
- * and cell padding). Its cells keep Korean words whole (`break-keep`) and break a string longer
+ * A table of the document: the framework's table (its header ground, row rules and cell padding)
+ * without a card, since the block's own frame bounds it. Its cells keep Korean words whole (`break-keep`) and break a string longer
  * than the column only where it would overflow (`break-word`, which unlike `anywhere` leaves a
  * column's narrowest width at its longest word), so a table wider than the box scrolls sideways
  * inside its own container instead of squeezing its columns to a syllable; cells align to the

@@ -60,12 +60,27 @@ const STANDARD = [
 ].join("\n");
 
 describe("a RecordValue text marked as a Markdown block", () => {
-  it("draws a heading as a heading of its level, in the kit's heading slot", () => {
+  it("levels the document's headings below the record's level-4 title, sized by their source depth", () => {
     const block = markdown(STANDARD);
-    const h1 = block.querySelector("h1");
-    expect(h1?.textContent).toBe("개인정보 관리 기준");
-    expect(h1?.getAttribute("data-slot")).toBe("console-record-markdown-heading");
-    expect(block.querySelector("h2")?.textContent).toBe("1. 근거 법령");
+    expect(block.querySelectorAll("h1, h2, h3, h4")).toHaveLength(0);
+    const title = block.querySelector("h5");
+    expect(title?.textContent).toBe("개인정보 관리 기준");
+    expect(title?.getAttribute("data-slot")).toBe("console-record-markdown-heading");
+    expect(title?.getAttribute("data-level")).toBe("1");
+    const section = block.querySelector("h6");
+    expect(section?.textContent).toBe("1. 근거 법령");
+    expect(section?.getAttribute("data-level")).toBe("2");
+  });
+
+  it("draws headings of depth 3 to 6 at level 6, sized 3, 4, 4, 4", () => {
+    const block = markdown(["### 셋", "#### 넷", "##### 다섯", "###### 여섯"].join("\n\n"));
+    const headings = [...block.querySelectorAll("[data-slot='console-record-markdown-heading']")];
+    expect(headings.map((h) => [h.tagName, h.getAttribute("data-level"), h.textContent])).toEqual([
+      ["H6", "3", "셋"],
+      ["H6", "4", "넷"],
+      ["H6", "4", "다섯"],
+      ["H6", "4", "여섯"],
+    ]);
   });
 
   it("draws a nested list as a list inside a list item", () => {
@@ -93,7 +108,7 @@ describe("a RecordValue text marked as a Markdown block", () => {
       ].join("\n"),
     );
     const links = [...block.querySelectorAll("a")];
-    expect(links.map((a) => a.getAttribute("href"))).toEqual(["https://www.law.go.kr", "mailto:privacy@example.com", "http://example.com"]);
+    expect(links.map((a) => a.getAttribute("href"))).toEqual(["https://www.law.go.kr/", "mailto:privacy@example.com", "http://example.com/"]);
     for (const a of links) {
       expect(a.getAttribute("target")).toBe("_blank");
       expect(a.getAttribute("rel")).toBe("noopener noreferrer");
@@ -141,6 +156,90 @@ describe("a RecordValue text marked as a Markdown block", () => {
     expect(block.textContent).toContain("굵게");
     expect(block.textContent).toContain("조직도 그림");
     expect((window as unknown as { __markdownRan?: boolean }).__markdownRan).toBeUndefined();
+  });
+
+  it("opens the parsed address, so an address the browser would resolve against the page opens as checked", () => {
+    const block = markdown("[a](http:evil.example/x) [b](HTTPS://Example.com/Path)");
+    expect([...block.querySelectorAll("a")].map((a) => a.getAttribute("href"))).toEqual(["http://evil.example/x", "https://example.com/Path"]);
+  });
+
+  it("refuses a scheme hidden behind a tab, an entity, mixed case or a leading space, and a protocol-relative address", () => {
+    const block = markdown("[탭](<java\tscript:alert(1)>) [개체](java&#9;script:alert(1)) [대소문자](jAvAsCrIpT:alert(1)) [공백](< javascript:alert(1)>) [상대](//evil.example/x)");
+    expect(block.querySelector("a")).toBeNull();
+    for (const text of ["탭", "개체", "대소문자", "공백", "상대"]) expect(block.textContent).toContain(text);
+  });
+
+  it("resolves a reference link through its definition with the same check", () => {
+    const block = markdown(["[법령][law] [스크립트][bad] [짧은]", "", "[law]: https://www.law.go.kr", "[bad]: javascript:alert(1)", "[짧은]: JAVASCRIPT:x"].join("\n"));
+    const links = [...block.querySelectorAll("a")];
+    expect(links.map((a) => [a.textContent, a.getAttribute("href")])).toEqual([["법령", "https://www.law.go.kr/"]]);
+    expect(block.textContent).toContain("스크립트");
+    expect(block.textContent).toContain("짧은");
+    expect(block.textContent).not.toContain("javascript");
+  });
+
+  it("makes a link of a safe autolink and keeps an unsafe one as text", () => {
+    const block = markdown("<https://ok.example/x> <privacy@example.com> <javascript:alert(1)>");
+    expect([...block.querySelectorAll("a")].map((a) => a.getAttribute("href"))).toEqual(["https://ok.example/x", "mailto:privacy@example.com"]);
+    expect(block.textContent).toContain("javascript:alert(1)");
+  });
+
+  it("draws a reference image as its alternative text, loading nothing", () => {
+    const block = markdown(["![조직도][chart]", "", "[chart]: https://example.com/chart.png"].join("\n"));
+    expect(block.querySelector("img")).toBeNull();
+    expect(block.textContent).toBe("조직도");
+  });
+
+  it("draws a numbered list with its start, a code block, a block quote, a rule and a hard break", () => {
+    const block = markdown(["3. 셋째", "4. 넷째", "", "```", "line <b>1</b>", "  line 2", "```", "", "> 인용 **조문**", "", "---", "", "첫 줄  ", "둘째 줄"].join("\n"));
+    const ordered = block.querySelector("ol");
+    expect(ordered?.getAttribute("start")).toBe("3");
+    expect(ordered?.getAttribute("data-slot")).toBe("console-record-markdown-list");
+    expect([...(ordered as HTMLElement).querySelectorAll("li")].map((li) => li.textContent)).toEqual(["셋째", "넷째"]);
+    const code = block.querySelector("pre");
+    expect(code?.getAttribute("data-slot")).toBe("console-record-markdown-code-block");
+    expect(code?.textContent).toBe("line <b>1</b>\n  line 2");
+    expect(code?.querySelector("b")).toBeNull();
+    const quote = block.querySelector("blockquote");
+    expect(quote?.getAttribute("data-slot")).toBe("console-record-markdown-quote");
+    expect(quote?.querySelector("strong")?.textContent).toBe("조문");
+    expect(block.querySelector("hr")?.getAttribute("data-slot")).toBe("console-record-markdown-rule");
+    const broken = block.querySelector("p br");
+    expect(broken).not.toBeNull();
+    expect(broken?.parentElement?.textContent).toBe("첫 줄둘째 줄");
+  });
+
+  it("draws a list with one loose item loose throughout", () => {
+    const block = markdown(["- a", "- b", "", "  c", "- d"].join("\n"));
+    expect([...block.querySelectorAll("ul > li")].map((li) => li.firstElementChild?.tagName)).toEqual(["P", "P", "P"]);
+  });
+
+  it("keeps an escaped pipe inside its cell", () => {
+    const block = markdown(["| 항목 | 값 |", "| --- | --- |", "| a \\| b | `x\\|y` |"].join("\n"));
+    const cells = [...block.querySelectorAll("tbody td")].map((td) => td.textContent);
+    expect(cells).toEqual(["a | b", "x|y"]);
+  });
+
+  it("draws a table without a card of its own, its scroll container a focusable region named by the heading before it", () => {
+    vi.spyOn(HTMLElement.prototype, "scrollWidth", "get").mockReturnValue(1200);
+    vi.spyOn(HTMLElement.prototype, "clientWidth", "get").mockReturnValue(400);
+    const twoTables = ["| a | b |", "| --- | --- |", "| 1 | 2 |"].join("\n");
+    const block = markdown(["## 1. 근거 법령", "", twoTables, "", twoTables, "", "## 2. 보존 기간", "", twoTables].join("\n"), "Standard");
+    expect(block.querySelector('[data-slot="table-card-frame"]')).toBeNull();
+    const regions = [...block.querySelectorAll<HTMLElement>('[data-slot="table-container"]')];
+    expect(regions).toHaveLength(3);
+    for (const region of regions) {
+      expect(region.getAttribute("role")).toBe("region");
+      expect(region.getAttribute("tabindex")).toBe("0");
+    }
+    expect(regions.map((region) => region.getAttribute("aria-label"))).toEqual(["1. 근거 법령", "1. 근거 법령 (2)", "2. 보존 기간"]);
+  });
+
+  it("names a table before any heading after the block's label", () => {
+    vi.spyOn(HTMLElement.prototype, "scrollWidth", "get").mockReturnValue(1200);
+    vi.spyOn(HTMLElement.prototype, "clientWidth", "get").mockReturnValue(400);
+    const block = markdown(["| a | b |", "| --- | --- |", "| 1 | 2 |"].join("\n"), "Privacy standard");
+    expect(block.querySelector('[data-slot="table-container"]')?.getAttribute("aria-label")).toBe("Privacy standard");
   });
 
   it("is drawn in the prose block's frame: its surface, its bounded height, its word breaking", () => {
