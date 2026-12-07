@@ -193,7 +193,7 @@ function ActionDialogBody({
             <CrudDetail.Section key={section.key} title={section.title} variant="flat" layout="two-column">
               {section.fields.map((field) => (
                 <DetailFieldWrapper key={field.label} label={field.label} layout="inline" className={field.wide ? "col-span-full" : undefined}>
-                  <RecordValueView value={field.value} />
+                  <RecordValueView value={field.value} label={field.label} />
                 </DetailFieldWrapper>
               ))}
             </CrudDetail.Section>

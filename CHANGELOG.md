@@ -22,6 +22,7 @@ version and date, then opens a fresh `Unreleased` section for the following deve
 - `RecordForm` takes `fieldErrors`, the screen's own check shown on its field as the values stand and holding the submit while one stands; a `number` field takes `outOfRange: "refuse"` to keep a value outside its bounds and say why, and a notice of `fieldNotices` may be a warning.
 - `RecordForm` takes `footer: "sticky"` to hold its Save area at the bottom of the window on a flowing page, `submitWhen: "changed"` to hold Save until a value changed and while a live error stands, with a line beside it saying how many, and `submitDisabled` to hold it for a reason the screen gives.
 - A section of a record form takes `badges` (shown on a foldable section while it is folded) and an `action` on its title line, and `RecordForm` takes `foldAll` to open or fold every foldable section at once.
+- A record value's text takes `block: "prose"` beside `block: true`: a long text a person reads (a statute) drawn in the body face at the body size, its stored line breaks kept and its lines wrapped between words, in a box about 60% of the window's height that scrolls inside, on the same surface as the verbatim block, its text selected as ordinary text. In a detail field the box is a region named by the field's label and takes the keyboard to scroll while the text overflows; `RecordValueView` takes that `label`. `block: true` draws as before.
 
 ### Fixed
 

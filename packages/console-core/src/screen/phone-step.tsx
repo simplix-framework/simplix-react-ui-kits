@@ -255,7 +255,7 @@ export function PhoneStep({ shell, steps, primary, onSubmit, offline, back, comp
                 )}
                 {section.fields.map((field) => (
                   <LabelledValue key={field.label} label={field.label}>
-                    <RecordValueView value={field.value} />
+                    <RecordValueView value={field.value} label={field.label} />
                   </LabelledValue>
                 ))}
               </Stack>

@@ -742,6 +742,9 @@
   [data-slot="console-record-mark"][data-tone="neutral"][data-s-console-record-mark] {
     @apply bg-[var(--surface-3)] text-muted-foreground;
   }
+  [data-slot="console-record-prose-block"][data-slot][data-s-console-record-prose-block] {
+    @apply block w-full max-h-[max(60vh,var(--spacing)*60)] overflow-auto overscroll-contain whitespace-pre-wrap break-keep [overflow-wrap:anywhere] font-sans text-(length:--fs-body) leading-relaxed text-foreground;
+  }
   [data-slot="console-record-reference"][data-slot][data-s-console-record-reference] {
     @apply inline-flex min-w-0 max-w-full items-center gap-1 text-foreground;
   }
@@ -2696,6 +2699,9 @@
   }
   :where([data-slot="console-record-mark"])[data-s-console-record-mark] {
     @apply [&_svg]:size-3;
+  }
+  :where([data-slot="console-record-prose-block"])[data-s-console-record-prose-block] {
+    @apply focus-visible:outline-none focus-visible:shadow-[var(--focus-halo)];
   }
   :where([data-slot="console-record-reference"])[data-s-console-record-reference] {
     @apply [&>button]:!my-0 [&>button]:size-5 [&>button_svg]:!size-3.5 [&>button]:text-muted-foreground [&>button:hover]:text-foreground;
