@@ -151,7 +151,7 @@ describe("the error count button and a folded section", () => {
   it("opens the section and focuses the amount, not the unit select", async () => {
     mount({ sections: folded, foldAll: true, submitWhen: "changed", fieldErrors: shortSpan });
     type(host?.querySelector('[data-record-field="span"] input') as HTMLInputElement, "6");
-    await press([...(host?.querySelectorAll("button") ?? [])].find((one) => one.textContent === "recordForm.closeAll"));
+    await press([...(host?.querySelectorAll("button") ?? [])].find((one) => one.getAttribute("aria-label") === "recordForm.closeAll"));
     expect(headOf("a").getAttribute("aria-expanded")).toBe("false");
     await press(status().querySelector("button"));
     await nextFrame();

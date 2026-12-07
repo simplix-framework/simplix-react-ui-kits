@@ -74,7 +74,7 @@ function mount(props: Partial<RecordFormProps> = {}, decorated = true) {
 const head = (key: string) => host?.querySelector(`[data-record-section="${key}"] button[aria-expanded]`) as HTMLButtonElement;
 const inputOf = (key: string) => host?.querySelector(`[data-record-field="${key}"] input`) as HTMLInputElement;
 const submitButton = () => host?.querySelector('button[type="submit"]') as HTMLButtonElement;
-const buttonNamed = (within: Element | null | undefined, text: string) => [...(within?.querySelectorAll("button") ?? [])].find((one) => one.textContent?.includes(text)) as HTMLButtonElement;
+const buttonNamed = (within: Element | null | undefined, text: string) => [...(within?.querySelectorAll("button") ?? [])].find((one) => (one.getAttribute("aria-label") ?? one.textContent)?.includes(text)) as HTMLButtonElement;
 /** The row a plain section's title stands on: the title's own parent. */
 const titleLineOf = (key: string) => [...(host?.querySelectorAll("h3") ?? [])].find((one) => one.textContent?.includes(key === "overview" ? "Overview" : key))?.parentElement as HTMLElement;
 const nextFrame = () => act(async () => void (await new Promise((done) => setTimeout(done, 0))));

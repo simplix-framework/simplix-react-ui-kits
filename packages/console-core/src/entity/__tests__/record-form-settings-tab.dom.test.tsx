@@ -186,7 +186,7 @@ const head = (key: string) => host?.querySelector(`[data-record-section="${key}"
 const save = () => host?.querySelector('button[type="submit"]') as HTMLButtonElement;
 const status = () => host?.querySelector('[data-slot="console-form-status"]') as HTMLElement;
 const titleLineOf = (title: string) => [...(host?.querySelectorAll("h3") ?? [])].find((one) => one.textContent?.includes(title))?.parentElement as HTMLElement;
-const buttonNamed = (within: Element | null | undefined, text: string) => [...(within?.querySelectorAll("button") ?? [])].find((one) => one.textContent?.includes(text)) as HTMLButtonElement;
+const buttonNamed = (within: Element | null | undefined, text: string) => [...(within?.querySelectorAll("button") ?? [])].find((one) => (one.getAttribute("aria-label") ?? one.textContent)?.includes(text)) as HTMLButtonElement;
 const cards = () => [...(host?.querySelectorAll<HTMLElement>('[data-slot="console-choice-card"]') ?? [])];
 const radios = () => [...(fieldOf("template").querySelectorAll<HTMLElement>('[role="radio"]') ?? [])];
 const barRow = (label: string) => [...(host?.querySelectorAll<HTMLElement>('[data-slot="console-target-row"]') ?? [])].find((one) => one.textContent?.includes(label)) as HTMLElement;

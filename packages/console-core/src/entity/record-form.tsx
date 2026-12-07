@@ -3,6 +3,7 @@ import { getErrorMessage, getValidationErrors } from "@simplix-react/api";
 import { useTranslation } from "@simplix-react/i18n/react";
 import { Button, CrudForm, Flex, Heading, Stack, StepIndicator, Text, useUnsavedChanges } from "@simplix-react/ui";
 import { partAttributes, slotAttributes } from "@simplix-react/ui/design";
+import { ChevronsDownUpIcon, ChevronsUpDownIcon } from "lucide-react";
 
 import { RecordNote, RecordNotices, RecordVerbButton, RefusalNotice, type RecordNotice, type RecordVerb } from "./record-blocks";
 import { FormErrorSummary } from "./form-error-summary";
@@ -406,12 +407,9 @@ export function RecordFormSections({
           // The row is a keyed sibling of the sections, so a change of which section is first leaves every section's own state alone.
           return [
             <Flex key="console-fold-all" {...partAttributes(formFoldAllStyle, {})}>
-              <Button type="button" size="sm" variant="outline" onClick={() => setCommand((now) => ({ open: true, seq: now.seq + 1 }))}>
-                {t("recordForm.openAll")}
-              </Button>
-              <Button type="button" size="sm" variant="outline" onClick={() => setCommand((now) => ({ open: false, seq: now.seq + 1 }))}>
-                {t("recordForm.closeAll")}
-              </Button>
+              {/* Icon-only verbs, the glyphs the framework's tree uses for the same two commands. */}
+              <RecordVerbButton verb={{ label: t("recordForm.openAll"), icon: <ChevronsUpDownIcon aria-hidden />, iconOnly: true, onClick: () => setCommand((now) => ({ open: true, seq: now.seq + 1 })) }} />
+              <RecordVerbButton verb={{ label: t("recordForm.closeAll"), icon: <ChevronsDownUpIcon aria-hidden />, iconOnly: true, onClick: () => setCommand((now) => ({ open: false, seq: now.seq + 1 })) }} />
             </Flex>,
             folding,
           ];
@@ -469,7 +467,10 @@ export interface RecordFormProps {
    * first submit to be marked.
    */
   readonly fieldErrors?: (values: Readonly<Record<string, unknown>>) => Readonly<Record<string, string | undefined>>;
-  /** Draws an open-all and a close-all button above the foldable sections. */
+  /**
+   * Draws an open-all and a close-all button above the foldable sections, as icon-only verbs (the
+   * chevrons pointing apart and together) named by the kit's words, which their tooltips show.
+   */
   readonly foldAll?: boolean;
   /**
    * What a change of one field writes into others: a code and a name that follow a number, a floor
