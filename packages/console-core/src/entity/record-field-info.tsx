@@ -1,9 +1,10 @@
 import type { ReactNode } from "react";
 import { InfoIcon } from "lucide-react";
 import { useTranslation } from "@simplix-react/i18n/react";
-import { Button, Popover, PopoverContent, PopoverTrigger } from "@simplix-react/ui";
+import { Popover, PopoverContent, PopoverTrigger } from "@simplix-react/ui";
 import { partAttributes, slotAttributes } from "@simplix-react/ui/design";
 
+import { NoticeControlButton } from "../notice/notice-control-button";
 import { PACKAGE_NAMESPACE } from "./locales";
 import { fieldInfoBodyStyle, fieldInfoCheckStyle, fieldInfoStyle } from "./record-field-info.style";
 import type { RecordFieldInfo } from "./record-form-types";
@@ -16,7 +17,7 @@ export interface RecordFieldInfoButtonProps {
   /** The field's name, which names the button. */
   readonly label: string;
   readonly info: RecordFieldInfo;
-  /** Whether the field shows an error, which gives the button the alert tone. */
+  /** Whether the field shows an error, which tints the button's glyph at the `danger` tone. */
   readonly alerted: boolean;
 }
 
@@ -30,9 +31,15 @@ export function RecordFieldInfoButton({ label, info, alerted }: RecordFieldInfoB
   return (
     <Popover>
       <PopoverTrigger asChild>
-        <Button type="button" size="icon-xs" variant="outline" aria-label={t("recordForm.infoOf", { label })} {...partAttributes(fieldInfoStyle, { alerted: alerted ? true : undefined })}>
-          <InfoIcon />
-        </Button>
+        {/* The kit's info control, the one the page header draws for its `info` notices, so a reader
+            meets one look for 「there is more to read here」. An error on the field tints its glyph
+            at `danger`, as the header tints its `danger` control. */}
+        <NoticeControlButton
+          icon={InfoIcon}
+          tint={alerted ? "danger" : undefined}
+          aria-label={t("recordForm.infoOf", { label })}
+          {...partAttributes(fieldInfoStyle, { alerted: alerted ? true : undefined })}
+        />
       </PopoverTrigger>
       <PopoverContent aria-label={t("recordForm.infoOf", { label })} {...partAttributes(fieldInfoBodyStyle, {})}>
         {info.text ? <p>{info.text}</p> : null}

@@ -1,11 +1,14 @@
 import { defineSlotStyle } from "@simplix-react/ui/design";
 
-/** The round button beside a field's name; it takes the alert tone while its field shows an error. */
+/**
+ * The button beside a field's name. It names the element and marks the alert state; the look is the
+ * kit's info control (`NoticeControlButton`), so nothing is drawn here.
+ */
 export const fieldInfoStyle = defineSlotStyle({
   slot: "console-field-info",
   as: "part",
-  base: "rounded-full border-(--border-strong) text-muted-foreground",
-  variants: { alerted: { true: "border-destructive text-destructive" } },
+  base: "",
+  variants: { alerted: { true: "" } },
   defaultVariants: {},
 });
 

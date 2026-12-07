@@ -1938,12 +1938,6 @@
   :where([data-part="console-field-info-body"])[data-part][data-p-console-field-info-body] {
     @apply flex max-w-72 flex-col gap-2 text-xs text-muted-foreground;
   }
-  :where([data-part="console-field-info"])[data-part][data-p-console-field-info] {
-    @apply rounded-full border-(--border-strong) text-muted-foreground;
-  }
-  :where([data-part="console-field-info"][data-part-alerted="true"])[data-part][data-p-console-field-info] {
-    @apply border-destructive text-destructive;
-  }
   :where([data-part="console-record-field"][data-part-mark="changed"])[data-part][data-p-console-record-field] {
     @apply [&_[data-slot=number-input]]:border-(--change) [&_[data-slot=console-unit-number]]:border-(--change);
   }
