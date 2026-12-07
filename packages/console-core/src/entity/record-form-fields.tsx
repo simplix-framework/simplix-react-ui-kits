@@ -76,6 +76,11 @@ export interface RecordFieldViewProps {
   readonly mark?: RecordMarkTone;
   /** The amount a `number` field held when the form opened, drawn beside the input while the field stands changed. */
   readonly previous?: { readonly amount: number | null; readonly unit: string };
+  /**
+   * The field may show a {@link previous} value (`markChanges`), so a `number` field draws the box
+   * that holds it from the start: the input keeps its place, and its focus, when the value appears.
+   */
+  readonly tracksPrevious?: boolean;
 }
 
 /**
@@ -109,7 +114,7 @@ export function fieldErrorText(t: TranslateFunction, field: RecordFormField, val
   return t(`recordForm.errors.${code}`);
 }
 
-function FieldBody({ field, value, onChange, error, liveError, warning, errorsShown, serverError, values, refusedPaths, onUnitChange, controlId, describedBy, previous }: RecordFieldViewProps) {
+function FieldBody({ field, value, onChange, error, liveError, warning, errorsShown, serverError, values, refusedPaths, onUnitChange, controlId, describedBy, previous, tracksPrevious }: RecordFieldViewProps) {
   const { t } = useTranslation(PACKAGE_NAMESPACE + "/features");
   const previousId = useId();
   const message = liveError ?? (error ? fieldErrorText(t, field, values, error) : serverError);
@@ -126,7 +131,9 @@ function FieldBody({ field, value, onChange, error, liveError, warning, errorsSh
       if (field.units && onUnitChange) return <UnitNumberField field={{ ...field, units: field.units }} common={labelled} value={(value as number | null) ?? null} unit={String(values?.[field.units.key] ?? field.units.value)} onChange={onChange} onUnitChange={onUnitChange} controlId={controlId} describedBy={describedBy} previous={previous} />;
       // A box that refuses a value outside its bounds gets none of them: the framework's input clamps whatever reaches it, and keeps the width its bounds measure.
       const refuse = refusesRange(field, values ?? {});
-      return <FormFields.NumberField {...common} value={(value as number | null) ?? null} onChange={onChange} suffix={field.unit} min={refuse ? undefined : field.min} max={refuse ? undefined : field.max} digits={refuse ? numberDigits([{ min: field.min, max: field.max }]) : undefined} placeholder={field.placeholder} prefixControl={previous ? <RecordPreviousValue id={previousId} previous={previous} /> : undefined} inputProps={controlId || described ? bound : undefined} />;
+      // The framework's wrapper puts the input in a row of its own only while it is given a prefix: a
+      // field that may show its previous value always gives one, so the input never changes parent.
+      return <FormFields.NumberField {...common} value={(value as number | null) ?? null} onChange={onChange} suffix={field.unit} min={refuse ? undefined : field.min} max={refuse ? undefined : field.max} digits={refuse ? numberDigits([{ min: field.min, max: field.max }]) : undefined} placeholder={field.placeholder} prefixControl={tracksPrevious || previous ? <RecordPreviousValue id={previousId} previous={previous} /> : undefined} inputProps={controlId || described ? bound : undefined} />;
     }
     case "select": {
       // The chosen option's meaning reads under the field; before a choice the field's own hint does.
@@ -183,10 +190,16 @@ function FieldBody({ field, value, onChange, error, liveError, warning, errorsSh
     case "datetime":
       return <FormFields.DateTimeField {...common} value={(value as string) || null} onChange={(next) => onChange(encodeInstant(next))} displayZone={field.zone} placeholder={field.placeholder} />;
     case "time": {
-      const clear = field.clearable && value ? (
-        <Button type="button" size="icon-sm" variant="ghost" aria-label={t("recordForm.clear")} disabled={disabled} onClick={() => onChange(null)}>
-          <XIcon />
-        </Button>
+      // A clearable time always gives the framework's wrapper its trailing control, which draws the
+      // button only while there is a time: the picker keeps its place when the first value appears.
+      const clear = field.clearable ? (
+        <>
+          {value ? (
+            <Button type="button" size="icon-sm" variant="ghost" aria-label={t("recordForm.clear")} disabled={disabled} onClick={() => onChange(null)}>
+              <XIcon />
+            </Button>
+          ) : null}
+        </>
       ) : undefined;
       return <FormFields.TimeField {...common} value={parseTime(value as string | null)} onChange={(next) => onChange(`${pad(next.hours)}:${pad(next.minutes)}`)} suffixControl={clear} />;
     }

@@ -381,6 +381,7 @@ export function RecordFormSections({
             refusedPaths={refusal?.paths}
             onUnitChange={field.kind === "number" && field.units ? (unit) => form.set(field.units!.key, unit) : undefined}
             mark={markOf(field)}
+            tracksPrevious={markChanges && field.changeMark === undefined && field.kind === "number"}
             previous={markChanges && field.changeMark !== "reserved" && form.changed.includes(field.key) ? previousValueOf(field, form.baseline) : undefined}
           />
         );

@@ -57,7 +57,7 @@ export function UnitNumberField({ field, common, value, unit, onChange, onUnitCh
     <FieldWrapper {...common}>
       {({ id }) => (
         <div {...slotAttributes(unitNumberStyle, {})}>
-          {previous ? <RecordPreviousValue id={previousId} previous={previous} /> : null}
+          <RecordPreviousValue id={previousId} previous={previous} />
           <NumberInput
             id={controlId ?? id}
             aria-describedby={described}
