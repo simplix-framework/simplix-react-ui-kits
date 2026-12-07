@@ -88,6 +88,10 @@ Import the kit's stylesheet once, in the app's stylesheet:
 @import "@simplix-react-ui-kits/site-clarity/styles/app.css";
 ```
 
+## Browsers
+
+A console kit draws in Chrome and Edge 117 or later, Firefox 71 or later, and Safari 16 or later. The floor comes from CSS subgrid, which `TargetBar` lays its rows on; an older browser draws the bars of one set out of line.
+
 ## The framework version
 
 A kit is built against one simplix-react version, pinned in this repository's catalog. A product on another framework version may fail to compile against the kit; move the two together.
