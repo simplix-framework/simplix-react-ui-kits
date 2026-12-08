@@ -1,5 +1,5 @@
 import { useRef, type MouseEvent, type ReactNode } from "react";
-import { Button, EmptyValue, Flex, PhoneCell, StatusBadge, Text, type StatusTone, DetailFields } from "@simplix-react/ui";
+import { Button, EmptyValue, Flex, PhoneCell, StatusBadge, Text, useRouter, type StatusTone, DetailFields } from "@simplix-react/ui";
 import { CheckIcon, EyeOffIcon, Trash2Icon, XIcon } from "lucide-react";
 
 import { useTranslation } from "@simplix-react/i18n/react";
@@ -457,10 +457,13 @@ function ReferenceLink({ name, onClick, href }: { readonly name: ReactNode; read
   // An address on another origin (a public page of another app) opens beside the console, so the
   // record the reader came from stays where it was.
   const elsewhere = href !== undefined && isOtherOrigin(href);
+  // A route of the app is written under the path the app is mounted at, which the router adapter knows.
+  const router = useRouter();
+  const address = href !== undefined && router?.buildHref && isAppRoute(href) ? router.buildHref(href) : href;
   return (
     <Button variant="link" size="link" asChild={href !== undefined} onClick={press}>
-      {href !== undefined ? (
-        <a href={href} {...(elsewhere ? { target: "_blank", rel: "noreferrer" } : {})}>
+      {address !== undefined ? (
+        <a href={address} {...(elsewhere ? { target: "_blank", rel: "noreferrer" } : {})}>
           {name}
         </a>
       ) : (
@@ -495,6 +498,11 @@ function RecordMark({ badge, mark }: { readonly badge: RecordBadge; readonly mar
       <Glyph aria-hidden strokeWidth={3} />
     </span>
   );
+}
+
+/** Whether an address is a route of the app (`/users?id=1`), which is served under the path the app is mounted at. */
+export function isAppRoute(href: string): boolean {
+  return href.startsWith("/") && !href.startsWith("//");
 }
 
 /** Whether an address leaves the page's own origin; a relative address never does. */

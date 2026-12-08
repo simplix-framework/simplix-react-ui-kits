@@ -8,9 +8,11 @@ import {
   DialogHeader,
   DialogTitle,
   Stack,
+  useRouter,
 } from "@simplix-react/ui";
 import { ExternalLinkIcon } from "lucide-react";
 import { useDetailWidthLimits } from "../page/detail-width";
+import { usePeekHost } from "../peek/peek-context";
 import { BoundedDialogContent } from "./bounded-dialog-content";
 import { PeekBodyContext, PeekTitleContext } from "./peek-body";
 import { peekTriggerStyle } from "./detail-peek-dialog.style";
@@ -157,8 +159,9 @@ export interface DetailPeekDialogProps {
    * <p>Pass it when the destination is the screen already underneath the dialog — selecting a
    * row in the panel behind it is one render, while re-entering the same address is a full
    * reload that throws away the list, the filters and the scroll position the reader arrived
-   * with. Without it the go-to action assigns {@link goToHref}, which is right for a
-   * destination on another screen.
+   * with. Without it the go-to action navigates to {@link goToHref} through the app's router
+   * (`RouterContext`), which adds the path the app is mounted at, and closes every open peek;
+   * an app that provides no router adapter has the address assigned instead.
    */
   onGoTo?: () => void;
   /** Label of the go-to action (localized by the caller). */
@@ -196,6 +199,18 @@ export function DetailPeekDialog({
   // is opted out of by name — the key has to be absent when a description IS given, or the
   // opt-out would suppress the association it is there to make.
   const describedBy = description ? {} : { "aria-describedby": undefined };
+  const router = useRouter();
+  const peeks = usePeekHost();
+  const goToPage = (href: string) => {
+    if (!router) {
+      window.location.href = href;
+      return;
+    }
+    // The destination is drawn under the dialogs, so every peek of the stack closes with the move.
+    router.navigate(href);
+    peeks.closeAll();
+    onOpenChange(false);
+  };
   // A peek is a record opened in a dialog, so it is as wide as a record opened in one: the theme's
   // dialog width. A theme that names none keeps the class width, and a narrow window still wins.
   const { width } = useDetailWidthLimits("dialog");
@@ -228,7 +243,7 @@ export function DetailPeekDialog({
                   onGoTo();
                   return;
                 }
-                if (goToHref !== undefined) window.location.href = goToHref;
+                if (goToHref !== undefined) goToPage(goToHref);
               }}
             >
               <ExternalLinkIcon className="size-4" />

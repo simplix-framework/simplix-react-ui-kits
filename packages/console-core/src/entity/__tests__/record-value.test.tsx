@@ -1,8 +1,9 @@
+import { RouterContext } from "@simplix-react/ui";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 
-import { isOtherOrigin, RecordValueView } from "../record-value";
+import { isAppRoute, isOtherOrigin, RecordValueView } from "../record-value";
 
 describe("a RecordValue marked as code", () => {
   it("draws its text in the monospaced face, inside a code element", () => {
@@ -73,6 +74,36 @@ describe("a RecordValue link marked as code", () => {
   it("leaves a link without the mark as the plain name", () => {
     const html = renderToStaticMarkup(createElement(RecordValueView, { value: { link: "Credits E2E", href: "/x" } }));
     expect(html).not.toContain("<code");
+  });
+});
+
+describe("a link of a RecordValue under a mounted router", () => {
+  const mounted = { navigate: () => undefined, getSearchParams: () => new URLSearchParams(), setSearchParams: () => undefined, useCurrentPath: () => "/", buildHref: (to: string) => `/console${to}` };
+  const drawn = (href: string, router: typeof mounted | Omit<typeof mounted, "buildHref"> | null) =>
+    renderToStaticMarkup(createElement(RouterContext.Provider, { value: router }, createElement(RecordValueView, { value: { link: "Mira Han", href } })));
+
+  it("writes a route of the app under the path the app is mounted at", () => {
+    expect(drawn("/users?id=u-1", mounted)).toContain('href="/console/users?id=u-1"');
+  });
+
+  it("leaves an address on another origin and a protocol-relative one as written", () => {
+    expect(drawn("https://portal.example/terms", mounted)).toContain('href="https://portal.example/terms"');
+    expect(drawn("//portal.example/terms", mounted)).toContain('href="//portal.example/terms"');
+  });
+
+  it("writes the route as it is where no adapter says where the app is mounted", () => {
+    const { buildHref: _buildHref, ...plain } = mounted;
+    expect(drawn("/users?id=u-1", plain)).toContain('href="/users?id=u-1"');
+    expect(drawn("/users?id=u-1", null)).toContain('href="/users?id=u-1"');
+  });
+});
+
+describe("isAppRoute", () => {
+  it("reads a root-relative address as a route, and an absolute, protocol-relative or fragment one as none", () => {
+    expect(isAppRoute("/users?id=1")).toBe(true);
+    expect(isAppRoute("//portal.example/users")).toBe(false);
+    expect(isAppRoute("https://portal.example/users")).toBe(false);
+    expect(isAppRoute("#notes")).toBe(false);
   });
 });
 

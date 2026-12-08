@@ -11,9 +11,11 @@ import {
   Dialog,
   DialogContent,
   DialogTitle,
+  useRouter,
 } from "@simplix-react/ui";
 import { partAttributes, slotAttributes } from "@simplix-react/ui/design";
 
+import { isAppRoute } from "../entity/record-value";
 import { summarizeSearch, useFederatedSearch, type FederatedSearchSource } from "./federated-search";
 import { PACKAGE_NAMESPACE } from "./locales";
 import type { ConsoleRecent } from "./palette-recents";
@@ -261,6 +263,8 @@ export function ConsoleCommandPalette({ open, onOpenChange, commands, records, r
   };
 
   const go = (href: string) => (navigate ? navigate(href) : window.location.assign(href));
+  // A new tab opens the address under the path the app is mounted at, which the router adapter knows.
+  const router = useRouter();
   const rows = new Map<string, PaletteRow>();
   const row = (value: string, entry: PaletteRow) => {
     rows.set(value, entry);
@@ -320,7 +324,7 @@ export function ConsoleCommandPalette({ open, onOpenChange, commands, records, r
     const href = rows.get(selected)?.href;
     if (!href) return;
     event.preventDefault();
-    window.open(href, "_blank", "noopener");
+    window.open(router?.buildHref && isAppRoute(href) ? router.buildHref(href) : href, "_blank", "noopener");
   };
 
   return (
