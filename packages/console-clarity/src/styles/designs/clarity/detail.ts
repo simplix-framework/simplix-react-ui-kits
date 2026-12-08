@@ -26,6 +26,13 @@ export const detailSlots: Record<string, string> = {
   "console-form-fold-head open=true": "border-[var(--border)]",
   "console-form-fold-chevron": "text-muted-foreground duration-[var(--dur-base)] ease-[var(--ease)]",
   "console-form-fold-description": "text-(length:--fs-control) leading-(--lh-control) text-muted-foreground",
+  "console-form-status": "text-(length:--fs-control) leading-(--lh-control)",
+  "console-setting-row": "border-[var(--border)]",
+  "console-setting-row-name": "text-(length:--fs-cell) leading-(--lh-cell)",
+  "console-setting-row-facts": "text-(length:--fs-badge) leading-(--lh-badge)",
+  "console-field-info-body": "text-(length:--fs-control) leading-(--lh-control)",
+  "console-field-previous": "text-(length:--fs-control) leading-(--lh-control)",
+  "console-setting-row-covers": "text-(length:--fs-control) leading-(--lh-control)",
   // A choice drawn as cards: each card on the hairline with an 8px radius, 10px by 12px in; the chosen
   // one takes a 2px border in the foreground ink. The label is 13px semibold, the description 11.5px muted.
   "console-choice-card": "rounded-[var(--radius-surface)] border-[var(--border)]",

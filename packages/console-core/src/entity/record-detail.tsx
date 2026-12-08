@@ -79,11 +79,11 @@ function Sections({ sections }: { readonly sections?: readonly RecordSection[] }
             // inside it, and the copy control takes that text while the row draws the object.
             field.copy && copyTextOf(field.value) !== undefined ? (
               <CopyableDetailField key={`${index}:${field.label}`} label={field.label} layout="inline" value={copyTextOf(field.value)} className={field.wide ? WIDE_FIELD : undefined}>
-                {typeof field.value === "string" ? undefined : <RecordValueView value={field.value} />}
+                {typeof field.value === "string" ? undefined : <RecordValueView value={field.value} label={field.label} />}
               </CopyableDetailField>
             ) : (
               <DetailFieldWrapper key={`${index}:${field.label}`} label={field.label} layout="inline" className={field.wide ? WIDE_FIELD : undefined}>
-                <RecordValueView value={field.value} />
+                <RecordValueView value={field.value} label={field.label} />
               </DetailFieldWrapper>
             ),
           )}

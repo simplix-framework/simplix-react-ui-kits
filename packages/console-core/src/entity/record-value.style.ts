@@ -80,3 +80,18 @@ export const recordIconTileStyle = defineSlotStyle({
   },
   defaultVariants: { hue: "slate" },
 });
+
+/**
+ * A long text read as prose (a statute): the body face at the body size, its stored line breaks kept
+ * and its lines wrapped between words (`break-keep` so a Korean word is not split between syllables,
+ * `overflow-wrap: anywhere` so an unbroken string still wraps), scrolling inside a box of about 60% of
+ * the window's height and never less than the verbatim block's `max-h-60`. It is drawn on the
+ * verbatim block's surface (`console-notice-box-card`), so the two read as one family, and its text
+ * is selected as ordinary text. The halo marks it when the keyboard takes it to scroll.
+ */
+export const recordProseBlockStyle = defineSlotStyle({
+  slot: "console-record-prose-block",
+  base: "block w-full max-h-[max(60vh,var(--spacing)*60)] overflow-auto overscroll-contain whitespace-pre-wrap break-keep [overflow-wrap:anywhere] font-sans text-(length:--fs-body) leading-relaxed text-foreground focus-visible:outline-none focus-visible:shadow-[var(--focus-halo)]",
+  variants: {},
+  defaultVariants: {},
+});

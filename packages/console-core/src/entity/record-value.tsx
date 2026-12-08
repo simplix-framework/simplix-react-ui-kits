@@ -1,9 +1,9 @@
-import type { MouseEvent, ReactNode } from "react";
+import { useRef, type MouseEvent, type ReactNode } from "react";
 import { Button, EmptyValue, Flex, PhoneCell, StatusBadge, Text, type StatusTone, DetailFields } from "@simplix-react/ui";
 import { CheckIcon, EyeOffIcon, Trash2Icon, XIcon } from "lucide-react";
 
 import { useTranslation } from "@simplix-react/i18n/react";
-import { slotAttributes } from "@simplix-react/ui/design";
+import { partAttributes, slotAttributes } from "@simplix-react/ui/design";
 import { PlateViewer } from "@simplix-react/ui/plate-viewer";
 
 import { AttachmentViewerButton, type AttachmentAddress } from "../attachment/attachment-viewer";
@@ -12,14 +12,17 @@ import { useConsoleReferences } from "../identity/console-product";
 import { InitialsAvatar } from "../identity/initials-avatar";
 import { PeekTriggerButton } from "../layout/detail-peek-dialog";
 import { MonoBlock } from "../notice/mono-block";
+import { noticeBoxStyle } from "../notice/notice-box.style";
 
 import { isPlace, type RecordPlace } from "./record-place";
+import { MarkdownBlock } from "./record-markdown";
 import { RecordExcerpt } from "./record-excerpt";
 import { useReferenceState } from "./reference-state";
 import { RecordMeter, type RecordMeterValue } from "./record-meter";
 import { recordFigureStyle } from "./record-excerpt.style";
-import { recordBadgeHueStyle, recordIconTileStyle, recordMarkStyle, recordReferenceStyle, recordValueIconStyle } from "./record-value.style";
+import { recordBadgeHueStyle, recordIconTileStyle, recordMarkStyle, recordProseBlockStyle, recordReferenceStyle, recordValueIconStyle } from "./record-value.style";
 import { PACKAGE_NAMESPACE } from "./locales";
+import { useOverflows } from "./use-overflows";
 import type { FigureSign } from "./record-figure";
 
 /** A badge a value is drawn as: a standing, a role, a period. */
@@ -86,10 +89,30 @@ export type RecordValue =
        */
       readonly code?: boolean;
       /**
-       * The text is a machine value of several lines (a stored payload as indented JSON), drawn as
-       * a scrolling monospaced block that keeps its line breaks.
+       * The text is drawn as a block of its own that keeps its line breaks and scrolls inside.
+       *
+       * <p>`true`: a machine value of several lines (a stored payload as indented JSON), drawn as a
+       * scrolling monospaced block, split at any character and selected whole by one press, for
+       * comparing and copying it whole.
+       *
+       * <p>`"prose"`: a long text a person reads (a statute, a stored policy), drawn in the body face
+       * at the body size, its lines wrapped between words, in a box about 60% of the window's height
+       * that scrolls inside; its text is selected as ordinary text, so one sentence can be copied. The
+       * text is a text node, never read as markup. In a detail field the box is a region named by the
+       * field's label, and it takes the keyboard to scroll while the text overflows it.
+       *
+       * <p>`"markdown"`: a document a person reads, written in Markdown (a stored standard), drawn
+       * formatted in the prose block's frame: headings, paragraphs, bullet and numbered lists, bold,
+       * italic, inline code, code blocks, block quotes, rules, links and GFM tables, each table
+       * scrolling sideways inside its own container, which is named by the heading before it. The
+       * headings sit below the record's own level-4 title: `#` is a level-5 heading, `##` and deeper
+       * level 6, each sized by its depth below the page's headings. Nothing is written as HTML: HTML
+       * in the text is shown as the text it is, an image as its alternative text, and only an
+       * `http`, `https` or `mailto` address becomes a link, opening outside. Column alignment,
+       * strikethrough, task lists, footnotes and bare addresses as links are not read; their source
+       * shows as written.
        */
-      readonly block?: boolean;
+      readonly block?: boolean | "prose" | "markdown";
       /** A small glyph drawn before the text, hidden from assistive technology: what kind of thing the text names. */
       readonly icon?: ReactNode;
       /** Draws {@link icon} as a tile in this category hue (the kind's own colour) instead of a muted glyph. */
@@ -223,8 +246,34 @@ export function copyTextOf(value: RecordValue): string | undefined {
  */
 const TEXT_FITS = "min-w-0 overflow-clip text-ellipsis";
 
-/** Draws a {@link RecordValue}. */
-export function RecordValueView({ value }: { readonly value: RecordValue }): ReactNode {
+/**
+ * A long text read as prose, on the verbatim block's surface: a region named by the field's label,
+ * focusable while its text overflows so the keyboard can scroll it, and not a tab stop otherwise.
+ */
+function ProseBlock({ text, label }: { readonly text: string; readonly label?: string }): ReactNode {
+  const ref = useRef<HTMLDivElement | null>(null);
+  const overflow = useOverflows(ref, text);
+  return (
+    <div
+      ref={ref}
+      {...(label ? { role: "region", "aria-label": label } : {})}
+      {...(overflow ? { tabIndex: 0 } : {})}
+      {...partAttributes(noticeBoxStyle, { tone: "quiet" })}
+      {...slotAttributes(recordProseBlockStyle, {})}
+    >
+      {text}
+    </div>
+  );
+}
+
+/**
+ * Draws a {@link RecordValue}.
+ *
+ * <p>`label` is the name of the field the value stands in; a prose or Markdown block
+ * (`block: "prose"`, `block: "markdown"`) takes it as the name of its scrolling region. Every other
+ * value draws without it.
+ */
+export function RecordValueView({ value, label }: { readonly value: RecordValue; readonly label?: string }): ReactNode {
   if (value === null || value === undefined || value === "") return <EmptyValue />;
   if (typeof value === "string" || typeof value === "number") return <>{value}</>;
   if ("figure" in value) {
@@ -338,6 +387,8 @@ export function RecordValueView({ value }: { readonly value: RecordValue }): Rea
     if (value.onClick && value.href === undefined) return <PeekableReference text={value.link} name={name} onPeek={value.onClick} />;
     return <ReferenceLink name={name} onClick={value.onClick} href={value.href} />;
   }
+  if ("text" in value && value.block === "prose") return <ProseBlock text={value.text} label={label} />;
+  if ("text" in value && value.block === "markdown") return <MarkdownBlock text={value.text} label={label} />;
   if ("text" in value && value.block) return <MonoBlock className="w-full">{value.text}</MonoBlock>;
   if ("text" in value) {
     const lines = (
@@ -385,7 +436,7 @@ export function RecordValueView({ value }: { readonly value: RecordValue }): Rea
  * A badge in its tone, or, where it names a category hue, a neutral badge inside the hue's slot, which
  * draws it in the hue's colours: the hue wins over the tone.
  */
-function RecordBadgeView({ badge }: { readonly badge: RecordBadge }): ReactNode {
+export function RecordBadgeView({ badge }: { readonly badge: RecordBadge }): ReactNode {
   if (!badge.hue) return <StatusBadge tone={badge.tone ?? "neutral"} label={badge.label} />;
   return (
     <span {...slotAttributes(recordBadgeHueStyle, { hue: badge.hue })}>

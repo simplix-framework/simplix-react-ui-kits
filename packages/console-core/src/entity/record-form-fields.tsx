@@ -1,19 +1,23 @@
 import { useId, type ReactNode } from "react";
 import { ArrowDownIcon, ArrowUpIcon, PlusIcon, Trash2Icon, XIcon } from "lucide-react";
-import { useI18nEditLanguage, useTranslation } from "@simplix-react/i18n/react";
+import { useI18nEditLanguage, useTranslation, type TranslateFunction } from "@simplix-react/i18n/react";
 import { Button, FieldWrapper, Flex, FormFields, Grid, Stack, TreeMultiSelectField, TreeSelectField, type LanguageSelectorPlacement } from "@simplix-react/ui";
 import { partAttributes } from "@simplix-react/ui/design";
 
 import { PACKAGE_NAMESPACE } from "./locales";
+import { RecordFieldInfoButton } from "./record-field-info";
 import { choiceFieldStyle, repeatRowStyle } from "./record-form.style";
+import { RecordPreviousValue } from "./record-form-changes";
+import { recordFieldMarkStyle } from "./record-form-changes.style";
 import { ChoiceCardsField } from "./record-form-field-choice-cards";
-import { emptyRow, fieldDescription, fieldShown, movedRow, offeredSuggestions, partRefusals, validateField, type FieldErrorCode } from "./record-form-rules";
+import { emptyRow, fieldDescription, fieldShown, infoOf, movedRow, numberBounds, offeredSuggestions, partRefusals, refusesRange, validateField, type FieldErrorCode } from "./record-form-rules";
 import type {
   CheckPairValue,
   ChoiceDetailValue,
   FieldEvidence,
   RangeValue,
   RecordFormField,
+  RecordMarkTone,
   RecordRowColumn,
   SignatureValue,
   VerdictChoice,
@@ -37,6 +41,7 @@ import {
 } from "./record-form-field-parts";
 import { FileField } from "./record-form-field-file";
 import { ImageField } from "./record-form-field-image";
+import { numberDigits, UnitNumberField } from "./record-form-field-units";
 import { SealedFileField } from "./record-form-field-sealed-file";
 import { choicePrompt, encodeInstant, formatLocalDate, pad, parseTime } from "./record-form-field-values";
 import type { RecordPlace } from "./record-place";
@@ -49,6 +54,10 @@ export interface RecordFieldViewProps {
   readonly onChange: (value: unknown) => void;
   /** What is wrong with the value, once the form shows its errors. */
   readonly error?: FieldErrorCode;
+  /** What the screen's own check says about the value as it stands; it is drawn before any submit and wins over the code's text. */
+  readonly liveError?: string;
+  /** A warning line the form draws in place of the field's hint. */
+  readonly warning?: string;
   /** Whether the form shows its errors, which a repeat field passes on to its rows. */
   readonly errorsShown?: boolean;
   /** What the server said about the value when it refused the last submit, in the reader's language. */
@@ -57,6 +66,21 @@ export interface RecordFieldViewProps {
   readonly values?: Readonly<Record<string, unknown>>;
   /** What the server said about each field path it named when it refused the last submit, which a `part` reads its own from. */
   readonly refusedPaths?: Readonly<Record<string, string>>;
+  /** Writes the unit a `units` number field's reader chose; without it the field is drawn as a plain number. */
+  readonly onUnitChange?: (unit: string) => void;
+  /** The id the input takes, so a visible name drawn elsewhere (a settings row) can point at it. */
+  readonly controlId?: string;
+  /** The ids of what describes the input, space separated (`aria-describedby`). */
+  readonly describedBy?: string;
+  /** The state the field is marked with (`markChanges`); an unmarked field carries no mark part. */
+  readonly mark?: RecordMarkTone;
+  /** The amount a `number` field held when the form opened, drawn beside the input while the field stands changed. */
+  readonly previous?: { readonly amount: number | null; readonly unit: string };
+  /**
+   * The field may show a {@link previous} value (`markChanges`), so a `number` field draws the box
+   * that holds it from the start: the input keeps its place, and its focus, when the value appears.
+   */
+  readonly tracksPrevious?: boolean;
 }
 
 /**
@@ -67,20 +91,50 @@ export interface RecordFieldViewProps {
  */
 export function RecordFieldView(props: RecordFieldViewProps) {
   return (
-    <Stack gap="none" data-record-field={props.field.key} {...(props.field.kind === "radio" && props.field.cards ? partAttributes(choiceFieldStyle, {}) : {})}>
+    <Stack gap="none" data-record-field={props.field.key} {...(props.field.kind === "radio" && props.field.cards ? partAttributes(choiceFieldStyle, {}) : props.mark ? partAttributes(recordFieldMarkStyle, { mark: props.mark }) : {})}>
       <FieldBody {...props} />
     </Stack>
   );
 }
 
-function FieldBody({ field, value, onChange, error, errorsShown, serverError, values, refusedPaths }: RecordFieldViewProps) {
+/**
+ * The sentence a field's error code says. A value outside the bounds names them, with the unit
+ * where there is one.
+ *
+ * @param t the form's translate function
+ * @param field the field
+ * @param values the form's values, which hold a chosen unit
+ * @param code the field's error code
+ */
+export function fieldErrorText(t: TranslateFunction, field: RecordFormField, values: Readonly<Record<string, unknown>> | undefined, code: FieldErrorCode): string {
+  if (code === "outOfRange" && field.kind === "number") {
+    const { min, max, unit } = numberBounds(field, values ?? {});
+    return unit ? t("recordForm.errors.outOfRange", { min: min ?? "", max: max ?? "", unit }) : t("recordForm.errors.outOfRangePlain", { min: min ?? "", max: max ?? "" });
+  }
+  return t(`recordForm.errors.${code}`);
+}
+
+function FieldBody({ field, value, onChange, error, liveError, warning, errorsShown, serverError, values, refusedPaths, onUnitChange, controlId, describedBy, previous, tracksPrevious }: RecordFieldViewProps) {
   const { t } = useTranslation(PACKAGE_NAMESPACE + "/features");
-  const message = error ? t(`recordForm.errors.${error}`) : serverError;
+  const previousId = useId();
+  const message = liveError ?? (error ? fieldErrorText(t, field, values, error) : serverError);
   const disabled = Boolean(field.disabled);
-  const common = { label: field.label, description: fieldDescription(field.disabled, field.hint), required: field.required, disabled, error: message, ...(field.labelHidden ? { layout: "hidden" as const } : {}) };
+  // The framework spreads `inputProps` after its own attributes, so a key it does not set is left out, not undefined.
+  const described = [describedBy, previous ? previousId : undefined].filter(Boolean).join(" ");
+  const bound = { ...(controlId ? { id: controlId } : {}), ...(described ? { "aria-describedby": described } : {}) };
+  const common = { label: field.label, description: fieldDescription(field.disabled, field.hint), required: field.required, disabled, error: message, ...(warning ? { warning } : {}), ...(field.labelHidden ? { layout: "hidden" as const } : {}) };
+  // The kinds the kit wraps itself take the info button on their label line; a hidden label line draws none.
+  const info = field.labelHidden ? undefined : infoOf(field, values ?? {});
+  const labelled = info ? { ...common, labelExtra: <RecordFieldInfoButton label={field.label} info={info} alerted={Boolean(message)} /> } : common;
   switch (field.kind) {
-    case "number":
-      return <FormFields.NumberField {...common} value={(value as number | null) ?? null} onChange={onChange} suffix={field.unit} min={field.min} max={field.max} placeholder={field.placeholder} />;
+    case "number": {
+      if (field.units && onUnitChange) return <UnitNumberField field={{ ...field, units: field.units }} common={labelled} value={(value as number | null) ?? null} unit={String(values?.[field.units.key] ?? field.units.value)} onChange={onChange} onUnitChange={onUnitChange} controlId={controlId} describedBy={describedBy} previous={previous} />;
+      // A box that refuses a value outside its bounds gets none of them: the framework's input clamps whatever reaches it, and keeps the width its bounds measure.
+      const refuse = refusesRange(field, values ?? {});
+      // The framework's wrapper puts the input in a row of its own only while it is given a prefix: a
+      // field that may show its previous value always gives one, so the input never changes parent.
+      return <FormFields.NumberField {...common} value={(value as number | null) ?? null} onChange={onChange} suffix={field.unit} min={refuse ? undefined : field.min} max={refuse ? undefined : field.max} digits={refuse ? numberDigits([{ min: field.min, max: field.max }]) : undefined} placeholder={field.placeholder} prefixControl={tracksPrevious || previous ? <RecordPreviousValue id={previousId} previous={previous} /> : undefined} inputProps={controlId || described ? bound : undefined} />;
+    }
     case "select": {
       // The chosen option's meaning reads under the field; before a choice the field's own hint does.
       const chosen = field.options.find((option) => option.value === value)?.description;
@@ -88,7 +142,7 @@ function FieldBody({ field, value, onChange, error, errorsShown, serverError, va
       return <FormFields.SelectField {...common} description={fieldDescription(field.disabled, chosen ?? field.hint)} value={value as string} onChange={onChange} options={options} clearable={field.clearable} clearLabel={field.clearLabel} placeholder={field.placeholder ?? choicePrompt(t, field.options)} />;
     }
     case "radio":
-      if (field.cards) return <ChoiceCardsField field={field} common={common} value={(value as string) ?? ""} onChange={onChange} />;
+      if (field.cards) return <ChoiceCardsField field={field} common={labelled} value={(value as string) ?? ""} onChange={onChange} />;
       return <FormFields.RadioGroupField {...common} direction="row" value={(value as string) ?? ""} onChange={onChange} options={[...field.options]} />;
     case "multi":
       return <FormFields.MultiSelectField {...common} value={[...((value as string[]) ?? [])]} onChange={onChange} options={[...field.options]} placeholder={field.placeholder ?? choicePrompt(t, field.options)} />;
@@ -136,10 +190,16 @@ function FieldBody({ field, value, onChange, error, errorsShown, serverError, va
     case "datetime":
       return <FormFields.DateTimeField {...common} value={(value as string) || null} onChange={(next) => onChange(encodeInstant(next))} displayZone={field.zone} placeholder={field.placeholder} />;
     case "time": {
-      const clear = field.clearable && value ? (
-        <Button type="button" size="icon-sm" variant="ghost" aria-label={t("recordForm.clear")} disabled={disabled} onClick={() => onChange(null)}>
-          <XIcon />
-        </Button>
+      // A clearable time always gives the framework's wrapper its trailing control, which draws the
+      // button only while there is a time: the picker keeps its place when the first value appears.
+      const clear = field.clearable ? (
+        <>
+          {value ? (
+            <Button type="button" size="icon-sm" variant="ghost" aria-label={t("recordForm.clear")} disabled={disabled} onClick={() => onChange(null)}>
+              <XIcon />
+            </Button>
+          ) : null}
+        </>
       ) : undefined;
       return <FormFields.TimeField {...common} value={parseTime(value as string | null)} onChange={(next) => onChange(`${pad(next.hours)}:${pad(next.minutes)}`)} suffixControl={clear} />;
     }
@@ -152,7 +212,7 @@ function FieldBody({ field, value, onChange, error, errorsShown, serverError, va
     case "row":
       // Wrapped like every other kind, so a reason the field is locked (and its hint and error) is drawn under it.
       return (
-        <FieldWrapper {...common}>
+        <FieldWrapper {...labelled}>
           <RowCells columns={field.columns} value={(value ?? {}) as Readonly<Record<string, string>>} disabled={disabled} label={field.label} onChange={onChange} />
         </FieldWrapper>
       );
@@ -196,7 +256,7 @@ function FieldBody({ field, value, onChange, error, errorsShown, serverError, va
     case "part":
       // What a refusal says of something inside the part is the body's to draw where it belongs, so
       // the field itself says only what was said of the part as a whole.
-      return <FieldWrapper {...common} error={error ? message : refusedPaths?.[field.key]}>{field.render({ value, onChange, values: values ?? {}, refused: partRefusals(field.key, refusedPaths), errorsShown: Boolean(errorsShown), disabled })}</FieldWrapper>;
+      return <FieldWrapper {...labelled} error={error ? message : refusedPaths?.[field.key]}>{field.render({ value, onChange, values: values ?? {}, refused: partRefusals(field.key, refusedPaths), errorsShown: Boolean(errorsShown), disabled })}</FieldWrapper>;
     case "place": {
       const place = (value ?? { latitude: 0, longitude: 0 }) as RecordPlace;
       return <FormFields.LocationPickerField {...common} latitude={place.latitude} longitude={place.longitude} onLocationChange={(latitude, longitude) => onChange({ latitude, longitude })} />;
@@ -225,7 +285,7 @@ function FieldBody({ field, value, onChange, error, errorsShown, serverError, va
     default: {
       const offer = "offer" in field ? field.offer : undefined;
       const suggestions = "suggestions" in field ? offeredSuggestions(field.suggestions) : [];
-      if (suggestions.length > 0) return <SuggestedTextField common={common} email={field.kind === "email"} value={(value as string) ?? ""} onChange={onChange} placeholder={field.placeholder} suggestions={suggestions} />;
+      if (suggestions.length > 0) return <SuggestedTextField common={common} email={field.kind === "email"} value={(value as string) ?? ""} onChange={onChange} placeholder={field.placeholder} suggestions={suggestions} bound={bound} />;
       return (
         <FormFields.TextField
           {...common}
@@ -233,6 +293,7 @@ function FieldBody({ field, value, onChange, error, errorsShown, serverError, va
           value={(value as string) ?? ""}
           onChange={onChange}
           placeholder={field.placeholder}
+          inputProps={controlId || describedBy ? bound : undefined}
           suffixControl={
             offer ? (
               <Button type="button" size="sm" variant="outline" disabled={Boolean(field.disabled)} onClick={() => writeOffer(offer, onChange)}>
@@ -250,11 +311,11 @@ function FieldBody({ field, value, onChange, error, errorsShown, serverError, va
  * A text the reader types freely, with the values already in use offered under the input. The list
  * is the browser's own: it narrows as the reader types and the arrow keys reach it.
  */
-function SuggestedTextField({ common, email, value, onChange, placeholder, suggestions }: { readonly common: Common; readonly email: boolean; readonly value: string; readonly onChange: (value: unknown) => void; readonly placeholder?: string; readonly suggestions: readonly string[] }) {
+function SuggestedTextField({ common, email, value, onChange, placeholder, suggestions, bound }: { readonly bound: { readonly id?: string; readonly "aria-describedby"?: string }; readonly common: Common; readonly email: boolean; readonly value: string; readonly onChange: (value: unknown) => void; readonly placeholder?: string; readonly suggestions: readonly string[] }) {
   const listId = useId();
   return (
     <>
-      <FormFields.TextField {...common} type={email ? "email" : "text"} value={value} onChange={onChange} placeholder={placeholder} inputProps={{ list: listId, autoComplete: "off" }} />
+      <FormFields.TextField {...common} type={email ? "email" : "text"} value={value} onChange={onChange} placeholder={placeholder} inputProps={{ ...(bound.id || bound["aria-describedby"] ? bound : {}), list: listId, autoComplete: "off" }} />
       <datalist id={listId}>
         {suggestions.map((suggestion) => (
           <option key={suggestion} value={suggestion} />

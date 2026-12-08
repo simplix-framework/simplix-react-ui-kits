@@ -2,7 +2,6 @@ import { Fragment, useRef } from "react";
 import { useTranslation } from "@simplix-react/i18n/react";
 import {
   AlertBanner,
-  Button,
   cn,
   DropdownMenu,
   DropdownMenuContent,
@@ -17,6 +16,7 @@ import {
 } from "@simplix-react/ui";
 
 import { PACKAGE_NAMESPACE } from "../layout/locales";
+import { NoticeControlButton } from "./notice-control-button";
 import { DISMISSIBLE_NOTICE_KINDS, DISMISSIBLE_NOTICE_KIND_STYLE, type DismissibleNoticeKind } from "./notice-kind";
 import { useNoticeEntries, type NoticeEntry } from "./notice-registry";
 import { useNoticeDismissals } from "./dismissal-source";
@@ -115,7 +115,6 @@ function NoticeKindMenu({ kind, entries }: { readonly kind: DismissibleNoticeKin
   const { t } = useTranslation(PACKAGE_NAMESPACE + "/notice");
   const dismissals = useNoticeDismissals();
   const style = DISMISSIBLE_NOTICE_KIND_STYLE[kind];
-  const KindIcon = style.icon;
   const kindLabel = t(style.labelKey);
   // Whether any card of this kind is currently put away. `NoticeMenu` mounts this only for a kind
   // that has one, so in every rendered case it is true — computed here rather than assumed so the
@@ -133,13 +132,12 @@ function NoticeKindMenu({ kind, entries }: { readonly kind: DismissibleNoticeKin
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button
+        <NoticeControlButton
           ref={trigger}
-          type="button"
-          variant="ghost"
-          size="icon-sm"
+          icon={style.icon}
+          tint={hiding ? style.tone : undefined}
           // Springs in as the card it now holds folds away, so the eye is led to where it went.
-          className="relative animate-in fade-in-0 slide-in-from-bottom-1"
+          className="animate-in fade-in-0 slide-in-from-bottom-1"
           aria-label={t(hiding ? "notice.openHidden" : "notice.open", { kind: kindLabel })}
         >
           {/* The ring is a sibling rather than a ring on the glyph: an animated `box-shadow` on an
@@ -152,11 +150,7 @@ function NoticeKindMenu({ kind, entries }: { readonly kind: DismissibleNoticeKin
               {...slotAttributes(noticePingStyle, {})}
             />
           )}
-          <KindIcon
-            className={cn("relative size-4", hiding && STATUS_TONES[style.tone].icon)}
-            aria-hidden
-          />
-        </Button>
+        </NoticeControlButton>
       </DropdownMenuTrigger>
       <DropdownMenuContent
         align="end"

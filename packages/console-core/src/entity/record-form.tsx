@@ -3,20 +3,25 @@ import { getErrorMessage, getValidationErrors } from "@simplix-react/api";
 import { useTranslation } from "@simplix-react/i18n/react";
 import { Button, CrudForm, Flex, Heading, Stack, StepIndicator, Text, useUnsavedChanges } from "@simplix-react/ui";
 import { partAttributes, slotAttributes } from "@simplix-react/ui/design";
+import { ChevronsDownUpIcon, ChevronsUpDownIcon } from "lucide-react";
 
 import { RecordNote, RecordNotices, RecordVerbButton, RefusalNotice, type RecordNotice, type RecordVerb } from "./record-blocks";
 import { FormErrorSummary } from "./form-error-summary";
 import { PACKAGE_NAMESPACE } from "./locales";
-import { formMoreStyle } from "./record-form.style";
-import { RecordFieldView } from "./record-form-fields";
-import { RecordFoldSection } from "./record-form-fold";
+import { formMoreStyle, formStatusCountStyle, formStatusStyle, formStickyStyle } from "./record-form.style";
+import { RecordFieldInfoButton } from "./record-field-info";
+import { fieldErrorText, RecordFieldView } from "./record-form-fields";
+import { RecordBadgeRow, RecordFoldSection } from "./record-form-fold";
+import { formFoldAllStyle } from "./record-form-fold.style";
+import { RecordSettingRow, RecordSettingRows } from "./record-form-setting-row";
 import { RecordFormReview, type RecordFormStepOptions } from "./record-form-steps";
 import { stepFlowStyle } from "./record-form-steps.style";
-import { fieldShown, formFieldErrors, initialFieldValue, requiredProgress, sectionFieldsDrawn } from "./record-form-rules";
-import type { RecordFormSection } from "./record-form-types";
+import { fieldShown, formFieldErrors, infoOf, initialFieldValue, requiredProgress, sectionFieldsDrawn } from "./record-form-rules";
+import type { RecordFieldNotice, RecordFormField, RecordFormSection, RecordMarkTone } from "./record-form-types";
 
 export type { RecordFieldOffer, RecordFormField, RecordFormPart, RecordFormSection, RecordOption } from "./record-form-types";
 export type { RecordFormStepOptions } from "./record-form-steps";
+export type { RecordFieldNotice, RecordMarkTone, RecordSectionState } from "./record-form-types";
 
 type Values = Record<string, unknown>;
 
@@ -27,7 +32,12 @@ type Values = Record<string, unknown>;
  */
 export function initialValues(sections: readonly RecordFormSection[]): Values {
   const values: Values = {};
-  for (const section of sections) for (const field of section.fields) values[field.key] = initialFieldValue(field);
+  for (const section of sections) {
+    for (const field of section.fields) {
+      values[field.key] = initialFieldValue(field);
+      if (field.kind === "number" && field.units) values[field.units.key] = field.units.value;
+    }
+  }
   return values;
 }
 
@@ -43,8 +53,39 @@ export function valuesChanged(baseline: Readonly<Record<string, unknown>>, value
   return Object.keys(values).some((key) => key in baseline && JSON.stringify(values[key]) !== JSON.stringify(baseline[key]));
 }
 
+/**
+ * The keys of the fields whose value, or unit, differs from the baseline, in declaration order. A
+ * unit is folded into the field it belongs to, so an amount and its unit changed together name the
+ * field once; a field with `changeMark: false` is left out.
+ *
+ * @param sections the form's sections
+ * @param baseline the values the form started with
+ * @param values the values as they stand
+ */
+export function changedFields(sections: readonly RecordFormSection[], baseline: Readonly<Record<string, unknown>>, values: Readonly<Record<string, unknown>>): string[] {
+  const differs = (key: string) => key in baseline && JSON.stringify(values[key]) !== JSON.stringify(baseline[key]);
+  return sections.flatMap((section) =>
+    section.fields.filter((field) => field.changeMark !== false && (differs(field.key) || (field.kind === "number" && field.units !== undefined && differs(field.units.key)))).map((field) => field.key),
+  );
+}
+
+/**
+ * A number field's amount and unit label at the baseline: the label of the unit option the baseline
+ * held, else the field's own `unit`.
+ *
+ * @param field the field
+ * @param baseline the values the form started with
+ */
+export function previousValueOf(field: RecordFormField, baseline: Readonly<Record<string, unknown>>): { readonly amount: number | null; readonly unit: string } | undefined {
+  if (field.kind !== "number") return undefined;
+  const amount = (baseline[field.key] as number | null | undefined) ?? null;
+  if (!field.units) return { amount, unit: field.unit ?? "" };
+  const held = baseline[field.units.key];
+  return { amount, unit: field.units.options.find((option) => option.value === held)?.label ?? String(held ?? "") };
+}
+
 /** Where a field's focus lands, in order: the control that opens a choice, a typed input, then anything focusable. */
-const FOCUS_ORDER = ["[role='combobox']", "input:not([type='hidden']), textarea, select", "button, [tabindex]:not([tabindex='-1'])"] as const;
+const FOCUS_ORDER = ["[role='combobox']:not([data-part='console-unit-select'])", "input:not([type='hidden']), textarea, select", "button, [tabindex]:not([tabindex='-1'])"] as const;
 
 /**
  * Moves the focus to the control of a field, after the error marks have been drawn.
@@ -136,20 +177,25 @@ export function fieldNamedBy(label: string | undefined, fieldLabels: Readonly<Re
  * ({@link refusedFieldKey}), and one the form does not draw to the drawn field its label names
  * ({@link fieldNamedBy}).
  */
-export function refusalOf(error: unknown, fieldKeys: readonly string[], fieldLabels?: Readonly<Record<string, string>>): SubmitRefusal {
+export function refusalOf(error: unknown, fieldKeys: readonly string[], fieldLabels?: Readonly<Record<string, string>>, owners?: Readonly<Record<string, string>>): SubmitRefusal {
   const invalid = getValidationErrors(error) ?? [];
   const fields: Record<string, string> = {};
   const labels: Record<string, string> = {};
   const paths: Record<string, string> = {};
   for (const one of invalid) {
     const own = refusedFieldKey(one.field, fieldKeys);
-    const key = fieldKeys.includes(own) ? own : (fieldNamedBy(one.label, fieldLabels) ?? own);
+    const key = fieldKeys.includes(own) ? own : (owners?.[own] ?? fieldNamedBy(one.label, fieldLabels) ?? own);
     if (!paths[one.field]) paths[one.field] = one.message;
     if (!fields[key]) fields[key] = one.message;
     if (one.label && !labels[key]) labels[key] = one.label;
   }
   const drawn = Object.keys(fields).some((key) => fieldKeys.includes(key));
   return { source: isClientRefusal(error) ? "client" : "server", message: drawn ? undefined : getErrorMessage(error), fields, labels, paths };
+}
+
+/** The field key each unit key belongs to. */
+export function unitOwners(sections: readonly RecordFormSection[]): Readonly<Record<string, string>> {
+  return Object.fromEntries(sections.flatMap((section) => section.fields.flatMap((field) => (field.kind === "number" && field.units ? [[field.units.key, field.key]] : []))));
 }
 
 /** The label of each field the sections draw, by its key. */
@@ -168,8 +214,10 @@ export function refusalTitleKey(refusal: SubmitRefusal): "recordForm.refusedChec
 }
 
 /** The fields of a form's sections with their values, shared by {@link RecordForm} and {@link SettingsForm}. */
-export function useRecordFormValues(sections: readonly RecordFormSection[], derive?: RecordFormProps["derive"], written?: RecordFormProps["written"]) {
+export function useRecordFormValues(sections: readonly RecordFormSection[], derive?: RecordFormProps["derive"], written?: RecordFormProps["written"], fieldErrors?: RecordFormProps["fieldErrors"]) {
   const [values, setValues] = useState<Values>(() => initialValues(sections));
+  // The values the form measures its change against: what it opened with, until a save moves it.
+  const [baseline, setBaseline] = useState<Values>(() => initialValues(sections));
   // What the screen writes after a read is applied once per key, over the values as they stand at
   // that moment and not as they stood when the read was asked for.
   const writtenKey = written?.key;
@@ -186,9 +234,20 @@ export function useRecordFormValues(sections: readonly RecordFormSection[], deri
   const [shown, setShown] = useState(false);
   const [attempts, setAttempts] = useState(0);
   const errors = formFieldErrors(sections, values);
-  const missing = Object.keys(errors);
+  // The screen's messages count for the fields drawn now only: a key no drawn field holds is not the reader's to fix.
+  const drawnKeys = [...new Set(sections.flatMap((section) => section.fields.filter((field) => fieldShown(field, values)).map((field) => field.key)))];
+  const said = fieldErrors?.(values) ?? {};
+  const liveErrors = Object.fromEntries(drawnKeys.flatMap((key) => (said[key] ? [[key, said[key]]] : []))) as Readonly<Record<string, string>>;
+  const alerts = drawnKeys.filter((key) => liveErrors[key] !== undefined || errors[key] === "outOfRange");
+  const missing = drawnKeys.filter((key) => errors[key] !== undefined || liveErrors[key] !== undefined);
   return {
     values,
+    /** The values the form opened with, or the ones last given to `rebase`. */
+    baseline: baseline as Readonly<Record<string, unknown>>,
+    /** The keys of the fields that differ from the baseline, in declaration order. */
+    changed: changedFields(sections, baseline, values) as readonly string[],
+    /** Takes the given values as the new baseline, after a save. */
+    rebase: (next: Readonly<Record<string, unknown>>) => setBaseline({ ...next }),
     set: (key: string, value: unknown) =>
       setValues((current) => {
         const next = { ...current, [key]: value };
@@ -201,6 +260,10 @@ export function useRecordFormValues(sections: readonly RecordFormSection[], deri
     missing,
     /** Why each refused field refuses it. */
     errors,
+    /** The screen's message for each drawn field it refuses ({@link RecordFormProps.fieldErrors}). */
+    liveErrors,
+    /** The keys that show an error before any submit: a live message or a value outside refused bounds, in drawing order. */
+    alerts,
     /**
      * Marks the refused fields and moves the focus to the first of them; `within` limits the move to
      * the fields a stepped form is drawing, since the others are not on the screen to be focused.
@@ -210,12 +273,34 @@ export function useRecordFormValues(sections: readonly RecordFormSection[], deri
       setAttempts((count) => count + 1);
       focusField((within ? missing.filter((key) => within.includes(key)) : missing)[0]);
     },
+    /**
+     * Takes the reader to a field that shows an error without claiming an attempt to finish: the
+     * foldable section around it opens, as it does at a submit, and the focus moves to the field.
+     * The summary of a submit stays as it is.
+     */
+    reveal: (key: string) => {
+      setAttempts((count) => count + 1);
+      focusField(key);
+    },
     errorsShown: shown,
     /** How many times the reader tried to finish, which a foldable section opens again on while an error inside stands. */
     attempts,
     /** Counts an attempt to finish that goes out to the screen, whose refusal may come back later. */
     attempt: () => setAttempts((count) => count + 1),
   };
+}
+
+type RecordFormValues = ReturnType<typeof useRecordFormValues>;
+
+/** Whether the form shows an error on the field: its own check once errors are shown, or what the server refused. */
+function errorShownOn(form: RecordFormValues, refusal: SubmitRefusal | undefined, key: string): boolean {
+  return (form.errorsShown && form.errors[key] !== undefined) || refusal?.fields[key] !== undefined || form.alerts.includes(key);
+}
+
+/** The keys of the drawn fields that show an error now, in drawing order. */
+function erringKeys(sections: readonly RecordFormSection[], form: RecordFormValues, refusal: SubmitRefusal | undefined): string[] {
+  const keys = sections.flatMap((section) => sectionFieldsDrawn(section, form.values).map((field) => field.key));
+  return [...new Set(keys)].filter((key) => errorShownOn(form, refusal, key));
 }
 
 /** Draws form sections against their values; for a form inside something else (a dialog). */
@@ -225,6 +310,8 @@ export function RecordFormSections({
   flat = false,
   refusal,
   fieldNotices,
+  markChanges = false,
+  foldAll = false,
 }: {
   readonly sections: readonly RecordFormSection[];
   readonly form: ReturnType<typeof useRecordFormValues>;
@@ -234,11 +321,28 @@ export function RecordFormSections({
   readonly refusal?: SubmitRefusal;
   /** What each field says beside it for the values as they stand ({@link RecordFormProps.fieldNotices}). */
   readonly fieldNotices?: RecordFormProps["fieldNotices"];
+  /** Marks each field that differs from the baseline ({@link RecordFormProps.markChanges}). */
+  readonly markChanges?: boolean;
+  /** Draws open-all and close-all buttons above the first foldable section ({@link RecordFormProps.foldAll}). */
+  readonly foldAll?: boolean;
 }) {
   const live = fieldNotices?.(form.values) ?? {};
+  // The last open-all or close-all; each press moves `seq`, which every foldable section applies once.
+  const [command, setCommand] = useState({ open: true, seq: 0 });
   const fieldLabels = new Map(sections.flatMap((section) => section.fields).map((field) => [field.key, field.label]));
   const { t } = useTranslation(PACKAGE_NAMESPACE + "/features");
-  const shownErrors = form.errorsShown ? Object.fromEntries(Object.entries(form.errors).map(([key, code]) => [key, t(`recordForm.errors.${code}`)])) : undefined;
+  const fieldsByKey = new Map(sections.flatMap((section) => section.fields).map((field) => [field.key, field]));
+  const shownErrors = form.errorsShown
+    ? Object.fromEntries(
+        form.missing.map((key) => {
+          const field = fieldsByKey.get(key);
+          const code = form.errors[key];
+          return [key, form.liveErrors[key] ?? (field && code ? fieldErrorText(t, field, form.values, code) : t(`recordForm.errors.${code}`))];
+        }),
+      )
+    : undefined;
+  const sectionsDrawn = sections.filter((section) => section.fields.some((field) => fieldShown(field, form.values)));
+  const firstFoldable = sectionsDrawn.find((section) => section.foldable)?.key;
   return (
     <>
       <FormErrorSummary
@@ -247,34 +351,83 @@ export function RecordFormSections({
         serverLabels={refusal?.labels}
       />
       {/* A section none of whose fields is drawn for the values as they stand is not drawn either. */}
-      {sections.filter((section) => section.fields.some((field) => fieldShown(field, form.values))).map((section) => {
+      {sectionsDrawn.flatMap((section) => {
         const drawn = sectionFieldsDrawn(section, form.values);
-        const fields = drawn.map((field) => (
+        // Error over reserved over changed; a form that does not mark draws none of them.
+        const markOf = (field: RecordFormField): RecordMarkTone | undefined => {
+          if (!markChanges) return undefined;
+          if (errorShownOn(form, refusal, field.key)) return "error";
+          if (field.changeMark === "reserved") return "reserved";
+          return form.changed.includes(field.key) ? "changed" : undefined;
+        };
+        const noticeOf = (field: RecordFormField): RecordFieldNotice | undefined => {
+          const notice = live[field.key];
+          if (!notice) return undefined;
+          return typeof notice === "string" ? { text: notice } : notice.text ? notice : undefined;
+        };
+        const drawnField = (field: RecordFormField, extra?: { readonly controlId: string; readonly describedBy: string | undefined }) => (
           <RecordFieldView
             key={field.key}
-            field={live[field.key] ? { ...field, hint: live[field.key] } : field}
+            {...extra}
+            field={noticeOf(field) ? { ...field, hint: noticeOf(field)?.tone === "warning" ? undefined : noticeOf(field)?.text } : field}
+            warning={noticeOf(field)?.tone === "warning" ? noticeOf(field)?.text : undefined}
+            liveError={form.liveErrors[field.key]}
             value={form.values[field.key]}
             onChange={(value) => form.set(field.key, value)}
-            error={form.errorsShown ? form.errors[field.key] : undefined}
+            error={form.errorsShown || form.errors[field.key] === "outOfRange" ? form.errors[field.key] : undefined}
             errorsShown={form.errorsShown}
             serverError={refusal?.fields[field.key]}
             values={form.values}
             refusedPaths={refusal?.paths}
+            onUnitChange={field.kind === "number" && field.units ? (unit) => form.set(field.units!.key, unit) : undefined}
+            mark={markOf(field)}
+            tracksPrevious={markChanges && field.changeMark === undefined && field.kind === "number"}
+            previous={markChanges && field.changeMark !== "reserved" && form.changed.includes(field.key) ? previousValueOf(field, form.baseline) : undefined}
           />
-        ));
+        );
+        const rowInfo = (field: RecordFormField) => {
+          const info = infoOf(field, form.values);
+          return info ? <RecordFieldInfoButton label={field.label} info={info} alerted={errorShownOn(form, refusal, field.key)} /> : undefined;
+        };
+        const fields = section.rows
+          ? drawn.map((field) => (
+              <RecordSettingRow key={field.key} field={field} nameExtra={rowInfo(field)} mark={markOf(field)}>
+                {(ids) => drawnField({ ...field, labelHidden: true }, ids)}
+              </RecordSettingRow>
+            ))
+          : drawn.map((field) => drawnField(field));
+        const badges = section.badges?.({ values: form.values, changed: form.changed, errors: erringKeys(sections, form, refusal) });
         if (section.foldable) {
-          const alerted = drawn.some((field) => (form.errorsShown && form.errors[field.key] !== undefined) || refusal?.fields[field.key] !== undefined);
-          return (
-            <RecordFoldSection key={section.key} sectionKey={section.key} title={section.title} description={section.description} columns={section.columns} alerted={alerted} attempts={form.attempts}>
-              {fields}
+          const alerted = drawn.some((field) => errorShownOn(form, refusal, field.key));
+          const folding = (
+            <RecordFoldSection key={section.key} sectionKey={section.key} title={section.title} description={section.description} columns={section.columns} rows={section.rows} alerted={alerted} attempts={form.attempts} badges={badges} command={command}>
+              {section.rows ? <RecordSettingRows>{fields}</RecordSettingRows> : fields}
             </RecordFoldSection>
           );
+          if (!foldAll || section.key !== firstFoldable) return [folding];
+          // The row is a keyed sibling of the sections, so a change of which section is first leaves every section's own state alone.
+          return [
+            <Flex key="console-fold-all" {...partAttributes(formFoldAllStyle, {})}>
+              {/* Icon-only verbs, the glyphs the framework's tree uses for the same two commands. */}
+              <RecordVerbButton verb={{ label: t("recordForm.openAll"), icon: <ChevronsUpDownIcon aria-hidden />, iconOnly: true, onClick: () => setCommand((now) => ({ open: true, seq: now.seq + 1 })) }} />
+              <RecordVerbButton verb={{ label: t("recordForm.closeAll"), icon: <ChevronsDownUpIcon aria-hidden />, iconOnly: true, onClick: () => setCommand((now) => ({ open: false, seq: now.seq + 1 })) }} />
+            </Flex>,
+            folding,
+          ];
         }
-        return (
-          <CrudForm.Section key={section.key} title={section.title} variant={flat ? "flat" : undefined} layout={section.columns === 2 ? "two-column" : "single-column"}>
-            {fields}
-          </CrudForm.Section>
-        );
+        // A section that does not fold carries its badges and its action at the end of its title line.
+        const trailing =
+          (badges && badges.length > 0) || section.action ? (
+            <>
+              {badges && badges.length > 0 ? <RecordBadgeRow badges={badges} /> : null}
+              {section.action ? <RecordVerbButton verb={section.action} /> : null}
+            </>
+          ) : undefined;
+        return [
+          <CrudForm.Section key={section.key} title={section.title} trailing={trailing} variant={flat ? "flat" : undefined} layout={section.rows || section.columns !== 2 ? "single-column" : "two-column"}>
+            {section.rows ? <RecordSettingRows>{fields}</RecordSettingRows> : fields}
+          </CrudForm.Section>,
+        ];
       })}
     </>
   );
@@ -282,7 +435,16 @@ export function RecordFormSections({
 
 /** Props for {@link RecordForm}. */
 export interface RecordFormProps {
+  /** What the form is, drawn as the heading of its header; with `titleHidden`, kept for assistive technology only. */
   readonly title: string;
+  /**
+   * Hides the title from sight where the page already shows the same words above the form (a
+   * settings tab titled as its page). The title stays a visually hidden heading, so a screen reader
+   * still meets it where the form starts. The header row is drawn only for what else it holds: the
+   * required-fields line, a stepped form's step line, the close control. Left out, the title is the
+   * header's visible heading.
+   */
+  readonly titleHidden?: boolean;
   readonly sections: readonly RecordFormSection[];
   readonly notices?: readonly RecordNotice[];
   readonly note?: string;
@@ -306,7 +468,20 @@ export interface RecordFormProps {
    * they stand (a rank another record already holds). It takes the field's hint line while it has
    * something to say, so it sits where the reader is looking and leaves when the value changes.
    */
-  readonly fieldNotices?: (values: Readonly<Record<string, unknown>>) => Readonly<Record<string, string | undefined>>;
+  readonly fieldNotices?: (values: Readonly<Record<string, unknown>>) => Readonly<Record<string, string | RecordFieldNotice | undefined>>;
+  /**
+   * The screen's own check of the values as they stand, a message per field key (a retention shorter
+   * than the send log). A message is drawn on its field at once, before any submit, and goes when
+   * the check stops saying it; the submit is held while one stands, and the focus goes to the first
+   * field with one. A key no drawn field holds is ignored. The required fields keep waiting for the
+   * first submit to be marked.
+   */
+  readonly fieldErrors?: (values: Readonly<Record<string, unknown>>) => Readonly<Record<string, string | undefined>>;
+  /**
+   * Draws an open-all and a close-all button above the foldable sections, as icon-only verbs (the
+   * chevrons pointing apart and together) named by the kit's words, which their tooltips show.
+   */
+  readonly foldAll?: boolean;
   /**
    * What a change of one field writes into others: a code and a name that follow a number, a floor
    * dropped when its building changes. Called with the values as the change leaves them and the
@@ -347,6 +522,22 @@ export interface RecordFormProps {
    * ignores it, since its fields are not all on the screen.
    */
   readonly openAt?: string;
+  /**
+   * Marks each field whose value, or unit, differs from the one the form opened with, its previous
+   * amount beside the input. A field declares `changeMark: false` to stay out of the marks, or
+   * `"reserved"` for a value set to change later. Left out, nothing is marked.
+   */
+  readonly markChanges?: boolean;
+  /** `sticky` holds the footer at the bottom of the window while the form is longer than it, on a flowing page. Default `inline`. A stepped form ignores it. */
+  readonly footer?: "inline" | "sticky";
+  /**
+   * `changed`: Save is held until a value changed and while an error of `fieldErrors` stands, and a
+   * line beside it says which: 「입력 오류 2개」 as a button to the first, else 「변경 3개」.
+   * Default `always`. A stepped form ignores it.
+   */
+  readonly submitWhen?: "always" | "changed";
+  /** Holds Save for a reason the screen knows (a change already reserved); the reason is the line beside it. A stepped form ignores it. */
+  readonly submitDisabled?: string;
 }
 
 /**
@@ -354,10 +545,10 @@ export interface RecordFormProps {
  * fields, the messages that explain them, and the finishing verbs. Required fields left empty are
  * marked when the reader tries to finish, and nothing is sent until they are filled.
  */
-export function RecordForm({ title, sections, notices, note, submitLabel, runningLabel, onSubmit, onCancel, actions = [], children, fieldNotices, derive, onValuesChange, written, steps, openAt }: RecordFormProps) {
+export function RecordForm({ title, titleHidden = false, sections, notices, note, submitLabel, runningLabel, onSubmit, onCancel, actions = [], children, fieldNotices, derive, onValuesChange, written, steps, openAt, markChanges, fieldErrors, foldAll, footer = "inline", submitWhen = "always", submitDisabled }: RecordFormProps) {
   const { t: tUi } = useTranslation("simplix/ui");
   const { t } = useTranslation(PACKAGE_NAMESPACE + "/features");
-  const form = useRecordFormValues(sections, derive, written);
+  const form = useRecordFormValues(sections, derive, written, fieldErrors);
   const progress = requiredProgress(sections, form.values);
   // The screen is told the values after the render that holds them, by whichever callback it passes now.
   const told = useRef(onValuesChange);
@@ -377,7 +568,15 @@ export function RecordForm({ title, sections, notices, note, submitLabel, runnin
   // A stepped form shows one section at a time, so none of them folds.
   const drawnSections = stepped ? (active ? [{ ...active, foldable: false }] : []) : sections;
   // The errors of the steps that are not on the screen are not the reader's to read yet.
-  const drawnForm = stepped ? { ...form, errors: Object.fromEntries(Object.entries(form.errors).filter(([key]) => activeKeys.includes(key))), missing: form.missing.filter((key) => activeKeys.includes(key)) } : form;
+  const drawnForm = stepped
+    ? {
+        ...form,
+        errors: Object.fromEntries(Object.entries(form.errors).filter(([key]) => activeKeys.includes(key))),
+        liveErrors: Object.fromEntries(Object.entries(form.liveErrors).filter(([key]) => activeKeys.includes(key))),
+        alerts: form.alerts.filter((key) => activeKeys.includes(key)),
+        missing: form.missing.filter((key) => activeKeys.includes(key)),
+      }
+    : form;
   const stepLabels = [...sections.map((section) => section.title ?? section.key), t("recordForm.stepReview")];
   const goTo = (index: number) => {
     setRefusal(undefined);
@@ -407,11 +606,19 @@ export function RecordForm({ title, sections, notices, note, submitLabel, runnin
   });
   // Leaving with typed input asks first, whether by the cancel button or the panel's close, and
   // closing the tab warns too. A save in flight is not unsaved, so it never asks.
-  const [baseline] = useState(() => initialValues(sections));
-  const { guardedNavigate, dialog } = useUnsavedChanges({ isDirty: valuesChanged(baseline, form.values) && !pending });
+  const { guardedNavigate, dialog } = useUnsavedChanges({ isDirty: valuesChanged(form.baseline, form.values) && !pending });
   const leave = onCancel ? () => guardedNavigate(onCancel) : undefined;
+  // A stepped form's footer is Back and Next: it holds none of the three.
+  const holdsOnChange = !stepped && submitWhen === "changed";
+  const reason = stepped ? undefined : submitDisabled;
+  const erring = erringKeys(sections, form, refusal);
+  const held = pending || reason !== undefined || (holdsOnChange && (form.changed.length === 0 || form.alerts.length > 0));
+  const statusShown = holdsOnChange || reason !== undefined;
+  // The header holds the title, or with the title hidden only what stands beside it.
+  const headed = !titleHidden || stepped || progress.total > 0;
   const fieldKeys = sections.flatMap((section) => section.fields.map((field) => field.key));
   const fieldLabels = fieldLabelsOf(sections);
+  const owners = unitOwners(sections);
   const submit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (stepped && !reviewing) {
@@ -424,7 +631,7 @@ export function RecordForm({ title, sections, notices, note, submitLabel, runnin
       try {
         steps.validateStep?.(activeKeys, form.values);
       } catch (error) {
-        setRefusal(refusalOf(error, activeKeys, fieldLabels));
+        setRefusal(refusalOf(error, activeKeys, fieldLabels, owners));
         return;
       }
       goTo(step + 1);
@@ -445,23 +652,23 @@ export function RecordForm({ title, sections, notices, note, submitLabel, runnin
     if (!sent || typeof (sent as Promise<unknown>).then !== "function") return;
     setPending(true);
     (sent as Promise<unknown>)
-      .catch((error: unknown) => setRefusal(refusalOf(error, fieldKeys, fieldLabels)))
+      .catch((error: unknown) => setRefusal(refusalOf(error, fieldKeys, fieldLabels, owners)))
       .finally(() => setPending(false));
   };
-  return (
-    // The form checks its own values and says why in the field and the summary, in the reader's
-    // language; the browser's constraint bubble would stop the submit first, in its own.
-    <>
-      <CrudForm
-        variant="panel"
-        noValidate
-        onSubmit={submit}
-        onClose={leave}
-        header={
-          // How many required fields are answered, so a reader who sees the first few fields of a long
-          // form knows how much is still below.
+  // The form checks its own values and says why in the field and the summary, in the reader's
+  // language; the browser's constraint bubble would stop the submit first, in its own.
+  const formNode = (
+    <CrudForm
+      variant="panel"
+      noValidate
+      onSubmit={submit}
+      onClose={leave}
+      header={
+        // How many required fields are answered, so a reader who sees the first few fields of a long
+        // form knows how much is still below. A hidden title with nothing beside it leaves no header.
+        headed ? (
           <Stack gap="none" minSize>
-            <Heading level={4}>{title}</Heading>
+            <Heading level={4} className={titleHidden ? "sr-only" : undefined}>{title}</Heading>
             {stepped ? (
               <Text as="span" size="caption" tone="muted" aria-live="polite" data-form-progress>
                 {t("recordForm.stepProgress", { step: step + 1, total: sections.length + 1, label: stepLabels[step] })}
@@ -472,52 +679,74 @@ export function RecordForm({ title, sections, notices, note, submitLabel, runnin
               </Text>
             ) : null}
           </Stack>
-        }
-        footer={
-          <CrudForm.Actions spread={Boolean(onCancel) || (stepped && step > 0)}>
-            {stepped && step > 0 ? (
-              <Button type="button" size="sm" variant="outline" onClick={() => goTo(step - 1)} disabled={pending}>
-                {t("recordForm.back")}
-              </Button>
-            ) : onCancel ? (
-              <Button type="button" size="sm" variant="outline" onClick={leave}>
-                {tUi("common.cancel")}
-              </Button>
-            ) : null}
-            {!stepped || reviewing
-              ? actions.map((action) => (
-                  <RecordVerbButton key={action.label} verb={action} />
-                ))
-              : null}
-            <Button type="submit" size="sm" loading={pending} loadingText={runningLabel ?? t("recordForm.saving")} disabled={pending}>
-              {stepped && !reviewing ? t("recordForm.next") : submitLabel}
+        ) : undefined
+      }
+      footer={
+        <CrudForm.Actions spread={Boolean(onCancel) || (stepped && step > 0) || statusShown}>
+          {statusShown ? (
+            <span aria-live="polite" {...slotAttributes(formStatusStyle, { alert: erring.length > 0 ? true : undefined })}>
+              {erring.length > 0 ? (
+                <Button type="button" variant="link" size="link" onClick={() => form.reveal(erring[0]!)} {...partAttributes(formStatusCountStyle, {})}>
+                  {t("recordForm.errorCount", { count: erring.length })}
+                </Button>
+              ) : (
+                (reason ?? (form.changed.length > 0 ? t("recordForm.changeCount", { count: form.changed.length }) : ""))
+              )}
+            </span>
+          ) : null}
+          {stepped && step > 0 ? (
+            <Button type="button" size="sm" variant="outline" onClick={() => goTo(step - 1)} disabled={pending}>
+              {t("recordForm.back")}
             </Button>
-          </CrudForm.Actions>
-        }
-      >
-        {/* Notices come first: a reason the form cannot go through is read before any field is filled. */}
-        {refusal ? <RefusalNotice refusal={refusal} title={t(refusalTitleKey(refusal))} body={refusal.message} /> : null}
-        <RecordNotices notices={notices} />
-        {stepped ? (
-          <div {...partAttributes(stepFlowStyle, {})}>
-            <StepIndicator
-              variant="cells"
-              label={t("recordForm.steps")}
-              steps={stepLabels.map((label) => ({ title: label }))}
-              currentStep={step}
-              onSelect={goTo}
-              selectDisabled={pending}
-            />
-            {active?.description ? <Text tone="muted">{active.description}</Text> : null}
-            {reviewing ? <RecordFormReview sections={sections} values={form.values} options={steps} /> : <RecordFormSections sections={drawnSections} form={drawnForm} refusal={refusal} fieldNotices={fieldNotices} />}
-          </div>
-        ) : (
-          <RecordFormSections sections={sections} form={form} refusal={refusal} fieldNotices={fieldNotices} />
-        )}
-        {children}
-        <RecordNote text={note} />
-        <FormMore />
-      </CrudForm>
+          ) : onCancel ? (
+            <Button type="button" size="sm" variant="outline" onClick={leave}>
+              {tUi("common.cancel")}
+            </Button>
+          ) : null}
+          {!stepped || reviewing
+            ? actions.map((action) => (
+                <RecordVerbButton key={action.label} verb={action} />
+              ))
+            : null}
+          <Button type="submit" size="sm" loading={pending} loadingText={runningLabel ?? t("recordForm.saving")} disabled={held}>
+            {stepped && !reviewing ? t("recordForm.next") : submitLabel}
+          </Button>
+        </CrudForm.Actions>
+      }
+    >
+      {headed ? null : (
+        <Heading level={4} className="sr-only">
+          {title}
+        </Heading>
+      )}
+      {/* Notices come first: a reason the form cannot go through is read before any field is filled. */}
+      {refusal ? <RefusalNotice refusal={refusal} title={t(refusalTitleKey(refusal))} body={refusal.message} /> : null}
+      <RecordNotices notices={notices} />
+      {stepped ? (
+        <div {...partAttributes(stepFlowStyle, {})}>
+          <StepIndicator
+            variant="cells"
+            label={t("recordForm.steps")}
+            steps={stepLabels.map((label) => ({ title: label }))}
+            currentStep={step}
+            onSelect={goTo}
+            selectDisabled={pending}
+          />
+          {active?.description ? <Text tone="muted">{active.description}</Text> : null}
+          {reviewing ? <RecordFormReview sections={sections} values={form.values} options={steps} /> : <RecordFormSections sections={drawnSections} form={drawnForm} refusal={refusal} fieldNotices={fieldNotices} markChanges={markChanges} foldAll={foldAll} />}
+        </div>
+      ) : (
+        <RecordFormSections sections={sections} form={form} refusal={refusal} fieldNotices={fieldNotices} markChanges={markChanges} foldAll={foldAll} />
+      )}
+      {children}
+      <RecordNote text={note} />
+      <FormMore />
+    </CrudForm>
+  );
+  return (
+    <>
+      {/* The wrapper exists only when asked for, so the panel's height chain is untouched elsewhere. */}
+      {footer === "sticky" && !stepped ? <div {...slotAttributes(formStickyStyle, {})}>{formNode}</div> : formNode}
       {dialog}
     </>
   );
@@ -560,24 +789,26 @@ export interface SettingsFormProps {
    * keeps the form dirty until it resolves, so a refused save leaves the edits in place to retry.
    */
   readonly onSave?: (values: Readonly<Record<string, unknown>>) => void | Promise<void>;
+  /** Marks each field that differs from the values last saved ({@link RecordFormProps.markChanges}). */
+  readonly markChanges?: boolean;
 }
 
 /**
  * An installation's settings on a page of their own: sections of declared fields with their units
  * and hints. Saved from the page header's action, so it draws no footer of its own.
  */
-export function SettingsForm({ sections, notices, note, onSave }: SettingsFormProps) {
+export function SettingsForm({ sections, notices, note, onSave, markChanges }: SettingsFormProps) {
   const { t: tUi } = useTranslation("simplix/ui");
   const { t } = useTranslation(PACKAGE_NAMESPACE + "/features");
-  const [saved, setSaved] = useState(() => initialValues(sections));
   const [saving, setSaving] = useState(false);
   const form = useRecordFormValues(sections);
+  const saved = form.baseline;
   const changed = Object.keys(form.values).some((key) => JSON.stringify(form.values[key]) !== JSON.stringify(saved[key]));
   // Sections stand apart by the form's section gap, as they do in every other form.
   return (
     <Stack gap="md">
       <RecordNotices notices={notices} />
-      <RecordFormSections sections={sections} form={form} />
+      <RecordFormSections sections={sections} form={form} markChanges={markChanges} />
       <RecordNote text={note} />
       {onSave ? (
         <Flex gap="xs" justify="end">
@@ -598,11 +829,11 @@ export function SettingsForm({ sections, notices, note, onSave }: SettingsFormPr
               const values = form.values;
               const result = onSave(values);
               if (!(result instanceof Promise)) {
-                setSaved(values);
+                form.rebase(values);
                 return;
               }
               setSaving(true);
-              result.then(() => setSaved(values), () => undefined).finally(() => setSaving(false));
+              result.then(() => form.rebase(values), () => undefined).finally(() => setSaving(false));
             }}
           >
             {tUi("common.save")}

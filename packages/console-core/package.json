@@ -137,7 +137,7 @@
     "!src/**/__tests__"
   ],
   "scripts": {
-    "build": "NODE_OPTIONS=--max-old-space-size=4096 tsup",
+    "build": "NODE_OPTIONS=--max-old-space-size=8192 tsup",
     "dev": "tsup --no-clean --no-dts",
     "typecheck": "tsc --noEmit",
     "lint": "node scripts/check-regions.mjs && oxlint src && node scripts/check-avatar-owner.mjs --test && node scripts/check-avatar-owner.mjs --owner 'src/identity/initials-avatar*' src && pnpm -s design:check",
@@ -151,6 +151,9 @@
     "@fontsource/noto-sans-kr": "catalog:",
     "@simplix-react/headless": "catalog:",
     "lucide-react": "catalog:",
+    "mdast-util-from-markdown": "catalog:",
+    "mdast-util-gfm-table": "catalog:",
+    "micromark-extension-gfm-table": "catalog:",
     "react-daum-postcode": "^3.2.0",
     "simplix-react": "catalog:",
     "simplix-react-ext": "catalog:",

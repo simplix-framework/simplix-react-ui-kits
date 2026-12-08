@@ -27,6 +27,36 @@ export const formMoreStyle = defineSlotStyle({
   defaultVariants: { overflow: false },
 });
 
+/**
+ * Holds the footer of the form inside it at the bottom of the window while the form is taller
+ * than it, on a flowing page. The scroll margin on the body's content keeps a field the keyboard
+ * moves to, at the bottom of the window, out from under the footer. `contents` leaves the panel's height chain as it is.
+ */
+export const formStickyStyle = defineSlotStyle({
+  slot: "console-form-sticky",
+  base: "contents [&_[data-crud-slot=body]_*]:scroll-mb-16 [&_[data-crud-slot=footer]]:sticky [&_[data-crud-slot=footer]]:bottom-0 [&_[data-crud-slot=footer]]:z-10 [&_[data-crud-slot=footer]]:bg-background",
+  variants: {},
+  defaultVariants: {},
+});
+
+/** The line beside Save that says why it is held, or how many values changed. */
+export const formStatusStyle = defineSlotStyle({
+  slot: "console-form-status",
+  base: "text-sm text-muted-foreground",
+  // No default: a line drawn without an error carries no `data-alert`.
+  variants: { alert: { true: "text-destructive" } },
+  defaultVariants: {},
+});
+
+/** The button of the status line that counts the errors: the line's alert tone, not the link colour. */
+export const formStatusCountStyle = defineSlotStyle({
+  slot: "console-form-status-count",
+  as: "part",
+  base: "text-destructive",
+  variants: {},
+  defaultVariants: {},
+});
+
 /** A one-time code: one card per digit, in a row centred in the form and read as one control. */
 export const otpGroupStyle = defineSlotStyle({
   slot: "console-otp",
@@ -86,13 +116,27 @@ export const choiceCardsFrameStyle = defineSlotStyle({
   defaultVariants: {},
 });
 
-/** The radio group of a choice drawn as cards: one column, two where they fit, three where space allows. */
+/**
+ * The radio group of a choice drawn as cards: one column, two from a small frame, and the widest
+ * step taken from how many cards there are so that the last row is never a lone card: four cards
+ * go four across from a frame of 56rem (four cards of at least 13rem with their gaps) and two and
+ * two below it; one card takes the whole width; two, three, five and more go three across where
+ * space allows (`count` is the number of cards, `more` five or more).
+ */
 export const choiceCardsStyle = defineSlotStyle({
   slot: "console-choice-cards",
   as: "part",
-  base: "grid-cols-1 gap-2 @sm:grid-cols-2 @2xl:grid-cols-3",
-  variants: {},
-  defaultVariants: {},
+  base: "grid-cols-1 gap-2",
+  variants: {
+    count: {
+      "1": "",
+      "2": "@sm:grid-cols-2 @2xl:grid-cols-3",
+      "3": "@sm:grid-cols-2 @2xl:grid-cols-3",
+      "4": "@sm:grid-cols-2 @4xl:grid-cols-4",
+      more: "@sm:grid-cols-2 @2xl:grid-cols-3",
+    },
+  },
+  defaultVariants: { count: "3" },
 });
 
 /**
@@ -112,6 +156,14 @@ export const choiceCardRadioStyle = defineSlotStyle({
   slot: "console-choice-card-radio",
   as: "part",
   base: "sr-only",
+  variants: {},
+  defaultVariants: {},
+});
+
+/** The label of an option that carries a badge, with the badge beside it. */
+export const choiceCardTitleStyle = defineSlotStyle({
+  slot: "console-choice-card-title",
+  base: "flex flex-wrap items-center gap-1.5",
   variants: {},
   defaultVariants: {},
 });

@@ -1,6 +1,14 @@
 /* Geometry and palettes the kit's parts read that no framework theme defines, at the values the
    kit draws with. A product theme overrides each through a more specific selector. */
 :root {
+  /* The colour of a value being changed: the new figure of a comparison bar and its delta. */
+  --change: var(--info);
+
+  /* The rule at the start of a marked settings row: changed, reserved to change later, refused. */
+  --shadow-row-changed: inset 2px 0 0 0 var(--change);
+  --shadow-row-reserved: inset 2px 0 0 0 var(--warning);
+  --shadow-row-error: inset 2px 0 0 0 var(--destructive);
+
   /* A nested menu branch draws its rule under the centre of the parent row's icon: indent is the
      offset of that rule, inset the room between the rule and the child rows, gap the space
      between child rows. */

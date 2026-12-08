@@ -1,5 +1,5 @@
 import { useEffect, useRef, type ReactNode } from "react";
-import { AlertBanner, Button, Flex, type StatusTone, Tooltip, TooltipContent, TooltipTrigger } from "@simplix-react/ui";
+import { AlertBanner, Button, Flex, Stack, type StatusTone, Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@simplix-react/ui";
 import { CircleAlertIcon, CircleCheckIcon, InfoIcon, TriangleAlertIcon } from "lucide-react";
 import { slotAttributes } from "@simplix-react/ui/design";
 
@@ -62,6 +62,23 @@ export interface RecordVerb {
   readonly kind?: "primary" | "danger" | "plain" | "quiet";
   /** Set while the verb's work is running: the button is drawn busy with this word and cannot be pressed again. */
   readonly pending?: string;
+  /**
+   * A glyph drawn before the label, such as `<BookOpenIcon />` from `lucide-react`; the button sizes
+   * a glyph that carries no size class of its own. Honoured wherever the kit draws a verb through
+   * {@link RecordVerbButton}: a form section's `action`, a form's and a detail's `actions`, a
+   * detail's and a tab's `verbs`, an empty state's `action`, an explanation card's `action`, an
+   * action dialog's `leading` and `trailing`. A phone step's `primary` takes neither this nor
+   * `iconOnly`.
+   */
+  readonly icon?: ReactNode;
+  /**
+   * Draws the verb as its `icon` alone, in the kit's icon-button form (the record head's
+   * presentation controls: the verb's own variant at the `icon-sm` size). The label stays the
+   * button's accessible name and is shown as its tooltip; a disabled verb's tooltip shows the label
+   * over its reason. Ignored without an `icon`. Keep it for a verb whose glyph the reader already
+   * knows beside its neighbours; a verb that cannot be taken back keeps its word.
+   */
+  readonly iconOnly?: boolean;
 }
 
 const NOTICE_TONE: Record<RecordNotice["tone"], StatusTone> = {
@@ -214,30 +231,58 @@ export function RecordVerbs({ verbs, end = false }: { readonly verbs?: readonly 
  * <p>A disabled verb says why in a tooltip, so a row of commands stays one row whatever each
  * of them is waiting for. A disabled button takes no pointer, so the wrapper carries the hover
  * and the focus, and the reason reaches a reader who uses neither as the wrapper's description.
+ *
+ * <p>An icon-only verb is named by its label, which its tooltip also shows: over the reason when
+ * the verb is disabled, since the glyph alone does not say which verb is waiting.
  */
 export function RecordVerbButton({ verb }: { readonly verb: RecordVerb }) {
   const variant = verb.kind === "primary" ? "primary" : verb.kind === "danger" ? "destructive" : verb.kind === "quiet" ? "ghost" : "outline";
+  const iconOnly = Boolean(verb.iconOnly && verb.icon);
   const button = (
     <Button
-      size="sm"
+      size={iconOnly ? "icon-sm" : "sm"}
       variant={variant}
       onClick={verb.onClick}
       disabled={Boolean(verb.disabled) || verb.pending !== undefined}
       loading={verb.pending !== undefined}
       loadingText={verb.pending}
+      aria-label={iconOnly ? verb.label : undefined}
     >
-      {verb.label}
+      {verb.icon}
+      {iconOnly ? null : verb.label}
     </Button>
   );
-  if (!verb.disabled) return button;
-  return (
+  if (!verb.disabled) {
+    if (!iconOnly) return button;
+    // Its own provider, as the framework's tree draws its icon buttons: a verb drawn outside the
+    // console's providers (a form in a story, a dialog in a test) still shows its name.
+    return (
+      <TooltipProvider>
+        <Tooltip>
+          <TooltipTrigger asChild>{button}</TooltipTrigger>
+          <TooltipContent>{verb.label}</TooltipContent>
+        </Tooltip>
+      </TooltipProvider>
+    );
+  }
+  const blocked = (
     <Tooltip>
       <TooltipTrigger asChild>
         <span tabIndex={0} aria-description={verb.disabled} className="inline-flex cursor-default" {...slotAttributes(verbBlockedStyle, {})}>
           {button}
         </span>
       </TooltipTrigger>
-      <TooltipContent>{verb.disabled}</TooltipContent>
+      <TooltipContent>
+        {iconOnly ? (
+          <Stack gap="none">
+            <span>{verb.label}</span>
+            <span>{verb.disabled}</span>
+          </Stack>
+        ) : (
+          verb.disabled
+        )}
+      </TooltipContent>
     </Tooltip>
   );
+  return iconOnly ? <TooltipProvider>{blocked}</TooltipProvider> : blocked;
 }

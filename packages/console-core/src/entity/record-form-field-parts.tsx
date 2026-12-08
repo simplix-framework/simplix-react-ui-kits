@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useRef, useState, type ReactNode } from "react";
 import {
   Badge,
   Button,
@@ -45,6 +45,10 @@ export interface Common {
   readonly required?: boolean;
   readonly disabled: boolean;
   readonly error?: string;
+  /** A warning line in place of the hint, shown while the field has no error. */
+  readonly warning?: string;
+  /** The field's info button, drawn at the end of the label line by the wrappers the kit calls itself. */
+  readonly labelExtra?: ReactNode;
 }
 
 export type FieldOf<K extends RecordFormField["kind"]> = Extract<RecordFormField, { kind: K }>;
@@ -180,11 +184,17 @@ export function ReferenceField({ field, common, value, onChange }: { readonly fi
       placeholder={field.placeholder}
       // The peek opens the chosen record and writes nothing, so a field that cannot be changed still offers it.
       suffixReads
+      // A field with a peek always gives the wrapper its trailing control, which draws the button only
+      // while a record is picked: the picker keeps its place when the first pick appears.
       suffixControl={
-        peekKind && value ? (
-          <Button type="button" size="icon-sm" variant="ghost" aria-label={t("recordForm.peek", { target: name ?? "" })} onClick={() => peek.open({ kind: peekKind, target: { id: value, name } })}>
-            <EyeIcon />
-          </Button>
+        peekKind ? (
+          <>
+            {value ? (
+              <Button type="button" size="icon-sm" variant="ghost" aria-label={t("recordForm.peek", { target: name ?? "" })} onClick={() => peek.open({ kind: peekKind, target: { id: value, name } })}>
+                <EyeIcon />
+              </Button>
+            ) : null}
+          </>
         ) : undefined
       }
     />

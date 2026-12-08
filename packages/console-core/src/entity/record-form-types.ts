@@ -2,9 +2,11 @@ import type { ReactNode } from "react";
 import type { EntitySearch, LanguageSelectorPlacement } from "@simplix-react/ui";
 
 import type { EvidenceItem } from "../attachment";
+import type { RecordVerb } from "./record-blocks";
 import type { RecordFileRule, RecordFileSource } from "./record-form-file";
 import type { RecordPlace } from "./record-place";
 import type { RecordTreeChoice } from "./record-tree-choice";
+import type { RecordBadge } from "./record-value";
 
 /** A choice a select or a multi-select offers. */
 export interface RecordOption {
@@ -12,6 +14,25 @@ export interface RecordOption {
   readonly label: string;
   /** What choosing it means (the value it puts in force); a select draws the chosen one's under the field. */
   readonly description?: string;
+  /** A choice that cannot be made now; a string says why, under the cards. Drawn by `radio` with `cards` only. */
+  readonly disabled?: boolean | string;
+  /** A badge beside the label (기본값). Drawn by `radio` with `cards` only. */
+  readonly badge?: RecordBadge;
+}
+
+/** A unit a `units` number field offers; `min` and `max` bound the amount while it is the chosen one. */
+export interface RecordUnitOption extends RecordOption {
+  readonly min?: number;
+  readonly max?: number;
+}
+
+/** A unit the reader selects beside a number: its form key, the unit the form opens on and the units on offer. */
+export interface RecordFieldUnits {
+  /** The form value the chosen unit is kept under, beside the amount's own. */
+  readonly key: string;
+  /** The `value` of the option the form opens on. */
+  readonly value: string;
+  readonly options: readonly RecordUnitOption[];
 }
 
 /** What every field kind carries besides its value. */
@@ -40,6 +61,42 @@ export interface FieldCommon {
    * follows the last attempt while a number of attempts is set).
    */
   readonly shownWhen?: RecordFieldCondition | readonly RecordFieldCondition[];
+  /** What the field says of itself in a settings row (`RecordFormSection.rows`); ignored elsewhere. */
+  readonly row?: RecordFieldRow;
+  /**
+   * A short explanation behind a button beside the field's name; a function reads the values as
+   * they stand. It is drawn in a settings row and on the label line of the `units` number, the
+   * `cards` radio, `row` and `part` kinds, and ignored on a kind the framework draws, which takes
+   * no control on its label line. On a disabled field drawn outside a settings row the button is
+   * disabled with the field, because the framework's field wrapper is a disabled fieldset; in a
+   * settings row it sits beside the name and stays usable. An info with neither text nor checks
+   * draws no button.
+   */
+  readonly info?: RecordFieldInfo | ((values: Readonly<Record<string, unknown>>) => RecordFieldInfo);
+  /**
+   * With `markChanges`, `false` leaves the field out of the change marks and counts: a value that
+   * only follows others (a template choice). `"reserved"` is the screen's own mark, for a value
+   * set to change on a later date: the field is marked as reserved and shows no previous value.
+   */
+  readonly changeMark?: false | "reserved";
+}
+
+/** The state a field is marked with: changed since the form opened, reserved to change later, or refused. */
+export type RecordMarkTone = "changed" | "reserved" | "error";
+
+/** What a field explains of itself behind its info button: a text and the conditions its value meets. */
+export interface RecordFieldInfo {
+  readonly text?: string;
+  /** Conditions the value meets or not (longer than the send log), each marked met, unmet or a caution. */
+  readonly checks?: readonly { readonly label: string; readonly state: "met" | "unmet" | "warning" }[];
+}
+
+/** What a field says of itself in a settings row: facts under its name and what it covers. */
+export interface RecordFieldRow {
+  /** Facts under the name, each a caption and its value. */
+  readonly facts?: readonly { readonly label: string; readonly value: string }[];
+  /** What the setting covers, listed in the middle column. */
+  readonly covers?: readonly string[];
 }
 
 /**
@@ -188,7 +245,15 @@ export type RecordFormField =
    * `defaults.languageSelectorPlacement`) of where the language selector is drawn.
    */
   | ({ readonly kind: "i18nText"; readonly value?: Readonly<Record<string, string>>; readonly multiline?: boolean; readonly languageSelectorPlacement?: LanguageSelectorPlacement } & FieldCommon)
-  | ({ readonly kind: "number"; readonly value?: number | null; readonly unit?: string; readonly min?: number; readonly max?: number } & FieldCommon)
+  /**
+   * A number. `units` offers a unit the reader selects beside the amount: it is kept as a form value
+   * of its own under `units.key`, the chosen option gives the amount its `min`, `max` and unit label
+   * in place of the field's, and the screen's `derive` converts the amount when the unit changes.
+   */
+  | ({ readonly kind: "number"; readonly value?: number | null; readonly unit?: string; readonly min?: number; readonly max?: number; readonly units?: RecordFieldUnits;
+      /** `refuse`: a value outside the bounds stays as typed and is refused with a message at once; needs both bounds, else `clamp`. Default `clamp`. */
+      readonly outOfRange?: "clamp" | "refuse";
+    } & FieldCommon)
   /**
    * One choice from a list. `clearable` draws a control that returns an optional field to no value,
    * which a select otherwise cannot do once something is picked (frontend invariant #75), and
@@ -326,6 +391,19 @@ export interface RecordFormPart {
 /** The kinds a field can be. */
 export type RecordFormFieldKind = RecordFormField["kind"];
 
+/** What a section's `badges` read: the values as they stand, the keys that differ from the baseline, and the keys that show an error. */
+export interface RecordSectionState {
+  readonly values: Readonly<Record<string, unknown>>;
+  readonly changed: readonly string[];
+  readonly errors: readonly string[];
+}
+
+/** What the form says beside a field: a hint, or a warning that draws in the warning tone in place of the hint. */
+export interface RecordFieldNotice {
+  readonly text: string;
+  readonly tone?: "hint" | "warning";
+}
+
 /** One section of fields. */
 export interface RecordFormSection {
   readonly key: string;
@@ -349,4 +427,14 @@ export interface RecordFormSection {
    * not hold is passed over. Absent, the fields are drawn as declared.
    */
   readonly order?: (values: Readonly<Record<string, unknown>>) => readonly string[];
+  /**
+   * Draws each field as a settings row: its name and what it says of itself (`row.facts`) at the
+   * start, what it covers (`row.covers`) in the middle, the input at the end. `columns` is then
+   * ignored.
+   */
+  readonly rows?: boolean;
+  /** Badges on the header: a foldable section shows them while folded; another at the end of its title line. */
+  readonly badges?: (state: RecordSectionState) => readonly RecordBadge[];
+  /** A verb at the end of the title line (「원문 확인」). Drawn on a section that does not fold; a foldable section ignores it. */
+  readonly action?: RecordVerb;
 }

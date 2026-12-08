@@ -4,6 +4,7 @@ import { UIProvider } from "@simplix-react/ui";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 
 import { RecordForm, type RecordFormProps } from "../record-form";
+import { choiceCardsStyle } from "../record-form.style";
 
 /**
  * A single choice whose options are read with what each one means is drawn as a grid of cards, a
@@ -35,9 +36,9 @@ const options = [
   { value: "SMTP", label: "SMTP", description: "Sends through a mail server" },
 ];
 
-function mount(value: string, onSubmit = vi.fn()) {
+function mount(value: string, onSubmit = vi.fn(), choices = options) {
   const sections: RecordFormProps["sections"] = [
-    { key: "mail", title: "Mail", columns: 2, fields: [{ key: "via", kind: "radio", cards: true, label: "Sending method", required: true, value, options }] },
+    { key: "mail", title: "Mail", columns: 2, fields: [{ key: "via", kind: "radio", cards: true, label: "Sending method", required: true, value, options: choices }] },
   ];
   host = document.createElement("div");
   document.body.append(host);
@@ -130,5 +131,36 @@ describe("a radio field without cards", () => {
     expect(field().querySelector('[data-slot="console-choice-card"]')).toBeNull();
     expect(field().querySelector('[data-part="field-radio-group"]')).not.toBeNull();
     expect(field().getAttribute("data-part")).toBeNull();
+  });
+});
+
+describe("the columns of choice cards, chosen by how many there are so no card is left alone on a row", () => {
+  const optionsOf = (count: number) => Array.from({ length: count }, (_, at) => ({ value: `V${at}`, label: `Option ${at}`, description: `What option ${at} does` }));
+  const group = () => field().querySelector('[role="radiogroup"]') as HTMLElement;
+  const declared = (count: string) => `${choiceCardsStyle.base} ${(choiceCardsStyle.variants.count as Record<string, string>)[count]}`;
+
+  it("marks the grid with the number of cards it holds", () => {
+    for (const [count, mark] of [[1, "1"], [2, "2"], [3, "3"], [4, "4"], [5, "more"], [6, "more"], [9, "more"]] as const) {
+      mount("V0", vi.fn(), optionsOf(count));
+      expect(group().getAttribute("data-part-count")).toBe(mark);
+      act(() => root?.unmount());
+      host?.remove();
+    }
+  });
+
+  it("lays four cards four across where four fit and two and two below that, never three and one", () => {
+    const four = declared("4");
+    expect(four).toContain("grid-cols-1");
+    expect(four).toContain("@sm:grid-cols-2");
+    expect(four).toContain("@4xl:grid-cols-4");
+    expect(four).not.toContain("grid-cols-3");
+  });
+
+  it("lays two, three, five and more cards on the columns they always had", () => {
+    for (const count of ["2", "3", "more"]) expect(declared(count).split(" ").sort()).toEqual("grid-cols-1 gap-2 @sm:grid-cols-2 @2xl:grid-cols-3".split(" ").sort());
+  });
+
+  it("lays a lone card across the whole width", () => {
+    expect(declared("1")).not.toMatch(/grid-cols-[2-9]/);
   });
 });

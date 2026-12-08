@@ -4,8 +4,10 @@ import type {
   FieldEvidence,
   RangeValue,
   RecordFieldCondition,
+  RecordFieldInfo,
   RecordFormField,
   RecordFormSection,
+  RecordOption,
   SignatureValue,
   VerdictValue,
 } from "./record-form-types";
@@ -24,7 +26,9 @@ export type FieldErrorCode =
   /** A required evidence kind has nothing attached. */
   | "evidenceMissing"
   /** A row of a repeat field has a required sub-field left empty. */
-  | "rowIncomplete";
+  | "rowIncomplete"
+  /** A `number` field that refuses an out-of-range value holds one outside its bounds. */
+  | "outOfRange";
 
 function blank(value: unknown): boolean {
   return value === null || value === undefined || (typeof value === "string" && value.trim() === "") || (Array.isArray(value) && value.length === 0);
@@ -182,7 +186,7 @@ export function formFieldErrors(sections: readonly RecordFormSection[], values: 
   for (const section of sections)
     for (const field of section.fields) {
       if (!fieldShown(field, values)) continue;
-      const code = validateField(field, values[field.key]);
+      const code = validateField(field, values[field.key]) ?? (outsideBounds(field, values) ? "outOfRange" : null);
       if (code) errors[field.key] = code;
     }
   return errors;
@@ -255,6 +259,13 @@ export function fieldDescription(disabled: boolean | string | undefined, own: st
   return said.length > 0 ? said.join(" ") : undefined;
 }
 
+/** The field's own description followed by the reasons its disabled options give, once each. */
+export function cardsDescription(own: string | undefined, options: readonly RecordOption[]): string | undefined {
+  const reasons = options.map((option) => disabledReason(option.disabled));
+  const said = [own, ...reasons].filter((part, at, all): part is string => part !== undefined && part !== "" && all.indexOf(part) === at);
+  return said.length > 0 ? said.join(" ") : undefined;
+}
+
 /**
  * The rows of a repeat field with one of them moved a place up or down. A move past either end
  * leaves the rows as they are.
@@ -286,4 +297,42 @@ export function offeredSuggestions(suggestions: readonly string[] | undefined): 
  */
 export function partRefusals(key: string, paths: Readonly<Record<string, string>> | undefined): Readonly<Record<string, string>> {
   return Object.fromEntries(Object.entries(paths ?? {}).filter(([path]) => path === key || path.startsWith(`${key}.`) || path.startsWith(`${key}[`)));
+}
+
+/**
+ * The bounds and unit label an amount is held to: those of the unit chosen in the form when the
+ * field offers `units`, else the field's own.
+ *
+ * @param field the number field
+ * @param values the form's values, which hold the chosen unit under `units.key`
+ */
+export function numberBounds(
+  field: Extract<RecordFormField, { kind: "number" }>,
+  values: Readonly<Record<string, unknown>>,
+): { readonly min?: number; readonly max?: number; readonly unit?: string } {
+  if (!field.units) return { min: field.min, max: field.max, unit: field.unit };
+  const chosen = field.units.options.find((option) => option.value === values[field.units!.key]);
+  return chosen ? { min: chosen.min, max: chosen.max, unit: chosen.label } : { min: field.min, max: field.max, unit: field.unit };
+}
+
+/** Whether a number field refuses a value outside its bounds: it asks for `refuse` and has both bounds, those of the chosen unit when it offers units. */
+export function refusesRange(field: RecordFormField, values: Readonly<Record<string, unknown>>): boolean {
+  if (field.kind !== "number" || field.outOfRange !== "refuse") return false;
+  const { min, max } = numberBounds(field, values);
+  return min !== undefined && max !== undefined;
+}
+
+/** Whether a field that refuses an out-of-range value holds a number outside its bounds; an empty box is left to `required`. */
+function outsideBounds(field: RecordFormField, values: Readonly<Record<string, unknown>>): boolean {
+  if (field.kind !== "number" || !refusesRange(field, values)) return false;
+  const value = values[field.key];
+  if (typeof value !== "number" || Number.isNaN(value)) return false;
+  const { min, max } = numberBounds(field, values);
+  return value < (min as number) || value > (max as number);
+}
+
+/** What a field explains of itself for the values as they stand; a function `info` reads them. An info with neither a text nor a check says nothing, so it is none. */
+export function infoOf(field: RecordFormField, values: Readonly<Record<string, unknown>>): RecordFieldInfo | undefined {
+  const info = typeof field.info === "function" ? field.info(values) : field.info;
+  return info && (info.text || (info.checks && info.checks.length > 0)) ? info : undefined;
 }

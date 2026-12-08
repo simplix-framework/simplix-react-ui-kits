@@ -69,6 +69,13 @@
     "awaitingSignature": "Awaiting signature",
     "viewLabel": "View"
   },
+  "targetBar": {
+    "comparison": "{{label}}, in force {{target}}, entered {{value}}",
+    "up": "{{comparison}}, up {{delta}}",
+    "down": "{{comparison}}, down {{delta}}",
+    "upOnly": "{{comparison}}, up",
+    "downOnly": "{{comparison}}, down"
+  },
   "liveBoard": {
     "asOfLabel": "as of",
     "feed": {
