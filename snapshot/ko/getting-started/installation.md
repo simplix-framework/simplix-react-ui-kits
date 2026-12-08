@@ -87,6 +87,10 @@ kit은 `source` export 조건으로 해석됩니다. 제품이 kit의 소스를 
 @import "@simplix-react-ui-kits/site-clarity/styles/app.css";
 ```
 
+## 브라우저
+
+콘솔 kit을 지원하는 브라우저는 Chrome과 Edge 117 이상, Firefox 71 이상, Safari 16 이상입니다. 이 하한은 `TargetBar`가 행을 배치할 때 쓰는 CSS subgrid에서 정해집니다. 이보다 오래된 브라우저에서는 한 묶음에 속한 막대의 시작 위치와 너비가 서로 맞지 않습니다.
+
 ## 프레임워크 버전
 
 kit은 이 저장소의 catalog에 고정한 simplix-react 버전 하나를 기준으로 만듭니다. 다른 프레임워크 버전을 쓰는 제품은 kit과 함께 컴파일되지 않을 수 있으므로, 두 버전을 함께 올리세요.
