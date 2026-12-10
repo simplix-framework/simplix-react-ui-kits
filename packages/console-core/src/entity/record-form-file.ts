@@ -20,6 +20,19 @@ export interface RecordFileSource {
   readonly onStored?: () => void;
   /** The group holds files of other fields too, so only the field's own file is drawn from it. */
   readonly shared?: boolean;
+  /**
+   * The file is sent straight to the storage, against a ticket the server issues, and not through
+   * the server: for a file too large to pass through it (a video). The record's attachment
+   * endpoints then serve `upload-ticket` and `upload-complete`.
+   */
+  readonly directUpload?: boolean;
+  /**
+   * A download saves the file from an address the server names, against a ticket it issues, and
+   * not as bytes read through the server into memory: for a file too large to hold there (a
+   * video). The record's attachment endpoints then serve `download-ticket`. Only the `file` field
+   * offers a download.
+   */
+  readonly directDownload?: boolean;
 }
 
 /** What a form's file may be. */
