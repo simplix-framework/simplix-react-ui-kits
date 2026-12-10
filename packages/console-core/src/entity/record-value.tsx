@@ -1,5 +1,5 @@
 import { useRef, type MouseEvent, type ReactNode } from "react";
-import { Button, EmptyValue, Flex, PhoneCell, StatusBadge, Text, useRouter, type StatusTone, DetailFields } from "@simplix-react/ui";
+import { Button, EmptyValue, Flex, PhoneCell, StatusBadge, Text, Tooltip, TooltipContent, TooltipProvider, TooltipTrigger, useRouter, type StatusTone, DetailFields } from "@simplix-react/ui";
 import { CheckIcon, EyeOffIcon, Trash2Icon, XIcon } from "lucide-react";
 
 import { useTranslation } from "@simplix-react/i18n/react";
@@ -119,7 +119,15 @@ export type RecordValue =
       readonly iconHue?: RecordHue;
     }
   | { readonly badge: RecordBadge }
-  | { readonly badges: readonly RecordBadge[] }
+  | {
+      readonly badges: readonly RecordBadge[];
+      /**
+       * The most badges drawn. The rest fold into one `+N` badge that names them when it is pointed
+       * at or focused, so a cell of many values (the channels a type allows) keeps one line. Absent,
+       * every badge is drawn and they wrap. The text of the value still names every badge.
+       */
+      readonly limit?: number;
+    }
   /**
    * A place on the map, by its coordinates: drawn as a small map with a marker on it. Coordinates
    * of zero and zero are no place, and draw as no value.
@@ -305,10 +313,11 @@ export function RecordValueView({ value, label }: { readonly value: RecordValue;
     return (
       // Badges wrap one by one inside the column; a badge's own words never break or ellipsize.
       <Flex gap="xs" wrap className="[&>*]:whitespace-nowrap">
-        {value.badges.map((badge, index) => (
+        {shownBadges(value).map((badge, index) => (
           // Two badges may read the same (two files of one name), so the place in the row tells them apart.
           <RecordBadgeView key={`${index}:${badge.label}`} badge={badge} />
         ))}
+        <FoldedBadges badges={value.badges.slice(shownBadges(value).length)} />
       </Flex>
     );
   }
@@ -442,6 +451,42 @@ export function RecordBadgeView({ badge }: { readonly badge: RecordBadge }): Rea
     <span {...slotAttributes(recordBadgeHueStyle, { hue: badge.hue })}>
       <StatusBadge tone="neutral" label={badge.label} />
     </span>
+  );
+}
+
+/** The badges a value draws as they are: all of them, or the first `limit` where more than that are held. */
+function shownBadges(value: Extract<RecordValue, { badges: readonly RecordBadge[] }>): readonly RecordBadge[] {
+  const limit = value.limit === undefined ? value.badges.length : Math.max(1, Math.floor(value.limit));
+  return value.badges.length > limit ? value.badges.slice(0, limit) : value.badges;
+}
+
+/**
+ * The badges a `limit` folded away, as one `+N` badge. Pointing at it or focusing it names them, one
+ * a line; its accessible name is the same list, since the count alone says nothing of what is held.
+ * It takes focus so a keyboard reaches the names, and it is no button: it does nothing when pressed,
+ * and a press goes on to the row beneath it.
+ */
+function FoldedBadges({ badges }: { readonly badges: readonly RecordBadge[] }): ReactNode {
+  if (badges.length === 0) return null;
+  const names = badges.map((badge) => badge.label);
+  return (
+    // Its own provider, as a verb's icon button has: a value drawn outside the console's providers still names them.
+    <TooltipProvider>
+      <Tooltip>
+        <TooltipTrigger asChild>
+          <span tabIndex={0} role="note" aria-label={names.join(", ")} className="inline-flex cursor-default" data-slot="console-record-badges-more">
+            <StatusBadge tone="neutral" label={`+${badges.length}`} />
+          </span>
+        </TooltipTrigger>
+        <TooltipContent>
+          <Flex direction="column" gap="xs">
+            {names.map((name, index) => (
+              <span key={`${index}:${name}`}>{name}</span>
+            ))}
+          </Flex>
+        </TooltipContent>
+      </Tooltip>
+    </TooltipProvider>
   );
 }
 

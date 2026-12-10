@@ -13,6 +13,7 @@ version and date, then opens a fresh `Unreleased` section for the following deve
 
 ### Added
 
+- A value drawn as `badges` takes a `limit`: the badges past it fold into one `+N` badge that names them when it is pointed at or focused, so a cell of several values keeps one line; without it every badge is drawn and they wrap.
 - `TargetBar` takes a `comparison` reading (the fill is a new value and the rule the value it replaces), a `tone` per row, figures written as old → new with a delta (`valueText`), an `inline` layout and a `legend`; without them it draws as before.
 - A card of a `radio` field drawn with `cards` can be disabled (`RecordOption.disabled`; a string says why under the cards, and the arrow keys pass over it) and can carry a badge beside its label (`RecordOption.badge`), read as part of the card's description.
 - A `number` field of a record form takes `units`: a unit the reader selects beside the amount, kept as a form value of its own, whose option gives the bounds; the screen's `derive` converts the amount when the unit changes.
