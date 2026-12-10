@@ -9,8 +9,8 @@ import type { RecordFileSource } from "./record-form-file";
  * so a screen that passes a new function each render keeps the same endpoints.
  */
 export function useRecordFileApi(source: RecordFileSource): FileFieldApi {
-  const { basePath, group, entityId, tempEntityId, directUpload } = source;
+  const { basePath, group, entityId, tempEntityId, directUpload, directDownload } = source;
   const stored = useRef(source.onStored);
   stored.current = source.onStored;
-  return useMemo(() => createFileFieldApi({ basePath, group, entityId, tempEntityId, directUpload, onMutated: () => stored.current?.() }), [basePath, group, entityId, tempEntityId, directUpload]);
+  return useMemo(() => createFileFieldApi({ basePath, group, entityId, tempEntityId, directUpload, directDownload, onMutated: () => stored.current?.() }), [basePath, group, entityId, tempEntityId, directUpload, directDownload]);
 }

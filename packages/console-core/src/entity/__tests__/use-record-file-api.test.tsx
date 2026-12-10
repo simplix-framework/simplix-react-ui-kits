@@ -32,4 +32,17 @@ describe("useRecordFileApi", () => {
     expect(createFileFieldApi.mock.calls[0][0]).toMatchObject(address);
     expect(createFileFieldApi.mock.calls[0][0].directUpload).toBeUndefined();
   });
+
+  it("hands the source's directDownload to the file field's endpoints", () => {
+    renderToStaticMarkup(createElement(Probe, { source: { ...address, directDownload: true } }));
+
+    expect(createFileFieldApi).toHaveBeenCalledTimes(1);
+    expect(createFileFieldApi.mock.calls[0][0]).toMatchObject({ ...address, directDownload: true });
+  });
+
+  it("leaves directDownload unset for a source that does not ask for it", () => {
+    renderToStaticMarkup(createElement(Probe, { source: address }));
+
+    expect(createFileFieldApi.mock.calls[0][0].directDownload).toBeUndefined();
+  });
 });
