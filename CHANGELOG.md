@@ -13,6 +13,7 @@ version and date, then opens a fresh `Unreleased` section for the following deve
 
 ### Added
 
+- `RecordForm` takes `tabs`, and a section of a record form takes `tab`: the sections are drawn on a strip of tabs, those of the tab in hand at a time, with one submit for all of them and the values kept across tabs. A section that names no declared tab stands on the first. A tab holding a field that shows an error carries a warning mark naming how many, and a submit that finds a field missing, a refusal and the error count open the tab of the first field they name, as `openAt` does. Fewer than two tabs draw no strip, and a stepped form ignores them; a form without them draws as before.
 - A value drawn as `badges` takes a `limit`: the badges past it fold into one `+N` badge that names them when it is pointed at or focused, so a cell of several values keeps one line; without it every badge is drawn and they wrap.
 - `TargetBar` takes a `comparison` reading (the fill is a new value and the rule the value it replaces), a `tone` per row, figures written as old → new with a delta (`valueText`), an `inline` layout and a `legend`; without them it draws as before.
 - A card of a `radio` field drawn with `cards` can be disabled (`RecordOption.disabled`; a string says why under the cards, and the arrow keys pass over it) and can carry a badge beside its label (`RecordOption.badge`), read as part of the card's description.

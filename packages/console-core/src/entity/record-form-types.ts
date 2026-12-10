@@ -414,6 +414,11 @@ export interface RecordFormSection {
   /** What the section is for, under its heading; a stepped form draws it as the lede of the step. */
   readonly description?: string;
   /**
+   * The key of the tab of `RecordFormProps.tabs` the section stands on. A section that names none,
+   * or a tab the form does not declare, stands on the first tab. A form without tabs ignores it.
+   */
+  readonly tab?: string;
+  /**
    * Behaviour: the reader may fold the section away, on a page of several long sections read one at
    * a time (an installation's settings). The section is drawn as a card whose title stands on a
    * header button, opens open, and opens again by itself when a submit finds an error inside it. A

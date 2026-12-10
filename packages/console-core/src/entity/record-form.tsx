@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { getErrorMessage, getValidationErrors } from "@simplix-react/api";
 import { useTranslation } from "@simplix-react/i18n/react";
-import { Button, CrudForm, Flex, Heading, Stack, StepIndicator, Text, useUnsavedChanges } from "@simplix-react/ui";
+import { Button, CrudForm, Flex, Heading, Stack, StepIndicator, Tabs, TabsContent, TabsList, Text, useUnsavedChanges } from "@simplix-react/ui";
 import { partAttributes, slotAttributes } from "@simplix-react/ui/design";
 import { ChevronsDownUpIcon, ChevronsUpDownIcon } from "lucide-react";
 
+import { CountedTab } from "../layout/page-tabs";
 import { RecordNote, RecordNotices, RecordVerbButton, RefusalNotice, type RecordNotice, type RecordVerb } from "./record-blocks";
 import { FormErrorSummary } from "./form-error-summary";
 import { PACKAGE_NAMESPACE } from "./locales";
@@ -433,6 +434,38 @@ export function RecordFormSections({
   );
 }
 
+/** One tab of a tabbed {@link RecordForm}: the sections that name its key stand on it. */
+export interface RecordFormTab {
+  readonly key: string;
+  /** What the strip calls it. */
+  readonly label: string;
+}
+
+/**
+ * The tab a section stands on: the tab it names, or the first tab where it names none the form
+ * declares.
+ *
+ * @param section the section
+ * @param tabs the form's tabs
+ */
+export function sectionTab(section: RecordFormSection, tabs: readonly RecordFormTab[]): string {
+  return section.tab !== undefined && tabs.some((tab) => tab.key === section.tab) ? section.tab : (tabs[0]?.key ?? "");
+}
+
+/**
+ * The tab each field stands on, by its key: the tab of the first section that declares it.
+ *
+ * @param sections the form's sections
+ * @param tabs the form's tabs
+ */
+export function fieldTabs(sections: readonly RecordFormSection[], tabs: readonly RecordFormTab[]): Readonly<Record<string, string>> {
+  const tabOf: Record<string, string> = {};
+  for (const section of sections) {
+    for (const field of section.fields) tabOf[field.key] ??= sectionTab(section, tabs);
+  }
+  return tabOf;
+}
+
 /** Props for {@link RecordForm}. */
 export interface RecordFormProps {
   /** What the form is, drawn as the heading of its header; with `titleHidden`, kept for assistive technology only. */
@@ -516,6 +549,15 @@ export interface RecordFormProps {
    */
   readonly steps?: RecordFormStepOptions;
   /**
+   * Draws the sections on tabs, each on the tab its `tab` names: a strip of the tabs above the
+   * sections of the one in hand, and one submit for all of them. A tab that holds a field showing an
+   * error carries a warning mark, and a submit, a refusal or the error count opens the tab of the
+   * first field it names, as `openAt` does. Use it where a long form edits parts the reader comes
+   * back to one at a time (a course and its exam). Fewer than two tabs draw no strip. A stepped form
+   * ignores it.
+   */
+  readonly tabs?: readonly RecordFormTab[];
+  /**
    * The key of the field the form opens at, for a reader another screen sent here to change that
    * one field: the field is scrolled into view and takes the focus once, when it is first drawn,
    * however long the reads above it took. Left out, the form opens at its top. A stepped form
@@ -545,7 +587,7 @@ export interface RecordFormProps {
  * fields, the messages that explain them, and the finishing verbs. Required fields left empty are
  * marked when the reader tries to finish, and nothing is sent until they are filled.
  */
-export function RecordForm({ title, titleHidden = false, sections, notices, note, submitLabel, runningLabel, onSubmit, onCancel, actions = [], children, fieldNotices, derive, onValuesChange, written, steps, openAt, markChanges, fieldErrors, foldAll, footer = "inline", submitWhen = "always", submitDisabled }: RecordFormProps) {
+export function RecordForm({ title, titleHidden = false, sections, notices, note, submitLabel, runningLabel, onSubmit, onCancel, actions = [], children, fieldNotices, derive, onValuesChange, written, steps, tabs, openAt, markChanges, fieldErrors, foldAll, footer = "inline", submitWhen = "always", submitDisabled }: RecordFormProps) {
   const { t: tUi } = useTranslation("simplix/ui");
   const { t } = useTranslation(PACKAGE_NAMESPACE + "/features");
   const form = useRecordFormValues(sections, derive, written, fieldErrors);
@@ -578,6 +620,16 @@ export function RecordForm({ title, titleHidden = false, sections, notices, note
       }
     : form;
   const stepLabels = [...sections.map((section) => section.title ?? section.key), t("recordForm.stepReview")];
+  // A tabbed form draws the sections of one tab at a time; the values live above the tabs, so a tab
+  // left and opened again finds every answer where it was left.
+  const tabbed = !stepped && tabs !== undefined && tabs.length > 1 ? tabs : undefined;
+  const tabOfField = tabbed ? fieldTabs(sections, tabbed) : {};
+  const [openTab, setOpenTab] = useState(() => (tabbed ? ((openAt ? tabOfField[openAt] : undefined) ?? tabbed[0]!.key) : ""));
+  /** Opens the tab a field stands on, before the focus moves to it. */
+  const toTabOf = (key: string | undefined) => {
+    const tab = key === undefined ? undefined : tabOfField[key];
+    if (tab !== undefined) setOpenTab(tab);
+  };
   const goTo = (index: number) => {
     setRefusal(undefined);
     setStep(Math.max(0, Math.min(sections.length, index)));
@@ -643,6 +695,7 @@ export function RecordForm({ title, titleHidden = false, sections, notices, note
         const first = sections.findIndex((section) => section.fields.some((field) => form.missing.includes(field.key)));
         goTo(Math.max(0, first));
       }
+      toTabOf(form.missing[0]);
       form.showErrors();
       return;
     }
@@ -652,7 +705,12 @@ export function RecordForm({ title, titleHidden = false, sections, notices, note
     if (!sent || typeof (sent as Promise<unknown>).then !== "function") return;
     setPending(true);
     (sent as Promise<unknown>)
-      .catch((error: unknown) => setRefusal(refusalOf(error, fieldKeys, fieldLabels, owners)))
+      .catch((error: unknown) => {
+        const refused = refusalOf(error, fieldKeys, fieldLabels, owners);
+        setRefusal(refused);
+        // The tab of the first refused field, in drawing order, opens.
+        toTabOf(fieldKeys.find((key) => refused.fields[key] !== undefined));
+      })
       .finally(() => setPending(false));
   };
   // The form checks its own values and says why in the field and the summary, in the reader's
@@ -686,7 +744,10 @@ export function RecordForm({ title, titleHidden = false, sections, notices, note
           {statusShown ? (
             <span aria-live="polite" {...slotAttributes(formStatusStyle, { alert: erring.length > 0 ? true : undefined })}>
               {erring.length > 0 ? (
-                <Button type="button" variant="link" size="link" onClick={() => form.reveal(erring[0]!)} {...partAttributes(formStatusCountStyle, {})}>
+                <Button type="button" variant="link" size="link" onClick={() => {
+                  toTabOf(erring[0]);
+                  form.reveal(erring[0]!);
+                }} {...partAttributes(formStatusCountStyle, {})}>
                   {t("recordForm.errorCount", { count: erring.length })}
                 </Button>
               ) : (
@@ -735,6 +796,23 @@ export function RecordForm({ title, titleHidden = false, sections, notices, note
           {active?.description ? <Text tone="muted">{active.description}</Text> : null}
           {reviewing ? <RecordFormReview sections={sections} values={form.values} options={steps} /> : <RecordFormSections sections={drawnSections} form={drawnForm} refusal={refusal} fieldNotices={fieldNotices} markChanges={markChanges} foldAll={foldAll} />}
         </div>
+      ) : tabbed ? (
+        <Tabs value={openTab} onValueChange={setOpenTab}>
+          {/* The strip wraps onto a second line rather than hiding tabs behind a scroll arrow, as a record's does. */}
+          <TabsList variant="underline" className="h-auto flex-wrap">
+            {tabbed.map((tab) => {
+              const errors = erring.filter((key) => tabOfField[key] === tab.key).length;
+              return <CountedTab key={tab.key} value={tab.key} label={tab.label} missing={errors > 0 ? t("recordForm.errorCount", { count: errors }) : undefined} />;
+            })}
+          </TabsList>
+          {tabbed.map((tab) => (
+            <TabsContent key={tab.key} value={tab.key} padded>
+              <Stack gap="sm">
+                <RecordFormSections sections={sections.filter((section) => sectionTab(section, tabbed) === tab.key)} form={form} refusal={refusal} fieldNotices={fieldNotices} markChanges={markChanges} foldAll={foldAll} />
+              </Stack>
+            </TabsContent>
+          ))}
+        </Tabs>
       ) : (
         <RecordFormSections sections={sections} form={form} refusal={refusal} fieldNotices={fieldNotices} markChanges={markChanges} foldAll={foldAll} />
       )}
