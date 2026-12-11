@@ -1,6 +1,6 @@
 {
   "name": "@simplix-react-ui-kits/console-classic",
-  "version": "0.1.2",
+  "version": "0.1.3-SNAPSHOT",
   "description": "Console UI kit, classic design: the console parts drawn with the framework's classic look",
   "type": "module",
   "repository": {
