@@ -13,8 +13,8 @@ catalogs:
       specifier: ^5.2.9
       version: 5.3.1
     '@simplix-react/headless':
-      specifier: 0.3.13
-      version: 0.3.13
+      specifier: 0.3.14
+      version: 0.3.14
     '@storybook/react':
       specifier: 10.2.19
       version: 10.2.19
@@ -67,11 +67,11 @@ catalogs:
       specifier: 7.13.1
       version: 7.13.1
     simplix-react:
-      specifier: 0.3.13
-      version: 0.3.13
+      specifier: 0.3.14
+      version: 0.3.14
     simplix-react-ext:
-      specifier: 0.3.13
-      version: 0.3.13
+      specifier: 0.3.14
+      version: 0.3.14
     storybook:
       specifier: 10.2.19
       version: 10.2.19
@@ -117,7 +117,7 @@ importers:
         version: link:../console-core
       simplix-react:
         specifier: 'catalog:'
-        version: 0.3.13(@casl/ability@7.1.3)(@tanstack/query-sync-storage-persister@5.108.4)(@tanstack/react-form@1.33.5(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@tanstack/react-query-persist-client@5.108.4(@tanstack/react-query@5.104.5(@types/react@19.3.0)(react@19.3.1))(@types/react@19.3.0)(react@19.3.1))(@tanstack/react-query@5.104.5(@types/react@19.3.0)(react@19.3.1))(@types/node@26.6.6)(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(immer@10.2.0)(msw@2.15.0(@types/node@26.6.6)(typescript@5.9.3))(react-dom@19.3.1(react@19.3.1))(react-router-dom@7.13.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)(scheduler@0.28.0)(use-sync-external-store@1.7.0(react@19.3.1))(vite@8.3.5(@types/node@26.6.6)(esbuild@0.27.7)(jiti@2.7.0)(yaml@2.9.1))(zod@4.6.7)
+        version: 0.3.14(@casl/ability@7.1.3)(@tanstack/query-sync-storage-persister@5.108.4)(@tanstack/react-form@1.33.5(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@tanstack/react-query-persist-client@5.108.4(@tanstack/react-query@5.104.5(@types/react@19.3.0)(react@19.3.1))(@types/react@19.3.0)(react@19.3.1))(@tanstack/react-query@5.104.5(@types/react@19.3.0)(react@19.3.1))(@types/node@26.6.6)(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(immer@10.2.0)(msw@2.15.0(@types/node@26.6.6)(typescript@5.9.3))(react-dom@19.3.1(react@19.3.1))(react-router-dom@7.13.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)(scheduler@0.28.0)(use-sync-external-store@1.7.0(react@19.3.1))(vite@8.3.5(@types/node@26.6.6)(esbuild@0.27.7)(jiti@2.7.0)(yaml@2.9.1))(zod@4.6.7)
     devDependencies:
       '@tailwindcss/node':
         specifier: 'catalog:'
@@ -166,7 +166,7 @@ importers:
         version: link:../console-core
       simplix-react:
         specifier: 'catalog:'
-        version: 0.3.13(@casl/ability@7.1.3)(@tanstack/query-sync-storage-persister@5.108.4)(@tanstack/react-form@1.33.5(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@tanstack/react-query-persist-client@5.108.4(@tanstack/react-query@5.104.5(@types/react@19.3.0)(react@19.3.1))(@types/react@19.3.0)(react@19.3.1))(@tanstack/react-query@5.104.5(@types/react@19.3.0)(react@19.3.1))(@types/node@26.6.6)(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(immer@10.2.0)(msw@2.15.0(@types/node@26.6.6)(typescript@5.9.3))(react-dom@19.3.1(react@19.3.1))(react-router-dom@7.13.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)(scheduler@0.28.0)(use-sync-external-store@1.7.0(react@19.3.1))(vite@8.3.5(@types/node@26.6.6)(esbuild@0.27.7)(jiti@2.7.0)(yaml@2.9.1))(zod@4.6.7)
+        version: 0.3.14(@casl/ability@7.1.3)(@tanstack/query-sync-storage-persister@5.108.4)(@tanstack/react-form@1.33.5(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@tanstack/react-query-persist-client@5.108.4(@tanstack/react-query@5.104.5(@types/react@19.3.0)(react@19.3.1))(@types/react@19.3.0)(react@19.3.1))(@tanstack/react-query@5.104.5(@types/react@19.3.0)(react@19.3.1))(@types/node@26.6.6)(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(immer@10.2.0)(msw@2.15.0(@types/node@26.6.6)(typescript@5.9.3))(react-dom@19.3.1(react@19.3.1))(react-router-dom@7.13.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)(scheduler@0.28.0)(use-sync-external-store@1.7.0(react@19.3.1))(vite@8.3.5(@types/node@26.6.6)(esbuild@0.27.7)(jiti@2.7.0)(yaml@2.9.1))(zod@4.6.7)
     devDependencies:
       '@tanstack/react-query':
         specifier: 'catalog:'
@@ -212,7 +212,7 @@ importers:
         version: 5.3.1
       '@simplix-react/headless':
         specifier: 'catalog:'
-        version: 0.3.13(@types/react@19.3.0)(immer@10.2.0)(react@19.3.1)(use-sync-external-store@1.7.0(react@19.3.1))
+        version: 0.3.14(@types/react@19.3.0)(immer@10.2.0)(react@19.3.1)(use-sync-external-store@1.7.0(react@19.3.1))
       lucide-react:
         specifier: 'catalog:'
         version: 1.61.0(@types/react@19.3.0)(react@19.3.1)
@@ -230,10 +230,10 @@ importers:
         version: 3.2.0(react@19.3.1)
       simplix-react:
         specifier: 'catalog:'
-        version: 0.3.13(@casl/ability@7.1.3)(@tanstack/query-sync-storage-persister@5.108.4)(@tanstack/react-form@1.33.5(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@tanstack/react-query-persist-client@5.108.4(@tanstack/react-query@5.104.5(@types/react@19.3.0)(react@19.3.1))(@types/react@19.3.0)(react@19.3.1))(@tanstack/react-query@5.104.5(@types/react@19.3.0)(react@19.3.1))(@types/node@26.6.6)(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(immer@10.2.0)(msw@2.15.0(@types/node@26.6.6)(typescript@5.9.3))(react-dom@19.3.1(react@19.3.1))(react-router-dom@7.13.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)(scheduler@0.28.0)(use-sync-external-store@1.7.0(react@19.3.1))(vite@8.3.5(@types/node@26.6.6)(esbuild@0.27.7)(jiti@2.7.0)(yaml@2.9.1))(zod@4.6.7)
+        version: 0.3.14(@casl/ability@7.1.3)(@tanstack/query-sync-storage-persister@5.108.4)(@tanstack/react-form@1.33.5(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@tanstack/react-query-persist-client@5.108.4(@tanstack/react-query@5.104.5(@types/react@19.3.0)(react@19.3.1))(@types/react@19.3.0)(react@19.3.1))(@tanstack/react-query@5.104.5(@types/react@19.3.0)(react@19.3.1))(@types/node@26.6.6)(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(immer@10.2.0)(msw@2.15.0(@types/node@26.6.6)(typescript@5.9.3))(react-dom@19.3.1(react@19.3.1))(react-router-dom@7.13.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)(scheduler@0.28.0)(use-sync-external-store@1.7.0(react@19.3.1))(vite@8.3.5(@types/node@26.6.6)(esbuild@0.27.7)(jiti@2.7.0)(yaml@2.9.1))(zod@4.6.7)
       simplix-react-ext:
         specifier: 'catalog:'
-        version: 0.3.13(@simplix-react/access@0.3.13(@casl/ability@7.1.3)(@simplix-react/auth@0.3.13(@simplix-react/contract@0.3.13(zod@4.6.7))(react@19.3.1))(react@19.3.1))(@simplix-react/api@0.3.13)(@simplix-react/auth@0.3.13(@simplix-react/contract@0.3.13(zod@4.6.7))(react@19.3.1))(@simplix-react/cli@0.3.13(zod@4.6.7))(@simplix-react/contract@0.3.13(zod@4.6.7))(@simplix-react/i18n@0.3.13(@types/react@19.3.0)(immer@10.2.0)(react@19.3.1)(use-sync-external-store@1.7.0(react@19.3.1)))(react@19.3.1)(zod@4.6.7)
+        version: 0.3.14(@simplix-react/access@0.3.14(@casl/ability@7.1.3)(@simplix-react/auth@0.3.14(@simplix-react/contract@0.3.14(zod@4.6.7))(react@19.3.1))(react@19.3.1))(@simplix-react/api@0.3.14)(@simplix-react/auth@0.3.14(@simplix-react/contract@0.3.14(zod@4.6.7))(react@19.3.1))(@simplix-react/cli@0.3.14(zod@4.6.7))(@simplix-react/contract@0.3.14(zod@4.6.7))(@simplix-react/i18n@0.3.14(@types/react@19.3.0)(immer@10.2.0)(react@19.3.1)(use-sync-external-store@1.7.0(react@19.3.1)))(react@19.3.1)(zod@4.6.7)
       tailwindcss:
         specifier: '>=4.0.0'
         version: 4.3.3
@@ -285,7 +285,7 @@ importers:
         version: link:../site-core
       simplix-react:
         specifier: 'catalog:'
-        version: 0.3.13(@casl/ability@7.1.3)(@tanstack/query-sync-storage-persister@5.108.4)(@tanstack/react-form@1.33.5(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@tanstack/react-query-persist-client@5.108.4(@tanstack/react-query@5.104.5(@types/react@19.3.0)(react@19.3.1))(@types/react@19.3.0)(react@19.3.1))(@tanstack/react-query@5.104.5(@types/react@19.3.0)(react@19.3.1))(@types/node@26.6.6)(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(immer@10.2.0)(msw@2.15.0(@types/node@26.6.6)(typescript@5.9.3))(react-dom@19.3.1(react@19.3.1))(react-router-dom@7.13.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)(scheduler@0.28.0)(use-sync-external-store@1.7.0(react@19.3.1))(vite@8.3.5(@types/node@26.6.6)(esbuild@0.27.7)(jiti@2.7.0)(yaml@2.9.1))(zod@4.6.7)
+        version: 0.3.14(@casl/ability@7.1.3)(@tanstack/query-sync-storage-persister@5.108.4)(@tanstack/react-form@1.33.5(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@tanstack/react-query-persist-client@5.108.4(@tanstack/react-query@5.104.5(@types/react@19.3.0)(react@19.3.1))(@types/react@19.3.0)(react@19.3.1))(@tanstack/react-query@5.104.5(@types/react@19.3.0)(react@19.3.1))(@types/node@26.6.6)(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(immer@10.2.0)(msw@2.15.0(@types/node@26.6.6)(typescript@5.9.3))(react-dom@19.3.1(react@19.3.1))(react-router-dom@7.13.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)(scheduler@0.28.0)(use-sync-external-store@1.7.0(react@19.3.1))(vite@8.3.5(@types/node@26.6.6)(esbuild@0.27.7)(jiti@2.7.0)(yaml@2.9.1))(zod@4.6.7)
     devDependencies:
       '@tailwindcss/node':
         specifier: 'catalog:'
@@ -325,7 +325,7 @@ importers:
     dependencies:
       simplix-react:
         specifier: 'catalog:'
-        version: 0.3.13(@casl/ability@7.1.3)(@tanstack/query-sync-storage-persister@5.108.4)(@tanstack/react-form@1.33.5(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@tanstack/react-query-persist-client@5.108.4(@tanstack/react-query@5.104.5(@types/react@19.3.0)(react@19.3.1))(@types/react@19.3.0)(react@19.3.1))(@tanstack/react-query@5.104.5(@types/react@19.3.0)(react@19.3.1))(@types/node@26.6.6)(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(immer@10.2.0)(msw@2.15.0(@types/node@26.6.6)(typescript@5.9.3))(react-dom@19.3.1(react@19.3.1))(react-router-dom@7.13.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)(scheduler@0.28.0)(use-sync-external-store@1.7.0(react@19.3.1))(vite@8.3.5(@types/node@26.6.6)(esbuild@0.27.7)(jiti@2.7.0)(yaml@2.9.1))(zod@4.6.7)
+        version: 0.3.14(@casl/ability@7.1.3)(@tanstack/query-sync-storage-persister@5.108.4)(@tanstack/react-form@1.33.5(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@tanstack/react-query-persist-client@5.108.4(@tanstack/react-query@5.104.5(@types/react@19.3.0)(react@19.3.1))(@types/react@19.3.0)(react@19.3.1))(@tanstack/react-query@5.104.5(@types/react@19.3.0)(react@19.3.1))(@types/node@26.6.6)(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(immer@10.2.0)(msw@2.15.0(@types/node@26.6.6)(typescript@5.9.3))(react-dom@19.3.1(react@19.3.1))(react-router-dom@7.13.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)(scheduler@0.28.0)(use-sync-external-store@1.7.0(react@19.3.1))(vite@8.3.5(@types/node@26.6.6)(esbuild@0.27.7)(jiti@2.7.0)(yaml@2.9.1))(zod@4.6.7)
       tailwindcss:
         specifier: '>=4.0.0'
         version: 4.3.3
@@ -410,7 +410,7 @@ importers:
     devDependencies:
       '@simplix-react/headless':
         specifier: 'catalog:'
-        version: 0.3.13(@types/react@19.3.0)(immer@10.2.0)(react@19.3.1)(use-sync-external-store@1.7.0(react@19.3.1))
+        version: 0.3.14(@types/react@19.3.0)(immer@10.2.0)(react@19.3.1)(use-sync-external-store@1.7.0(react@19.3.1))
       '@storybook/react':
         specifier: 'catalog:'
         version: 10.2.19(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(storybook@10.2.19(@testing-library/dom@10.4.2)(prettier@3.9.10)(react@19.3.1))(typescript@5.9.3)
@@ -437,7 +437,7 @@ importers:
         version: 7.13.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       simplix-react:
         specifier: 'catalog:'
-        version: 0.3.13(@casl/ability@7.1.3)(@tanstack/query-sync-storage-persister@5.108.4)(@tanstack/react-form@1.33.5(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@tanstack/react-query-persist-client@5.108.4(@tanstack/react-query@5.104.5(@types/react@19.3.0)(react@19.3.1))(@types/react@19.3.0)(react@19.3.1))(@tanstack/react-query@5.104.5(@types/react@19.3.0)(react@19.3.1))(@types/node@26.6.6)(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(immer@10.2.0)(msw@2.15.0(@types/node@26.6.6)(typescript@5.9.3))(react-dom@19.3.1(react@19.3.1))(react-router-dom@7.13.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)(scheduler@0.28.0)(use-sync-external-store@1.7.0(react@19.3.1))(vite@8.0.0(@emnapi/core@1.11.0)(@emnapi/runtime@1.11.0)(@types/node@26.6.6)(esbuild@0.27.7)(jiti@2.7.0)(yaml@2.9.1))(zod@4.6.7)
+        version: 0.3.14(@casl/ability@7.1.3)(@tanstack/query-sync-storage-persister@5.108.4)(@tanstack/react-form@1.33.5(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@tanstack/react-query-persist-client@5.108.4(@tanstack/react-query@5.104.5(@types/react@19.3.0)(react@19.3.1))(@types/react@19.3.0)(react@19.3.1))(@tanstack/react-query@5.104.5(@types/react@19.3.0)(react@19.3.1))(@types/node@26.6.6)(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(immer@10.2.0)(msw@2.15.0(@types/node@26.6.6)(typescript@5.9.3))(react-dom@19.3.1(react@19.3.1))(react-router-dom@7.13.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)(scheduler@0.28.0)(use-sync-external-store@1.7.0(react@19.3.1))(vite@8.0.0(@emnapi/core@1.11.0)(@emnapi/runtime@1.11.0)(@types/node@26.6.6)(esbuild@0.27.7)(jiti@2.7.0)(yaml@2.9.1))(zod@4.6.7)
       storybook:
         specifier: 'catalog:'
         version: 10.2.19(@testing-library/dom@10.4.2)(prettier@3.9.10)(react@19.3.1)
@@ -2098,42 +2098,42 @@ packages:
     cpu: [x64]
     os: [win32]
 
-  '@simplix-react-ext/simplix-boot-access@0.3.13':
-    resolution: {integrity: sha512-UEV2ubkWC6AWj+5e+92Q/vrGjYL0bCeTqMK6rXpt3gdOuyThSs+uwKMIjOARCkNcajdQU5VYuWzJgFxG1yJDBg==}
+  '@simplix-react-ext/simplix-boot-access@0.3.14':
+    resolution: {integrity: sha512-ubCTdPMoOSsjZxF9Z5T7ZQDI3CXK0Xy0G58PCLYzImHJr/wapt40++cA2Lv4QVakvF87fPZ22Y/fHh8j+Vb4KA==}
     peerDependencies:
-      '@simplix-react/access': 0.3.13
-      '@simplix-react/api': 0.3.13
+      '@simplix-react/access': 0.3.14
+      '@simplix-react/api': 0.3.14
       react: '>=18.0.0'
 
-  '@simplix-react-ext/simplix-boot-auth@0.3.13':
-    resolution: {integrity: sha512-/nthlD/WRhLATILD6AveWKLPVZXerA2Xp4pe/j3s9NLbSILdB+bx3kN3HJLMyKkz/aPdo7pPXJN3PJZ/DjYfWw==}
+  '@simplix-react-ext/simplix-boot-auth@0.3.14':
+    resolution: {integrity: sha512-qDpD/VBaRYO0TPOrHlRVX6Cxt0/OYz8VtGlCxTA8GaCSLTjyn1C0SvwmDZjbWQGre67YAkb0hM4lLQWK5bxm0w==}
     peerDependencies:
-      '@simplix-react/api': 0.3.13
-      '@simplix-react/auth': 0.3.13
-      '@simplix-react/contract': 0.3.13
-      '@simplix-react/i18n': 0.3.13
+      '@simplix-react/api': 0.3.14
+      '@simplix-react/auth': 0.3.14
+      '@simplix-react/contract': 0.3.14
+      '@simplix-react/i18n': 0.3.14
       zod: ^4.0.0
 
-  '@simplix-react-ext/simplix-boot-cli-plugin@0.3.13':
-    resolution: {integrity: sha512-sfchk6nU5NdT2KH8LUGscNv/mQoktRyYcb+iEbDH9gnRirnxlu1EttDNdI6f+WjgYeJpQBgRKRNixqnaGFUzsg==}
+  '@simplix-react-ext/simplix-boot-cli-plugin@0.3.14':
+    resolution: {integrity: sha512-k4DpPP3miEUcC7w2tjTra9hCzXy8fGqOrNC4Hu9tDp09D7yIQhwjpFmothM3i7EW7ai4BkuSawLjtgVQ0BSEnQ==}
     peerDependencies:
-      '@simplix-react/cli': 0.3.13
+      '@simplix-react/cli': 0.3.14
 
-  '@simplix-react-ext/simplix-boot-stream@0.3.13':
-    resolution: {integrity: sha512-BKjIgCHdlbo1wJXihONyod7MOescVviBPcbLgT1aLJkq1l9b3Gz9fI5FbSuPYJ0BOIDJL4Wuq2DlH7CGECDv0Q==}
+  '@simplix-react-ext/simplix-boot-stream@0.3.14':
+    resolution: {integrity: sha512-M+Ji1X9+L7v0QqYzUtJJoN6DfFyWxeSd/OgBAVpi3bhSQPSia7/t00UzO7Kth+NloMrz9sgqNfIVOKXEsULdxQ==}
     peerDependencies:
       react: '>=18.0.0'
 
-  '@simplix-react-ext/simplix-boot-utils@0.3.13':
-    resolution: {integrity: sha512-5Zf08yaMwZcbZDuIY/dSuPIsOhaeN8YV1j6JP+RO0LpO7YuTbASoiiSXDR6zfIOaRMpbfY9vuKnP6VuXMdYXJw==}
+  '@simplix-react-ext/simplix-boot-utils@0.3.14':
+    resolution: {integrity: sha512-PcguItr81hyHjY5YQ72D/MaeUfYlWhydNheHi9DKjiy7lwbY1/yiLdBjfPMLkPWDVAiK1EHUHPJKeGU3Tbs9iw==}
     peerDependencies:
-      '@simplix-react/api': 0.3.13
+      '@simplix-react/api': 0.3.14
 
-  '@simplix-react/access@0.3.13':
-    resolution: {integrity: sha512-y0o7AHIf7QCLAO/RWLzCKRDDOHVyrRAuyKRUy9ZLF6vfb8rkCYzW7FNNTijpqk7JZjz2BINNFtY2LipXIuQ4LQ==}
+  '@simplix-react/access@0.3.14':
+    resolution: {integrity: sha512-zuDSBQbGxD2zsqMH3nl6imUEqvkMyVBW6bp5cck6CIc7HezUDLUrI74hfl0lQQnTeokeo+wCoNuf9g/Zc0EpwA==}
     peerDependencies:
       '@casl/ability': '>=6.0.0'
-      '@simplix-react/auth': 0.3.13
+      '@simplix-react/auth': 0.3.14
       react: '>=18.0.0'
     peerDependenciesMeta:
       '@simplix-react/auth':
@@ -2141,63 +2141,63 @@ packages:
       react:
         optional: true
 
-  '@simplix-react/api@0.3.13':
-    resolution: {integrity: sha512-ON47BTAbRfi6ZU7qjwv6P4jz5V/bTicE5S9ncuI38nyZSeXhaau2AWhAs+247fLqpvlfl6M6Ns3zKTI896+QKw==}
+  '@simplix-react/api@0.3.14':
+    resolution: {integrity: sha512-mqUEFclMYDGcJtr0wiC+0yAVboFZaMYltYm3U7HLWws3cOD/heQZIhdtGgFbO61SaOITpWOzJAgcyumLj+bntg==}
 
-  '@simplix-react/auth@0.3.13':
-    resolution: {integrity: sha512-clGurQwGpuwYkzhZv2/w73EGWvtrIYcP+vrRWkPK62oMZ0nnHlhMhtjUz6ljh/Rdr61AN90P0yxjxH0aukU26A==}
+  '@simplix-react/auth@0.3.14':
+    resolution: {integrity: sha512-/o/00EVZ/1BKe/eMpn9JLUxAoiYUepLvP9bUVvrjWVLIhV4pWVVMpWQcbitbSfIL8M2+DT58x6qU7Z/0kBf62g==}
     peerDependencies:
-      '@simplix-react/contract': 0.3.13
+      '@simplix-react/contract': 0.3.14
       react: '>=18.0.0'
     peerDependenciesMeta:
       react:
         optional: true
 
-  '@simplix-react/calendar@0.3.13':
-    resolution: {integrity: sha512-oa01LxaE0rqOxDjPYrtouFzTRUhULxyKTUoshTsNL5ZfSTxNSoggD98nbEkJB46dk/jnucD4nSRerNdK+sRDqg==}
+  '@simplix-react/calendar@0.3.14':
+    resolution: {integrity: sha512-QZkjxyvLG8rCBqBiy10OGqOGYNP+xDIhHBY97OLNhbdgJKBX84dhK28Y+t8J9YjWE3TysfQ6pOuJmP97EwW0iA==}
     peerDependencies:
-      '@simplix-react/i18n': 0.3.13
-      '@simplix-react/ui': 0.3.13
+      '@simplix-react/i18n': 0.3.14
+      '@simplix-react/ui': 0.3.14
       react: '>=18.0.0'
 
-  '@simplix-react/cli@0.3.13':
-    resolution: {integrity: sha512-cLryHfPMJQxYev+H3etoKttHV6edFFjWVyCHrcZFt/qM5wDauQgiNvXDSnH0KxiRC+Wtgl4qwYXv2t/LkPM/AQ==}
+  '@simplix-react/cli@0.3.14':
+    resolution: {integrity: sha512-1l8o++5HTA8lxx1OLf+Zt5pOThqvuE1DRwwVtoMavuJrhq/w21JabtKY/fZwPFcix1O1HPqvXVgBOVJwBv/r1Q==}
     engines: {node: '>=20.0.0'}
     hasBin: true
 
-  '@simplix-react/contract@0.3.13':
-    resolution: {integrity: sha512-zUh0uysIO+U/mKpJG++0AtV7X9qfz1yQU9HfmmZ8rWTOnZOA5a7S9mVMIV+YML0NDjBwtnH/t/eH2YcQI8ovrg==}
+  '@simplix-react/contract@0.3.14':
+    resolution: {integrity: sha512-IZIEyCG5veLoyjVS34VmhelWkn/bjEXPZRHA871V3yvg5SVHl57hyS6/cXDySfhqSE7TxiKOfIh5i5CYiLBqWQ==}
     peerDependencies:
       zod: '>=4.0.0'
 
-  '@simplix-react/form@0.3.13':
-    resolution: {integrity: sha512-kH1twLWXQJOL4QOvUTR7escps5vOQCE+oc/JN+41aLCbhI9WypJgR6PrqcUvis6mU7oJhEbdKPQSVHT7zEPO1Q==}
+  '@simplix-react/form@0.3.14':
+    resolution: {integrity: sha512-l4mTcClZ4k8kWKa3D242DBnfc5ORLMsZSMZZYESBW4eoqdg/sor4l8ELtWu1mBFOzKNTkkV3oNYBVupOJE7X7A==}
     peerDependencies:
-      '@simplix-react/api': 0.3.13
-      '@simplix-react/contract': 0.3.13
-      '@simplix-react/react': 0.3.13
+      '@simplix-react/api': 0.3.14
+      '@simplix-react/contract': 0.3.14
+      '@simplix-react/react': 0.3.14
       '@tanstack/react-form': '>=1.0.0'
       '@tanstack/react-query': '>=5.0.0'
       react: '>=18.0.0'
       zod: '>=4.0.0'
 
-  '@simplix-react/gantt-core@0.3.13':
-    resolution: {integrity: sha512-ARJzBrAcOadAl9Z/fYsfsTWGC4fghPECY6nG8c3douInM3mzx+wlNdw7WLigycF8lRYyFN5sSEpsYAoGgtjJ8Q==}
+  '@simplix-react/gantt-core@0.3.14':
+    resolution: {integrity: sha512-jU9RMCLEGlLIbDsYtOGeOPmBbreZl+5R/A4Kd+qngvOeT10G4bq6OrfGJiD6iH80uFr6ROhe3F7uH//kuAB5tA==}
 
-  '@simplix-react/gantt@0.3.13':
-    resolution: {integrity: sha512-q+ehH9ujTlLdClnFe7K78VDt76UO0OCtmw96AMMRb6ay+Mf0Zr5eBFmfg01QHNCCMUXMg/ZDag0SM2vZW2dWhQ==}
+  '@simplix-react/gantt@0.3.14':
+    resolution: {integrity: sha512-yFESQEFoiIeUMz5QBo1ZaxCfgdK0FQJacrZf6du40n7hm/i/ORvZ1jnQciqxm1RWB2D4HXhIgWHevQ79Z8GzOw==}
     peerDependencies:
-      '@simplix-react/i18n': 0.3.13
-      '@simplix-react/ui': 0.3.13
+      '@simplix-react/i18n': 0.3.14
+      '@simplix-react/ui': 0.3.14
       react: '>=18.0.0'
 
-  '@simplix-react/headless@0.3.13':
-    resolution: {integrity: sha512-Yz+3o1mcX6xLXCElKKwOsodSH0Q9XJ/eYE1t3aICoFbtiNacPG7iDdI8i8tzOWqQYz1PTMQ3C9wWdLoH+cFXIw==}
+  '@simplix-react/headless@0.3.14':
+    resolution: {integrity: sha512-q8H2SO5Yz2yelROFNn+XIKGYRTIh5wljlh5r4IrfCWB0yxKtZ4Wc0g/Xu4N2nBYYRETng0Nf2661ozaOgJ3WQw==}
     peerDependencies:
       react: '>=18.0.0'
 
-  '@simplix-react/i18n@0.3.13':
-    resolution: {integrity: sha512-XHuXdLEzt0UAkdY0jb1ZIohd0/Dwa8GdYU7X0uoyg3aNi/eyTOngUtTWoeQhioL+1iAMXXrSMw2sQ4oZ5Ba2Pg==}
+  '@simplix-react/i18n@0.3.14':
+    resolution: {integrity: sha512-V1nSak02N6Wxn6eog77jKmSuhl6lXLHlXklx9nP78y9rm4O6Mny5vNA0u6C4IgL8sk4tNo/WbpWf8cYvrBofQw==}
     peerDependencies:
       i18next: '>=25.0.0'
       react: '>=18.0.0'
@@ -2210,10 +2210,10 @@ packages:
       react-i18next:
         optional: true
 
-  '@simplix-react/mock@0.3.13':
-    resolution: {integrity: sha512-3BI7svucUo10tFQsHDoOLPk5i8ibWXuTH0bmcUe8kypHnwC7mGCAXdnhgidc4H+bkCykIkJJ0qbZkp4eaITC1g==}
+  '@simplix-react/mock@0.3.14':
+    resolution: {integrity: sha512-JIj8ZVVIjMZL1kZ9aQSQOfKNcqTK5vRXp0RiePHZf3FmAsAt7Hc0D+mnhmM8MWKJqokFUZihENns6BCfxPSSOg==}
     peerDependencies:
-      '@simplix-react/contract': 0.3.13
+      '@simplix-react/contract': 0.3.14
       msw: '>=2.0.0'
       vite: '>=5.0.0'
       zod: '>=4.0.0'
@@ -2223,45 +2223,45 @@ packages:
       vite:
         optional: true
 
-  '@simplix-react/process-core@0.3.13':
-    resolution: {integrity: sha512-MVRX8Yo9HX4iZvJArxWaL8WlnMaLqj2QMoluIU7EMCI59sOC6dUOJhzBDYw4VAIOPA6v41sAbPxSeH1Ph5feHw==}
+  '@simplix-react/process-core@0.3.14':
+    resolution: {integrity: sha512-vQzXFLNWUOF3Ye9G/Esm+fp/u6GQx7yfZkCG+wgzEjEwM9A1shQX7fLuYqL6sp3dwuzEQdW0FkWt6VQLm4Vcbg==}
 
-  '@simplix-react/process@0.3.13':
-    resolution: {integrity: sha512-2MIvqjo8IaXVRtxDnpZ/ypNZsMoi3jburx46bjFkGw8pzYZDuwgu7KEkmtKYbA1DnJ+0DHkgFkuQXtU1L/B8Dg==}
+  '@simplix-react/process@0.3.14':
+    resolution: {integrity: sha512-BKdJumQqahe1NL6LxHVZkV6oK39ZKiAtEQYOY9o1qlIOc0nNj5KBpeVYW5d8ldqh3hpQJS2t0MXx4vOXW+m00w==}
     peerDependencies:
-      '@simplix-react/i18n': 0.3.13
-      '@simplix-react/ui': 0.3.13
+      '@simplix-react/i18n': 0.3.14
+      '@simplix-react/ui': 0.3.14
       react: '>=18.0.0'
 
-  '@simplix-react/react@0.3.13':
-    resolution: {integrity: sha512-yvWGRxvwemRfCgjgQssVjJ1Eb4QbUrAZvgUl8EVs67uvov0ppP04MHXZJECE4Np4UHTHuov29LyJbztMFTnmNA==}
+  '@simplix-react/react@0.3.14':
+    resolution: {integrity: sha512-Y32FCFnl/KHhWwSxRjooxGhSAEBILMRC1W1kty44cie3JqXZ/WtrgJx1ER47wHuoflPdXTJMgj/R6G8vAWMkrg==}
     peerDependencies:
-      '@simplix-react/contract': 0.3.13
+      '@simplix-react/contract': 0.3.14
       '@tanstack/query-sync-storage-persister': '>=5.0.0'
       '@tanstack/react-query': '>=5.0.0'
       '@tanstack/react-query-persist-client': '>=5.0.0'
       react: '>=18.0.0'
       zod: '>=4.0.0'
 
-  '@simplix-react/testing@0.3.13':
-    resolution: {integrity: sha512-Y4l2G/59ATeVr99SQAiX7xCLy0oCoI6iJpK2NPkWlztCzajyHS1uvPj259pO/JnrpXtRZgrdle+5leSJzP64Ig==}
+  '@simplix-react/testing@0.3.14':
+    resolution: {integrity: sha512-g901+ORpNH4uq9jzvI8ZeP6Zt0W2htU1ZpQpcFhiLziuPi2+g6hdAFJuS0etWBbW17zzhDjD7CqkQiPxnMZceg==}
     peerDependencies:
-      '@simplix-react/access': 0.3.13
-      '@simplix-react/contract': 0.3.13
+      '@simplix-react/access': 0.3.14
+      '@simplix-react/contract': 0.3.14
       '@tanstack/react-query': '>=5.0.0'
       react: '>=18.0.0'
     peerDependenciesMeta:
       '@simplix-react/access':
         optional: true
 
-  '@simplix-react/ui@0.3.13':
-    resolution: {integrity: sha512-WBP3LiaIfnEKRXKl89HUt8XdJZ2cytrL+E1bXa7H6cfd2WjCO7Nnq3TSOl8RMP12/Kfmj4k8VVCaaL/27hJ70g==}
+  '@simplix-react/ui@0.3.14':
+    resolution: {integrity: sha512-b0GwMOXZpPaNffcqWopmZawiQpbGWRJIzzKWOFXRnN3rEPcRZ1qodO6lIPt6Kr8C1/OMMEvAe9GRGrcgCPoXsQ==}
     hasBin: true
     peerDependencies:
-      '@simplix-react/api': 0.3.13
-      '@simplix-react/form': 0.3.13
-      '@simplix-react/i18n': 0.3.13
-      '@simplix-react/react': 0.3.13
+      '@simplix-react/api': 0.3.14
+      '@simplix-react/form': 0.3.14
+      '@simplix-react/i18n': 0.3.14
+      '@simplix-react/react': 0.3.14
       '@tanstack/react-query': '>=5.0.0'
       react: '>=18.0.0'
       react-router-dom: '>=6.0.0'
@@ -3836,11 +3836,11 @@ packages:
     resolution: {integrity: sha512-bzyZ1e88w9O1iNJbKnOlvYTrWPDl46O1bG0D3XInv+9tkPrxrN8jUUTiFlDkkmKWgn1M6CfIA13SuGqOa9Korw==}
     engines: {node: '>=14'}
 
-  simplix-react-ext@0.3.13:
-    resolution: {integrity: sha512-yXG6ZB8f5qgaen/8QFSI+RYhCaWmYzJn1RuyPbsZZRQCz6Jyx6XQ/29di5W2i2T6xpn9+JWMFu0KrLF15DHXEA==}
+  simplix-react-ext@0.3.14:
+    resolution: {integrity: sha512-uvzKjLeLrzr5daf7AlHJgtCjKhhSxY9ghwJvI306W93PZlBfdljfiyduyzGi0u4sjddBk7yek4lT6EZYHKhz0A==}
 
-  simplix-react@0.3.13:
-    resolution: {integrity: sha512-ao6RVVBpxi6uVb05GWr9KXYjxgL5oOb9A1RVS9s6p2EB0Z1FN2cKMvLCX81apf0Vf7n+O8y8LvxpRhiIZgnX0A==}
+  simplix-react@0.3.14:
+    resolution: {integrity: sha512-WAcPPmAeWh2jUYy7GJc+VKO7cYnMnau+GrkCFStEfEsjul4785mIcXsGhwAn7BXX0imUo0tjrOSIEm1c/u2BEQ==}
 
   sisteransi@1.0.5:
     resolution: {integrity: sha512-bLGGlR1QxBcynn2d5YmDX4MGjlZvy2MRBDRNHLJ8VI6l6+9FUiyTFNJ0IveOSP0bcXgVDPRcfGqA0pjaqUpfVg==}
@@ -5828,51 +5828,51 @@ snapshots:
   '@rollup/rollup-win32-x64-msvc@4.65.0':
     optional: true
 
-  '@simplix-react-ext/simplix-boot-access@0.3.13(@simplix-react/access@0.3.13(@casl/ability@7.1.3)(@simplix-react/auth@0.3.13(@simplix-react/contract@0.3.13(zod@4.6.7))(react@19.3.1))(react@19.3.1))(@simplix-react/api@0.3.13)(react@19.3.1)':
+  '@simplix-react-ext/simplix-boot-access@0.3.14(@simplix-react/access@0.3.14(@casl/ability@7.1.3)(@simplix-react/auth@0.3.14(@simplix-react/contract@0.3.14(zod@4.6.7))(react@19.3.1))(react@19.3.1))(@simplix-react/api@0.3.14)(react@19.3.1)':
     dependencies:
-      '@simplix-react/access': 0.3.13(@casl/ability@7.1.3)(@simplix-react/auth@0.3.13(@simplix-react/contract@0.3.13(zod@4.6.7))(react@19.3.1))(react@19.3.1)
-      '@simplix-react/api': 0.3.13
+      '@simplix-react/access': 0.3.14(@casl/ability@7.1.3)(@simplix-react/auth@0.3.14(@simplix-react/contract@0.3.14(zod@4.6.7))(react@19.3.1))(react@19.3.1)
+      '@simplix-react/api': 0.3.14
       react: 19.3.1
 
-  '@simplix-react-ext/simplix-boot-auth@0.3.13(@simplix-react/api@0.3.13)(@simplix-react/auth@0.3.13(@simplix-react/contract@0.3.13(zod@4.6.7))(react@19.3.1))(@simplix-react/contract@0.3.13(zod@4.6.7))(@simplix-react/i18n@0.3.13(@types/react@19.3.0)(immer@10.2.0)(react@19.3.1)(use-sync-external-store@1.7.0(react@19.3.1)))(zod@4.6.7)':
+  '@simplix-react-ext/simplix-boot-auth@0.3.14(@simplix-react/api@0.3.14)(@simplix-react/auth@0.3.14(@simplix-react/contract@0.3.14(zod@4.6.7))(react@19.3.1))(@simplix-react/contract@0.3.14(zod@4.6.7))(@simplix-react/i18n@0.3.14(@types/react@19.3.0)(immer@10.2.0)(react@19.3.1)(use-sync-external-store@1.7.0(react@19.3.1)))(zod@4.6.7)':
     dependencies:
-      '@simplix-react/api': 0.3.13
-      '@simplix-react/auth': 0.3.13(@simplix-react/contract@0.3.13(zod@4.6.7))(react@19.3.1)
-      '@simplix-react/contract': 0.3.13(zod@4.6.7)
-      '@simplix-react/i18n': 0.3.13(@types/react@19.3.0)(immer@10.2.0)(react@19.3.1)(use-sync-external-store@1.7.0(react@19.3.1))
+      '@simplix-react/api': 0.3.14
+      '@simplix-react/auth': 0.3.14(@simplix-react/contract@0.3.14(zod@4.6.7))(react@19.3.1)
+      '@simplix-react/contract': 0.3.14(zod@4.6.7)
+      '@simplix-react/i18n': 0.3.14(@types/react@19.3.0)(immer@10.2.0)(react@19.3.1)(use-sync-external-store@1.7.0(react@19.3.1))
       zod: 4.6.7
 
-  '@simplix-react-ext/simplix-boot-cli-plugin@0.3.13(@simplix-react/cli@0.3.13(zod@4.6.7))':
+  '@simplix-react-ext/simplix-boot-cli-plugin@0.3.14(@simplix-react/cli@0.3.14(zod@4.6.7))':
     dependencies:
-      '@simplix-react/cli': 0.3.13(zod@4.6.7)
+      '@simplix-react/cli': 0.3.14(zod@4.6.7)
 
-  '@simplix-react-ext/simplix-boot-stream@0.3.13(react@19.3.1)':
+  '@simplix-react-ext/simplix-boot-stream@0.3.14(react@19.3.1)':
     dependencies:
       react: 19.3.1
 
-  '@simplix-react-ext/simplix-boot-utils@0.3.13(@simplix-react/api@0.3.13)':
+  '@simplix-react-ext/simplix-boot-utils@0.3.14(@simplix-react/api@0.3.14)':
     dependencies:
-      '@simplix-react/api': 0.3.13
+      '@simplix-react/api': 0.3.14
 
-  '@simplix-react/access@0.3.13(@casl/ability@7.1.3)(@simplix-react/auth@0.3.13(@simplix-react/contract@0.3.13(zod@4.6.7))(react@19.3.1))(react@19.3.1)':
+  '@simplix-react/access@0.3.14(@casl/ability@7.1.3)(@simplix-react/auth@0.3.14(@simplix-react/contract@0.3.14(zod@4.6.7))(react@19.3.1))(react@19.3.1)':
     dependencies:
       '@casl/ability': 7.1.3
     optionalDependencies:
-      '@simplix-react/auth': 0.3.13(@simplix-react/contract@0.3.13(zod@4.6.7))(react@19.3.1)
+      '@simplix-react/auth': 0.3.14(@simplix-react/contract@0.3.14(zod@4.6.7))(react@19.3.1)
       react: 19.3.1
 
-  '@simplix-react/api@0.3.13': {}
+  '@simplix-react/api@0.3.14': {}
 
-  '@simplix-react/auth@0.3.13(@simplix-react/contract@0.3.13(zod@4.6.7))(react@19.3.1)':
+  '@simplix-react/auth@0.3.14(@simplix-react/contract@0.3.14(zod@4.6.7))(react@19.3.1)':
     dependencies:
-      '@simplix-react/contract': 0.3.13(zod@4.6.7)
+      '@simplix-react/contract': 0.3.14(zod@4.6.7)
     optionalDependencies:
       react: 19.3.1
 
-  '@simplix-react/calendar@0.3.13(@simplix-react/i18n@0.3.13(@types/react@19.3.0)(immer@10.2.0)(react@19.3.1)(use-sync-external-store@1.7.0(react@19.3.1)))(@simplix-react/ui@0.3.13(06ac13dc605ce2900e9da9135a010ced))(@types/node@26.6.6)(@types/react@19.3.0)(immer@10.2.0)(react@19.3.1)(use-sync-external-store@1.7.0(react@19.3.1))':
+  '@simplix-react/calendar@0.3.14(@simplix-react/i18n@0.3.14(@types/react@19.3.0)(immer@10.2.0)(react@19.3.1)(use-sync-external-store@1.7.0(react@19.3.1)))(@simplix-react/ui@0.3.14(508069e9e61bbd3165b7853a50f770c8))(@types/node@26.6.6)(@types/react@19.3.0)(immer@10.2.0)(react@19.3.1)(use-sync-external-store@1.7.0(react@19.3.1))':
     dependencies:
-      '@simplix-react/i18n': 0.3.13(@types/react@19.3.0)(immer@10.2.0)(react@19.3.1)(use-sync-external-store@1.7.0(react@19.3.1))
-      '@simplix-react/ui': 0.3.13(06ac13dc605ce2900e9da9135a010ced)
+      '@simplix-react/i18n': 0.3.14(@types/react@19.3.0)(immer@10.2.0)(react@19.3.1)(use-sync-external-store@1.7.0(react@19.3.1))
+      '@simplix-react/ui': 0.3.14(508069e9e61bbd3165b7853a50f770c8)
       date-fns: 3.6.0
       lucide-react: 1.61.0(@types/react@19.3.0)(react@19.3.1)
       react: 19.3.1
@@ -5886,9 +5886,9 @@ snapshots:
       - immer
       - use-sync-external-store
 
-  '@simplix-react/cli@0.3.13(zod@4.6.7)':
+  '@simplix-react/cli@0.3.14(zod@4.6.7)':
     dependencies:
-      '@simplix-react/contract': 0.3.13(zod@4.6.7)
+      '@simplix-react/contract': 0.3.14(zod@4.6.7)
       commander: 14.0.3
       handlebars: 4.7.10
       jiti: 2.7.0
@@ -5900,27 +5900,27 @@ snapshots:
     transitivePeerDependencies:
       - zod
 
-  '@simplix-react/contract@0.3.13(zod@4.6.7)':
+  '@simplix-react/contract@0.3.14(zod@4.6.7)':
     dependencies:
       zod: 4.6.7
 
-  '@simplix-react/form@0.3.13(@simplix-react/api@0.3.13)(@simplix-react/contract@0.3.13(zod@4.6.7))(@simplix-react/react@0.3.13(@simplix-react/contract@0.3.13(zod@4.6.7))(@tanstack/query-sync-storage-persister@5.108.4)(@tanstack/react-query-persist-client@5.108.4(@tanstack/react-query@5.104.5(@types/react@19.3.0)(react@19.3.1))(@types/react@19.3.0)(react@19.3.1))(@tanstack/react-query@5.104.5(@types/react@19.3.0)(react@19.3.1))(react@19.3.1)(zod@4.6.7))(@tanstack/react-form@1.33.5(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@tanstack/react-query@5.104.5(@types/react@19.3.0)(react@19.3.1))(react@19.3.1)(zod@4.6.7)':
+  '@simplix-react/form@0.3.14(@simplix-react/api@0.3.14)(@simplix-react/contract@0.3.14(zod@4.6.7))(@simplix-react/react@0.3.14(@simplix-react/contract@0.3.14(zod@4.6.7))(@tanstack/query-sync-storage-persister@5.108.4)(@tanstack/react-query-persist-client@5.108.4(@tanstack/react-query@5.104.5(@types/react@19.3.0)(react@19.3.1))(@types/react@19.3.0)(react@19.3.1))(@tanstack/react-query@5.104.5(@types/react@19.3.0)(react@19.3.1))(react@19.3.1)(zod@4.6.7))(@tanstack/react-form@1.33.5(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@tanstack/react-query@5.104.5(@types/react@19.3.0)(react@19.3.1))(react@19.3.1)(zod@4.6.7)':
     dependencies:
-      '@simplix-react/api': 0.3.13
-      '@simplix-react/contract': 0.3.13(zod@4.6.7)
-      '@simplix-react/react': 0.3.13(@simplix-react/contract@0.3.13(zod@4.6.7))(@tanstack/query-sync-storage-persister@5.108.4)(@tanstack/react-query-persist-client@5.108.4(@tanstack/react-query@5.104.5(@types/react@19.3.0)(react@19.3.1))(@types/react@19.3.0)(react@19.3.1))(@tanstack/react-query@5.104.5(@types/react@19.3.0)(react@19.3.1))(react@19.3.1)(zod@4.6.7)
+      '@simplix-react/api': 0.3.14
+      '@simplix-react/contract': 0.3.14(zod@4.6.7)
+      '@simplix-react/react': 0.3.14(@simplix-react/contract@0.3.14(zod@4.6.7))(@tanstack/query-sync-storage-persister@5.108.4)(@tanstack/react-query-persist-client@5.108.4(@tanstack/react-query@5.104.5(@types/react@19.3.0)(react@19.3.1))(@types/react@19.3.0)(react@19.3.1))(@tanstack/react-query@5.104.5(@types/react@19.3.0)(react@19.3.1))(react@19.3.1)(zod@4.6.7)
       '@tanstack/react-form': 1.33.5(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@tanstack/react-query': 5.104.5(@types/react@19.3.0)(react@19.3.1)
       react: 19.3.1
       zod: 4.6.7
 
-  '@simplix-react/gantt-core@0.3.13': {}
+  '@simplix-react/gantt-core@0.3.14': {}
 
-  '@simplix-react/gantt@0.3.13(@simplix-react/i18n@0.3.13(@types/react@19.3.0)(immer@10.2.0)(react@19.3.1)(use-sync-external-store@1.7.0(react@19.3.1)))(@simplix-react/ui@0.3.13(06ac13dc605ce2900e9da9135a010ced))(@types/react@19.3.0)(immer@10.2.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(use-sync-external-store@1.7.0(react@19.3.1))':
+  '@simplix-react/gantt@0.3.14(@simplix-react/i18n@0.3.14(@types/react@19.3.0)(immer@10.2.0)(react@19.3.1)(use-sync-external-store@1.7.0(react@19.3.1)))(@simplix-react/ui@0.3.14(508069e9e61bbd3165b7853a50f770c8))(@types/react@19.3.0)(immer@10.2.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(use-sync-external-store@1.7.0(react@19.3.1))':
     dependencies:
-      '@simplix-react/gantt-core': 0.3.13
-      '@simplix-react/i18n': 0.3.13(@types/react@19.3.0)(immer@10.2.0)(react@19.3.1)(use-sync-external-store@1.7.0(react@19.3.1))
-      '@simplix-react/ui': 0.3.13(06ac13dc605ce2900e9da9135a010ced)
+      '@simplix-react/gantt-core': 0.3.14
+      '@simplix-react/i18n': 0.3.14(@types/react@19.3.0)(immer@10.2.0)(react@19.3.1)(use-sync-external-store@1.7.0(react@19.3.1))
+      '@simplix-react/ui': 0.3.14(508069e9e61bbd3165b7853a50f770c8)
       '@tanstack/react-virtual': 3.14.28(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       lucide-react: 1.61.0(@types/react@19.3.0)(react@19.3.1)
       react: 19.3.1
@@ -5931,7 +5931,7 @@ snapshots:
       - react-dom
       - use-sync-external-store
 
-  '@simplix-react/headless@0.3.13(@types/react@19.3.0)(immer@10.2.0)(react@19.3.1)(use-sync-external-store@1.7.0(react@19.3.1))':
+  '@simplix-react/headless@0.3.14(@types/react@19.3.0)(immer@10.2.0)(react@19.3.1)(use-sync-external-store@1.7.0(react@19.3.1))':
     dependencies:
       react: 19.3.1
       zustand: 5.0.16(@types/react@19.3.0)(immer@10.2.0)(react@19.3.1)(use-sync-external-store@1.7.0(react@19.3.1))
@@ -5940,7 +5940,7 @@ snapshots:
       - immer
       - use-sync-external-store
 
-  '@simplix-react/i18n@0.3.13(@types/react@19.3.0)(immer@10.2.0)(react@19.3.1)(use-sync-external-store@1.7.0(react@19.3.1))':
+  '@simplix-react/i18n@0.3.14(@types/react@19.3.0)(immer@10.2.0)(react@19.3.1)(use-sync-external-store@1.7.0(react@19.3.1))':
     dependencies:
       zustand: 5.0.16(@types/react@19.3.0)(immer@10.2.0)(react@19.3.1)(use-sync-external-store@1.7.0(react@19.3.1))
     optionalDependencies:
@@ -5950,52 +5950,52 @@ snapshots:
       - immer
       - use-sync-external-store
 
-  '@simplix-react/mock@0.3.13(@simplix-react/contract@0.3.13(zod@4.6.7))(msw@2.15.0(@types/node@26.6.6)(typescript@5.9.3))(vite@8.0.0(@emnapi/core@1.11.0)(@emnapi/runtime@1.11.0)(@types/node@26.6.6)(esbuild@0.27.7)(jiti@2.7.0)(yaml@2.9.1))(zod@4.6.7)':
+  '@simplix-react/mock@0.3.14(@simplix-react/contract@0.3.14(zod@4.6.7))(msw@2.15.0(@types/node@26.6.6)(typescript@5.9.3))(vite@8.0.0(@emnapi/core@1.11.0)(@emnapi/runtime@1.11.0)(@types/node@26.6.6)(esbuild@0.27.7)(jiti@2.7.0)(yaml@2.9.1))(zod@4.6.7)':
     dependencies:
-      '@simplix-react/contract': 0.3.13(zod@4.6.7)
+      '@simplix-react/contract': 0.3.14(zod@4.6.7)
       zod: 4.6.7
     optionalDependencies:
       msw: 2.15.0(@types/node@26.6.6)(typescript@5.9.3)
       vite: 8.0.0(@emnapi/core@1.11.0)(@emnapi/runtime@1.11.0)(@types/node@26.6.6)(esbuild@0.27.7)(jiti@2.7.0)(yaml@2.9.1)
 
-  '@simplix-react/mock@0.3.13(@simplix-react/contract@0.3.13(zod@4.6.7))(msw@2.15.0(@types/node@26.6.6)(typescript@5.9.3))(vite@8.3.5(@types/node@26.6.6)(esbuild@0.27.7)(jiti@2.7.0)(yaml@2.9.1))(zod@4.6.7)':
+  '@simplix-react/mock@0.3.14(@simplix-react/contract@0.3.14(zod@4.6.7))(msw@2.15.0(@types/node@26.6.6)(typescript@5.9.3))(vite@8.3.5(@types/node@26.6.6)(esbuild@0.27.7)(jiti@2.7.0)(yaml@2.9.1))(zod@4.6.7)':
     dependencies:
-      '@simplix-react/contract': 0.3.13(zod@4.6.7)
+      '@simplix-react/contract': 0.3.14(zod@4.6.7)
       zod: 4.6.7
     optionalDependencies:
       msw: 2.15.0(@types/node@26.6.6)(typescript@5.9.3)
       vite: 8.3.5(@types/node@26.6.6)(esbuild@0.27.7)(jiti@2.7.0)(yaml@2.9.1)
 
-  '@simplix-react/process-core@0.3.13': {}
+  '@simplix-react/process-core@0.3.14': {}
 
-  '@simplix-react/process@0.3.13(@simplix-react/i18n@0.3.13(@types/react@19.3.0)(immer@10.2.0)(react@19.3.1)(use-sync-external-store@1.7.0(react@19.3.1)))(@simplix-react/ui@0.3.13(06ac13dc605ce2900e9da9135a010ced))(@types/react@19.3.0)(react@19.3.1)':
+  '@simplix-react/process@0.3.14(@simplix-react/i18n@0.3.14(@types/react@19.3.0)(immer@10.2.0)(react@19.3.1)(use-sync-external-store@1.7.0(react@19.3.1)))(@simplix-react/ui@0.3.14(508069e9e61bbd3165b7853a50f770c8))(@types/react@19.3.0)(react@19.3.1)':
     dependencies:
-      '@simplix-react/i18n': 0.3.13(@types/react@19.3.0)(immer@10.2.0)(react@19.3.1)(use-sync-external-store@1.7.0(react@19.3.1))
-      '@simplix-react/process-core': 0.3.13
-      '@simplix-react/ui': 0.3.13(06ac13dc605ce2900e9da9135a010ced)
+      '@simplix-react/i18n': 0.3.14(@types/react@19.3.0)(immer@10.2.0)(react@19.3.1)(use-sync-external-store@1.7.0(react@19.3.1))
+      '@simplix-react/process-core': 0.3.14
+      '@simplix-react/ui': 0.3.14(508069e9e61bbd3165b7853a50f770c8)
       lucide-react: 1.61.0(@types/react@19.3.0)(react@19.3.1)
       react: 19.3.1
     transitivePeerDependencies:
       - '@types/react'
 
-  '@simplix-react/react@0.3.13(@simplix-react/contract@0.3.13(zod@4.6.7))(@tanstack/query-sync-storage-persister@5.108.4)(@tanstack/react-query-persist-client@5.108.4(@tanstack/react-query@5.104.5(@types/react@19.3.0)(react@19.3.1))(@types/react@19.3.0)(react@19.3.1))(@tanstack/react-query@5.104.5(@types/react@19.3.0)(react@19.3.1))(react@19.3.1)(zod@4.6.7)':
+  '@simplix-react/react@0.3.14(@simplix-react/contract@0.3.14(zod@4.6.7))(@tanstack/query-sync-storage-persister@5.108.4)(@tanstack/react-query-persist-client@5.108.4(@tanstack/react-query@5.104.5(@types/react@19.3.0)(react@19.3.1))(@types/react@19.3.0)(react@19.3.1))(@tanstack/react-query@5.104.5(@types/react@19.3.0)(react@19.3.1))(react@19.3.1)(zod@4.6.7)':
     dependencies:
-      '@simplix-react/contract': 0.3.13(zod@4.6.7)
+      '@simplix-react/contract': 0.3.14(zod@4.6.7)
       '@tanstack/query-sync-storage-persister': 5.108.4
       '@tanstack/react-query': 5.104.5(@types/react@19.3.0)(react@19.3.1)
       '@tanstack/react-query-persist-client': 5.108.4(@tanstack/react-query@5.104.5(@types/react@19.3.0)(react@19.3.1))(@types/react@19.3.0)(react@19.3.1)
       react: 19.3.1
       zod: 4.6.7
 
-  '@simplix-react/testing@0.3.13(@simplix-react/access@0.3.13(@casl/ability@7.1.3)(@simplix-react/auth@0.3.13(@simplix-react/contract@0.3.13(zod@4.6.7))(react@19.3.1))(react@19.3.1))(@simplix-react/contract@0.3.13(zod@4.6.7))(@tanstack/react-query@5.104.5(@types/react@19.3.0)(react@19.3.1))(react@19.3.1)':
+  '@simplix-react/testing@0.3.14(@simplix-react/access@0.3.14(@casl/ability@7.1.3)(@simplix-react/auth@0.3.14(@simplix-react/contract@0.3.14(zod@4.6.7))(react@19.3.1))(react@19.3.1))(@simplix-react/contract@0.3.14(zod@4.6.7))(@tanstack/react-query@5.104.5(@types/react@19.3.0)(react@19.3.1))(react@19.3.1)':
     dependencies:
-      '@simplix-react/contract': 0.3.13(zod@4.6.7)
+      '@simplix-react/contract': 0.3.14(zod@4.6.7)
       '@tanstack/react-query': 5.104.5(@types/react@19.3.0)(react@19.3.1)
       react: 19.3.1
     optionalDependencies:
-      '@simplix-react/access': 0.3.13(@casl/ability@7.1.3)(@simplix-react/auth@0.3.13(@simplix-react/contract@0.3.13(zod@4.6.7))(react@19.3.1))(react@19.3.1)
+      '@simplix-react/access': 0.3.14(@casl/ability@7.1.3)(@simplix-react/auth@0.3.14(@simplix-react/contract@0.3.14(zod@4.6.7))(react@19.3.1))(react@19.3.1)
 
-  '@simplix-react/ui@0.3.13(06ac13dc605ce2900e9da9135a010ced)':
+  '@simplix-react/ui@0.3.14(508069e9e61bbd3165b7853a50f770c8)':
     dependencies:
       '@dnd-kit/core': 6.3.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@dnd-kit/sortable': 10.0.0(@dnd-kit/core@6.3.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)
@@ -6026,11 +6026,11 @@ snapshots:
       '@radix-ui/react-switch': 1.4.1(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@radix-ui/react-tabs': 1.2.1(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@radix-ui/react-tooltip': 1.4.1(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      '@simplix-react/api': 0.3.13
-      '@simplix-react/form': 0.3.13(@simplix-react/api@0.3.13)(@simplix-react/contract@0.3.13(zod@4.6.7))(@simplix-react/react@0.3.13(@simplix-react/contract@0.3.13(zod@4.6.7))(@tanstack/query-sync-storage-persister@5.108.4)(@tanstack/react-query-persist-client@5.108.4(@tanstack/react-query@5.104.5(@types/react@19.3.0)(react@19.3.1))(@types/react@19.3.0)(react@19.3.1))(@tanstack/react-query@5.104.5(@types/react@19.3.0)(react@19.3.1))(react@19.3.1)(zod@4.6.7))(@tanstack/react-form@1.33.5(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@tanstack/react-query@5.104.5(@types/react@19.3.0)(react@19.3.1))(react@19.3.1)(zod@4.6.7)
-      '@simplix-react/headless': 0.3.13(@types/react@19.3.0)(immer@10.2.0)(react@19.3.1)(use-sync-external-store@1.7.0(react@19.3.1))
-      '@simplix-react/i18n': 0.3.13(@types/react@19.3.0)(immer@10.2.0)(react@19.3.1)(use-sync-external-store@1.7.0(react@19.3.1))
-      '@simplix-react/react': 0.3.13(@simplix-react/contract@0.3.13(zod@4.6.7))(@tanstack/query-sync-storage-persister@5.108.4)(@tanstack/react-query-persist-client@5.108.4(@tanstack/react-query@5.104.5(@types/react@19.3.0)(react@19.3.1))(@types/react@19.3.0)(react@19.3.1))(@tanstack/react-query@5.104.5(@types/react@19.3.0)(react@19.3.1))(react@19.3.1)(zod@4.6.7)
+      '@simplix-react/api': 0.3.14
+      '@simplix-react/form': 0.3.14(@simplix-react/api@0.3.14)(@simplix-react/contract@0.3.14(zod@4.6.7))(@simplix-react/react@0.3.14(@simplix-react/contract@0.3.14(zod@4.6.7))(@tanstack/query-sync-storage-persister@5.108.4)(@tanstack/react-query-persist-client@5.108.4(@tanstack/react-query@5.104.5(@types/react@19.3.0)(react@19.3.1))(@types/react@19.3.0)(react@19.3.1))(@tanstack/react-query@5.104.5(@types/react@19.3.0)(react@19.3.1))(react@19.3.1)(zod@4.6.7))(@tanstack/react-form@1.33.5(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@tanstack/react-query@5.104.5(@types/react@19.3.0)(react@19.3.1))(react@19.3.1)(zod@4.6.7)
+      '@simplix-react/headless': 0.3.14(@types/react@19.3.0)(immer@10.2.0)(react@19.3.1)(use-sync-external-store@1.7.0(react@19.3.1))
+      '@simplix-react/i18n': 0.3.14(@types/react@19.3.0)(immer@10.2.0)(react@19.3.1)(use-sync-external-store@1.7.0(react@19.3.1))
+      '@simplix-react/react': 0.3.14(@simplix-react/contract@0.3.14(zod@4.6.7))(@tanstack/query-sync-storage-persister@5.108.4)(@tanstack/react-query-persist-client@5.108.4(@tanstack/react-query@5.104.5(@types/react@19.3.0)(react@19.3.1))(@types/react@19.3.0)(react@19.3.1))(@tanstack/react-query@5.104.5(@types/react@19.3.0)(react@19.3.1))(react@19.3.1)(zod@4.6.7)
       '@tanstack/react-query': 5.104.5(@types/react@19.3.0)(react@19.3.1)
       '@tanstack/react-table': 8.21.3(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@tanstack/react-virtual': 3.14.28(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
@@ -7779,13 +7779,13 @@ snapshots:
 
   signal-exit@4.1.0: {}
 
-  simplix-react-ext@0.3.13(@simplix-react/access@0.3.13(@casl/ability@7.1.3)(@simplix-react/auth@0.3.13(@simplix-react/contract@0.3.13(zod@4.6.7))(react@19.3.1))(react@19.3.1))(@simplix-react/api@0.3.13)(@simplix-react/auth@0.3.13(@simplix-react/contract@0.3.13(zod@4.6.7))(react@19.3.1))(@simplix-react/cli@0.3.13(zod@4.6.7))(@simplix-react/contract@0.3.13(zod@4.6.7))(@simplix-react/i18n@0.3.13(@types/react@19.3.0)(immer@10.2.0)(react@19.3.1)(use-sync-external-store@1.7.0(react@19.3.1)))(react@19.3.1)(zod@4.6.7):
+  simplix-react-ext@0.3.14(@simplix-react/access@0.3.14(@casl/ability@7.1.3)(@simplix-react/auth@0.3.14(@simplix-react/contract@0.3.14(zod@4.6.7))(react@19.3.1))(react@19.3.1))(@simplix-react/api@0.3.14)(@simplix-react/auth@0.3.14(@simplix-react/contract@0.3.14(zod@4.6.7))(react@19.3.1))(@simplix-react/cli@0.3.14(zod@4.6.7))(@simplix-react/contract@0.3.14(zod@4.6.7))(@simplix-react/i18n@0.3.14(@types/react@19.3.0)(immer@10.2.0)(react@19.3.1)(use-sync-external-store@1.7.0(react@19.3.1)))(react@19.3.1)(zod@4.6.7):
     dependencies:
-      '@simplix-react-ext/simplix-boot-access': 0.3.13(@simplix-react/access@0.3.13(@casl/ability@7.1.3)(@simplix-react/auth@0.3.13(@simplix-react/contract@0.3.13(zod@4.6.7))(react@19.3.1))(react@19.3.1))(@simplix-react/api@0.3.13)(react@19.3.1)
-      '@simplix-react-ext/simplix-boot-auth': 0.3.13(@simplix-react/api@0.3.13)(@simplix-react/auth@0.3.13(@simplix-react/contract@0.3.13(zod@4.6.7))(react@19.3.1))(@simplix-react/contract@0.3.13(zod@4.6.7))(@simplix-react/i18n@0.3.13(@types/react@19.3.0)(immer@10.2.0)(react@19.3.1)(use-sync-external-store@1.7.0(react@19.3.1)))(zod@4.6.7)
-      '@simplix-react-ext/simplix-boot-cli-plugin': 0.3.13(@simplix-react/cli@0.3.13(zod@4.6.7))
-      '@simplix-react-ext/simplix-boot-stream': 0.3.13(react@19.3.1)
-      '@simplix-react-ext/simplix-boot-utils': 0.3.13(@simplix-react/api@0.3.13)
+      '@simplix-react-ext/simplix-boot-access': 0.3.14(@simplix-react/access@0.3.14(@casl/ability@7.1.3)(@simplix-react/auth@0.3.14(@simplix-react/contract@0.3.14(zod@4.6.7))(react@19.3.1))(react@19.3.1))(@simplix-react/api@0.3.14)(react@19.3.1)
+      '@simplix-react-ext/simplix-boot-auth': 0.3.14(@simplix-react/api@0.3.14)(@simplix-react/auth@0.3.14(@simplix-react/contract@0.3.14(zod@4.6.7))(react@19.3.1))(@simplix-react/contract@0.3.14(zod@4.6.7))(@simplix-react/i18n@0.3.14(@types/react@19.3.0)(immer@10.2.0)(react@19.3.1)(use-sync-external-store@1.7.0(react@19.3.1)))(zod@4.6.7)
+      '@simplix-react-ext/simplix-boot-cli-plugin': 0.3.14(@simplix-react/cli@0.3.14(zod@4.6.7))
+      '@simplix-react-ext/simplix-boot-stream': 0.3.14(react@19.3.1)
+      '@simplix-react-ext/simplix-boot-utils': 0.3.14(@simplix-react/api@0.3.14)
     transitivePeerDependencies:
       - '@simplix-react/access'
       - '@simplix-react/api'
@@ -7796,24 +7796,24 @@ snapshots:
       - react
       - zod
 
-  simplix-react@0.3.13(@casl/ability@7.1.3)(@tanstack/query-sync-storage-persister@5.108.4)(@tanstack/react-form@1.33.5(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@tanstack/react-query-persist-client@5.108.4(@tanstack/react-query@5.104.5(@types/react@19.3.0)(react@19.3.1))(@types/react@19.3.0)(react@19.3.1))(@tanstack/react-query@5.104.5(@types/react@19.3.0)(react@19.3.1))(@types/node@26.6.6)(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(immer@10.2.0)(msw@2.15.0(@types/node@26.6.6)(typescript@5.9.3))(react-dom@19.3.1(react@19.3.1))(react-router-dom@7.13.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)(scheduler@0.28.0)(use-sync-external-store@1.7.0(react@19.3.1))(vite@8.0.0(@emnapi/core@1.11.0)(@emnapi/runtime@1.11.0)(@types/node@26.6.6)(esbuild@0.27.7)(jiti@2.7.0)(yaml@2.9.1))(zod@4.6.7):
+  simplix-react@0.3.14(@casl/ability@7.1.3)(@tanstack/query-sync-storage-persister@5.108.4)(@tanstack/react-form@1.33.5(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@tanstack/react-query-persist-client@5.108.4(@tanstack/react-query@5.104.5(@types/react@19.3.0)(react@19.3.1))(@types/react@19.3.0)(react@19.3.1))(@tanstack/react-query@5.104.5(@types/react@19.3.0)(react@19.3.1))(@types/node@26.6.6)(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(immer@10.2.0)(msw@2.15.0(@types/node@26.6.6)(typescript@5.9.3))(react-dom@19.3.1(react@19.3.1))(react-router-dom@7.13.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)(scheduler@0.28.0)(use-sync-external-store@1.7.0(react@19.3.1))(vite@8.0.0(@emnapi/core@1.11.0)(@emnapi/runtime@1.11.0)(@types/node@26.6.6)(esbuild@0.27.7)(jiti@2.7.0)(yaml@2.9.1))(zod@4.6.7):
     dependencies:
-      '@simplix-react/access': 0.3.13(@casl/ability@7.1.3)(@simplix-react/auth@0.3.13(@simplix-react/contract@0.3.13(zod@4.6.7))(react@19.3.1))(react@19.3.1)
-      '@simplix-react/api': 0.3.13
-      '@simplix-react/auth': 0.3.13(@simplix-react/contract@0.3.13(zod@4.6.7))(react@19.3.1)
-      '@simplix-react/calendar': 0.3.13(@simplix-react/i18n@0.3.13(@types/react@19.3.0)(immer@10.2.0)(react@19.3.1)(use-sync-external-store@1.7.0(react@19.3.1)))(@simplix-react/ui@0.3.13(06ac13dc605ce2900e9da9135a010ced))(@types/node@26.6.6)(@types/react@19.3.0)(immer@10.2.0)(react@19.3.1)(use-sync-external-store@1.7.0(react@19.3.1))
-      '@simplix-react/cli': 0.3.13(zod@4.6.7)
-      '@simplix-react/contract': 0.3.13(zod@4.6.7)
-      '@simplix-react/form': 0.3.13(@simplix-react/api@0.3.13)(@simplix-react/contract@0.3.13(zod@4.6.7))(@simplix-react/react@0.3.13(@simplix-react/contract@0.3.13(zod@4.6.7))(@tanstack/query-sync-storage-persister@5.108.4)(@tanstack/react-query-persist-client@5.108.4(@tanstack/react-query@5.104.5(@types/react@19.3.0)(react@19.3.1))(@types/react@19.3.0)(react@19.3.1))(@tanstack/react-query@5.104.5(@types/react@19.3.0)(react@19.3.1))(react@19.3.1)(zod@4.6.7))(@tanstack/react-form@1.33.5(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@tanstack/react-query@5.104.5(@types/react@19.3.0)(react@19.3.1))(react@19.3.1)(zod@4.6.7)
-      '@simplix-react/gantt': 0.3.13(@simplix-react/i18n@0.3.13(@types/react@19.3.0)(immer@10.2.0)(react@19.3.1)(use-sync-external-store@1.7.0(react@19.3.1)))(@simplix-react/ui@0.3.13(06ac13dc605ce2900e9da9135a010ced))(@types/react@19.3.0)(immer@10.2.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(use-sync-external-store@1.7.0(react@19.3.1))
-      '@simplix-react/gantt-core': 0.3.13
-      '@simplix-react/i18n': 0.3.13(@types/react@19.3.0)(immer@10.2.0)(react@19.3.1)(use-sync-external-store@1.7.0(react@19.3.1))
-      '@simplix-react/mock': 0.3.13(@simplix-react/contract@0.3.13(zod@4.6.7))(msw@2.15.0(@types/node@26.6.6)(typescript@5.9.3))(vite@8.0.0(@emnapi/core@1.11.0)(@emnapi/runtime@1.11.0)(@types/node@26.6.6)(esbuild@0.27.7)(jiti@2.7.0)(yaml@2.9.1))(zod@4.6.7)
-      '@simplix-react/process': 0.3.13(@simplix-react/i18n@0.3.13(@types/react@19.3.0)(immer@10.2.0)(react@19.3.1)(use-sync-external-store@1.7.0(react@19.3.1)))(@simplix-react/ui@0.3.13(06ac13dc605ce2900e9da9135a010ced))(@types/react@19.3.0)(react@19.3.1)
-      '@simplix-react/process-core': 0.3.13
-      '@simplix-react/react': 0.3.13(@simplix-react/contract@0.3.13(zod@4.6.7))(@tanstack/query-sync-storage-persister@5.108.4)(@tanstack/react-query-persist-client@5.108.4(@tanstack/react-query@5.104.5(@types/react@19.3.0)(react@19.3.1))(@types/react@19.3.0)(react@19.3.1))(@tanstack/react-query@5.104.5(@types/react@19.3.0)(react@19.3.1))(react@19.3.1)(zod@4.6.7)
-      '@simplix-react/testing': 0.3.13(@simplix-react/access@0.3.13(@casl/ability@7.1.3)(@simplix-react/auth@0.3.13(@simplix-react/contract@0.3.13(zod@4.6.7))(react@19.3.1))(react@19.3.1))(@simplix-react/contract@0.3.13(zod@4.6.7))(@tanstack/react-query@5.104.5(@types/react@19.3.0)(react@19.3.1))(react@19.3.1)
-      '@simplix-react/ui': 0.3.13(06ac13dc605ce2900e9da9135a010ced)
+      '@simplix-react/access': 0.3.14(@casl/ability@7.1.3)(@simplix-react/auth@0.3.14(@simplix-react/contract@0.3.14(zod@4.6.7))(react@19.3.1))(react@19.3.1)
+      '@simplix-react/api': 0.3.14
+      '@simplix-react/auth': 0.3.14(@simplix-react/contract@0.3.14(zod@4.6.7))(react@19.3.1)
+      '@simplix-react/calendar': 0.3.14(@simplix-react/i18n@0.3.14(@types/react@19.3.0)(immer@10.2.0)(react@19.3.1)(use-sync-external-store@1.7.0(react@19.3.1)))(@simplix-react/ui@0.3.14(508069e9e61bbd3165b7853a50f770c8))(@types/node@26.6.6)(@types/react@19.3.0)(immer@10.2.0)(react@19.3.1)(use-sync-external-store@1.7.0(react@19.3.1))
+      '@simplix-react/cli': 0.3.14(zod@4.6.7)
+      '@simplix-react/contract': 0.3.14(zod@4.6.7)
+      '@simplix-react/form': 0.3.14(@simplix-react/api@0.3.14)(@simplix-react/contract@0.3.14(zod@4.6.7))(@simplix-react/react@0.3.14(@simplix-react/contract@0.3.14(zod@4.6.7))(@tanstack/query-sync-storage-persister@5.108.4)(@tanstack/react-query-persist-client@5.108.4(@tanstack/react-query@5.104.5(@types/react@19.3.0)(react@19.3.1))(@types/react@19.3.0)(react@19.3.1))(@tanstack/react-query@5.104.5(@types/react@19.3.0)(react@19.3.1))(react@19.3.1)(zod@4.6.7))(@tanstack/react-form@1.33.5(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@tanstack/react-query@5.104.5(@types/react@19.3.0)(react@19.3.1))(react@19.3.1)(zod@4.6.7)
+      '@simplix-react/gantt': 0.3.14(@simplix-react/i18n@0.3.14(@types/react@19.3.0)(immer@10.2.0)(react@19.3.1)(use-sync-external-store@1.7.0(react@19.3.1)))(@simplix-react/ui@0.3.14(508069e9e61bbd3165b7853a50f770c8))(@types/react@19.3.0)(immer@10.2.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(use-sync-external-store@1.7.0(react@19.3.1))
+      '@simplix-react/gantt-core': 0.3.14
+      '@simplix-react/i18n': 0.3.14(@types/react@19.3.0)(immer@10.2.0)(react@19.3.1)(use-sync-external-store@1.7.0(react@19.3.1))
+      '@simplix-react/mock': 0.3.14(@simplix-react/contract@0.3.14(zod@4.6.7))(msw@2.15.0(@types/node@26.6.6)(typescript@5.9.3))(vite@8.0.0(@emnapi/core@1.11.0)(@emnapi/runtime@1.11.0)(@types/node@26.6.6)(esbuild@0.27.7)(jiti@2.7.0)(yaml@2.9.1))(zod@4.6.7)
+      '@simplix-react/process': 0.3.14(@simplix-react/i18n@0.3.14(@types/react@19.3.0)(immer@10.2.0)(react@19.3.1)(use-sync-external-store@1.7.0(react@19.3.1)))(@simplix-react/ui@0.3.14(508069e9e61bbd3165b7853a50f770c8))(@types/react@19.3.0)(react@19.3.1)
+      '@simplix-react/process-core': 0.3.14
+      '@simplix-react/react': 0.3.14(@simplix-react/contract@0.3.14(zod@4.6.7))(@tanstack/query-sync-storage-persister@5.108.4)(@tanstack/react-query-persist-client@5.108.4(@tanstack/react-query@5.104.5(@types/react@19.3.0)(react@19.3.1))(@types/react@19.3.0)(react@19.3.1))(@tanstack/react-query@5.104.5(@types/react@19.3.0)(react@19.3.1))(react@19.3.1)(zod@4.6.7)
+      '@simplix-react/testing': 0.3.14(@simplix-react/access@0.3.14(@casl/ability@7.1.3)(@simplix-react/auth@0.3.14(@simplix-react/contract@0.3.14(zod@4.6.7))(react@19.3.1))(react@19.3.1))(@simplix-react/contract@0.3.14(zod@4.6.7))(@tanstack/react-query@5.104.5(@types/react@19.3.0)(react@19.3.1))(react@19.3.1)
+      '@simplix-react/ui': 0.3.14(508069e9e61bbd3165b7853a50f770c8)
     transitivePeerDependencies:
       - '@casl/ability'
       - '@tanstack/query-sync-storage-persister'
@@ -7838,24 +7838,24 @@ snapshots:
       - vite
       - zod
 
-  simplix-react@0.3.13(@casl/ability@7.1.3)(@tanstack/query-sync-storage-persister@5.108.4)(@tanstack/react-form@1.33.5(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@tanstack/react-query-persist-client@5.108.4(@tanstack/react-query@5.104.5(@types/react@19.3.0)(react@19.3.1))(@types/react@19.3.0)(react@19.3.1))(@tanstack/react-query@5.104.5(@types/react@19.3.0)(react@19.3.1))(@types/node@26.6.6)(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(immer@10.2.0)(msw@2.15.0(@types/node@26.6.6)(typescript@5.9.3))(react-dom@19.3.1(react@19.3.1))(react-router-dom@7.13.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)(scheduler@0.28.0)(use-sync-external-store@1.7.0(react@19.3.1))(vite@8.3.5(@types/node@26.6.6)(esbuild@0.27.7)(jiti@2.7.0)(yaml@2.9.1))(zod@4.6.7):
+  simplix-react@0.3.14(@casl/ability@7.1.3)(@tanstack/query-sync-storage-persister@5.108.4)(@tanstack/react-form@1.33.5(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@tanstack/react-query-persist-client@5.108.4(@tanstack/react-query@5.104.5(@types/react@19.3.0)(react@19.3.1))(@types/react@19.3.0)(react@19.3.1))(@tanstack/react-query@5.104.5(@types/react@19.3.0)(react@19.3.1))(@types/node@26.6.6)(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(immer@10.2.0)(msw@2.15.0(@types/node@26.6.6)(typescript@5.9.3))(react-dom@19.3.1(react@19.3.1))(react-router-dom@7.13.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)(scheduler@0.28.0)(use-sync-external-store@1.7.0(react@19.3.1))(vite@8.3.5(@types/node@26.6.6)(esbuild@0.27.7)(jiti@2.7.0)(yaml@2.9.1))(zod@4.6.7):
     dependencies:
-      '@simplix-react/access': 0.3.13(@casl/ability@7.1.3)(@simplix-react/auth@0.3.13(@simplix-react/contract@0.3.13(zod@4.6.7))(react@19.3.1))(react@19.3.1)
-      '@simplix-react/api': 0.3.13
-      '@simplix-react/auth': 0.3.13(@simplix-react/contract@0.3.13(zod@4.6.7))(react@19.3.1)
-      '@simplix-react/calendar': 0.3.13(@simplix-react/i18n@0.3.13(@types/react@19.3.0)(immer@10.2.0)(react@19.3.1)(use-sync-external-store@1.7.0(react@19.3.1)))(@simplix-react/ui@0.3.13(06ac13dc605ce2900e9da9135a010ced))(@types/node@26.6.6)(@types/react@19.3.0)(immer@10.2.0)(react@19.3.1)(use-sync-external-store@1.7.0(react@19.3.1))
-      '@simplix-react/cli': 0.3.13(zod@4.6.7)
-      '@simplix-react/contract': 0.3.13(zod@4.6.7)
-      '@simplix-react/form': 0.3.13(@simplix-react/api@0.3.13)(@simplix-react/contract@0.3.13(zod@4.6.7))(@simplix-react/react@0.3.13(@simplix-react/contract@0.3.13(zod@4.6.7))(@tanstack/query-sync-storage-persister@5.108.4)(@tanstack/react-query-persist-client@5.108.4(@tanstack/react-query@5.104.5(@types/react@19.3.0)(react@19.3.1))(@types/react@19.3.0)(react@19.3.1))(@tanstack/react-query@5.104.5(@types/react@19.3.0)(react@19.3.1))(react@19.3.1)(zod@4.6.7))(@tanstack/react-form@1.33.5(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@tanstack/react-query@5.104.5(@types/react@19.3.0)(react@19.3.1))(react@19.3.1)(zod@4.6.7)
-      '@simplix-react/gantt': 0.3.13(@simplix-react/i18n@0.3.13(@types/react@19.3.0)(immer@10.2.0)(react@19.3.1)(use-sync-external-store@1.7.0(react@19.3.1)))(@simplix-react/ui@0.3.13(06ac13dc605ce2900e9da9135a010ced))(@types/react@19.3.0)(immer@10.2.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(use-sync-external-store@1.7.0(react@19.3.1))
-      '@simplix-react/gantt-core': 0.3.13
-      '@simplix-react/i18n': 0.3.13(@types/react@19.3.0)(immer@10.2.0)(react@19.3.1)(use-sync-external-store@1.7.0(react@19.3.1))
-      '@simplix-react/mock': 0.3.13(@simplix-react/contract@0.3.13(zod@4.6.7))(msw@2.15.0(@types/node@26.6.6)(typescript@5.9.3))(vite@8.3.5(@types/node@26.6.6)(esbuild@0.27.7)(jiti@2.7.0)(yaml@2.9.1))(zod@4.6.7)
-      '@simplix-react/process': 0.3.13(@simplix-react/i18n@0.3.13(@types/react@19.3.0)(immer@10.2.0)(react@19.3.1)(use-sync-external-store@1.7.0(react@19.3.1)))(@simplix-react/ui@0.3.13(06ac13dc605ce2900e9da9135a010ced))(@types/react@19.3.0)(react@19.3.1)
-      '@simplix-react/process-core': 0.3.13
-      '@simplix-react/react': 0.3.13(@simplix-react/contract@0.3.13(zod@4.6.7))(@tanstack/query-sync-storage-persister@5.108.4)(@tanstack/react-query-persist-client@5.108.4(@tanstack/react-query@5.104.5(@types/react@19.3.0)(react@19.3.1))(@types/react@19.3.0)(react@19.3.1))(@tanstack/react-query@5.104.5(@types/react@19.3.0)(react@19.3.1))(react@19.3.1)(zod@4.6.7)
-      '@simplix-react/testing': 0.3.13(@simplix-react/access@0.3.13(@casl/ability@7.1.3)(@simplix-react/auth@0.3.13(@simplix-react/contract@0.3.13(zod@4.6.7))(react@19.3.1))(react@19.3.1))(@simplix-react/contract@0.3.13(zod@4.6.7))(@tanstack/react-query@5.104.5(@types/react@19.3.0)(react@19.3.1))(react@19.3.1)
-      '@simplix-react/ui': 0.3.13(06ac13dc605ce2900e9da9135a010ced)
+      '@simplix-react/access': 0.3.14(@casl/ability@7.1.3)(@simplix-react/auth@0.3.14(@simplix-react/contract@0.3.14(zod@4.6.7))(react@19.3.1))(react@19.3.1)
+      '@simplix-react/api': 0.3.14
+      '@simplix-react/auth': 0.3.14(@simplix-react/contract@0.3.14(zod@4.6.7))(react@19.3.1)
+      '@simplix-react/calendar': 0.3.14(@simplix-react/i18n@0.3.14(@types/react@19.3.0)(immer@10.2.0)(react@19.3.1)(use-sync-external-store@1.7.0(react@19.3.1)))(@simplix-react/ui@0.3.14(508069e9e61bbd3165b7853a50f770c8))(@types/node@26.6.6)(@types/react@19.3.0)(immer@10.2.0)(react@19.3.1)(use-sync-external-store@1.7.0(react@19.3.1))
+      '@simplix-react/cli': 0.3.14(zod@4.6.7)
+      '@simplix-react/contract': 0.3.14(zod@4.6.7)
+      '@simplix-react/form': 0.3.14(@simplix-react/api@0.3.14)(@simplix-react/contract@0.3.14(zod@4.6.7))(@simplix-react/react@0.3.14(@simplix-react/contract@0.3.14(zod@4.6.7))(@tanstack/query-sync-storage-persister@5.108.4)(@tanstack/react-query-persist-client@5.108.4(@tanstack/react-query@5.104.5(@types/react@19.3.0)(react@19.3.1))(@types/react@19.3.0)(react@19.3.1))(@tanstack/react-query@5.104.5(@types/react@19.3.0)(react@19.3.1))(react@19.3.1)(zod@4.6.7))(@tanstack/react-form@1.33.5(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@tanstack/react-query@5.104.5(@types/react@19.3.0)(react@19.3.1))(react@19.3.1)(zod@4.6.7)
+      '@simplix-react/gantt': 0.3.14(@simplix-react/i18n@0.3.14(@types/react@19.3.0)(immer@10.2.0)(react@19.3.1)(use-sync-external-store@1.7.0(react@19.3.1)))(@simplix-react/ui@0.3.14(508069e9e61bbd3165b7853a50f770c8))(@types/react@19.3.0)(immer@10.2.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(use-sync-external-store@1.7.0(react@19.3.1))
+      '@simplix-react/gantt-core': 0.3.14
+      '@simplix-react/i18n': 0.3.14(@types/react@19.3.0)(immer@10.2.0)(react@19.3.1)(use-sync-external-store@1.7.0(react@19.3.1))
+      '@simplix-react/mock': 0.3.14(@simplix-react/contract@0.3.14(zod@4.6.7))(msw@2.15.0(@types/node@26.6.6)(typescript@5.9.3))(vite@8.3.5(@types/node@26.6.6)(esbuild@0.27.7)(jiti@2.7.0)(yaml@2.9.1))(zod@4.6.7)
+      '@simplix-react/process': 0.3.14(@simplix-react/i18n@0.3.14(@types/react@19.3.0)(immer@10.2.0)(react@19.3.1)(use-sync-external-store@1.7.0(react@19.3.1)))(@simplix-react/ui@0.3.14(508069e9e61bbd3165b7853a50f770c8))(@types/react@19.3.0)(react@19.3.1)
+      '@simplix-react/process-core': 0.3.14
+      '@simplix-react/react': 0.3.14(@simplix-react/contract@0.3.14(zod@4.6.7))(@tanstack/query-sync-storage-persister@5.108.4)(@tanstack/react-query-persist-client@5.108.4(@tanstack/react-query@5.104.5(@types/react@19.3.0)(react@19.3.1))(@types/react@19.3.0)(react@19.3.1))(@tanstack/react-query@5.104.5(@types/react@19.3.0)(react@19.3.1))(react@19.3.1)(zod@4.6.7)
+      '@simplix-react/testing': 0.3.14(@simplix-react/access@0.3.14(@casl/ability@7.1.3)(@simplix-react/auth@0.3.14(@simplix-react/contract@0.3.14(zod@4.6.7))(react@19.3.1))(react@19.3.1))(@simplix-react/contract@0.3.14(zod@4.6.7))(@tanstack/react-query@5.104.5(@types/react@19.3.0)(react@19.3.1))(react@19.3.1)
+      '@simplix-react/ui': 0.3.14(508069e9e61bbd3165b7853a50f770c8)
     transitivePeerDependencies:
       - '@casl/ability'
       - '@tanstack/query-sync-storage-persister'
