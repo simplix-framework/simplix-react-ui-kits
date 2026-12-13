@@ -104,6 +104,19 @@ describe("section badges and action", () => {
     expect(head("b").querySelector('[data-slot="console-form-fold-badges"]')).toBeNull();
   });
 
+  it("keeps the badges on an open section that declares badgesWhenOpen, and on it folded", async () => {
+    mount({ sections: sections(true).map((section) => (section.key === "b" ? { ...section, badgesWhenOpen: true } : section)) });
+    expect(head("b").querySelector('[data-slot="console-form-fold-badges"]')).toBeNull();
+    type(inputOf("y"), "typed");
+    expect(head("b").getAttribute("aria-expanded")).toBe("true");
+    expect(head("b").querySelector('[data-slot="console-form-fold-badges"]')?.textContent).toContain("Changed 1");
+    await press(head("b"));
+    expect(head("b").querySelector('[data-slot="console-form-fold-badges"]')?.textContent).toContain("Changed 1");
+    // A section that does not declare it still shows its badges only while folded.
+    type(inputOf("x"), "typed");
+    expect(head("a").querySelector('[data-slot="console-form-fold-badges"]')).toBeNull();
+  });
+
   it("hands the badges the changed and erring keys", async () => {
     mount();
     type(inputOf("y"), "typed");

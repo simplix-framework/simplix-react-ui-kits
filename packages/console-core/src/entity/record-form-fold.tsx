@@ -24,6 +24,8 @@ export interface RecordFoldSectionProps {
   readonly attempts: number;
   /** Badges the header shows while the section is folded. */
   readonly badges?: readonly RecordBadge[];
+  /** Shows the badges while the section is open too. */
+  readonly badgesWhenOpen?: boolean;
   /** Opens or folds the section each time `seq` moves (open-all, close-all); the first `seq` seen is not a command. */
   readonly command?: { readonly open: boolean; readonly seq: number };
   readonly children?: ReactNode;
@@ -36,7 +38,7 @@ export interface RecordFoldSectionProps {
  * passes over them and reaches the next header. It opens again by itself when an error comes to a
  * field inside it, and at each later attempt while the error stands.
  */
-export function RecordFoldSection({ sectionKey, title, description, columns = 1, rows, alerted, attempts, badges, command, children }: RecordFoldSectionProps) {
+export function RecordFoldSection({ sectionKey, title, description, columns = 1, rows, alerted, attempts, badges, badgesWhenOpen, command, children }: RecordFoldSectionProps) {
   const id = useId();
   const headId = `${id}-head`;
   const bodyId = `${id}-body`;
@@ -60,7 +62,7 @@ export function RecordFoldSection({ sectionKey, title, description, columns = 1,
       <h3 {...slotAttributes(formFoldHeadingStyle, {})}>
         <button type="button" id={headId} aria-expanded={open} aria-controls={bodyId} onClick={() => setOpen((now) => !now)} {...slotAttributes(formFoldHeadStyle, { open })}>
           <span>{title ?? sectionKey}</span>
-          {!open && badges && badges.length > 0 ? <RecordBadgeRow badges={badges} /> : null}
+          {(badgesWhenOpen || !open) && badges && badges.length > 0 ? <RecordBadgeRow badges={badges} /> : null}
           <ChevronDownIcon aria-hidden {...slotAttributes(formFoldChevronStyle, { open })} />
         </button>
       </h3>

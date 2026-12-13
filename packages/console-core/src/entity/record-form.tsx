@@ -401,7 +401,7 @@ export function RecordFormSections({
         if (section.foldable) {
           const alerted = drawn.some((field) => errorShownOn(form, refusal, field.key));
           const folding = (
-            <RecordFoldSection key={section.key} sectionKey={section.key} title={section.title} description={section.description} columns={section.columns} rows={section.rows} alerted={alerted} attempts={form.attempts} badges={badges} command={command}>
+            <RecordFoldSection key={section.key} sectionKey={section.key} title={section.title} description={section.description} columns={section.columns} rows={section.rows} alerted={alerted} attempts={form.attempts} badges={badges} badgesWhenOpen={section.badgesWhenOpen} command={command}>
               {section.rows ? <RecordSettingRows>{fields}</RecordSettingRows> : fields}
             </RecordFoldSection>
           );

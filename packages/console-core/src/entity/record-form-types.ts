@@ -440,6 +440,8 @@ export interface RecordFormSection {
   readonly rows?: boolean;
   /** Badges on the header: a foldable section shows them while folded; another at the end of its title line. */
   readonly badges?: (state: RecordSectionState) => readonly RecordBadge[];
+  /** A foldable section shows its `badges` while open too: a count the reader follows while typing in the section. A section that does not fold ignores it. */
+  readonly badgesWhenOpen?: boolean;
   /** A verb at the end of the title line (「원문 확인」). Drawn on a section that does not fold; a foldable section ignores it. */
   readonly action?: RecordVerb;
 }

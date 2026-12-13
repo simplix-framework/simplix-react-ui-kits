@@ -11,6 +11,10 @@ version and date, then opens a fresh `Unreleased` section for the following deve
 
 ## [0.1.3] - Unreleased
 
+### Added
+
+- A foldable section of a record form takes `badgesWhenOpen`: its `badges` stay on the header while the section is open, so a count of changed fields is read while typing in it. Without it the badges are shown only while the section is folded, as before.
+
 ## [0.1.2] - 2026-12-11
 
 ### Added
