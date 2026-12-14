@@ -4,6 +4,13 @@
   /* The colour of a value being changed: the new figure of a comparison bar and its delta. */
   --change: var(--info);
 
+  /* The colour of a file on its way to the server: the turning mark, the moving bar and the
+     control that picks a file. It is a colour of its own, apart from the primary and from the
+     destructive red a failed upload is drawn in, so the two states are never read as one.
+     `--upload-soft` is the ground the picker takes while a file is dragged over it. */
+  --upload: #326eb6;
+  --upload-soft: #e8f0f9;
+
   /* The rule at the start of a marked settings row: changed, reserved to change later, refused. */
   --shadow-row-changed: inset 2px 0 0 0 var(--change);
   --shadow-row-reserved: inset 2px 0 0 0 var(--warning);
@@ -65,6 +72,9 @@
 }
 
 .dark {
+  --upload: #7fb0ea;
+  --upload-soft: #16263d;
+
   --avatar-1: #123f47;
   --avatar-1-ink: #b2e1eb;
   --avatar-2: #1e402f;

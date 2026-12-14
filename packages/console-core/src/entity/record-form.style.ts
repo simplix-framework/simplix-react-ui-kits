@@ -74,19 +74,101 @@ export const otpDigitStyle = defineSlotStyle({
   defaultVariants: {},
 });
 
-/** One stored file of a sealed file field: a boxed line with its name, its size and what can be done to it. */
-export const sealedFileRowStyle = defineSlotStyle({
-  slot: "console-form-sealed-file",
+/** Where a file is picked or dropped: a dashed ground holding the picking control and what the field takes, tinted while a file is dragged over it. */
+export const fileDropStyle = defineSlotStyle({
+  slot: "console-form-file-drop",
+  base: "flex min-w-0 items-center gap-3 rounded-lg border border-dashed border-border bg-muted/30 px-3 py-2.5",
+  variants: { dragging: { true: "border-upload bg-upload-soft", false: "" } },
+  defaultVariants: { dragging: false },
+});
+
+/** The control that picks a file, drawn in the upload colour. */
+export const filePickStyle = defineSlotStyle({
+  slot: "console-form-file-pick",
   as: "part",
-  base: "min-w-0 rounded-md border border-border px-3 py-1.5",
+  base: "shrink-0 border-upload text-upload hover:bg-upload-soft hover:text-upload",
   variants: {},
   defaultVariants: {},
 });
 
-/** The name of a sealed file: it gives way to the size and the controls beside it. */
-export const sealedFileNameStyle = defineSlotStyle({
-  slot: "console-form-sealed-file-name",
-  base: "min-w-0 flex-1 truncate",
+/** The control that sends a failed upload again, drawn in the tone of the failure it answers. */
+export const fileRetryStyle = defineSlotStyle({
+  slot: "console-form-file-retry",
+  as: "part",
+  base: "border-destructive/50 text-destructive hover:bg-destructive/10 hover:text-destructive",
+  variants: {},
+  defaultVariants: {},
+});
+
+/** One file of a file field: a boxed line with its mark, its name over its facts, and what can be done to it. A failed upload takes the destructive tone. */
+export const fileRowStyle = defineSlotStyle({
+  slot: "console-form-file-row",
+  base: "flex min-w-0 items-center gap-3 rounded-lg border bg-card px-3 py-2",
+  variants: { state: { stored: "border-border", uploading: "border-border", failed: "border-destructive/50 bg-destructive/5" } },
+  defaultVariants: { state: "stored" },
+});
+
+/** The name of a file over the line of its facts; it gives way to the mark and the controls beside it. */
+export const fileRowBodyStyle = defineSlotStyle({
+  slot: "console-form-file-body",
+  base: "flex min-w-0 flex-1 flex-col gap-0.5",
+  variants: {},
+  defaultVariants: {},
+});
+
+/** The name of a file, cut where the line ends. */
+export const fileNameStyle = defineSlotStyle({
+  slot: "console-form-file-name",
+  base: "min-w-0 truncate text-sm font-medium",
+  variants: {},
+  defaultVariants: {},
+});
+
+/** The facts under a file's name: its type, size and state in one small line of even figures. */
+export const fileCaptionStyle = defineSlotStyle({
+  slot: "console-form-file-caption",
+  base: "min-w-0 truncate text-xs tabular-nums",
+  variants: { tone: { muted: "text-muted-foreground", upload: "text-upload", failed: "font-medium text-destructive" } },
+  defaultVariants: { tone: "muted" },
+});
+
+/** The mark of a file that is no picture: a sheet in the hue of its kind, lettered with its ending. */
+export const fileTileStyle = defineSlotStyle({
+  slot: "console-form-file-tile",
+  base: "flex h-10 w-11 shrink-0 items-center justify-center rounded-md text-xs font-bold uppercase [&_svg]:size-4",
+  variants: {
+    hue: {
+      rose: "bg-[var(--hue-rose)] text-[var(--hue-rose-ink)]",
+      blue: "bg-[var(--hue-blue)] text-[var(--hue-blue-ink)]",
+      green: "bg-[var(--hue-green)] text-[var(--hue-green-ink)]",
+      amber: "bg-[var(--hue-amber)] text-[var(--hue-amber-ink)]",
+      violet: "bg-[var(--hue-violet)] text-[var(--hue-violet-ink)]",
+      slate: "bg-[var(--hue-slate)] text-[var(--hue-slate-ink)]",
+    },
+  },
+  defaultVariants: { hue: "slate" },
+});
+
+/** The turning mark of an upload in progress. */
+export const fileSpinStyle = defineSlotStyle({
+  slot: "console-form-file-spin",
+  base: "size-4 shrink-0 animate-spin text-upload",
+  variants: {},
+  defaultVariants: {},
+});
+
+/** The track of an upload bar, under the facts of the file being uploaded. */
+export const fileBarStyle = defineSlotStyle({
+  slot: "console-form-file-bar",
+  base: "mt-1 h-1 w-full overflow-hidden rounded-full bg-muted",
+  variants: {},
+  defaultVariants: {},
+});
+
+/** What moves along an upload bar: a third of the track that crosses it while the progress is not known. */
+export const fileBarFillStyle = defineSlotStyle({
+  slot: "console-form-file-bar-fill",
+  base: "h-full w-1/3 rounded-full bg-upload animate-upload-sweep",
   variants: {},
   defaultVariants: {},
 });

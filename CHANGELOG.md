@@ -13,11 +13,19 @@ version and date, then opens a fresh `Unreleased` section for the following deve
 
 ### Added
 
+- The `image` and `sealedFile` fields of a record form take a dropped file as well as a picked one, keep a failed upload as a row with a control to send it again, and let an upload on its way be stopped (the `image` field had no stop). A stored picture is opened large in place and saved from its row.
+- `AttachmentViewerDialog` takes `facts`: what is known of the file beside its name (its size, a picture's measure), drawn at the start of the footer as a label and a value each. The `image` field passes the size and the measure of a picture it uploaded.
+- `--upload` and `--upload-soft` are the colour of a file on its way to the server: the turning mark, the moving bar and the picking control. A product theme overrides them through a more specific selector, as it does every token of `console-tokens.css`.
 - `useFieldBusy(key, busy)` lets a part of a record form that uploads on its own tell the form it is still at work; the form holds its save meanwhile, as it does for its own file fields.
+
+### Changed
+
+- The `image` and `sealedFile` fields draw each file as one row: its mark (the small picture, a lock for a sealed file, the file's ending otherwise), its name over its type and size, and its controls as icon buttons named by tooltip. The picker is a dashed ground stating what the field takes. An upload turns a mark and moves a bar in the upload colour, apart from the primary and from the red of a failure. The slots `console-form-sealed-file` and `console-form-sealed-file-name` are replaced by the `console-form-file-*` slots.
+- The Korean, English and Japanese wording of these fields is shortened: the hold line reads "Uploading · you can save when it finishes".
 
 ### Fixed
 
-- A record form no longer saves while an `image` or a `sealedFile` field is still uploading the file just picked: the save is held, with the line "A file is still uploading. You can save when it is done." beside the button, and the Enter key is refused too. A save sent meanwhile wrote the record without the file.
+- A record form no longer saves while an `image` or a `sealedFile` field is still uploading the file just picked: the save is held, with a line beside the button saying so, and the Enter key is refused too. A save sent meanwhile wrote the record without the file.
 - A failed upload of an `image` or a `sealedFile` field leads with the field's own sentence ("The file could not be uploaded.") and adds the server's, where it showed the server's sentence alone.
 
 ## [0.1.3] - 2026-12-14

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { imageFileRefusal, heldFileId, ownFiles, sameFiles } from "../record-form-file";
+import { imageFileRefusal, heldFileId, ownFiles, sameFiles, fileMark } from "../record-form-file";
 
 const a = { attachmentId: "a", originalName: "a.pdf" };
 const b = { attachmentId: "b", originalName: "b.pdf" };
@@ -57,5 +57,22 @@ describe("imageFileRefusal", () => {
 
   it("takes any type where the field names none", () => {
     expect(imageFileRefusal({ size: 10, type: "image/webp" }, { maxFileSize: 1000, mimeTypes: [] })).toBeUndefined();
+  });
+});
+
+describe("fileMark", () => {
+  it("reads the ending from the name and the hue from the kind of file", () => {
+    expect(fileMark("policy.pdf", "application/pdf")).toEqual({ ending: "PDF", hue: "rose" });
+    expect(fileMark("roster.XLSX", undefined)).toEqual({ ending: "XLSX", hue: "green" });
+    expect(fileMark("notice.hwp", "application/octet-stream")).toEqual({ ending: "HWP", hue: "blue" });
+  });
+
+  it("reads the media type where the name has no ending, and marks a file with neither as FILE", () => {
+    expect(fileMark("scan", "image/png")).toEqual({ ending: "PNG", hue: "violet" });
+    expect(fileMark(undefined, undefined)).toEqual({ ending: "FILE", hue: "slate" });
+  });
+
+  it("draws a picture of an ending it does not list in the picture hue", () => {
+    expect(fileMark("photo.heic", "image/heic")).toEqual({ ending: "HEIC", hue: "violet" });
   });
 });

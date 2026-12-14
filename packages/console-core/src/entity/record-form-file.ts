@@ -153,3 +153,45 @@ export function sealedFieldError(own: string, refused: string | undefined, listF
   if (listFailed) return [own, refused].filter(Boolean).join(" ") || undefined;
   return own || refused || undefined;
 }
+
+/** The hue a file's mark is drawn in, by what kind of file it is. */
+export type FileHue = "rose" | "blue" | "green" | "amber" | "violet" | "slate";
+
+const ENDING_HUE: Readonly<Record<string, FileHue>> = {
+  PDF: "rose",
+  DOC: "blue",
+  DOCX: "blue",
+  HWP: "blue",
+  HWPX: "blue",
+  TXT: "slate",
+  XLS: "green",
+  XLSX: "green",
+  CSV: "green",
+  PPT: "amber",
+  PPTX: "amber",
+  ZIP: "amber",
+  PNG: "violet",
+  JPG: "violet",
+  JPEG: "violet",
+  GIF: "violet",
+  WEBP: "violet",
+};
+
+/**
+ * What a file's mark says: its ending in capitals and the hue of its kind. The ending is read from
+ * the name where the name has one of up to four letters and digits, and from the media type
+ * otherwise; a file with neither is marked `FILE`.
+ *
+ * @param name - The file's name, as it was uploaded
+ * @param mimeType - The media type the server recorded
+ */
+export function fileMark(name: string | undefined, mimeType: string | undefined): { readonly ending: string; readonly hue: FileHue } {
+  const fromName = /\.([A-Za-z0-9]{1,4})$/.exec(name ?? "")?.[1];
+  const ending = (fromName ?? (mimeType ? fileTypeNames([mimeType])[0] : undefined) ?? "FILE").toUpperCase().slice(0, 4);
+  return { ending, hue: ENDING_HUE[ending] ?? (mimeType?.startsWith("image/") ? "violet" : "slate") };
+}
+
+/** Whether a file is a picture, which is opened in place where another file is saved. */
+export function isPicture(mimeType: string | undefined): boolean {
+  return Boolean(mimeType?.startsWith("image/"));
+}

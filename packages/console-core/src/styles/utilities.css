@@ -161,3 +161,25 @@
 @utility stage-arrow-last {
   clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%, 1.25rem 50%);
 }
+
+/* The colour of a file on its way to the server (`--upload`), as ink, ground and border. */
+@utility text-upload {
+  color: var(--upload);
+}
+
+@utility bg-upload {
+  background-color: var(--upload);
+}
+
+@utility bg-upload-soft {
+  background-color: var(--upload-soft);
+}
+
+@utility border-upload {
+  border-color: var(--upload);
+}
+
+/* The bar of an upload whose progress is not known: a third of the track that crosses it. */
+@utility animate-upload-sweep {
+  animation: upload-sweep 1.2s ease-in-out infinite;
+}

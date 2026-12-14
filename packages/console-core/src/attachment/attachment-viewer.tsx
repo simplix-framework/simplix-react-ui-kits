@@ -4,7 +4,7 @@ import { Button, Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle,
 
 import { partAttributes, slotAttributes } from "@simplix-react/ui/design";
 
-import { attachmentViewerFrameStyle, attachmentViewerImageStyle, attachmentViewerStageStyle, attachmentViewerTitleStyle } from "./attachment-viewer.style";
+import { attachmentViewerFactStyle, attachmentViewerFactsStyle, attachmentViewerFrameStyle, attachmentViewerImageStyle, attachmentViewerStageStyle, attachmentViewerTitleStyle } from "./attachment-viewer.style";
 import { PACKAGE_NAMESPACE } from "./locales";
 
 /** Where one stored file of a record lives, by the framework's attachment address. */
@@ -50,6 +50,8 @@ export interface AttachmentViewerDialogProps {
   readonly allowDownload?: boolean;
   /** Where the focus returns when the dialog closes, for an opener that is no dialog trigger. */
   readonly returnFocusTo?: RefObject<HTMLElement | null>;
+  /** What is known of the file beside its name (its size, a picture's measure), drawn at the start of the footer as a label and a value each. */
+  readonly facts?: readonly { readonly label: string; readonly value: string }[];
 }
 
 /**
@@ -80,7 +82,7 @@ export function AttachmentViewerDialog({ open, onClose, returnFocusTo, ...body }
 }
 
 /** The dialog's content, apart from the frame so it can read whether the frame is maximized. */
-function ViewerBody({ open, onClose, title, read, downloadName, allowDownload }: Omit<AttachmentViewerDialogProps, "returnFocusTo">) {
+function ViewerBody({ open, onClose, title, read, downloadName, allowDownload, facts }: Omit<AttachmentViewerDialogProps, "returnFocusTo">) {
   const { t } = useTranslation(PACKAGE_NAMESPACE + "/features");
   const maximized = useDialogMaximized();
   const [shown, setShown] = useState<{ readonly url: string; readonly type: string } | "loading" | "failed">("loading");
@@ -124,6 +126,16 @@ function ViewerBody({ open, onClose, title, read, downloadName, allowDownload }:
         {file && !image && !pdf ? <Text tone="muted">{t("viewer.unsupported")}</Text> : null}
       </Flex>
       <DialogFooter>
+        {facts && facts.length > 0 ? (
+          <dl {...slotAttributes(attachmentViewerFactsStyle, {})}>
+            {facts.map((fact) => (
+              <div key={fact.label} {...slotAttributes(attachmentViewerFactStyle, {})}>
+                <dt>{fact.label}</dt>
+                <dd>{fact.value}</dd>
+              </div>
+            ))}
+          </dl>
+        ) : null}
         {file && allowDownload !== false ? (
           <Button asChild variant="outline">
             <a href={file.url} download={downloadName ?? "attachment"}>

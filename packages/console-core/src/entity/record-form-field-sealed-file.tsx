@@ -1,15 +1,16 @@
 import { useEffect, useRef, useState } from "react";
-import { FileTextIcon, ImageIcon, Trash2Icon, UploadIcon, XIcon } from "lucide-react";
+import { LockKeyholeIcon, LockKeyholeOpenIcon, RotateCwIcon, Trash2Icon, XIcon } from "lucide-react";
 import { useTranslation } from "@simplix-react/i18n/react";
-import { Button, ConfirmDialog, FieldWrapper, Flex, Stack, Text, formatBytes, type AttachmentRecord } from "@simplix-react/ui";
-import { partAttributes, slotAttributes } from "@simplix-react/ui/design";
+import { ConfirmDialog, FieldWrapper, Stack, formatBytes, type AttachmentRecord } from "@simplix-react/ui";
+import { slotAttributes } from "@simplix-react/ui/design";
 
 import { PACKAGE_NAMESPACE } from "./locales";
 import type { Common, FieldOf } from "./record-form-field-parts";
-import { fileTypeNames, heldAfterDelete, imageFileRefusal, offersUpload, sealedFieldError, sealedHeldId, sealedViewableId } from "./record-form-file";
+import { fileMark, fileTypeNames, heldAfterDelete, imageFileRefusal, offersUpload, sealedFieldError, sealedHeldId, sealedViewableId } from "./record-form-file";
+import { FileAction, FileDrop, FileRow, FileTile } from "./record-form-file-parts";
 import { useFieldBusy, uploadFailureText } from "./record-form-busy";
 import { useRecordFileApi } from "./use-record-file-api";
-import { imageInputStyle, sealedFileNameStyle, sealedFileRowStyle } from "./record-form.style";
+import { imageInputStyle } from "./record-form.style";
 
 /** What an error carries as its sentence, or the sentence given; for a read or a removal, where the server's word is the reason. */
 function sentenceOf(cause: unknown, otherwise: string): string {
@@ -19,8 +20,9 @@ function sentenceOf(cause: unknown, otherwise: string): string {
 /**
  * One file the server encrypts as it stores it and issues no address for (an ID document). The
  * field draws the file's name and size and nothing of its content: no thumbnail, no preview and no
- * download. The file is uploaded when picked and deleted at once when removed, and the field's
- * value is its id. The original is opened only by the screen, through `onView`, and only for the
+ * download: its mark is a lock. The file is uploaded when picked or dropped and deleted at once when
+ * removed, and the field's value is its id. An upload on its way can be stopped, and one that failed
+ * stays as a row to send again. The original is opened only by the screen, through `onView`, and only for the
  * file the saved record named when the form opened.
  */
 export function SealedFileField({ field, common, value, onChange }: { readonly field: FieldOf<"sealedFile">; readonly common: Common; readonly value: string; readonly onChange: (next: string) => void }) {
@@ -32,6 +34,7 @@ export function SealedFileField({ field, common, value, onChange }: { readonly f
   const [state, setState] = useState<"loading" | "failed" | "ready">(entityId ? "loading" : "ready");
   const [viewable, setViewable] = useState<string | null>(null);
   const [uploading, setUploading] = useState<{ readonly name: string; readonly controller: AbortController } | null>(null);
+  const [failed, setFailed] = useState<File | null>(null);
   const [message, setMessage] = useState("");
   const [removing, setRemoving] = useState<AttachmentRecord | null>(null);
   const [deleting, setDeleting] = useState(false);
@@ -93,13 +96,17 @@ export function SealedFileField({ field, common, value, onChange }: { readonly f
     }
     const controller = new AbortController();
     setMessage("");
+    setFailed(null);
     setUploading({ name: picked.name, controller });
     try {
       const record = await api.upload(picked, undefined, controller.signal);
       setRows((current) => [record, ...current]);
       if (record.attachmentId) tell(record.attachmentId);
     } catch (cause) {
-      if (!controller.signal.aborted) setMessage(uploadFailureText(cause, t("recordForm.sealedFile.uploadFailed")));
+      if (!controller.signal.aborted) {
+        setFailed(picked);
+        setMessage(uploadFailureText(cause, t("recordForm.sealedFile.uploadFailed")));
+      }
     } finally {
       setUploading(null);
     }
@@ -131,51 +138,58 @@ export function SealedFileField({ field, common, value, onChange }: { readonly f
     <FieldWrapper {...common} error={sealedFieldError(message, refused, state === "failed")}>
       <Stack gap="xs">
         {rows.map((row) => (
-          <Flex key={row.attachmentId} align="center" gap="sm" {...partAttributes(sealedFileRowStyle, {})}>
-            {String(row.mimeType ?? "").startsWith("image/") ? <ImageIcon aria-hidden /> : <FileTextIcon aria-hidden />}
-            <Text as="span" size="sm" {...slotAttributes(sealedFileNameStyle, {})}>
-              {row.originalName ?? t("recordForm.sealedFile.unnamed")}
-            </Text>
-            {row.fileSize != null ? (
-              <Text as="span" size="caption" tone="muted">
-                {formatBytes(row.fileSize)}
-              </Text>
-            ) : null}
-            {onView && row.attachmentId && row.attachmentId === viewable ? (
-              <Button type="button" size="xs" variant="outline" onClick={() => onView(row.attachmentId ?? "")}>
-                {field.viewLabel ?? t("recordForm.sealedFile.view")}
-              </Button>
-            ) : null}
-            <Button type="button" size="icon-xs" variant="ghost" disabled={disabled} aria-label={t("recordForm.sealedFile.remove", { name: row.originalName ?? "" })} onClick={() => setRemoving(row)}>
-              <Trash2Icon />
-            </Button>
-          </Flex>
+          <FileRow
+            key={row.attachmentId}
+            mark={
+              <FileTile hue="slate">
+                <LockKeyholeIcon />
+              </FileTile>
+            }
+            name={row.originalName ?? t("recordForm.sealedFile.unnamed")}
+            caption={[fileMark(row.originalName ?? undefined, row.mimeType ?? undefined).ending, row.fileSize != null ? formatBytes(row.fileSize) : null, t("recordForm.sealedFile.sealed")].filter(Boolean).join(" · ")}
+          >
+            {onView && row.attachmentId && row.attachmentId === viewable ? <FileAction name={field.viewLabel ?? t("recordForm.sealedFile.view")} icon={<LockKeyholeOpenIcon />} onClick={() => onView(row.attachmentId ?? "")} /> : null}
+            <FileAction name={t("recordForm.sealedFile.remove", { name: row.originalName ?? "" })} icon={<Trash2Icon />} disabled={disabled} onClick={() => setRemoving(row)} />
+          </FileRow>
         ))}
         {uploading ? (
-          <Flex align="center" gap="sm" {...partAttributes(sealedFileRowStyle, {})}>
-            <FileTextIcon aria-hidden />
-            <Text as="span" size="sm" {...slotAttributes(sealedFileNameStyle, {})}>
-              {uploading.name}
-            </Text>
-            <Text as="span" size="caption" tone="muted" aria-live="polite">
-              {t("recordForm.sealedFile.uploading")}
-            </Text>
-            <Button type="button" size="xs" variant="ghost" onClick={() => uploading.controller.abort()}>
-              <XIcon />
-              {t("recordForm.sealedFile.cancel")}
-            </Button>
-          </Flex>
+          <FileRow
+            state="uploading"
+            mark={
+              <FileTile hue="slate">
+                <LockKeyholeIcon />
+              </FileTile>
+            }
+            name={uploading.name}
+            caption={t("recordForm.file.uploading")}
+          >
+            <FileAction name={t("recordForm.file.cancel")} icon={<XIcon />} onClick={() => uploading.controller.abort()} />
+          </FileRow>
         ) : null}
-        {offersUpload(state, rows.length + (uploading ? 1 : 0)) ? (
-          <Flex align="center" gap="sm" wrap>
-            <Button type="button" size="sm" variant="outline" disabled={disabled} onClick={() => input.current?.click()}>
-              <UploadIcon />
-              {t("recordForm.chooseFile")}
-            </Button>
-            <Text as="span" size="caption" tone="muted">
-              {t("recordForm.sealedFile.takes", { types: fileTypeNames(field.accept.mimeTypes).join(" · "), size: formatBytes(field.accept.maxFileSize) })}
-            </Text>
-          </Flex>
+        {failed && !uploading ? (
+          <FileRow
+            state="failed"
+            mark={
+              <FileTile hue="slate">
+                <LockKeyholeIcon />
+              </FileTile>
+            }
+            name={failed.name}
+            caption={t("recordForm.file.failed")}
+          >
+            <FileAction tone="destructive" name={t("recordForm.file.retry")} icon={<RotateCwIcon />} disabled={disabled} onClick={() => void upload(failed)} />
+            <FileAction
+              name={t("recordForm.file.dismiss")}
+              icon={<XIcon />}
+              onClick={() => {
+                setFailed(null);
+                setMessage("");
+              }}
+            />
+          </FileRow>
+        ) : null}
+        {offersUpload(state, rows.length + (uploading ? 1 : 0)) && !failed ? (
+          <FileDrop name={t("recordForm.file.upload")} takes={t("recordForm.file.takes", { types: fileTypeNames(field.accept.mimeTypes).join(" · "), size: formatBytes(field.accept.maxFileSize) })} disabled={disabled} onPick={(picked) => void upload(picked)} onOpen={() => input.current?.click()} />
         ) : null}
       </Stack>
       <input

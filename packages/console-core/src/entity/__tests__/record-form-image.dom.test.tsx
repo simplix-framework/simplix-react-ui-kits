@@ -61,7 +61,7 @@ describe("the image field of a RecordForm", () => {
     const sent = vi.fn();
     const form = await mount("f1", sent);
     await vi.waitFor(() => expect(form.querySelector("img")).not.toBeNull());
-    const remove = form.querySelector('[data-part="console-attachment-thumbnail"]')?.parentElement?.querySelector<HTMLButtonElement>("button");
+    const remove = form.querySelector<HTMLButtonElement>('button[aria-label="recordForm.image.remove"]');
     act(() => remove?.click());
     expect(form.querySelector("img")).toBeNull();
     await act(async () => {
@@ -103,6 +103,73 @@ describe("a file source's onStored", () => {
       await Promise.resolve();
     });
     await vi.waitFor(() => expect(onStored).toHaveBeenCalledTimes(1));
+    configureAttachmentTransport({ fetchBlob });
+  });
+});
+
+describe("the rows of an image field", () => {
+  async function pick(form: HTMLElement, name: string) {
+    const input = form.querySelector<HTMLInputElement>('input[type="file"]');
+    if (!input) throw new Error("the image field drew no file input");
+    Object.defineProperty(input, "files", { configurable: true, value: [new File(["png"], name, { type: "image/png" })] });
+    await act(async () => {
+      input.dispatchEvent(new Event("change", { bubbles: true }));
+      await Promise.resolve();
+    });
+  }
+  const action = (form: HTMLElement, name: string) => form.querySelector<HTMLButtonElement>(`button[aria-label="recordForm.file.${name}"]`);
+
+  it("offers the stored picture a preview and a download, and names every control by its action", async () => {
+    const form = await mount("f1");
+    expect(action(form, "preview")).not.toBeNull();
+    expect(action(form, "download")).not.toBeNull();
+    expect(form.querySelector('button[aria-label="recordForm.image.remove"]')).not.toBeNull();
+    expect(action(form, "upload")).toBeNull();
+  });
+
+  it("keeps a failed upload as a row, sends it again from there, and then draws the stored picture with its facts", async () => {
+    let attempts = 0;
+    const upload = vi.fn(async () => {
+      attempts += 1;
+      if (attempts === 1) throw new Error("storage is down");
+      return { attachmentId: "f7", originalName: "gate.png", mimeType: "image/png", fileSize: 2048, width: 1920, height: 1080 };
+    });
+    configureAttachmentTransport({ fetchBlob, upload: upload as never });
+    const form = await mount("");
+    await pick(form, "gate.png");
+    await vi.waitFor(() => expect(form.querySelector('[data-slot="console-form-file-row"][data-state="failed"]')).not.toBeNull());
+    expect(form.textContent).toContain("gate.png");
+    expect(form.textContent).toContain("recordForm.file.failed");
+    expect(form.textContent).toContain("storage is down");
+    expect(action(form, "upload")).toBeNull();
+    await act(async () => {
+      action(form, "retry")?.click();
+      await Promise.resolve();
+    });
+    await vi.waitFor(() => expect(action(form, "preview")).not.toBeNull());
+    expect(upload).toHaveBeenCalledTimes(2);
+    expect(form.querySelector('[data-state="failed"]')).toBeNull();
+    expect(form.textContent).toContain("1920 × 1080");
+    act(() => action(form, "preview")?.click());
+    const facts = document.querySelector('[data-slot="console-attachment-viewer-facts"]');
+    expect(facts?.textContent).toContain("recordForm.file.size");
+    expect(facts?.textContent).toContain("1920 × 1080");
+    configureAttachmentTransport({ fetchBlob });
+  });
+
+  it("stops an upload on its way and offers the picker again, with no failure drawn", async () => {
+    const upload = vi.fn((_url: string, _file: File, options?: { signal?: AbortSignal }) => new Promise((_resolve, reject) => options?.signal?.addEventListener("abort", () => reject(new Error("aborted")))));
+    configureAttachmentTransport({ fetchBlob, upload: upload as never });
+    const form = await mount("");
+    await pick(form, "gate.png");
+    expect(form.querySelector('[data-slot="console-form-file-row"][data-state="uploading"]')).not.toBeNull();
+    expect(form.querySelector('[role="progressbar"]')).not.toBeNull();
+    await act(async () => {
+      action(form, "cancel")?.click();
+      await Promise.resolve();
+    });
+    await vi.waitFor(() => expect(action(form, "upload")).not.toBeNull());
+    expect(form.querySelector('[data-state="failed"]')).toBeNull();
     configureAttachmentTransport({ fetchBlob });
   });
 });

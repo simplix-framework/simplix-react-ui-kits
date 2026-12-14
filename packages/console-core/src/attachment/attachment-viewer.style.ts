@@ -35,3 +35,19 @@ export const attachmentViewerFrameStyle = defineSlotStyle({
   variants: {},
   defaultVariants: {},
 });
+
+/** The facts of the file at the start of the viewer's footer, apart from the buttons at its end. */
+export const attachmentViewerFactsStyle = defineSlotStyle({
+  slot: "console-attachment-viewer-facts",
+  base: "m-0 mr-auto flex min-w-0 flex-wrap items-center gap-2",
+  variants: {},
+  defaultVariants: {},
+});
+
+/** One fact of the file: its label in the muted ink and its value in bold, in a rounded mark. */
+export const attachmentViewerFactStyle = defineSlotStyle({
+  slot: "console-attachment-viewer-fact",
+  base: "inline-flex h-7 items-center gap-1.5 rounded-full border border-border bg-background px-2.5 text-xs tabular-nums text-muted-foreground [&>dd]:m-0 [&>dd]:font-bold [&>dd]:text-foreground",
+  variants: {},
+  defaultVariants: {},
+});

@@ -50,7 +50,6 @@
       "outOfRangePlain": "{{min}}~{{max}}の範囲で入力してください"
     },
     "noEvidence": "添付ファイルはありません",
-    "chooseFile": "ファイルを選択",
     "dropHint": "添付ファイルはありません。ここにドロップするか、ファイルを選択します",
     "dropMore": "さらにドロップするか、ファイルを選択します",
     "takePhoto": "写真を撮る",
@@ -66,7 +65,7 @@
     "refusedCheck": "保存できない値があります。示した項目を直してから、もう一度保存してください。",
     "refusedWhole": "サーバーがこの内容を受け付けませんでした。",
     "saving": "保存しています…",
-    "uploadHold": "ファイルをアップロードしています。完了すると保存できます。",
+    "uploadHold": "アップロード中 · 完了後に保存できます",
     "secretKeep": "空欄のままにすると保存済みの値を保持します",
     "stepProgress": "ステップ {{step, number}} / {{total, number}} · {{label}}",
     "steps": "ステップ",
@@ -81,16 +80,14 @@
     "rows": "{{count, number}}行",
     "files": "ファイル{{count, number}}件",
     "image": {
-      "choose": "画像を選択",
-      "uploading": "アップロード中…",
       "remove": "画像を削除",
       "uploadFailed": "画像をアップロードできませんでした。",
       "tooLarge": "画像ファイルが大きすぎます。",
-      "wrongType": "この形式のファイルは使用できません。"
+      "wrongType": "この形式のファイルは使用できません。",
+      "stored": "登録済みの画像",
+      "kind": "画像"
     },
     "sealedFile": {
-      "uploading": "アップロード中…",
-      "cancel": "キャンセル",
       "view": "原本を表示",
       "remove": "{{name}}を削除",
       "removeTitle": "ファイルの削除",
@@ -102,9 +99,24 @@
       "uploadFailed": "ファイルをアップロードできませんでした。",
       "tooLarge": "ファイルが大きすぎます。",
       "wrongType": "この形式のファイルは使用できません。",
-      "takes": "{{types}} · 最大{{size}}",
-      "unnamed": "名前のないファイル"
-    }
+      "unnamed": "名前のないファイル",
+      "sealed": "暗号化して保管"
+    },
+    "file": {
+      "upload": "ファイルをアップロード",
+      "takes": "{{types}} · 1件 {{size}}まで",
+      "uploading": "アップロード中",
+      "failed": "アップロード失敗",
+      "retry": "再アップロード",
+      "cancel": "アップロードをキャンセル",
+      "dismiss": "一覧から削除",
+      "preview": "プレビュー",
+      "download": "ダウンロード",
+      "downloadFailed": "ファイルをダウンロードできませんでした。",
+      "size": "容量",
+      "dimension": "サイズ"
+    },
+    "chooseFile": "ファイルを選択"
   },
   "figureTiles": {
     "unreadTitle": "この画面の一部の数値を読み込めませんでした",

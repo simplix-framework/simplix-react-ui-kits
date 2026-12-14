@@ -50,7 +50,6 @@
       "outOfRangePlain": "{{min}}~{{max}} 범위로 입력해 주세요"
     },
     "noEvidence": "첨부한 파일이 없습니다",
-    "chooseFile": "파일 선택",
     "dropHint": "첨부한 파일이 없습니다. 파일을 이곳에 끌어 놓거나 파일 선택을 누릅니다",
     "dropMore": "파일을 더 끌어 놓거나 파일 선택을 누릅니다",
     "takePhoto": "사진 찍기",
@@ -66,7 +65,7 @@
     "refusedCheck": "저장할 수 없는 값이 있습니다. 표시한 항목을 고친 뒤 다시 저장해 주세요.",
     "refusedWhole": "서버가 이 내용을 받지 않았습니다.",
     "saving": "저장하는 중…",
-    "uploadHold": "파일을 올리는 중입니다. 끝나면 저장할 수 있습니다.",
+    "uploadHold": "업로드 중 · 완료 후 저장 가능",
     "secretKeep": "비워 두면 저장된 값을 그대로 둡니다",
     "stepProgress": "{{step, number}} / {{total, number}} 단계 · {{label}}",
     "steps": "단계",
@@ -81,17 +80,15 @@
     "rows": "{{count, number}}행",
     "files": "파일 {{count, number}}개",
     "image": {
-      "choose": "그림 선택",
-      "uploading": "업로드 중…",
-      "remove": "그림 제거",
-      "uploadFailed": "그림을 올리지 못했습니다.",
-      "tooLarge": "그림 파일이 너무 큽니다.",
-      "wrongType": "이 형식의 파일은 사용할 수 없습니다."
+      "remove": "이미지 제거",
+      "uploadFailed": "이미지 업로드에 실패했습니다.",
+      "tooLarge": "이미지 용량이 제한을 초과했습니다.",
+      "wrongType": "이 형식의 파일은 사용할 수 없습니다.",
+      "stored": "등록된 이미지",
+      "kind": "이미지"
     },
     "sealedFile": {
-      "uploading": "업로드 중…",
-      "cancel": "취소",
-      "view": "원본 보기",
+      "view": "원본 열람",
       "remove": "{{name}} 삭제",
       "removeTitle": "파일 삭제",
       "removeMessage": "이 파일을 바로 삭제합니다. 폼을 취소해도 되돌릴 수 없습니다.",
@@ -99,12 +96,27 @@
       "removing": "삭제 중…",
       "listFailed": "파일 목록을 불러오지 못했습니다.",
       "removeFailed": "파일을 삭제하지 못했습니다.",
-      "uploadFailed": "파일을 올리지 못했습니다.",
-      "tooLarge": "파일이 너무 큽니다.",
+      "uploadFailed": "파일 업로드에 실패했습니다.",
+      "tooLarge": "파일 용량이 제한을 초과했습니다.",
       "wrongType": "이 형식의 파일은 사용할 수 없습니다.",
-      "takes": "{{types}} · 최대 {{size}}",
-      "unnamed": "이름 없는 파일"
-    }
+      "unnamed": "이름 없는 파일",
+      "sealed": "암호화 보관"
+    },
+    "file": {
+      "upload": "파일 업로드",
+      "takes": "{{types}} · 개당 {{size}}",
+      "uploading": "업로드 중",
+      "failed": "업로드 실패",
+      "retry": "재업로드",
+      "cancel": "업로드 취소",
+      "dismiss": "목록 삭제",
+      "preview": "미리보기",
+      "download": "다운로드",
+      "downloadFailed": "파일을 내려받지 못했습니다.",
+      "size": "용량",
+      "dimension": "크기"
+    },
+    "chooseFile": "파일 선택"
   },
   "figureTiles": {
     "unreadTitle": "이 화면의 일부 수치를 불러오지 못했습니다",
