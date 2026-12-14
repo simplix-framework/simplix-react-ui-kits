@@ -37,7 +37,8 @@ export function FileTile({ hue, children }: { readonly hue: FileHue; readonly ch
 
 /**
  * One file of a file field: its mark, its name over its facts, and its controls. An upload in
- * progress turns a mark beside the name and moves a bar under it; a failed one takes the
+ * progress turns a mark beside the name and moves a bar along the row's lower edge, so the row keeps
+ * its height; a failed one takes the
  * destructive tone.
  */
 export function FileRow({ state = "stored", mark, name, caption, children }: { readonly state?: "stored" | "uploading" | "failed"; readonly mark: ReactNode; readonly name: string; readonly caption: string; readonly children?: ReactNode }) {
@@ -51,12 +52,12 @@ export function FileRow({ state = "stored", mark, name, caption, children }: { r
         <span aria-live={state === "stored" ? undefined : "polite"} {...slotAttributes(fileCaptionStyle, { tone: state === "failed" ? "failed" : state === "uploading" ? "upload" : "muted" })}>
           {caption}
         </span>
-        {state === "uploading" ? (
-          <div role="progressbar" aria-label={caption} {...slotAttributes(fileBarStyle, {})}>
-            <div {...slotAttributes(fileBarFillStyle, {})} />
-          </div>
-        ) : null}
       </div>
+      {state === "uploading" ? (
+        <div role="progressbar" aria-label={caption} {...slotAttributes(fileBarStyle, {})}>
+          <div {...slotAttributes(fileBarFillStyle, {})} />
+        </div>
+      ) : null}
       {state === "uploading" ? <LoaderCircleIcon aria-hidden {...slotAttributes(fileSpinStyle, {})} /> : null}
       {children}
     </div>

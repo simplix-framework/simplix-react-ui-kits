@@ -77,7 +77,7 @@ export const otpDigitStyle = defineSlotStyle({
 /** Where a file is picked or dropped: a dashed ground holding the picking control and what the field takes, tinted while a file is dragged over it. */
 export const fileDropStyle = defineSlotStyle({
   slot: "console-form-file-drop",
-  base: "flex min-w-0 items-center gap-3 rounded-lg border border-dashed border-border bg-muted/30 px-3 py-2.5",
+  base: "flex min-h-15 min-w-0 items-center gap-3 rounded-lg border border-dashed border-border bg-muted/30 px-3 py-2",
   variants: { dragging: { true: "border-upload bg-upload-soft", false: "" } },
   defaultVariants: { dragging: false },
 });
@@ -100,10 +100,10 @@ export const fileRetryStyle = defineSlotStyle({
   defaultVariants: {},
 });
 
-/** One file of a file field: a boxed line with its mark, its name over its facts, and what can be done to it. A failed upload takes the destructive tone. */
+/** One file of a file field: a boxed line with its mark, its name over its facts, and what can be done to it, as tall as the ground a file is picked on. A failed upload takes the destructive tone. */
 export const fileRowStyle = defineSlotStyle({
   slot: "console-form-file-row",
-  base: "flex min-w-0 items-center gap-3 rounded-lg border bg-card px-3 py-2",
+  base: "relative flex min-h-15 min-w-0 items-center gap-3 overflow-hidden rounded-lg border bg-card px-3 py-2",
   variants: { state: { stored: "border-border", uploading: "border-border", failed: "border-destructive/50 bg-destructive/5" } },
   defaultVariants: { state: "stored" },
 });
@@ -157,10 +157,10 @@ export const fileSpinStyle = defineSlotStyle({
   defaultVariants: {},
 });
 
-/** The track of an upload bar, under the facts of the file being uploaded. */
+/** The track of an upload bar, along the lower edge of the row: the row is as tall while its file is uploaded as before and after. */
 export const fileBarStyle = defineSlotStyle({
   slot: "console-form-file-bar",
-  base: "mt-1 h-1 w-full overflow-hidden rounded-full bg-muted",
+  base: "absolute inset-x-0 bottom-0 h-1 overflow-hidden bg-muted",
   variants: {},
   defaultVariants: {},
 });
