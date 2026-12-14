@@ -191,6 +191,39 @@ export const siteSpinnerStyle = defineSlotStyle({
   defaultVariants: { size: "sm" },
 });
 
+/**
+ * The place of something still being read: a shape in the hairline grey, in the size of what will
+ * stand there (a line of text, a title, a block or a round mark), pulsing unless the reader asked for
+ * less motion. `width` shortens a line or a block so a group of them reads as a paragraph.
+ */
+export const siteSkeletonStyle = defineSlotStyle({
+  slot: "site-skeleton",
+  base: "block shrink-0 animate-pulse bg-(--site-line) motion-reduce:animate-none",
+  variants: {
+    shape: {
+      line: "h-3.5 rounded-(--site-radius-xs)",
+      title: "h-7 rounded-(--site-radius-sm)",
+      block: "h-24 rounded-(--site-radius-lg)",
+      round: "size-10 rounded-(--site-radius-full)",
+    },
+    width: {
+      full: "w-full",
+      wide: "w-3/4",
+      half: "w-1/2",
+      narrow: "w-1/3",
+    },
+  },
+  defaultVariants: { shape: "line" },
+});
+
+/** The shapes of one waiting part, a column one gap apart, read out as one status. */
+export const siteSkeletonGroupStyle = defineSlotStyle({
+  slot: "site-skeleton-group",
+  base: "flex min-w-0 flex-col gap-3",
+  variants: {},
+  defaultVariants: {},
+});
+
 /** A small muted line under a part: where to go next, what to do if stuck. */
 export const siteCaptionStyle = defineSlotStyle({
   slot: "site-caption",

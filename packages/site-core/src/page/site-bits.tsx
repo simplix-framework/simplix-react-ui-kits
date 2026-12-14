@@ -3,7 +3,7 @@ import { slotAttributes } from "@simplix-react/ui/design";
 
 import { type SiteActionState, useRefusal } from "../action/site-action";
 import { SiteLink } from "../link/site-link";
-import { siteBadgeStyle, siteCaptionStyle, siteChipDotStyle, siteChipStyle, siteLiveStyle, siteSpinnerStyle, siteTextActionStyle } from "./site-page.style";
+import { siteBadgeStyle, siteCaptionStyle, siteChipDotStyle, siteChipStyle, siteLiveStyle, siteSkeletonGroupStyle, siteSkeletonStyle, siteSpinnerStyle, siteTextActionStyle } from "./site-page.style";
 
 /** How a {@link SiteChip} reads: plain, the accent, or a state that went well, needs care or failed. */
 export type SiteChipTone = "neutral" | "accent" | "good" | "warn" | "bad" | "voice";
@@ -35,6 +35,43 @@ export interface SiteSpinnerProps {
 /** A ring that turns while something runs; it says nothing itself, the words beside it do. */
 export function SiteSpinner({ size }: SiteSpinnerProps = {}) {
   return <span {...slotAttributes(siteSpinnerStyle, { size })} aria-hidden="true" />;
+}
+
+/** Props for {@link SiteSkeleton}. */
+export interface SiteSkeletonProps {
+  /** `line` a line of text (the default), `title` a heading, `block` a card or a picture, `round` a mark. */
+  readonly shape?: "line" | "title" | "block" | "round";
+  /** How much of the row a line, a title or a block takes; the whole row when absent. A round mark keeps its size. */
+  readonly width?: "full" | "wide" | "half" | "narrow";
+}
+
+/**
+ * The place of something still being read, in the shape of what will stand there. It says nothing
+ * itself: put the shapes of one part in a {@link SiteSkeletonGroup}, which names the wait once.
+ */
+export function SiteSkeleton({ shape, width }: SiteSkeletonProps = {}) {
+  return <span {...slotAttributes(siteSkeletonStyle, { shape, width: shape === "round" ? undefined : width })} aria-hidden="true" />;
+}
+
+/** Props for {@link SiteSkeletonGroup}. */
+export interface SiteSkeletonGroupProps {
+  /** The words a screen reader reads for the wait, such as "Loading your visits". */
+  readonly label: ReactNode;
+  /** The {@link SiteSkeleton} shapes, or rows and cards of the product that hold them. */
+  readonly children: ReactNode;
+}
+
+/**
+ * The shapes of one waiting part: a column that a screen reader reads as one busy status with its
+ * label, while the shapes themselves stay hidden from it.
+ */
+export function SiteSkeletonGroup({ label, children }: SiteSkeletonGroupProps) {
+  return (
+    <div {...slotAttributes(siteSkeletonGroupStyle, {})} role="status" aria-busy="true">
+      <span {...slotAttributes(siteLiveStyle, {})}>{label}</span>
+      {children}
+    </div>
+  );
 }
 
 /** Props for {@link SiteCaption}. */

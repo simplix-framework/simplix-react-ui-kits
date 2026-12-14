@@ -18,6 +18,7 @@ version and date, then opens a fresh `Unreleased` section for the following deve
 - The turning mark, the moving bar and the picking control of these fields are drawn in the framework's upload colour (`--upload`, `--upload-soft`), which a product theme overrides.
 - `AttachmentThumbnail` takes the size `xs`, as tall as a file mark, which the `image` field draws its row with; a picture that cannot be read is an icon there, named by the sentence the larger boxes show.
 - `useFieldBusy(key, busy)` lets a part of a record form that uploads on its own tell the form it is still at work; the form holds its save meanwhile, as it does for its own file fields.
+- The site kits draw a waiting part as a skeleton: `SiteSkeleton` stands in the place of something still being read (`shape` line, title, block or round, `width` full, wide, half or narrow) and pulses unless the reader asked for less motion, and `SiteSkeletonGroup` holds the shapes of one part as one busy status a screen reader reads by its `label`. `SiteSpinner` stays for something that runs.
 
 ### Changed
 
