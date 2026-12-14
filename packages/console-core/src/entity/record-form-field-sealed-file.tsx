@@ -7,10 +7,11 @@ import { partAttributes, slotAttributes } from "@simplix-react/ui/design";
 import { PACKAGE_NAMESPACE } from "./locales";
 import type { Common, FieldOf } from "./record-form-field-parts";
 import { fileTypeNames, heldAfterDelete, imageFileRefusal, offersUpload, sealedFieldError, sealedHeldId, sealedViewableId } from "./record-form-file";
+import { useFieldBusy, uploadFailureText } from "./record-form-busy";
 import { useRecordFileApi } from "./use-record-file-api";
 import { imageInputStyle, sealedFileNameStyle, sealedFileRowStyle } from "./record-form.style";
 
-/** What an error carries as its sentence, or the sentence given. */
+/** What an error carries as its sentence, or the sentence given; for a read or a removal, where the server's word is the reason. */
 function sentenceOf(cause: unknown, otherwise: string): string {
   return cause instanceof Error && cause.message.trim() ? cause.message : otherwise;
 }
@@ -79,6 +80,8 @@ export function SealedFileField({ field, common, value, onChange }: { readonly f
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [refused]);
 
+  // The form holds its save while the file is on its way: saved now, the record would not name it.
+  useFieldBusy(field.key, uploading !== null);
   // An upload still running when the field goes away is stopped with it.
   useEffect(() => () => uploading?.controller.abort(), [uploading]);
 
@@ -96,7 +99,7 @@ export function SealedFileField({ field, common, value, onChange }: { readonly f
       setRows((current) => [record, ...current]);
       if (record.attachmentId) tell(record.attachmentId);
     } catch (cause) {
-      if (!controller.signal.aborted) setMessage(sentenceOf(cause, t("recordForm.sealedFile.uploadFailed")));
+      if (!controller.signal.aborted) setMessage(uploadFailureText(cause, t("recordForm.sealedFile.uploadFailed")));
     } finally {
       setUploading(null);
     }

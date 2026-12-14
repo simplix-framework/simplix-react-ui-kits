@@ -8,6 +8,7 @@ import { AttachmentThumbnail } from "../attachment/attachment-thumbnail";
 import { PACKAGE_NAMESPACE } from "./locales";
 import type { Common, FieldOf } from "./record-form-field-parts";
 import { imageFileRefusal } from "./record-form-file";
+import { useFieldBusy, uploadFailureText } from "./record-form-busy";
 import { useRecordFileApi } from "./use-record-file-api";
 import { imageInputStyle } from "./record-form.style";
 
@@ -25,6 +26,8 @@ export function ImageField({ field, common, value, onChange }: { readonly field:
   const [refused, setRefused] = useState<string | null>(null);
   const api = useRecordFileApi(field.source);
   const owner = entityId ?? `TEMP_${tempEntityId}`;
+  // The form holds its save while the picture is on its way: saved now, the record would not name it.
+  useFieldBusy(field.key, uploading);
 
   const upload = (picked: File) => {
     const refusal = imageFileRefusal(picked, field.accept);
@@ -41,7 +44,7 @@ export function ImageField({ field, common, value, onChange }: { readonly field:
       },
       (reason: unknown) => {
         setUploading(false);
-        setRefused(reason instanceof Error ? reason.message : String(reason));
+        setRefused(uploadFailureText(reason, t("recordForm.image.uploadFailed")));
       },
     );
   };

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
+import { useCallback, useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { getErrorMessage, getValidationErrors } from "@simplix-react/api";
 import { useTranslation } from "@simplix-react/i18n/react";
 import { Button, CrudForm, Flex, Heading, Stack, StepIndicator, Tabs, TabsContent, TabsList, Text, useUnsavedChanges } from "@simplix-react/ui";
@@ -8,6 +8,7 @@ import { ChevronsDownUpIcon, ChevronsUpDownIcon } from "lucide-react";
 import { CountedTab } from "../layout/page-tabs";
 import { RecordNote, RecordNotices, RecordVerbButton, RefusalNotice, type RecordNotice, type RecordVerb } from "./record-blocks";
 import { FormErrorSummary } from "./form-error-summary";
+import { RecordFormBusyContext } from "./record-form-busy";
 import { PACKAGE_NAMESPACE } from "./locales";
 import { formMoreStyle, formStatusCountStyle, formStatusStyle, formStickyStyle } from "./record-form.style";
 import { RecordFieldInfoButton } from "./record-field-info";
@@ -600,6 +601,12 @@ export function RecordForm({ title, titleHidden = false, sections, notices, note
   }, [form.values]);
   const [refusal, setRefusal] = useState<SubmitRefusal | undefined>(undefined);
   const [pending, setPending] = useState(false);
+  // The fields still at work on a value the save needs (a file being uploaded): the save waits for them.
+  const [busyKeys, setBusyKeys] = useState<readonly string[]>([]);
+  const reportBusy = useCallback((key: string, busy: boolean) => {
+    setBusyKeys((current) => (busy ? (current.includes(key) ? current : [...current, key]) : current.filter((one) => one !== key)));
+  }, []);
+  const uploading = busyKeys.length > 0;
   // A stepped form draws one section at a time and a review after the last; the values live above the
   // steps, so going back finds every answer where it was left.
   const stepped = steps !== undefined;
@@ -664,8 +671,8 @@ export function RecordForm({ title, titleHidden = false, sections, notices, note
   const holdsOnChange = !stepped && submitWhen === "changed";
   const reason = stepped ? undefined : submitDisabled;
   const erring = erringKeys(sections, form, refusal);
-  const held = pending || reason !== undefined || (holdsOnChange && (form.changed.length === 0 || form.alerts.length > 0));
-  const statusShown = holdsOnChange || reason !== undefined;
+  const held = pending || uploading || reason !== undefined || (holdsOnChange && (form.changed.length === 0 || form.alerts.length > 0));
+  const statusShown = holdsOnChange || uploading || reason !== undefined;
   // The header holds the title, or with the title hidden only what stands beside it.
   const headed = !titleHidden || stepped || progress.total > 0;
   const fieldKeys = sections.flatMap((section) => section.fields.map((field) => field.key));
@@ -673,6 +680,8 @@ export function RecordForm({ title, titleHidden = false, sections, notices, note
   const owners = unitOwners(sections);
   const submit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+    // The button is disabled meanwhile; the Enter key reaches here all the same.
+    if (uploading) return;
     if (stepped && !reviewing) {
       // Next: the step's own required fields first, then the screen's own check of the step.
       const own = form.missing.filter((key) => activeKeys.includes(key));
@@ -751,7 +760,7 @@ export function RecordForm({ title, titleHidden = false, sections, notices, note
                   {t("recordForm.errorCount", { count: erring.length })}
                 </Button>
               ) : (
-                (reason ?? (form.changed.length > 0 ? t("recordForm.changeCount", { count: form.changed.length }) : ""))
+                (reason ?? (uploading ? t("recordForm.uploadHold") : form.changed.length > 0 ? t("recordForm.changeCount", { count: form.changed.length }) : ""))
               )}
             </span>
           ) : null}
@@ -822,11 +831,11 @@ export function RecordForm({ title, titleHidden = false, sections, notices, note
     </CrudForm>
   );
   return (
-    <>
+    <RecordFormBusyContext.Provider value={reportBusy}>
       {/* The wrapper exists only when asked for, so the panel's height chain is untouched elsewhere. */}
       {footer === "sticky" && !stepped ? <div {...slotAttributes(formStickyStyle, {})}>{formNode}</div> : formNode}
       {dialog}
-    </>
+    </RecordFormBusyContext.Provider>
   );
 }
 

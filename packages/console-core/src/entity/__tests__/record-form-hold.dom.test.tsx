@@ -4,6 +4,7 @@ import { UIProvider } from "@simplix-react/ui";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 
 import { RecordForm, type RecordFormProps } from "../record-form";
+import { useFieldBusy, uploadFailureText } from "../record-form-busy";
 
 /**
  * A save the server has not answered yet: the primary button is disabled and says it is working, in
@@ -54,5 +55,44 @@ describe("a RecordForm whose save is held", () => {
     mount({ runningLabel: "Sending...", onSubmit: () => new Promise(() => undefined) });
     act(() => submitButton().click());
     expect(submitButton().textContent).toContain("Sending...");
+  });
+});
+
+/**
+ * A field that uploads a file when it is picked tells the form while the upload runs: the save
+ * waits, and the line beside the button says why, since a save sent meanwhile would write the record
+ * without the file.
+ */
+function BusyPart({ busy }: { readonly busy: boolean }) {
+  useFieldBusy("evidence", busy);
+  return null;
+}
+
+describe("a RecordForm with a field still uploading", () => {
+  const withPart = (busy: boolean) => [
+    { key: "s", title: "S", fields: [{ key: "name", kind: "text" as const, label: "Name", value: "Ada" }, { key: "evidence", kind: "part" as const, label: "Evidence", render: () => createElement(BusyPart, { busy }) }] },
+  ];
+
+  it("holds the save and says why while the field is busy, and frees it once the field is done", () => {
+    const onSubmit = vi.fn();
+    mount({ sections: withPart(true), onSubmit });
+    expect(submitButton().disabled).toBe(true);
+    expect(host?.textContent).toContain("recordForm.uploadHold");
+
+    // The Enter key submits a form whatever its button says: the form refuses it too.
+    act(() => host?.querySelector("form")?.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true })));
+    expect(onSubmit).not.toHaveBeenCalled();
+
+    act(() => root?.render(createElement(UIProvider, { children: createElement(RecordForm, { title: "Invite", submitLabel: "Send invite", sections: withPart(false), onSubmit }) })));
+    expect(submitButton().disabled).toBe(false);
+    expect(host?.textContent).not.toContain("recordForm.uploadHold");
+  });
+});
+
+describe("uploadFailureText", () => {
+  it("leads with the field's own sentence and adds what the server said when it said more", () => {
+    expect(uploadFailureText(new Error("Internal server error"), "The file could not be uploaded.")).toBe("The file could not be uploaded. Internal server error");
+    expect(uploadFailureText(new Error("  "), "The file could not be uploaded.")).toBe("The file could not be uploaded.");
+    expect(uploadFailureText("timeout", "The file could not be uploaded.")).toBe("The file could not be uploaded.");
   });
 });

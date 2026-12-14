@@ -11,6 +11,15 @@ version and date, then opens a fresh `Unreleased` section for the following deve
 
 ## [0.1.4] - Unreleased
 
+### Added
+
+- `useFieldBusy(key, busy)` lets a part of a record form that uploads on its own tell the form it is still at work; the form holds its save meanwhile, as it does for its own file fields.
+
+### Fixed
+
+- A record form no longer saves while an `image` or a `sealedFile` field is still uploading the file just picked: the save is held, with the line "A file is still uploading. You can save when it is done." beside the button, and the Enter key is refused too. A save sent meanwhile wrote the record without the file.
+- A failed upload of an `image` or a `sealedFile` field leads with the field's own sentence ("The file could not be uploaded.") and adds the server's, where it showed the server's sentence alone.
+
 ## [0.1.3] - 2026-12-14
 
 ### Added

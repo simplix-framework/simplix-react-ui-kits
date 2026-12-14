@@ -66,6 +66,7 @@
     "refusedCheck": "저장할 수 없는 값이 있습니다. 표시한 항목을 고친 뒤 다시 저장해 주세요.",
     "refusedWhole": "서버가 이 내용을 받지 않았습니다.",
     "saving": "저장하는 중…",
+    "uploadHold": "파일을 올리는 중입니다. 끝나면 저장할 수 있습니다.",
     "secretKeep": "비워 두면 저장된 값을 그대로 둡니다",
     "stepProgress": "{{step, number}} / {{total, number}} 단계 · {{label}}",
     "steps": "단계",
@@ -83,6 +84,7 @@
       "choose": "그림 선택",
       "uploading": "업로드 중…",
       "remove": "그림 제거",
+      "uploadFailed": "그림을 올리지 못했습니다.",
       "tooLarge": "그림 파일이 너무 큽니다.",
       "wrongType": "이 형식의 파일은 사용할 수 없습니다."
     },

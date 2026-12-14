@@ -70,6 +70,7 @@
     "refusedCheck": "Some values cannot be saved yet. Change what is marked and save again.",
     "refusedWhole": "The server did not accept this.",
     "saving": "Saving…",
+    "uploadHold": "A file is still uploading. You can save when it is done.",
     "secretKeep": "Leave blank to keep the stored value",
     "stepProgress": "Step {{step, number}} of {{total, number}} · {{label}}",
     "steps": "Steps",
@@ -87,6 +88,7 @@
       "choose": "Choose a picture",
       "uploading": "Uploading…",
       "remove": "Remove the picture",
+      "uploadFailed": "The picture could not be uploaded.",
       "tooLarge": "The picture is too large.",
       "wrongType": "This type of file is not taken here."
     },

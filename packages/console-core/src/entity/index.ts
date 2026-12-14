@@ -77,6 +77,7 @@ export { changedSettings, settingField, settingOptions, settingSection } from ".
 export type { SettingCatalogueRow, SettingCatalogueWords, SettingChange, SettingValueType } from "./setting-catalogue";
 export type { RecordFieldOffer, RecordFieldNotice, RecordFormField, RecordFormPart, RecordFormProps, RecordFormSection, RecordFormTab, RecordMarkTone, RecordOption, RecordSectionState, SettingsFormProps } from "./record-form";
 export type { RecordFileRule, RecordFileSource } from "./record-form-file";
+export { useFieldBusy } from "./record-form-busy";
 export type { CrudDetailBlocks, CrudFormBlocks } from "./crud-widget-blocks";
 export { PermissionMatrix } from "./permission-matrix";
 export type { PermissionCell, PermissionMatrixProps } from "./permission-matrix";
