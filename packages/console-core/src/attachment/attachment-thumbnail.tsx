@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { ImageIcon } from "lucide-react";
+import { ImageIcon, ImageOffIcon } from "lucide-react";
 import { useTranslation } from "@simplix-react/i18n/react";
 import { Text, getAttachmentTransport } from "@simplix-react/ui";
 import { partAttributes, slotAttributes } from "@simplix-react/ui/design";
@@ -13,8 +13,8 @@ export function attachmentThumbnailPath({ basePath, group, entityId, attachmentI
   return `${basePath}/${entityId}/attachment/${group}/${attachmentId}/thumbnail`;
 }
 
-/** The box of a small picture: a row of a form or a list (`sm`), a record (`md`), or a picture that is itself the record's evidence, such as a captured signature (`lg`). */
-export type ThumbnailSize = "sm" | "md" | "lg";
+/** The box of a small picture: the mark of a file row (`xs`), a row of a form or a list (`sm`), a record (`md`), or a picture that is itself the record's evidence, such as a captured signature (`lg`). */
+export type ThumbnailSize = "xs" | "sm" | "md" | "lg";
 
 /** Props for {@link AttachmentThumbnail}. */
 export interface AttachmentThumbnailProps {
@@ -67,6 +67,8 @@ export function AttachmentThumbnail({ address, size = "md", alt = "" }: Attachme
     <span {...partAttributes(attachmentThumbnailStyle, { size })}>
       {url ? (
         <img src={url} alt={alt} {...slotAttributes(attachmentThumbnailImageStyle, {})} />
+      ) : failed && size === "xs" ? (
+        <ImageOffIcon role="img" aria-label={t("thumbnail.unavailable")} />
       ) : failed ? (
         <span {...partAttributes(attachmentThumbnailNoteStyle, {})}>
           <Text as="span" size="caption" tone="muted">

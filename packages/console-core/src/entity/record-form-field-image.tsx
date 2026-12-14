@@ -95,7 +95,7 @@ export function ImageField({ field, common, value, onChange }: { readonly field:
     <FieldWrapper {...common} error={common.error ?? refused ?? undefined}>
       <Stack gap="xs">
         {value ? (
-          <FileRow mark={<AttachmentThumbnail address={address} size="sm" />} name={name} caption={known ? factsOf(known.originalName ?? undefined, known) : t("recordForm.image.kind")}>
+          <FileRow mark={<AttachmentThumbnail address={address} size="xs" />} name={name} caption={known ? factsOf(known.originalName ?? undefined, known) : t("recordForm.image.kind")}>
             <FileAction buttonRef={viewOpener} name={t("recordForm.file.preview")} icon={<EyeIcon />} onClick={() => setViewing(true)} />
             <FileAction name={t("recordForm.file.download")} icon={<DownloadIcon />} onClick={save} />
             <FileAction name={t("recordForm.image.remove")} icon={<XIcon />} disabled={disabled} onClick={() => onChange("")} />

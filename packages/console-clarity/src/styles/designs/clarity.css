@@ -2031,6 +2031,9 @@
   :where([data-part="console-attachment-thumbnail"])[data-part][data-p-console-attachment-thumbnail] {
     @apply flex shrink-0 items-center justify-center overflow-hidden rounded-[var(--radius-control)] border bg-background text-muted-foreground;
   }
+  :where([data-part="console-attachment-thumbnail"][data-part-size="xs"])[data-part][data-p-console-attachment-thumbnail] {
+    @apply size-10;
+  }
   :where([data-part="console-attachment-thumbnail"][data-part-size="sm"])[data-part][data-p-console-attachment-thumbnail] {
     @apply size-18;
   }

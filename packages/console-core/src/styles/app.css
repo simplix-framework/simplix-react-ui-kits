@@ -315,13 +315,3 @@
     opacity: 0;
   }
 }
-
-/* An upload bar whose progress is not known */
-@keyframes upload-sweep {
-  0% {
-    transform: translateX(-100%);
-  }
-  100% {
-    transform: translateX(300%);
-  }
-}

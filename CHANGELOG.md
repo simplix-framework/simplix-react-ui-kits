@@ -15,7 +15,8 @@ version and date, then opens a fresh `Unreleased` section for the following deve
 
 - The `image` and `sealedFile` fields of a record form take a dropped file as well as a picked one, keep a failed upload as a row with a control to send it again, and let an upload on its way be stopped (the `image` field had no stop). A stored picture is opened large in place and saved from its row.
 - `AttachmentViewerDialog` takes `facts`: what is known of the file beside its name (its size, a picture's measure), drawn at the start of the footer as a label and a value each. The `image` field passes the size and the measure of a picture it uploaded.
-- `--upload` and `--upload-soft` are the colour of a file on its way to the server: the turning mark, the moving bar and the picking control. A product theme overrides them through a more specific selector, as it does every token of `console-tokens.css`.
+- The turning mark, the moving bar and the picking control of these fields are drawn in the framework's upload colour (`--upload`, `--upload-soft`), which a product theme overrides.
+- `AttachmentThumbnail` takes the size `xs`, as tall as a file mark, which the `image` field draws its row with; a picture that cannot be read is an icon there, named by the sentence the larger boxes show.
 - `useFieldBusy(key, busy)` lets a part of a record form that uploads on its own tell the form it is still at work; the form holds its save meanwhile, as it does for its own file fields.
 
 ### Changed
