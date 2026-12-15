@@ -217,7 +217,9 @@ function FieldBody({ field, value, onChange, error, liveError, warning, errorsSh
         </FieldWrapper>
       );
     case "tick":
-      return <FormFields.CheckboxField {...common} value={value === true} onChange={(next) => onChange(next)} />;
+      // Drawn as a switch is, its box at the end of the label's row and its description under the row
+      // from the label's edge: the framework's default puts the description in the box's column alone.
+      return <FormFields.CheckboxField layout="trailing" {...common} value={value === true} onChange={(next) => onChange(next)} />;
     case "check":
       return (
         <FormFields.RadioGroupField
