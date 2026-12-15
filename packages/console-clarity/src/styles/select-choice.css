@@ -1,0 +1,16 @@
+/* ===== The chosen option of a select =====
+   The clarity design draws a select's chosen option, its check included, in --primary-text. A
+   product whose primary colour reads as a warning (a red brand) names another colour in
+   --select-checked-text, such as its selection colour; the default is --primary-text, so the
+   design draws as before until a theme sets it. The option keeps its bold weight either way. */
+
+:root {
+  --select-checked-text: var(--primary-text);
+}
+
+@layer utilities {
+  /* One attribute more than the design's own rule, so it wins whatever order the two load in. */
+  [data-slot="select-item"][data-s-select-item][data-state="checked"] {
+    color: var(--select-checked-text);
+  }
+}

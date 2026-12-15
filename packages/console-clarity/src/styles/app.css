@@ -2,3 +2,5 @@
    classic design. This kit's ConsoleProviders selects clarity, whose compiled stylesheet
    (src/styles/designs/clarity-stylesheet.ts) loads over them when it is chosen. */
 @import "@simplix-react-ui-kits/console-core/styles/app.css";
+/* The colour a select's chosen option is drawn in, which a product theme may change. */
+@import "./select-choice.css";

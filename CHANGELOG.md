@@ -11,6 +11,10 @@ version and date, then opens a fresh `Unreleased` section for the following deve
 
 ## [0.1.5] - Unreleased
 
+### Added
+
+- The clarity design takes `--select-checked-text`, the colour a select's chosen option and its check are drawn in. It defaults to `--primary-text`, as the framework draws it, so nothing changes until a product theme names another colour (a red brand names its selection colour, where red reads as a warning).
+
 ### Changed
 
 - A record form counts its required fields in a badge under its title, where its caption read 「필수 3칸 중 0칸 입력」: 「필수 1 / 3」 on the muted ground while fields are left, which moves the focus to the first of them (on its tab) when pressed, and 「필수 입력 완료」 with a check on the success ground once every one is answered. A screen reader reads 「필수 항목 3개 중 1개 입력」. The title's right is left to a record's own badges.
