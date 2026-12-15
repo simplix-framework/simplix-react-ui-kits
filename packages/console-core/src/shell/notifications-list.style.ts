@@ -12,10 +12,14 @@ export const notificationsPanelStyle = defineSlotStyle({
   defaultVariants: {},
 });
 
-/** The list under the head: the work that waits by area, then the messages, scrolling within itself. */
+/**
+ * The list under the head: the work that waits by area, then the messages, scrolling within itself.
+ * In a phone's sheet, whose body already pads and scrolls, it adds neither, and it reaches 4px into the
+ * body's side room so its rows start as far from the edge as in the wide panel.
+ */
 export const notificationsListStyle = defineSlotStyle({
   slot: "console-notifications-list",
-  base: "max-h-[min(32rem,calc(100vh-8rem))] px-2 pb-2 pt-1",
+  base: "max-h-[min(32rem,calc(100vh-8rem))] p-2 [[data-part=console-phone-screen-body]_&]:max-h-none [[data-part=console-phone-screen-body]_&]:-mx-1 [[data-part=console-phone-screen-body]_&]:p-0",
   variants: {},
   defaultVariants: {},
 });
@@ -41,10 +45,21 @@ export const notificationsHeadTitleStyle = defineSlotStyle({
   defaultVariants: {},
 });
 
-/** One destination with how many wait there. */
+/**
+ * One destination with how many wait there, drawn as the press it is: a framed row on the raised
+ * ground with its count and an arrow at its end, lit on a hover.
+ */
 export const notificationsAreaRowStyle = defineSlotStyle({
   slot: "console-notifications-area-row",
-  base: "min-h-10 gap-2 rounded-md px-2 py-2 text-left text-sm hover:bg-muted focus-visible:outline-2 focus-visible:outline-ring",
+  base: "mb-1 min-h-11 gap-2 rounded-lg border border-border bg-[var(--surface-2)] px-3 py-2 text-left text-sm font-semibold text-foreground transition-colors duration-[var(--dur-fast)] hover:bg-muted focus-visible:outline-2 focus-visible:outline-ring",
+  variants: {},
+  defaultVariants: {},
+});
+
+/** The count and the arrow at the end of a destination's row. */
+export const notificationsAreaRowEndStyle = defineSlotStyle({
+  slot: "console-notifications-area-row-end",
+  base: "gap-1.5 text-muted-foreground [&>svg]:size-4",
   variants: {},
   defaultVariants: {},
 });

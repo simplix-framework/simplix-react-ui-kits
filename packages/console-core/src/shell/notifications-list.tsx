@@ -1,8 +1,9 @@
-import { BellOffIcon, CheckCheckIcon, ClockIcon, XIcon } from "lucide-react";
+import { BellOffIcon, CheckCheckIcon, ChevronRightIcon, ClockIcon, XIcon } from "lucide-react";
 import { Badge, Button } from "@simplix-react/ui";
 import { slotAttributes } from "@simplix-react/ui/design";
 
 import {
+  notificationsAreaRowEndStyle,
   notificationsAreaRowStyle,
   notificationsBodyStyle,
   notificationsEmptyStyle,
@@ -125,7 +126,10 @@ export function ConsoleNotificationsList({ title, empty, waiting, messages = [],
             {area.rows.map((row) => (
               <button key={row.key} type="button" className="flex w-full items-center justify-between" onClick={row.onOpen} {...slotAttributes(notificationsAreaRowStyle, {})}>
                 <span className="min-w-0 truncate">{row.label}</span>
-                <Badge variant="destructive">{shownCount(row.count)}</Badge>
+                <span className="flex shrink-0 items-center" {...slotAttributes(notificationsAreaRowEndStyle, {})}>
+                  <Badge variant="destructive">{shownCount(row.count)}</Badge>
+                  <ChevronRightIcon aria-hidden />
+                </span>
               </button>
             ))}
           </div>

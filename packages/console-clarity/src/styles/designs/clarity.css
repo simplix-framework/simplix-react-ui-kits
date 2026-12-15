@@ -1927,8 +1927,11 @@
   [data-slot="console-menu-slot"][data-slot][data-s-console-menu-slot] {
     @apply flex shrink-0 overflow-clip transition-[width] duration-[var(--dur-slow)] ease-[var(--ease)];
   }
+  [data-slot="console-notifications-area-row-end"][data-slot][data-s-console-notifications-area-row-end] {
+    @apply gap-1.5 text-muted-foreground;
+  }
   [data-slot="console-notifications-area-row"][data-slot][data-s-console-notifications-area-row] {
-    @apply min-h-10 gap-2 rounded-[var(--radius-control)] px-2 py-2 text-left text-sm;
+    @apply mb-1 min-h-11 gap-2 rounded-[var(--radius-surface)] border border-border bg-[var(--surface-2)] px-3 py-2 text-left text-sm font-semibold text-foreground transition-colors duration-[var(--dur-fast)] ease-[var(--ease)] duration-[var(--dur-fast)];
   }
   [data-slot="console-notifications-body"][data-slot][data-s-console-notifications-body] {
     @apply mt-0.5 line-clamp-2 text-(length:--fs-cell) leading-snug text-foreground/75;
@@ -1949,7 +1952,7 @@
     @apply text-sm font-semibold text-foreground;
   }
   [data-slot="console-notifications-list"][data-slot][data-s-console-notifications-list] {
-    @apply max-h-[min(32rem,calc(100vh-8rem))] px-2 pb-2 pt-1;
+    @apply max-h-[min(32rem,calc(100vh-8rem))] p-2;
   }
   [data-slot="console-notifications-message-body"][data-slot][data-s-console-notifications-message-body] {
     @apply gap-2.5 px-2 py-3 pr-9 text-left;
@@ -3081,8 +3084,14 @@
   :where([data-slot="console-menu-slot"])[data-s-console-menu-slot] {
     @apply [&>*]:shrink-0;
   }
+  :where([data-slot="console-notifications-area-row-end"])[data-s-console-notifications-area-row-end] {
+    @apply [&>svg]:size-4;
+  }
   :where([data-slot="console-notifications-area-row"])[data-s-console-notifications-area-row] {
     @apply hover:bg-muted focus-visible:outline-2 focus-visible:outline-ring;
+  }
+  :where([data-slot="console-notifications-list"])[data-s-console-notifications-list] {
+    @apply [[data-part=console-phone-screen-body]_&]:max-h-none [[data-part=console-phone-screen-body]_&]:-mx-1 [[data-part=console-phone-screen-body]_&]:p-0;
   }
   :where([data-slot="console-notifications-message-body"])[data-s-console-notifications-message-body] {
     @apply focus-visible:outline-2 focus-visible:outline-ring;
