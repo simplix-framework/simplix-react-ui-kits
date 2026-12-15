@@ -1,8 +1,8 @@
 import type { ReactNode } from "react";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle, Text, Stack } from "@simplix-react/ui";
-import { partAttributes } from "@simplix-react/ui/design";
+import { partAttributes, slotAttributes } from "@simplix-react/ui/design";
 
-import { phoneScreenBodyStyle, phoneMenuSheetStyle } from "./phone-shell.style";
+import { phoneMenuSheetTitleRowStyle, phoneScreenBodyStyle, phoneMenuSheetStyle } from "./phone-shell.style";
 
 /** Props for {@link ConsolePhoneMenuSheet}. */
 export interface ConsolePhoneMenuSheetProps {
@@ -14,6 +14,11 @@ export interface ConsolePhoneMenuSheetProps {
   readonly title: ReactNode;
   /** A line under the title, such as who is signed in. */
   readonly description?: ReactNode;
+  /**
+   * A press on the title's line, before the sheet's close control: one that acts on everything the
+   * sheet lists, such as settling every notification.
+   */
+  readonly action?: ReactNode;
   /** The destinations, as {@link ConsolePhoneMenuSection}s. */
   readonly children: ReactNode;
   /**
@@ -43,6 +48,7 @@ export function ConsolePhoneMenuSheet({
   onOpenChange,
   title,
   description,
+  action,
   children,
   footer,
 }: ConsolePhoneMenuSheetProps) {
@@ -54,7 +60,14 @@ export function ConsolePhoneMenuSheet({
         {...partAttributes(phoneMenuSheetStyle, {})}
       >
         <SheetHeader>
-          <SheetTitle>{title}</SheetTitle>
+          {action ? (
+            <div className="flex items-center justify-between" {...slotAttributes(phoneMenuSheetTitleRowStyle, {})}>
+              <SheetTitle>{title}</SheetTitle>
+              {action}
+            </div>
+          ) : (
+            <SheetTitle>{title}</SheetTitle>
+          )}
           {description && <SheetDescription>{description}</SheetDescription>}
         </SheetHeader>
         <Stack

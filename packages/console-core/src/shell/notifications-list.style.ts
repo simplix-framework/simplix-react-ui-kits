@@ -15,7 +15,7 @@ export const notificationsPanelStyle = defineSlotStyle({
 /** The list under the head: the work that waits by area, then the messages, scrolling within itself. */
 export const notificationsListStyle = defineSlotStyle({
   slot: "console-notifications-list",
-  base: "max-h-[min(32rem,calc(100vh-8rem))] gap-0.5 p-2",
+  base: "max-h-[min(32rem,calc(100vh-8rem))] px-2 pb-2 pt-1",
   variants: {},
   defaultVariants: {},
 });
@@ -23,23 +23,20 @@ export const notificationsListStyle = defineSlotStyle({
 /** The head: the panel's name and the press that settles every message. */
 export const notificationsHeadStyle = defineSlotStyle({
   slot: "console-notifications-head",
-  base: "min-h-12 gap-2 border-b border-border px-4 py-2",
-  variants: {},
-  defaultVariants: {},
+  base: "gap-2",
+  variants: {
+    titled: {
+      true: "min-h-12 border-b border-border px-4 py-2",
+      false: "px-2 pb-1",
+    },
+  },
+  defaultVariants: { titled: true },
 });
 
 /** The panel's name in its head. */
 export const notificationsHeadTitleStyle = defineSlotStyle({
   slot: "console-notifications-head-title",
   base: "text-sm font-semibold text-foreground",
-  variants: {},
-  defaultVariants: {},
-});
-
-/** The name of an area the work waits in. */
-export const notificationsAreaStyle = defineSlotStyle({
-  slot: "console-notifications-area",
-  base: "px-2 pb-1 pt-2 text-xs font-medium text-muted-foreground",
   variants: {},
   defaultVariants: {},
 });
@@ -61,12 +58,12 @@ export const notificationsRuleStyle = defineSlotStyle({
 });
 
 /**
- * One message, on the panel's own ground and lit on a hover; its removing control shows on a hover
- * or the focus, and always on a screen with no hover.
+ * One message, on the panel's own ground and lit on a hover, ruled off from the next; its removing
+ * control shows on a hover or the focus, and always on a screen with no hover.
  */
 export const notificationsMessageStyle = defineSlotStyle({
   slot: "console-notifications-message",
-  base: "rounded-md transition-colors duration-[var(--dur-fast)] hover:bg-muted",
+  base: "border-b border-border transition-colors duration-[var(--dur-fast)] last:border-b-0 hover:bg-muted",
   variants: { unread: { true: "", false: "" } },
   defaultVariants: { unread: false },
 });
@@ -74,7 +71,7 @@ export const notificationsMessageStyle = defineSlotStyle({
 /** The message's own press: its mark, title, body and time. */
 export const notificationsMessageBodyStyle = defineSlotStyle({
   slot: "console-notifications-message-body",
-  base: "gap-2.5 rounded-md px-2 py-2.5 pr-9 text-left focus-visible:outline-2 focus-visible:outline-ring",
+  base: "gap-2.5 px-2 py-3 pr-9 text-left focus-visible:outline-2 focus-visible:outline-ring",
   variants: {},
   defaultVariants: {},
 });
@@ -95,18 +92,18 @@ export const notificationsTitleStyle = defineSlotStyle({
   defaultVariants: { unread: false },
 });
 
-/** The message's body, over two lines at most. */
+/** The message's body, over two lines at most, in a softer ink than its title and darker than its time. */
 export const notificationsBodyStyle = defineSlotStyle({
   slot: "console-notifications-body",
-  base: "mt-0.5 line-clamp-2 text-(length:--fs-cell) leading-snug text-muted-foreground",
+  base: "mt-0.5 line-clamp-2 text-(length:--fs-cell) leading-snug text-foreground/75",
   variants: {},
   defaultVariants: {},
 });
 
-/** When the message came. */
+/** When the message came: the smallest and lightest line, after a clock mark. */
 export const notificationsSubStyle = defineSlotStyle({
   slot: "console-notifications-sub",
-  base: "mt-1 text-xs text-muted-foreground tabular-nums",
+  base: "mt-1.5 gap-1 text-xs text-muted-foreground tabular-nums [&_svg]:size-3 [&_svg]:shrink-0",
   variants: {},
   defaultVariants: {},
 });
@@ -114,7 +111,7 @@ export const notificationsSubStyle = defineSlotStyle({
 /** The control that removes a message, at the message's corner. */
 export const notificationsRemoveStyle = defineSlotStyle({
   slot: "console-notifications-remove",
-  base: "right-1.5 top-2 opacity-0 transition-opacity duration-[var(--dur-fast)] [[data-slot=console-notifications-message]:hover_&]:opacity-100 [[data-slot=console-notifications-message]:focus-within_&]:opacity-100 [@media(hover:none)]:opacity-100",
+  base: "right-1.5 top-2.5 opacity-0 transition-opacity duration-[var(--dur-fast)] [[data-slot=console-notifications-message]:hover_&]:opacity-100 [[data-slot=console-notifications-message]:focus-within_&]:opacity-100 [@media(hover:none)]:opacity-100",
   variants: {},
   defaultVariants: {},
 });

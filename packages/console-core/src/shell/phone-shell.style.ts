@@ -117,3 +117,11 @@ export const phoneMenuSheetStyle = defineSlotStyle({
   variants: {},
   defaultVariants: {},
 });
+
+/** The sheet's title with a press on its line, kept clear of the sheet's close control. */
+export const phoneMenuSheetTitleRowStyle = defineSlotStyle({
+  slot: "console-phone-menu-sheet-title-row",
+  base: "min-h-11 gap-2 pr-12",
+  variants: {},
+  defaultVariants: {},
+});

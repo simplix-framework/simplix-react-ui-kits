@@ -1,10 +1,9 @@
-import { BellOffIcon, CheckCheckIcon, XIcon } from "lucide-react";
+import { BellOffIcon, CheckCheckIcon, ClockIcon, XIcon } from "lucide-react";
 import { Badge, Button } from "@simplix-react/ui";
 import { slotAttributes } from "@simplix-react/ui/design";
 
 import {
   notificationsAreaRowStyle,
-  notificationsAreaStyle,
   notificationsBodyStyle,
   notificationsEmptyStyle,
   notificationsHeadStyle,
@@ -64,6 +63,19 @@ export interface ConsoleNotificationsListProps {
   readonly settleAll?: { readonly label: string; readonly onClick: () => void };
 }
 
+/**
+ * The press that settles every message at once (「모두 읽음」): in the list's head, or on the line of
+ * a sheet's title where the sheet names the list itself.
+ */
+export function ConsoleNotificationsSettleAll({ settleAll }: { readonly settleAll: { readonly label: string; readonly onClick: () => void } }) {
+  return (
+    <Button type="button" size="xs" variant="ghost" onClick={settleAll.onClick}>
+      <CheckCheckIcon aria-hidden className="size-3.5" />
+      {settleAll.label}
+    </Button>
+  );
+}
+
 /** The count as the list writes it: capped, so one busy destination does not widen every row. */
 function shownCount(count: number): string {
   return count > 99 ? "99+" : String(count);
@@ -76,8 +88,9 @@ export function waitingAreas(waiting: readonly NotificationArea[] | undefined): 
 
 /**
  * What the console's bell opens: everything that waits on the reader in one place. A head names the
- * panel and offers to settle every message; the work that waits comes first, by the area of the menu
- * it stands in, each destination with its count and a press that leads there; then the messages
+ * panel and offers to settle every message; the work that waits comes first, grouped by the area of
+ * the menu it stands in (named for a screen reader), each destination with its count and a press that
+ * leads there; then the messages
  * addressed to the reader, newest first, an unread one marked by a dot and a strong title, its body
  * read over two lines, each opening what it is about. With neither it says so in the caller's words.
  */
@@ -85,14 +98,10 @@ export function ConsoleNotificationsList({ title, empty, waiting, messages = [],
   const areas = waitingAreas(waiting);
   const head =
     title || settleAll ? (
-      <div className="flex items-center justify-between" {...slotAttributes(notificationsHeadStyle, {})}>
+      // Without a name (a sheet that names itself) the head is the settling press alone, at the list's end.
+      <div className="flex items-center justify-between" {...slotAttributes(notificationsHeadStyle, { titled: Boolean(title) })}>
         {title ? <span {...slotAttributes(notificationsHeadTitleStyle, {})}>{title}</span> : <span />}
-        {settleAll ? (
-          <Button type="button" size="xs" variant="ghost" onClick={settleAll.onClick}>
-            <CheckCheckIcon aria-hidden className="size-3.5" />
-            {settleAll.label}
-          </Button>
-        ) : null}
+        {settleAll ? <ConsoleNotificationsSettleAll settleAll={settleAll} /> : null}
       </div>
     ) : null;
   if (areas.length === 0 && messages.length === 0)
@@ -110,8 +119,9 @@ export function ConsoleNotificationsList({ title, empty, waiting, messages = [],
       {head}
       <div className="flex flex-col overflow-y-auto" {...slotAttributes(notificationsListStyle, {})}>
         {areas.map((area) => (
+          // The area is the group's name for a screen reader alone: a destination's own name says where
+          // it leads, and a line per area cost a row of the panel (user request of 2026-12-15).
           <div key={area.key} role="group" aria-label={area.label} className="flex flex-col">
-            <span {...slotAttributes(notificationsAreaStyle, {})}>{area.label}</span>
             {area.rows.map((row) => (
               <button key={row.key} type="button" className="flex w-full items-center justify-between" onClick={row.onOpen} {...slotAttributes(notificationsAreaRowStyle, {})}>
                 <span className="min-w-0 truncate">{row.label}</span>
@@ -130,7 +140,12 @@ export function ConsoleNotificationsList({ title, empty, waiting, messages = [],
                   {message.title}
                 </span>
                 {message.body ? <span {...slotAttributes(notificationsBodyStyle, {})}>{message.body}</span> : null}
-                {message.at ? <span {...slotAttributes(notificationsSubStyle, {})}>{message.at}</span> : null}
+                {message.at ? (
+                  <span className="flex items-center" {...slotAttributes(notificationsSubStyle, {})}>
+                    <ClockIcon aria-hidden />
+                    {message.at}
+                  </span>
+                ) : null}
               </span>
             </button>
             {message.remove ? (
