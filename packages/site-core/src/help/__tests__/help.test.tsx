@@ -145,7 +145,7 @@ describe("the contact parts", () => {
     expect(form?.attributes.noValidate ?? form?.attributes.novalidate).toBeDefined();
     const actions = bySlot(html, "site-action");
     expect(actions[0]?.attributes.type).toBe("submit");
-    expect(actions[0]?.attributes.disabled).toBeDefined();
+    expect(actions[0]?.attributes["aria-disabled"]).toBe("true");
     expect(actions[1]?.attributes.type).toBe("button");
     expect(bySlot(html, "site-field").map((field) => field.name)).toEqual(["div", "label"]);
     expect(bySlot(html, "site-attach-title")).toHaveLength(1);

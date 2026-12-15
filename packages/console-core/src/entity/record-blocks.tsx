@@ -1,12 +1,12 @@
-import { useEffect, useRef, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { AlertBanner, Button, Flex, Stack, type StatusTone, Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@simplix-react/ui";
 import { CircleAlertIcon, CircleCheckIcon, InfoIcon, TriangleAlertIcon } from "lucide-react";
-import { slotAttributes } from "@simplix-react/ui/design";
+import { partAttributes, slotAttributes } from "@simplix-react/ui/design";
 
 import { NoticeCard } from "../notice/notice-card";
 import { NoticeMenu } from "../notice/notice-menu";
 import type { DismissibleNoticeKind } from "../notice/notice-kind";
-import { recordNoteIconStyle, recordNoteStyle, verbBlockedStyle } from "./record-blocks.style";
+import { recordNoteIconStyle, recordNoteStyle, verbBlockedStyle, verbReasonIconStyle, verbReasonStyle } from "./record-blocks.style";
 
 /** A message inside a panel, a form or a dialog: it stays as long as what it explains is on screen. */
 export interface RecordNotice {
@@ -56,7 +56,7 @@ export function raisedRecordNotices(notices: readonly RecordNotice[] | undefined
 export interface RecordVerb {
   readonly label: string;
   readonly onClick?: () => void;
-  /** The reason it cannot be pressed; set, it is drawn disabled with this reason written under it. */
+  /** The reason it cannot be pressed; set, it is drawn disabled and shows this reason in a tooltip on a hover, the focus or a press. */
   readonly disabled?: string;
   /** `primary` finishes the work, `danger` cannot be taken back lightly, `plain` is anything else. */
   readonly kind?: "primary" | "danger" | "plain" | "quiet";
@@ -225,12 +225,18 @@ export function RecordVerbs({ verbs, end = false }: { readonly verbs?: readonly 
   );
 }
 
+/** How long a disabled verb's reason stays up after a press, unless pressed again. */
+const REASON_PINNED_MS = 3000;
+
 /**
  * One {@link RecordVerb}.
  *
  * <p>A disabled verb says why in a tooltip, so a row of commands stays one row whatever each
- * of them is waiting for. A disabled button takes no pointer, so the wrapper carries the hover
- * and the focus, and the reason reaches a reader who uses neither as the wrapper's description.
+ * of them is waiting for. The reason opens on a hover, on the focus and on a press: a press that
+ * found no answer is the moment a reader asks why, and a touch screen has no hover. A pressed
+ * reason stays up for {@link REASON_PINNED_MS} or until the verb is pressed again. A disabled
+ * button takes no pointer, so the wrapper carries the hover, the focus and the press, and the
+ * reason reaches a reader who uses none of them as the wrapper's description.
  *
  * <p>An icon-only verb is named by its label, which its tooltip also shows: over the reason when
  * the verb is disabled, since the glyph alone does not say which verb is waiting.
@@ -265,24 +271,49 @@ export function RecordVerbButton({ verb }: { readonly verb: RecordVerb }) {
       </TooltipProvider>
     );
   }
-  const blocked = (
-    <Tooltip>
+  return (
+    // Its own provider for the same reason as above: the reason shows wherever the verb is drawn.
+    <TooltipProvider>
+      <BlockedVerb verb={verb} iconOnly={iconOnly}>
+        {button}
+      </BlockedVerb>
+    </TooltipProvider>
+  );
+}
+
+/** A disabled verb's button inside the wrapper that opens its reason. */
+function BlockedVerb({ verb, iconOnly, children }: { readonly verb: RecordVerb; readonly iconOnly: boolean; readonly children: ReactNode }) {
+  const [hovered, setHovered] = useState(false);
+  const [pinned, setPinned] = useState(false);
+  const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  useEffect(() => () => clearTimeout(timer.current), []);
+  const press = () => {
+    clearTimeout(timer.current);
+    if (pinned) {
+      setPinned(false);
+      return;
+    }
+    setPinned(true);
+    timer.current = setTimeout(() => setPinned(false), REASON_PINNED_MS);
+  };
+  return (
+    <Tooltip open={hovered || pinned} onOpenChange={setHovered}>
       <TooltipTrigger asChild>
-        <span tabIndex={0} aria-description={verb.disabled} className="inline-flex cursor-default" {...slotAttributes(verbBlockedStyle, {})}>
-          {button}
+        <span tabIndex={0} aria-description={verb.disabled} className="inline-flex cursor-not-allowed" onClick={press} {...slotAttributes(verbBlockedStyle, {})}>
+          {children}
         </span>
       </TooltipTrigger>
-      <TooltipContent>
+      <TooltipContent {...partAttributes(verbReasonStyle, {})}>
+        <InfoIcon aria-hidden {...slotAttributes(verbReasonIconStyle, {})} />
         {iconOnly ? (
           <Stack gap="none">
             <span>{verb.label}</span>
             <span>{verb.disabled}</span>
           </Stack>
         ) : (
-          verb.disabled
+          <span>{verb.disabled}</span>
         )}
       </TooltipContent>
     </Tooltip>
   );
-  return iconOnly ? <TooltipProvider>{blocked}</TooltipProvider> : blocked;
 }

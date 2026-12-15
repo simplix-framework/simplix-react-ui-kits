@@ -217,10 +217,10 @@ describe("ConfirmByTyping", () => {
     expect(bySlot(waiting, "site-confirm-title")[0]?.attributes.id).toBeTruthy();
     expect(root?.attributes.tabindex).toBe("-1");
     const confirm = bySlot(waiting, "site-action").find((tag) => tag.attributes["data-action"] === "delete");
-    expect(confirm?.attributes.disabled).toBeDefined();
+    expect(confirm?.attributes["aria-disabled"]).toBe("true");
     expect(confirm?.attributes["data-tone"]).toBe("danger");
     const ready = renderToStaticMarkup(<ConfirmByTyping title="Delete my voice" label="Type DELETE" word="DELETE" value="DELETE" onValueChange={() => {}} {...actions} />);
-    expect(bySlot(ready, "site-action").find((tag) => tag.attributes["data-action"] === "delete")?.attributes.disabled).toBeUndefined();
+    expect(bySlot(ready, "site-action").find((tag) => tag.attributes["data-action"] === "delete")?.attributes["aria-disabled"]).toBeUndefined();
     expect(ownUnmarked(waiting)).toEqual([]);
   });
 

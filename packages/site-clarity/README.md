@@ -141,6 +141,11 @@ Every label is a prop: the kit ships no strings, and the product passes its own 
 | `--site-shadow-float` | the more menu | `0 10px 30px` at 22% |
 | `--site-shadow-accent` | the highlighted offer | `0 2px 8px` of the accent at 28% |
 | `--site-shadow-window` | a raised player card | `0 14px 40px` at 32% and a 1px line |
+| `--site-reason-tip-surface` | the ground of the tooltip that says why an action cannot run | `var(--site-surface-raised)` |
+| `--site-reason-tip-ink` | its words | `var(--site-ink)` |
+| `--site-reason-tip-line` | its edge and its point's edge | `var(--site-line)` |
+| `--site-reason-tip-icon` | the mark before its words | `var(--site-ink-muted)` |
+| `--site-reason-tip-shadow` | its shadow; deeper under `.dark`, where a soft one does not show | `0 4px 16px` at 10%, 45% dark |
 | `--site-slider-size` | the line a slider takes presses on, as tall as the thumb's reach | `20px` |
 | `--site-slider-track-size` | a slider track's thickness | `4px` |
 | `--site-slider-thumb-size` | a slider thumb's diameter | `16px` |

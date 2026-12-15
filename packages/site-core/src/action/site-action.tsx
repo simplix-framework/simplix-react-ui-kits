@@ -3,6 +3,7 @@ import { slotAttributes } from "@simplix-react/ui/design";
 
 import { SiteLink } from "../link/site-link";
 import { actionPad, siteActionReasonStyle, siteActionStyle } from "./site-action.style";
+import { SiteReasonTip, useReasonTip } from "./site-reason-tip";
 
 /**
  * How strongly an action asks to be pressed: one `primary` per region; `subtle` is a quiet action in
@@ -29,9 +30,10 @@ export type SiteActionState =
       /** The action cannot run now; it is drawn as a disabled button, never as a link. */
       readonly disabled: boolean;
       /**
-       * Why it cannot run now. Where the page draws a line that says so, the part describes the action
-       * by that line (`describedBy`); otherwise the action draws the reason for a screen reader only
-       * and is described by it.
+       * Why it cannot run now. The action shows it in a tooltip on a hover, the focus and a press.
+       * Where the page draws a line that says so, the part describes the action by that line
+       * (`describedBy`); otherwise the action draws the reason for a screen reader as well and is
+       * described by it.
        */
       readonly reason: SiteReason;
     };
@@ -119,6 +121,11 @@ export function useRefusal(disabled: boolean, reason: SiteReason | undefined, de
  * action is always a disabled button: a link cannot be disabled, and one that only looks disabled
  * still navigates.
  *
+ * <p>A refused action shows its `reason` in a tooltip beside it on a hover, the focus and a press,
+ * since a press that runs nothing is the moment a reader asks why and a touch screen has no hover.
+ * It stays pressable and focusable for that, refused through `aria-disabled`: the press runs
+ * nothing and submits no form. A pressed reason stays up for three seconds or until the next press.
+ *
  * <p>A button that turns disabled while it holds the focus (pressed, and now waiting for its answer)
  * keeps the focus: it is refused through `aria-disabled` and drawn disabled until the focus leaves,
  * because a natively disabled button drops the focus to the document and the reader loses their place.
@@ -133,6 +140,10 @@ export function SiteAction({ id, label, href, onSelect, tone, disabled: refused 
   const refusal = useRefusal(disabled, reason, waiting ? undefined : describedBy);
   const button = useRef<HTMLButtonElement>(null);
   const holding = disabled && button.current !== null && button.current.ownerDocument.activeElement === button.current;
+  // A refusal (not a wait) keeps the button pressable and focusable, refused through
+  // `aria-disabled`: a press that runs nothing opens the reason instead, as a hover and the focus do.
+  const explains = refused && !waiting;
+  const tip = useReasonTip();
   const content = (
     <>
       {icon}
@@ -156,17 +167,35 @@ export function SiteAction({ id, label, href, onSelect, tone, disabled: refused 
         type={submit ? "submit" : "button"}
         name={submit ? field?.name : undefined}
         value={submit ? field?.value : undefined}
-        disabled={disabled && !holding}
-        aria-disabled={holding ? true : undefined}
+        disabled={waiting && !holding}
+        aria-disabled={holding || explains ? true : undefined}
         aria-busy={waiting || undefined}
         aria-pressed={pressed}
         aria-label={name}
         aria-describedby={refusal.describedBy}
-        onClick={holding ? (event) => event.preventDefault() : onSelect}
+        onClick={
+          explains
+            ? (event) => {
+                event.preventDefault();
+                tip.press();
+              }
+            : holding
+              ? (event) => event.preventDefault()
+              : onSelect
+        }
+        onMouseEnter={explains ? tip.enter : undefined}
+        onMouseLeave={explains ? tip.leave : undefined}
+        onFocus={explains ? tip.enter : undefined}
+        onBlur={explains ? tip.leave : undefined}
       >
         {content}
       </button>
       {refusal.hidden}
+      {explains && refusedFor !== undefined ? (
+        <SiteReasonTip anchor={button} open={tip.open}>
+          {refusedFor}
+        </SiteReasonTip>
+      ) : null}
     </>
   );
 }

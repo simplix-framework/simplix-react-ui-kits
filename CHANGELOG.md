@@ -11,6 +11,11 @@ version and date, then opens a fresh `Unreleased` section for the following deve
 
 ## [0.1.5] - Unreleased
 
+### Changed
+
+- A disabled record verb (`RecordVerbButton`, which an action dialog's submit and every other verb of a form or a record go through) shows its reason in a tooltip on a press as well as on a hover and the focus, since a press that runs nothing is the moment a reader asks why and a touch screen has no hover. A pressed reason stays up for three seconds or until the verb is pressed again. The tooltip is drawn on the popover's surface with a line, a soft shadow and a mark, in the `--reason-tip-bg`, `--reason-tip-fg`, `--reason-tip-line`, `--reason-tip-icon` and `--reason-tip-shadow` tokens, in place of the framework tooltip's inverted bubble.
+- A refused `SiteAction` stays pressable and focusable, refused through `aria-disabled`: its press runs nothing and submits no form, and it shows its `reason` in a tooltip beside it on a hover, the focus and a press, held for three seconds after a press. The reason was drawn for a screen reader only. The tooltip is fixed to the window, so it moves nothing in the page, and is drawn in the `--site-reason-tip-*` tokens of the site design. A refused action is now a tab stop.
+
 ## [0.1.4] - 2026-12-15
 
 ### Added

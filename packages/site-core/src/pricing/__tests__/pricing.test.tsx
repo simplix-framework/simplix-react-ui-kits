@@ -110,9 +110,10 @@ describe("PlanCard", () => {
     const drawn = bySlot(html, "site-action");
     expect(drawn).toHaveLength(1);
     expect(drawn[0]?.name).toBe("button");
-    expect(drawn[0]?.attributes.disabled).toBeDefined();
+    expect(drawn[0]?.attributes["aria-disabled"]).toBe("true");
     expect(html).toContain(">Your plan<");
-    expect(tabStops(html)).toEqual([]);
+    // Refused, it stays a tab stop: the focus shows why it cannot be pressed.
+    expect(tabStops(html)).toHaveLength(1);
   });
 
   it("says under its actions why they cannot run now, and draws no reason on the current offer", () => {
@@ -121,7 +122,7 @@ describe("PlanCard", () => {
     expect(html.indexOf('data-slot="site-plan-card-actions"')).toBeLessThan(html.indexOf('data-slot="site-plan-card-reason"'));
     expect(bySlot(html, "site-plan-card-reason")).toHaveLength(1);
     expect(html).toContain(">Buying opens with the checkout</p>");
-    expect(tabStops(html)).toEqual([]);
+    expect(tabStops(html)).toHaveLength(disabled.length);
     expect(unmarked(html)).toEqual([]);
     const current = renderToStaticMarkup(<PlanCard name="Pro" price="$12" current={{ label: "Your plan", reason: "This is the plan you are on" }} actions={disabled} reason="Buying opens with the checkout" />);
     expect(bySlot(current, "site-plan-card-reason")).toEqual([]);

@@ -1,6 +1,14 @@
 /* Geometry and palettes the kit's parts read that no framework theme defines, at the values the
    kit draws with. A product theme overrides each through a more specific selector. */
 :root {
+  /* The tooltip that says why a command cannot be used: the popover's surface, ink and line, a
+     muted mark and a soft shadow. A product theme overrides any of them. */
+  --reason-tip-bg: var(--popover);
+  --reason-tip-fg: var(--popover-foreground);
+  --reason-tip-line: var(--border);
+  --reason-tip-icon: var(--muted-foreground);
+  --reason-tip-shadow: 0 4px 16px rgb(0 0 0 / 10%);
+
   /* The colour of a value being changed: the new figure of a comparison bar and its delta. */
   --change: var(--info);
 
@@ -65,6 +73,9 @@
 }
 
 .dark {
+  /* A soft shadow does not show on a dark ground. */
+  --reason-tip-shadow: 0 4px 16px rgb(0 0 0 / 45%);
+
   --avatar-1: #123f47;
   --avatar-1-ink: #b2e1eb;
   --avatar-2: #1e402f;

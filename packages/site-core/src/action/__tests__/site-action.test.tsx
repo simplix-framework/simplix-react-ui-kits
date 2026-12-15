@@ -16,13 +16,14 @@ describe("SiteAction", () => {
     expect(button?.attributes.type).toBe("button");
   });
 
-  it("draws a disabled action as a disabled button even when it has an address", () => {
+  it("draws a disabled action as a refused button even when it has an address, which stays a tab stop so the focus shows its reason", () => {
     const html = renderToStaticMarkup(<SiteAction id="top-up" label="Top up" href="/checkout" disabled reason="Pick a plan first" />);
     const action = bySlot(html, "site-action")[0];
     expect(action?.name).toBe("button");
-    expect(action?.attributes.disabled).toBeDefined();
+    expect(action?.attributes["aria-disabled"]).toBe("true");
+    expect(action?.attributes.disabled).toBeUndefined();
     expect(html).not.toContain("href=");
-    expect(tabStops(html)).toEqual([]);
+    expect(tabStops(html)).toHaveLength(1);
   });
 
   it("draws a pending action as a disabled button that says what it waits for, even with an address or a line of its own", () => {
@@ -45,7 +46,7 @@ describe("SiteAction", () => {
 
   it("draws a refused action that is not waiting without the busy mark, so it keeps the disabled look", () => {
     const refused = bySlot(renderToStaticMarkup(<SiteAction id="a" label="A" disabled reason="Pick a plan first" />), "site-action")[0];
-    expect(refused?.attributes.disabled).toBeDefined();
+    expect(refused?.attributes["aria-disabled"]).toBe("true");
     expect(refused?.attributes["aria-busy"]).toBeUndefined();
   });
 

@@ -70,3 +70,42 @@ export const siteActionReasonStyle = defineSlotStyle({
   variants: {},
   defaultVariants: {},
 });
+
+/**
+ * The tooltip that says why a refused action cannot run, opened by a hover, the focus or a press:
+ * the raised surface with a line and a soft shadow, fixed beside the action so it moves nothing in
+ * the page. Its colours are the `--site-reason-tip-*` tokens, which follow the theme's surface by
+ * default.
+ */
+export const siteReasonTipStyle = defineSlotStyle({
+  slot: "site-reason-tip",
+  base: "pointer-events-none fixed z-50 flex max-w-[min(22rem,calc(100vw-2rem))] items-start gap-2 rounded-(--site-radius-md) border border-(--site-reason-tip-line) bg-(--site-reason-tip-surface) px-3.5 py-2.5 font-(family-name:--site-font-sans) text-(length:--site-fs-caption) leading-(--site-lh-caption) text-(--site-reason-tip-ink) shadow-(--site-reason-tip-shadow)",
+  variants: {
+    side: {
+      top: "",
+      bottom: "",
+    },
+  },
+  defaultVariants: { side: "top" },
+});
+
+/** The point of the reason tooltip, turned toward the action. */
+export const siteReasonTipArrowStyle = defineSlotStyle({
+  slot: "site-reason-tip-arrow",
+  base: "absolute size-2.5 rotate-45 bg-(--site-reason-tip-surface)",
+  variants: {
+    side: {
+      top: "-bottom-1.25 border-r border-b border-(--site-reason-tip-line)",
+      bottom: "-top-1.25 border-t border-l border-(--site-reason-tip-line)",
+    },
+  },
+  defaultVariants: { side: "top" },
+});
+
+/** The mark at the start of the reason. */
+export const siteReasonTipIconStyle = defineSlotStyle({
+  slot: "site-reason-tip-icon",
+  base: "mt-px size-4 shrink-0 text-(--site-reason-tip-icon)",
+  variants: {},
+  defaultVariants: {},
+});

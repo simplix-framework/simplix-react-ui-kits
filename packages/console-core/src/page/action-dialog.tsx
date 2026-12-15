@@ -104,7 +104,8 @@ export function settleSubmit(sent: void | Promise<unknown>, on: SubmitSettling):
  *
  * <p>The foot always offers 「취소」 first, so leaving without deciding never means pressing the
  * main button. The main button is named by the command it runs (`submit.label`), and while a
- * required field is empty, or the caller gives a reason, it is drawn disabled with the reason under it.
+ * required field is empty, or the caller gives a reason, it is drawn disabled and shows the reason
+ * in a tooltip on a hover, the focus or a press.
  */
 export function ActionDialog(props: ActionDialogProps) {
   // Held here, above the body that mounts with each opening, so the root's own ways of closing
