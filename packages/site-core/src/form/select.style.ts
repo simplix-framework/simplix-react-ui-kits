@@ -49,12 +49,15 @@ export const siteSelectMenuStyle = defineSlotStyle({
   defaultVariants: {},
 });
 
-/** One option of the list: the check before the chosen one, the label, then its description. */
+/**
+ * One option of the list: the check before the chosen one, in `--site-select-check` (the accent unless
+ * a theme names another colour), the label, then its description.
+ */
 export const siteSelectOptionStyle = defineSlotStyle({
   slot: "site-select-option",
   as: "part",
   base:
-    "relative flex w-full min-w-0 cursor-pointer select-none items-center gap-2 rounded-(--site-radius-md) py-1.5 pr-2 pl-7 text-left text-(length:--site-fs-body-pane) leading-(--site-lh-body-pane) outline-none transition-colors duration-(--site-duration-fast) ease-(--site-ease) data-[highlighted]:bg-(--site-surface-sunken) data-[disabled]:cursor-default data-[disabled]:opacity-(--site-dim) [&>span:first-child]:left-2 [&>span:first-child]:text-(--site-accent) [&>span:first-child_svg]:size-3.5",
+    "relative flex w-full min-w-0 cursor-pointer select-none items-center gap-2 rounded-(--site-radius-md) py-1.5 pr-2 pl-7 text-left text-(length:--site-fs-body-pane) leading-(--site-lh-body-pane) outline-none transition-colors duration-(--site-duration-fast) ease-(--site-ease) data-[highlighted]:bg-(--site-surface-sunken) data-[disabled]:cursor-default data-[disabled]:opacity-(--site-dim) [&>span:first-child]:left-2 [&>span:first-child]:text-(--site-select-check) [&>span:first-child_svg]:size-3.5",
   variants: {},
   defaultVariants: {},
 });

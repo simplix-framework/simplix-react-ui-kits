@@ -141,6 +141,7 @@ Every label is a prop: the kit ships no strings, and the product passes its own 
 | `--site-shadow-float` | the more menu | `0 10px 30px` at 22% |
 | `--site-shadow-accent` | the highlighted offer | `0 2px 8px` of the accent at 28% |
 | `--site-shadow-window` | a raised player card | `0 14px 40px` at 32% and a 1px line |
+| `--site-select-check` | the check before a select's chosen option | `var(--site-accent)` |
 | `--site-reason-tip-surface` | the ground of the tooltip that says why an action cannot run | `var(--site-surface-raised)` |
 | `--site-reason-tip-ink` | its words | `var(--site-ink)` |
 | `--site-reason-tip-line` | its edge and its point's edge | `var(--site-line)` |

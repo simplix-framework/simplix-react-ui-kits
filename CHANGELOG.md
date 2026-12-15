@@ -14,6 +14,7 @@ version and date, then opens a fresh `Unreleased` section for the following deve
 ### Added
 
 - The clarity design takes `--select-checked-text`, the colour a select's chosen option and its check are drawn in. It defaults to `--primary-text`, as the framework draws it, so nothing changes until a product theme names another colour (a red brand names its selection colour, where red reads as a warning).
+- The site design takes `--site-select-check`, the colour of the check before a `SiteSelect`'s chosen option. It defaults to `--site-accent`, as before, and a product theme names another colour (a red brand names its ink).
 
 ### Changed
 

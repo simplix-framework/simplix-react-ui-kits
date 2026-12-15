@@ -123,6 +123,10 @@
   --site-shadow-accent: 0 2px 8px color-mix(in srgb, var(--site-accent) 28%, transparent);
   --site-shadow-window: 0 14px 40px rgb(0 20 20 / 32%), 0 0 0 1px rgb(0 0 0 / 12%);
 
+  /* The check before a select's chosen option. A product whose accent reads as a warning (a red
+     brand) names another colour, such as its ink. */
+  --site-select-check: var(--site-accent);
+
   /* The tooltip that says why an action cannot run: the raised surface, its ink and line, a muted
      mark and a soft shadow. A product theme overrides any of them. */
   --site-reason-tip-surface: var(--site-surface-raised);
