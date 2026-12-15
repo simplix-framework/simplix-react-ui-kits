@@ -698,7 +698,7 @@
     @apply bg-gradient-to-t from-card to-transparent;
   }
   [data-slot="console-form-progress"][data-slot][data-s-console-form-progress] {
-    @apply inline-flex h-6 items-center gap-1 self-start whitespace-nowrap rounded-full px-2.5 text-xs font-semibold;
+    @apply mt-1.5 inline-flex h-6 items-center gap-1 self-start whitespace-nowrap rounded-full px-2.5 text-xs font-semibold;
   }
   [data-slot="console-form-progress"][data-done="true"][data-s-console-form-progress] {
     @apply bg-success-soft text-[var(--success-text)];

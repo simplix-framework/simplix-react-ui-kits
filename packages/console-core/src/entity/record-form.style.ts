@@ -273,7 +273,7 @@ export const choiceCardDescriptionStyle = defineSlotStyle({
  */
 export const formProgressStyle = defineSlotStyle({
   slot: "console-form-progress",
-  base: "inline-flex h-6 items-center gap-1 self-start whitespace-nowrap rounded-full px-2.5 text-xs font-semibold [&_svg]:size-3.5 [&_strong]:text-foreground",
+  base: "mt-1.5 inline-flex h-6 items-center gap-1 self-start whitespace-nowrap rounded-full px-2.5 text-xs font-semibold [&_svg]:size-3.5 [&_strong]:text-foreground",
   variants: {
     done: {
       true: "bg-success-soft text-[var(--success-text)]",
