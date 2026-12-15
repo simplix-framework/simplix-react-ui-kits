@@ -3,14 +3,14 @@ import { getErrorMessage, getValidationErrors } from "@simplix-react/api";
 import { useTranslation } from "@simplix-react/i18n/react";
 import { Button, CrudForm, Flex, Heading, Stack, StepIndicator, Tabs, TabsContent, TabsList, Text, useUnsavedChanges } from "@simplix-react/ui";
 import { partAttributes, slotAttributes } from "@simplix-react/ui/design";
-import { ChevronsDownUpIcon, ChevronsUpDownIcon } from "lucide-react";
+import { CheckIcon, ChevronsDownUpIcon, ChevronsUpDownIcon } from "lucide-react";
 
 import { CountedTab } from "../layout/page-tabs";
 import { RecordNote, RecordNotices, RecordVerbButton, RefusalNotice, type RecordNotice, type RecordVerb } from "./record-blocks";
 import { FormErrorSummary } from "./form-error-summary";
 import { RecordFormBusyContext } from "./record-form-busy";
 import { PACKAGE_NAMESPACE } from "./locales";
-import { formMoreStyle, formStatusCountStyle, formStatusStyle, formStickyStyle } from "./record-form.style";
+import { formMoreStyle, formProgressStyle, formStatusCountStyle, formStatusStyle, formStickyStyle } from "./record-form.style";
 import { RecordFieldInfoButton } from "./record-field-info";
 import { fieldErrorText, RecordFieldView } from "./record-form-fields";
 import { RecordBadgeRow, RecordFoldSection } from "./record-form-fold";
@@ -18,7 +18,7 @@ import { formFoldAllStyle } from "./record-form-fold.style";
 import { RecordSettingRow, RecordSettingRows } from "./record-form-setting-row";
 import { RecordFormReview, type RecordFormStepOptions } from "./record-form-steps";
 import { stepFlowStyle } from "./record-form-steps.style";
-import { fieldShown, formFieldErrors, infoOf, initialFieldValue, requiredProgress, sectionFieldsDrawn } from "./record-form-rules";
+import { fieldShown, firstMissingRequired, formFieldErrors, infoOf, initialFieldValue, requiredProgress, sectionFieldsDrawn } from "./record-form-rules";
 import type { RecordFieldNotice, RecordFormField, RecordFormSection, RecordMarkTone } from "./record-form-types";
 
 export type { RecordFieldOffer, RecordFormField, RecordFormPart, RecordFormSection, RecordOption } from "./record-form-types";
@@ -741,9 +741,30 @@ export function RecordForm({ title, titleHidden = false, sections, notices, note
                 {t("recordForm.stepProgress", { step: step + 1, total: sections.length + 1, label: stepLabels[step] })}
               </Text>
             ) : progress.total > 0 ? (
-              <Text as="span" size="caption" tone="muted" aria-live="polite" data-form-progress>
-                {t("recordForm.progress", { total: progress.total, filled: progress.filled })}
-              </Text>
+              // A badge under the title, since the title's right is where a record's own badges stand.
+              // While fields are left it takes the reader to the first of them, on its tab.
+              <span aria-live="polite" data-form-progress className="flex">
+                {progress.filled < progress.total ? (
+                  <button
+                    type="button"
+                    aria-label={t("recordForm.progress", { total: progress.total, filled: progress.filled })}
+                    onClick={() => {
+                      const key = firstMissingRequired(sections, form.values);
+                      if (key === undefined) return;
+                      toTabOf(key);
+                      form.reveal(key);
+                    }}
+                    {...slotAttributes(formProgressStyle, { done: false })}
+                  >
+                    {t("recordForm.progressBadge")} <strong>{progress.filled}</strong> / {progress.total}
+                  </button>
+                ) : (
+                  <span {...slotAttributes(formProgressStyle, { done: true })}>
+                    <CheckIcon aria-hidden />
+                    {t("recordForm.progressDone")}
+                  </span>
+                )}
+              </span>
             ) : null}
           </Stack>
         ) : undefined

@@ -697,6 +697,15 @@
   [data-slot="console-form-more"][data-overflow="true"][data-s-console-form-more] {
     @apply bg-gradient-to-t from-card to-transparent;
   }
+  [data-slot="console-form-progress"][data-slot][data-s-console-form-progress] {
+    @apply inline-flex h-6 items-center gap-1 self-start whitespace-nowrap rounded-full px-2.5 text-xs font-semibold;
+  }
+  [data-slot="console-form-progress"][data-done="true"][data-s-console-form-progress] {
+    @apply bg-success-soft text-[var(--success-text)];
+  }
+  [data-slot="console-form-progress"][data-done="false"][data-s-console-form-progress] {
+    @apply cursor-pointer bg-secondary text-muted-foreground transition-colors duration-[var(--dur-fast)];
+  }
   [data-slot="console-form-status"][data-slot][data-s-console-form-status] {
     @apply text-sm text-muted-foreground;
   }
@@ -2768,6 +2777,12 @@
   }
   :where([data-slot="console-form-file-tile"])[data-s-console-form-file-tile] {
     @apply [&_svg]:size-4;
+  }
+  :where([data-slot="console-form-progress"])[data-s-console-form-progress] {
+    @apply [&_svg]:size-3.5 [&_strong]:text-foreground;
+  }
+  :where([data-slot="console-form-progress"][data-done="false"])[data-s-console-form-progress] {
+    @apply hover:bg-[var(--surface-3)] focus-visible:outline-2 focus-visible:outline-ring;
   }
   :where([data-slot="console-form-sticky"])[data-s-console-form-sticky] {
     @apply [&_[data-crud-slot=body]_*]:scroll-mb-16 [&_[data-crud-slot=footer]]:sticky [&_[data-crud-slot=footer]]:bottom-0 [&_[data-crud-slot=footer]]:z-10 [&_[data-crud-slot=footer]]:bg-background;

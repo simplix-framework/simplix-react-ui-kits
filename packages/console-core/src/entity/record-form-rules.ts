@@ -212,6 +212,23 @@ export function requiredProgress(sections: readonly RecordFormSection[], values:
 }
 
 /**
+ * The first required field, in the order the sections declare them, that is drawn and still not
+ * answered: where the form's progress badge takes the reader. A switch and a tick always hold a
+ * value, so neither is counted, as {@link requiredProgress} counts none.
+ *
+ * @param sections the form's sections
+ * @param values the values the form holds
+ */
+export function firstMissingRequired(sections: readonly RecordFormSection[], values: Readonly<Record<string, unknown>>): string | undefined {
+  for (const section of sections)
+    for (const field of section.fields) {
+      if (!field.required || field.kind === "switch" || field.kind === "tick" || !fieldShown(field, values)) continue;
+      if (validateField(field, values[field.key]) !== null) return field.key;
+    }
+  return undefined;
+}
+
+/**
  * The fields of a section that are drawn for the values the form holds, in the order they are
  * drawn: the section's own order where it declares one ({@link RecordFormSection.order}), the
  * declared order otherwise. A field the section's order leaves out follows the named ones.

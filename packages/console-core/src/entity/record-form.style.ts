@@ -265,3 +265,20 @@ export const choiceCardDescriptionStyle = defineSlotStyle({
   variants: {},
   defaultVariants: {},
 });
+
+/**
+ * How many required fields are answered, as a badge under the form's title: the muted ground with
+ * the answered count in the strong ink while fields are left, which takes the reader to the first
+ * of them when pressed, and the success ground with a check once every one is answered.
+ */
+export const formProgressStyle = defineSlotStyle({
+  slot: "console-form-progress",
+  base: "inline-flex h-6 items-center gap-1 self-start whitespace-nowrap rounded-full px-2.5 text-xs font-semibold [&_svg]:size-3.5 [&_strong]:text-foreground",
+  variants: {
+    done: {
+      true: "bg-success-soft text-[var(--success-text)]",
+      false: "cursor-pointer bg-secondary text-muted-foreground transition-colors duration-[var(--dur-fast)] hover:bg-[var(--surface-3)] focus-visible:outline-2 focus-visible:outline-ring",
+    },
+  },
+  defaultVariants: { done: false },
+});
