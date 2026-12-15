@@ -282,3 +282,14 @@ export const formProgressStyle = defineSlotStyle({
   },
   defaultVariants: { done: false },
 });
+
+/**
+ * A tick field: its box right after its label, with no leader line, and its description under the
+ * row from the label's edge.
+ */
+export const tickFieldStyle = defineSlotStyle({
+  slot: "console-tick-field",
+  base: "[&_[data-slot=field-leader]]:hidden [&_[data-slot=field-trailing-row]]:gap-2.5",
+  variants: {},
+  defaultVariants: {},
+});

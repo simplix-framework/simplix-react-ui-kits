@@ -2787,6 +2787,9 @@
   :where([data-slot="console-form-sticky"])[data-s-console-form-sticky] {
     @apply [&_[data-crud-slot=body]_*]:scroll-mb-16 [&_[data-crud-slot=footer]]:sticky [&_[data-crud-slot=footer]]:bottom-0 [&_[data-crud-slot=footer]]:z-10 [&_[data-crud-slot=footer]]:bg-background;
   }
+  :where([data-slot="console-tick-field"])[data-s-console-tick-field] {
+    @apply [&_[data-slot=field-leader]]:hidden [&_[data-slot=field-trailing-row]]:gap-2.5;
+  }
   :where([data-slot="console-record-chip-dot"])[data-s-console-record-chip-dot] {
     @apply [[aria-pressed=true]>&]:ring-1 [[aria-pressed=true]>&]:ring-primary-foreground;
   }

@@ -2,11 +2,11 @@ import { useId, type ReactNode } from "react";
 import { ArrowDownIcon, ArrowUpIcon, PlusIcon, Trash2Icon, XIcon } from "lucide-react";
 import { useI18nEditLanguage, useTranslation, type TranslateFunction } from "@simplix-react/i18n/react";
 import { Button, FieldWrapper, Flex, FormFields, Grid, Stack, TreeMultiSelectField, TreeSelectField, type LanguageSelectorPlacement } from "@simplix-react/ui";
-import { partAttributes } from "@simplix-react/ui/design";
+import { partAttributes, slotAttributes } from "@simplix-react/ui/design";
 
 import { PACKAGE_NAMESPACE } from "./locales";
 import { RecordFieldInfoButton } from "./record-field-info";
-import { choiceFieldStyle, repeatRowStyle } from "./record-form.style";
+import { choiceFieldStyle, repeatRowStyle, tickFieldStyle } from "./record-form.style";
 import { RecordPreviousValue } from "./record-form-changes";
 import { recordFieldMarkStyle } from "./record-form-changes.style";
 import { ChoiceCardsField } from "./record-form-field-choice-cards";
@@ -217,9 +217,14 @@ function FieldBody({ field, value, onChange, error, liveError, warning, errorsSh
         </FieldWrapper>
       );
     case "tick":
-      // Drawn as a switch is, its box at the end of the label's row and its description under the row
-      // from the label's edge: the framework's default puts the description in the box's column alone.
-      return <FormFields.CheckboxField layout="trailing" {...common} value={value === true} onChange={(next) => onChange(next)} />;
+      // The box stands right after its label, and its description runs under the row from the
+      // label's edge: the framework's default puts the description in the box's column alone, and
+      // a switch's row would put the box at the far end of a wide form.
+      return (
+        <div {...slotAttributes(tickFieldStyle, {})}>
+          <FormFields.CheckboxField layout="trailing" {...common} value={value === true} onChange={(next) => onChange(next)} />
+        </div>
+      );
     case "check":
       return (
         <FormFields.RadioGroupField
