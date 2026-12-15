@@ -124,8 +124,10 @@ export function ConsoleNotificationsList({ title, empty, waiting, messages = [],
           // it leads, and a line per area cost a row of the panel (user request of 2026-12-15).
           <div key={area.key} role="group" aria-label={area.label} className="flex flex-col">
             {area.rows.map((row) => (
-              <button key={row.key} type="button" className="flex w-full items-center justify-between" onClick={row.onOpen} {...slotAttributes(notificationsAreaRowStyle, {})}>
-                <span className="min-w-0 truncate">{row.label}</span>
+              <button key={row.key} type="button" className="flex w-full items-center" onClick={row.onOpen} {...slotAttributes(notificationsAreaRowStyle, {})}>
+                {/* The mark's place a message keeps, so the name starts where a message's title does. */}
+                <span aria-hidden className="shrink-0" {...slotAttributes(notificationsUnreadStyle, { unread: false })} />
+                <span className="min-w-0 flex-1 truncate">{row.label}</span>
                 <span className="flex shrink-0 items-center" {...slotAttributes(notificationsAreaRowEndStyle, {})}>
                   <Badge variant="destructive">{shownCount(row.count)}</Badge>
                   <ChevronRightIcon aria-hidden />

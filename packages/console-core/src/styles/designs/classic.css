@@ -1916,7 +1916,7 @@
     @apply gap-1.5 text-muted-foreground;
   }
   [data-slot="console-notifications-area-row"][data-slot][data-s-console-notifications-area-row] {
-    @apply mb-1 min-h-11 gap-2 rounded-lg border border-border bg-[var(--surface-2)] px-3 py-2 text-left text-sm font-semibold text-foreground transition-colors duration-[var(--dur-fast)];
+    @apply mb-1 min-h-11 gap-2.5 rounded-lg border border-border bg-[var(--surface-2)] px-2 py-2 text-left text-sm font-semibold text-foreground transition-colors duration-[var(--dur-fast)];
   }
   [data-slot="console-notifications-body"][data-slot][data-s-console-notifications-body] {
     @apply mt-0.5 line-clamp-2 text-(length:--fs-cell) leading-snug text-foreground/75;
@@ -3028,10 +3028,10 @@
     @apply [&>*]:shrink-0;
   }
   :where([data-slot="console-notifications-area-row-end"])[data-s-console-notifications-area-row-end] {
-    @apply [&>svg]:size-4;
+    @apply [&>svg]:size-4 [&>svg]:transition-transform [&>svg]:duration-[var(--dur-fast)] [[data-slot=console-notifications-area-row]:hover_&>svg]:translate-x-0.5 [[data-slot=console-notifications-area-row]:hover_&>svg]:text-foreground;
   }
   :where([data-slot="console-notifications-area-row"])[data-s-console-notifications-area-row] {
-    @apply hover:bg-muted focus-visible:outline-2 focus-visible:outline-ring;
+    @apply hover:border-[var(--border-strong)] hover:bg-[var(--surface-3)] focus-visible:outline-2 focus-visible:outline-ring [&_[data-slot=console-notifications-unread]]:mt-0;
   }
   :where([data-slot="console-notifications-list"])[data-s-console-notifications-list] {
     @apply [[data-part=console-phone-screen-body]_&]:max-h-none [[data-part=console-phone-screen-body]_&]:-mx-1 [[data-part=console-phone-screen-body]_&]:p-0;

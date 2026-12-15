@@ -47,11 +47,12 @@ export const notificationsHeadTitleStyle = defineSlotStyle({
 
 /**
  * One destination with how many wait there, drawn as the press it is: a framed row on the raised
- * ground with its count and an arrow at its end, lit on a hover.
+ * ground with its count and an arrow at its end, its ground and line deepened on a hover. It spans
+ * what a message spans, and its name starts where a message's title does.
  */
 export const notificationsAreaRowStyle = defineSlotStyle({
   slot: "console-notifications-area-row",
-  base: "mb-1 min-h-11 gap-2 rounded-lg border border-border bg-[var(--surface-2)] px-3 py-2 text-left text-sm font-semibold text-foreground transition-colors duration-[var(--dur-fast)] hover:bg-muted focus-visible:outline-2 focus-visible:outline-ring",
+  base: "mb-1 min-h-11 gap-2.5 rounded-lg border border-border bg-[var(--surface-2)] px-2 py-2 text-left text-sm font-semibold text-foreground transition-colors duration-[var(--dur-fast)] hover:border-[var(--border-strong)] hover:bg-[var(--surface-3)] focus-visible:outline-2 focus-visible:outline-ring [&_[data-slot=console-notifications-unread]]:mt-0",
   variants: {},
   defaultVariants: {},
 });
@@ -59,7 +60,7 @@ export const notificationsAreaRowStyle = defineSlotStyle({
 /** The count and the arrow at the end of a destination's row. */
 export const notificationsAreaRowEndStyle = defineSlotStyle({
   slot: "console-notifications-area-row-end",
-  base: "gap-1.5 text-muted-foreground [&>svg]:size-4",
+  base: "gap-1.5 text-muted-foreground [&>svg]:size-4 [&>svg]:transition-transform [&>svg]:duration-[var(--dur-fast)] [[data-slot=console-notifications-area-row]:hover_&>svg]:translate-x-0.5 [[data-slot=console-notifications-area-row]:hover_&>svg]:text-foreground",
   variants: {},
   defaultVariants: {},
 });
