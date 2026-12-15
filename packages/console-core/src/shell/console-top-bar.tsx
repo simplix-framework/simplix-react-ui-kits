@@ -13,6 +13,7 @@ import {
   Heading,
   MenuLink,
   Popover,
+  PopoverContent,
   PopoverTrigger,
   Stack,
   Text,
@@ -29,7 +30,6 @@ import { ConsoleAreaSwitch, type ConsoleArea } from "./area-switch";
 import { ConsoleBarSearch } from "./command-palette";
 import { CountedIconButton } from "./counted-icon-button";
 import { PACKAGE_NAMESPACE } from "./locales";
-import { ConsoleMenuFlyout } from "./menu-tree";
 import { ConsoleNotificationsList, type NotificationArea, type NotificationMessage } from "./notifications-list";
 import {
   previewAccountCaretStyle,
@@ -55,6 +55,7 @@ import {
   previewTopBarStyle,
   previewUnbuiltStyle,
 } from "./preview-chrome.style";
+import { notificationsPanelStyle } from "./notifications-list.style";
 
 /** The region picker: which region the console is reading, and the ones it may switch to. */
 export interface ConsoleTopBarRegion {
@@ -359,9 +360,11 @@ function NotificationsButton({
           </CountedIconButton>
         </span>
       </PopoverTrigger>
-      <ConsoleMenuFlyout title={notifications.label}>
-        <ConsoleNotificationsList empty={notifications.empty} waiting={notifications.waiting} messages={notifications.messages} settleAll={notifications.settleAll} />
-      </ConsoleMenuFlyout>
+      {/* Under the bell and aligned to its right edge, as wide as a message needs, so a title and its
+          first lines read whole: the side menu's flyout opened beside the bell at a menu's width. */}
+      <PopoverContent side="bottom" align="end" sideOffset={8} {...partAttributes(notificationsPanelStyle, {})}>
+        <ConsoleNotificationsList title={notifications.label} empty={notifications.empty} waiting={notifications.waiting} messages={notifications.messages} settleAll={notifications.settleAll} />
+      </PopoverContent>
     </Popover>
   );
 }

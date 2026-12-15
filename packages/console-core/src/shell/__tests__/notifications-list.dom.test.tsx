@@ -42,6 +42,12 @@ describe("ConsoleNotificationsList", () => {
     expect(drawn.textContent).toBe("Nothing new");
   });
 
+  it("names the panel in its head beside the press that settles every message, also when nothing stands", () => {
+    const drawn = draw({ title: "Notifications", messages: [] });
+    expect(drawn.querySelector('[data-slot="console-notifications-head-title"]')?.textContent).toBe("Notifications");
+    expect(drawn.textContent).toContain("Nothing new");
+  });
+
   it("lists the work that waits by area with its count, capped, and leads to a destination", () => {
     const onOpen = vi.fn();
     const drawn = draw({ waiting: [area([["Desk", 3], ["Requests", 120]], onOpen)] });
