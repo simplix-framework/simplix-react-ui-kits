@@ -11,6 +11,14 @@ version and date, then opens a fresh `Unreleased` section for the following deve
 
 ## [0.1.6] - Unreleased
 
+### Added
+
+- `TileTrend` takes `verdict` (`TileTrendVerdict`: `better`, `worse`, `neutral`), the screen's own reading of a movement. Given, it wins over the reading from the tile's tone, so a figure that warns because it fell (check-ins down on last month) is drawn as worse news.
+
+### Changed
+
+- An approved step of the approval flow and the rule after it are drawn in the success colour, and only the step in hand in the accent, so a red brand's approved step no longer reads like the step in hand or a rejection.
+
 ## [0.1.5] - 2026-12-15
 
 ### Added
