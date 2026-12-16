@@ -44,7 +44,8 @@ const badge = (el: HTMLElement) => el.querySelector('[data-slot="time-range-rang
 const pressed = (el: HTMLElement, window: string) =>
   [...el.querySelectorAll<HTMLButtonElement>('[data-slot="time-range-preset"]')].find((one) => one.textContent === `timeRange.presets.${window}`);
 const pressedPresets = (el: HTMLElement) => [...el.querySelectorAll("button")].filter((one) => one.getAttribute("aria-pressed") === "true");
-const clear = (el: HTMLElement) => el.querySelector<HTMLButtonElement>('[data-slot="time-range-action"][data-kind="clear"]');
+// The small 「×」 after the presets, drawn while a window is selected.
+const clear = (el: HTMLElement) => el.querySelector<HTMLButtonElement>('[data-slot="time-range-clear"]');
 
 describe("the time strip over a list", () => {
   it("draws nothing selected while the list carries no bound on the field, and writes nothing", () => {

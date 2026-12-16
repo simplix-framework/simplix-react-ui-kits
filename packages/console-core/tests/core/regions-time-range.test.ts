@@ -6,8 +6,8 @@ import { afterEach, describe, expect, it } from "vitest";
 // The time range region is the selector the framework draws over a list or a dashboard. Every
 // pressable element the selector draws inline, outside its calendar popover, is a control of the
 // region: a control missing from the contract is reported on any screen that reaches the state which
-// draws it (`time-range-retry` stands in the load-error overlay, `time-range-custom-chip` in a custom
-// window). The probe runs here against markup in the framework checkout's `jsdom`, which this package
+// draws it (`time-range-retry` stands in the load-error overlay, `time-range-clear` beside the presets
+// while a window is selected). The probe runs here against markup in the framework checkout's `jsdom`, which this package
 // does not install.
 
 // @ts-expect-error the script is plain JavaScript that a product's runner imports
@@ -29,7 +29,7 @@ const INLINE_CONTROL_SLOTS = [
   "time-range-nav-button",
   "time-range-preset",
   "time-range-preset-trigger",
-  "time-range-custom-chip",
+  "time-range-clear",
   "time-range-retry",
 ] as const;
 
