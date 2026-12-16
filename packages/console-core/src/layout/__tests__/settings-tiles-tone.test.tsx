@@ -88,3 +88,31 @@ describe("a card whose figure carries a unit", () => {
     expect(html).not.toContain("stat-card-unit]]:whitespace-nowrap");
   });
 });
+
+describe("a card's trend line", () => {
+  async function trendVerdicts(trendTiles: SettingsTile[]): Promise<string[]> {
+    const adapter = new I18nextAdapter({ defaultLocale: "en", fallbackLocale: "en", locales: [{ code: "en", name: "English", englishName: "English" }], resources: { en: {} } });
+    await adapter.initialize();
+    const html = renderToStaticMarkup(
+      createElement(I18nProvider, { adapter, children: createElement(UIProvider, { children: createElement(SettingsTiles, { tiles: trendTiles, title: "Summary" }) }) }),
+    );
+    return Array.from(html.matchAll(/data-p-console-tile-trend="" data-part-verdict="(\w+)"/g)).map((m) => m[1]);
+  }
+
+  it("reads the movement from the tile's tone when the screen gives no verdict", async () => {
+    // A warning figure falling is good news: fewer of what is wrong.
+    const verdicts = await trendVerdicts([
+      { key: "late", label: "Late", value: 3, counted: false, tone: "warning", trend: { direction: "down", text: "2 fewer" } },
+    ]);
+    expect(verdicts).toEqual(["better"]);
+  });
+
+  it("takes the screen's verdict over the tone's reading", async () => {
+    // Check-ins falling is bad news, though the tile warns in the warning tone.
+    const verdicts = await trendVerdicts([
+      { key: "in", label: "Check-ins", value: 3, counted: false, tone: "warning", trend: { direction: "down", text: "2 fewer", verdict: "worse" } },
+      { key: "over", label: "Overstay", value: 1, counted: false, trend: { direction: "up", text: "1 more", verdict: "worse" } },
+    ]);
+    expect(verdicts).toEqual(["worse", "worse"]);
+  });
+});

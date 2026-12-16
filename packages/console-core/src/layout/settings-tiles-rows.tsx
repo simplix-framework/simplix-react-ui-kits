@@ -5,7 +5,7 @@ import { Flex, Grid, MenuLink, StatCard, Text, cn } from "@simplix-react/ui";
 import { partAttributes, slotAttributes } from "@simplix-react/ui/design";
 import { useLocale } from "@simplix-react/i18n/react";
 
-import { ABSENT, TREND_ARROW, pressTile, shownTone, tileFigure, toneTextClassOf, verdictOf } from "./settings-tiles-figure";
+import { ABSENT, TREND_ARROW, pressTile, shownTone, tileFigure, toneTextClassOf, trendVerdictOf } from "./settings-tiles-figure";
 import { FitFigure } from "./fit-figure";
 import { NumericText } from "./numeric-text";
 import type { SettingsTile, TileFilters } from "./settings-tiles-types";
@@ -297,7 +297,7 @@ export function TileGrid({
             description={
               tile.trend ? (
                 <>
-                  <span {...partAttributes(tileTrendStyle, { verdict: verdictOf(tone, tile.trend.direction) })}>
+                  <span {...partAttributes(tileTrendStyle, { verdict: trendVerdictOf(tone, tile.trend) })}>
                     {trendLine}
                   </span>
                   {tile.basis && <span {...partAttributes(tileBasisStyle, {})}>{tile.basis}</span>}

@@ -96,6 +96,7 @@ export {
   type TileFilters,
   type TileTrend,
   type TileTrendDirection,
+  type TileTrendVerdict,
   type UnbuiltListSettingsTile,
 } from "./settings-tiles";
 export { TileSpark, type TileSparkShape } from "./tile-spark";

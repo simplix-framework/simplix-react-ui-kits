@@ -25,7 +25,17 @@ export interface TileTrend {
   readonly direction: TileTrendDirection;
   /** The comparison in the figure's own unit - 「어제보다 2건」 · 「지난달 87%」. */
   readonly text: string;
+  /**
+   * Whether the movement is good or bad news, when the screen knows. A figure whose tone warns
+   * (an overdue count) is read as worse when it rises; a figure that warns because it fell (check-ins
+   * down on last month) reads the other way, and only the screen can say so. Given, it wins over
+   * the reading from the tile's tone.
+   */
+  readonly verdict?: TileTrendVerdict;
 }
+
+/** What a movement means for the figure: good news, bad news, or neither. */
+export type TileTrendVerdict = "better" | "worse" | "neutral";
 
 /** What every tile carries, whichever of the two kinds it is. */
 interface SettingsTileShape {

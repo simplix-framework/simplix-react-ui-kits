@@ -1,6 +1,6 @@
 import { EMPTY_VALUE_TEXT, type StatusTone } from "@simplix-react/ui";
 
-import type { SettingsTile, TileFilters, TileTrendDirection } from "./settings-tiles-types";
+import type { SettingsTile, TileFilters, TileTrend, TileTrendDirection, TileTrendVerdict } from "./settings-tiles-types";
 import { type TileFilter, narrowedValues, pressedTileKeys, pressedValues } from "../entity/tile-filter";
 import { groupedNumber } from "../entity/grouped-number";
 import { toneTextClass } from "./tone-text";
@@ -27,11 +27,19 @@ export function toneTextClassOf(tile: SettingsTile): string | undefined {
  * count falling is better, and a figure in the success tone reads the other way round. A figure with
  * no tone, or one that did not move, is neither.
  */
-export function verdictOf(tone: StatusTone | undefined, direction: TileTrendDirection): "worse" | "better" | "neutral" {
+export function verdictOf(tone: StatusTone | undefined, direction: TileTrendDirection): TileTrendVerdict {
   if (direction === "flat") return "neutral";
   if (tone === "warning" || tone === "danger") return direction === "up" ? "worse" : "better";
   if (tone === "success") return direction === "up" ? "better" : "worse";
   return "neutral";
+}
+
+/**
+ * What a tile's movement means: the screen's own verdict where it gave one, else the reading from
+ * the tile's tone ({@link verdictOf}).
+ */
+export function trendVerdictOf(tone: StatusTone | undefined, trend: TileTrend): TileTrendVerdict {
+  return trend.verdict ?? verdictOf(tone, trend.direction);
 }
 
 /** The arrow each direction is drawn with. */
