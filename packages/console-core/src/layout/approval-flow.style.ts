@@ -32,21 +32,27 @@ export const approvalStepStyle = defineSlotStyle({
   defaultVariants: { state: "wait", compact: false },
 });
 
-/** The rule joining a step's marker to the next, drawn in the accent once the step is done. */
+/**
+ * The rule joining a step's marker to the next, drawn in the success colour once the step is done:
+ * the accent is kept for the step in hand, and a red brand's accent would read as a rejection.
+ */
 export const approvalRuleStyle = defineSlotStyle({
   slot: "console-approval-rule",
   base: "",
-  variants: { done: { true: "bg-primary", false: "bg-border" } },
+  variants: { done: { true: "bg-success", false: "bg-border" } },
   defaultVariants: { done: false },
 });
 
-/** A step's round marker: its number, or a tick or a cross once decided. */
+/**
+ * A step's round marker: its number, or a tick or a cross once decided. An approved step is drawn in
+ * the success colour and only the step in hand in the accent, so the two never read as one state.
+ */
 export const approvalMarkerStyle = defineSlotStyle({
   slot: "console-approval-marker",
   base: "mt-0.5 rounded-full text-xs font-semibold",
   variants: {
     state: {
-      done: "bg-primary text-primary-foreground",
+      done: "bg-success text-white",
       now: "bg-primary text-primary-foreground ring-4 ring-primary/15",
       wait: "border border-border bg-background text-muted-foreground",
       reject: "bg-destructive text-destructive-foreground",

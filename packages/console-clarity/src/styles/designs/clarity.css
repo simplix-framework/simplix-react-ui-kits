@@ -926,7 +926,7 @@
     @apply mt-0.5 rounded-full text-xs font-semibold;
   }
   [data-slot="console-approval-marker"][data-state="done"][data-s-console-approval-marker] {
-    @apply bg-primary text-primary-foreground;
+    @apply bg-success text-white;
   }
   [data-slot="console-approval-marker"][data-state="now"][data-s-console-approval-marker] {
     @apply bg-primary text-primary-foreground ring-4 ring-primary/15;
@@ -938,7 +938,7 @@
     @apply bg-destructive text-destructive-foreground;
   }
   [data-slot="console-approval-rule"][data-done="true"][data-s-console-approval-rule] {
-    @apply bg-primary;
+    @apply bg-success;
   }
   [data-slot="console-approval-rule"][data-done="false"][data-s-console-approval-rule] {
     @apply bg-border;

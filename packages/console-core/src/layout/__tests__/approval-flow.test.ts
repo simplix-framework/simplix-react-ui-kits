@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { approvalMarkerStyle, approvalRuleStyle } from "../approval-flow.style";
 import { stepIndicatorOf } from "../approval-flow";
 
 const step = (key: string, state: "done" | "now" | "wait" | "reject", who = "담당") => ({ key, label: key, who, state });
@@ -19,5 +20,16 @@ describe("stepIndicatorOf", () => {
     expect(shown?.title).toBe("검사");
     expect(shown?.description).toBe("10:20");
     expect(shown?.detail).toBeTruthy();
+  });
+});
+
+describe("the colour of a step", () => {
+  it("draws an approved step and its rule in the success colour, and only the step in hand in the accent", () => {
+    expect(approvalMarkerStyle.variants.state.done).toContain("bg-success");
+    expect(approvalMarkerStyle.variants.state.done).not.toContain("bg-primary");
+    expect(approvalMarkerStyle.variants.state.now).toContain("bg-primary");
+    expect(approvalRuleStyle.variants.done.true).toContain("bg-success");
+    // A rejection keeps its own colour, apart from both.
+    expect(approvalMarkerStyle.variants.state.reject).toContain("bg-destructive");
   });
 });
