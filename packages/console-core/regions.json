@@ -60,8 +60,10 @@
       ],
       "controls": [
         "time-range-action",
+        "time-range-range-button",
         "time-range-nav-button",
         "time-range-preset",
+        "time-range-preset-trigger",
         "time-range-custom-chip",
         "time-range-retry",
         "button"
@@ -451,7 +453,7 @@
         "token": "--card"
       },
       {
-        "selector": "[data-slot=time-range-badge]",
+        "selector": "[data-slot=time-range-range-button]",
         "prop": "border-top-color",
         "token": "--input"
       },

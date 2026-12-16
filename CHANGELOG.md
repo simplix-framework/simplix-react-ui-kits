@@ -15,8 +15,13 @@ version and date, then opens a fresh `Unreleased` section for the following deve
 
 - `TileTrend` takes `verdict` (`TileTrendVerdict`: `better`, `worse`, `neutral`), the screen's own reading of a movement. Given, it wins over the reading from the tile's tone, so a figure that warns because it fell (check-ins down on last month) is drawn as worse news.
 
+### Fixed
+
+- The bulk action bar of `RecordList` is as wide as its actions on a narrow window, where it was half the window wide and dropped its buttons to a second line.
+
 ### Changed
 
+- The time range region names the selector's calendar button and narrow preset menu (`time-range-range-button`, `time-range-preset-trigger`) as its controls.
 - An approved step of the approval flow and the rule after it are drawn in the success colour, and only the step in hand in the accent, so a red brand's approved step no longer reads like the step in hand or a rejection.
 
 ## [0.1.5] - 2026-12-15

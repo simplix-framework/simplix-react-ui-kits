@@ -476,8 +476,10 @@ export function RecordList<Row>({
     </CrudList>
     </TableCardFrameContext.Provider>
     {selectable ? (
-      // Over the foot of the window, centred; the bar takes the pointer only while it is open.
-      <div className="pointer-events-none fixed bottom-12 left-1/2 z-40 -translate-x-1/2 [&>[data-open=true]]:pointer-events-auto">
+      // Over the foot of the window, centred; the bar takes the pointer only while it is open. As wide
+      // as its actions (`w-max`): a fixed box placed from the middle of the window is otherwise only
+      // as wide as the half to its right, and its buttons fell to a second line.
+      <div className="pointer-events-none fixed bottom-12 left-1/2 z-40 w-max max-w-screen -translate-x-1/2 [&>[data-open=true]]:pointer-events-auto">
       <BulkActionBar
         count={selectedRows.length}
         countLabel={t("recordList.selected")}

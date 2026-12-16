@@ -38,7 +38,8 @@ function mount(filters: CrudListFilters) {
   return host as HTMLElement;
 }
 
-const badge = (el: HTMLElement) => el.querySelector('[data-slot="time-range-badge"]');
+// The selected range, written in the calendar button; absent while nothing is selected.
+const badge = (el: HTMLElement) => el.querySelector('[data-slot="time-range-range-button"] .truncate');
 /** The preset button of a window; no catalog is loaded here, so a preset reads as its key. */
 const pressed = (el: HTMLElement, window: string) =>
   [...el.querySelectorAll<HTMLButtonElement>('[data-slot="time-range-preset"]')].find((one) => one.textContent === `timeRange.presets.${window}`);

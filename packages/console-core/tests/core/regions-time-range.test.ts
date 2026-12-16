@@ -19,14 +19,16 @@ const { JSDOM } = createRequire(join(framework, "package.json"))("jsdom") as { J
 
 /**
  * The slots the selector draws on a `<button>` inline in its card, in the order of its markup
- * (`base/inputs/time-range-selector/index.tsx` and `components.tsx`). The preset select of a narrow
- * bar is a `<select>`, which the probe does not read, and the from and to inputs sit in a popover that
- * is portalled out of the card.
+ * (`base/inputs/time-range-selector/index.tsx` and `components.tsx`): the calendar button naming the
+ * selected range, the narrow bar's preset menu button among them. The from and to inputs and the
+ * preset menu's entries sit in popovers that are portalled out of the card.
  */
 const INLINE_CONTROL_SLOTS = [
   "time-range-action",
+  "time-range-range-button",
   "time-range-nav-button",
   "time-range-preset",
+  "time-range-preset-trigger",
   "time-range-custom-chip",
   "time-range-retry",
 ] as const;
