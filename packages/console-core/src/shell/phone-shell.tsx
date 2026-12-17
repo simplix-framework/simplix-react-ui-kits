@@ -1,5 +1,5 @@
-import type { ReactNode } from "react";
-import { ArrowLeftIcon } from "lucide-react";
+import { createContext, useEffect, useRef, useState, type ReactNode } from "react";
+import { ArrowLeftIcon, EllipsisVerticalIcon, MenuIcon, XIcon } from "lucide-react";
 import { Link, useRouter } from "@tanstack/react-router";
 import { useTranslation } from "@simplix-react/i18n/react";
 import {
@@ -22,8 +22,14 @@ import { partAttributes, slotAttributes } from "@simplix-react/ui/design";
 import { ConsoleWindow } from "./console-window";
 import { PACKAGE_NAMESPACE } from "./locales";
 import { previewBrandLinkStyle } from "./preview-chrome.style";
-import { phoneBarStyle, phoneBarTitleStyle, phoneTabBadgeStyle, phoneTabLabelStyle, phoneTabStyle, phoneTabbarStyle } from "./phone-shell.style";
+import { phoneBarMenuStyle, phoneBarMoreItemsStyle, phoneBarMoreStyle, phoneBarMoreToggleStyle, phoneBarStyle, phoneBarTitleStyle, phoneTabBadgeStyle, phoneTabLabelStyle, phoneTabStyle, phoneTabbarStyle } from "./phone-shell.style";
 import { TOUCH_TARGET } from "./phone-window";
+
+/**
+ * Whether the page header draws the screen's title on a phone: true under a shell whose bar carries
+ * the menu and the brand alone (see {@link ConsolePhoneShellProps.menu}).
+ */
+export const PhoneTitleInPage = createContext(false);
 
 /** One entry of the bar along the bottom. */
 export interface ConsolePhoneTab {
@@ -70,6 +76,18 @@ export interface ConsolePhoneBarProps {
   readonly back?: boolean;
   /** Controls at the end of the bar, each a touch target of its own. */
   readonly actions?: ReactNode;
+  /**
+   * The menu button at the head of the bar, in place of a menu entry along the bottom: what it is
+   * called for a screen reader and what pressing it opens.
+   */
+  readonly menu?: { readonly label: string; readonly onOpen: () => void };
+  /**
+   * Controls folded behind a 「⋮」 at the very end of the bar, which opens them as a column below
+   * it: the ones a phone wants within reach but not on the bar all the time (a chime, the search).
+   */
+  readonly more?: ReactNode;
+  /** What the 「⋮」 is called for a screen reader. */
+  readonly moreLabel?: string;
 }
 
 /**
@@ -80,16 +98,24 @@ export interface ConsolePhoneBarProps {
  * bar window of an app for the people a product serves, draws the same bar with a menu button at
  * its end. Written twice the two would stop agreeing on the first change to either.
  */
-export function ConsolePhoneBar({ title, brand, home, back = false, actions }: ConsolePhoneBarProps) {
+export function ConsolePhoneBar({ title, brand, home, back = false, actions, menu, more, moreLabel }: ConsolePhoneBarProps) {
+  // With the menu at its head and no title, the bar centres the brand between the two ends: the
+  // title is the page's own heading then (user decision of 2026-12-17).
+  const centred = menu !== undefined && title == null;
   return (
     <Flex
       align="center"
       gap="xs"
       shrink={false}
       role="banner"
-      className={TOUCH_TARGET}
+      className={cn(TOUCH_TARGET, centred && "relative")}
       {...partAttributes(phoneBarStyle, {})}
     >
+      {menu ? (
+        <Button type="button" variant="ghost" className={TOUCH_TARGET} aria-label={menu.label} aria-haspopup="dialog" onClick={menu.onOpen} {...partAttributes(phoneBarMenuStyle, {})}>
+          <MenuIcon className="size-5" aria-hidden />
+        </Button>
+      ) : null}
       {back && <PhoneBackButton />}
       {/* One line, cut with an ellipsis rather than wrapped: a title that wraps at a phone's
           width pushes the screen down by as many lines as it takes, and 「알림 센터」 came out
@@ -97,13 +123,13 @@ export function ConsolePhoneBar({ title, brand, home, back = false, actions }: C
       {brand != null && (
         <>
           {home ? (
-            <MenuLink href={home.href} className={TOUCH_TARGET} attributes={{ ...slotAttributes(previewBrandLinkStyle, {}), "aria-label": home.label }}>
+            <MenuLink href={home.href} className={cn(TOUCH_TARGET, centred && "absolute left-1/2 -translate-x-1/2")} attributes={{ ...slotAttributes(previewBrandLinkStyle, {}), "aria-label": home.label }}>
               <Flex align="center" shrink={false}>
                 {brand}
               </Flex>
             </MenuLink>
           ) : (
-            <Flex align="center" shrink={false}>
+            <Flex align="center" shrink={false} className={centred ? "absolute left-1/2 -translate-x-1/2" : undefined}>
               {brand}
             </Flex>
           )}
@@ -120,7 +146,55 @@ export function ConsolePhoneBar({ title, brand, home, back = false, actions }: C
         <Text size={brand != null ? undefined : "lg"} weight="semibold" className="min-w-0 flex-1 truncate" />
       )}
       {actions}
+      {more ? <PhoneBarMore label={moreLabel ?? ""}>{more}</PhoneBarMore> : null}
     </Flex>
+  );
+}
+
+/**
+ * The 「⋮」 at the end of the phone bar. Pressed, the button itself grows downward into a column
+ * holding the controls folded behind it, rather than opening a window of its own (user decision of
+ * 2026-12-17); pressed again, outside it, or Escape, it folds back.
+ */
+function PhoneBarMore({ label, children }: { readonly label: string; readonly children: ReactNode }) {
+  const [open, setOpen] = useState(false);
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!open) return;
+    const away = (event: PointerEvent) => {
+      if (ref.current && !ref.current.contains(event.target as Node)) setOpen(false);
+    };
+    const escape = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setOpen(false);
+    };
+    document.addEventListener("pointerdown", away);
+    document.addEventListener("keydown", escape);
+    return () => {
+      document.removeEventListener("pointerdown", away);
+      document.removeEventListener("keydown", escape);
+    };
+  }, [open]);
+  return (
+    // The bar keeps the button's own size; the column grows over the screen below it.
+    <div ref={ref} className={cn("relative shrink-0", TOUCH_TARGET)}>
+      <div {...slotAttributes(phoneBarMoreStyle, { open })}>
+        <Button
+          type="button"
+          variant="ghost"
+          className={TOUCH_TARGET}
+          aria-label={label}
+          aria-expanded={open}
+          onClick={() => setOpen((was) => !was)}
+          {...partAttributes(phoneBarMoreToggleStyle, {})}
+        >
+          {open ? <XIcon className="size-5" aria-hidden /> : <EllipsisVerticalIcon className="size-5" aria-hidden />}
+        </Button>
+        {/* Out of reach while folded: neither a pointer nor the keyboard lands on a hidden control. */}
+        <div {...slotAttributes(phoneBarMoreItemsStyle, {})} {...(open ? {} : { inert: true, "aria-hidden": true })}>
+          {children}
+        </div>
+      </div>
+    </div>
   );
 }
 
@@ -162,7 +236,16 @@ export interface ConsolePhoneShellProps {
    * no top bar for. Each is a touch target of its own.
    */
   readonly actions?: ReactNode;
-  /** The entries along the bottom. */
+  /**
+   * The menu button at the head of the top bar (see {@link ConsolePhoneBarProps.menu}). Given, the
+   * bar centres the brand and carries no title: the page header draws the title instead.
+   */
+  readonly menu?: { readonly label: string; readonly onOpen: () => void };
+  /** Controls folded behind the top bar's 「⋮」 (see {@link ConsolePhoneBarProps.more}). */
+  readonly more?: ReactNode;
+  /** What the 「⋮」 is called for a screen reader. */
+  readonly moreLabel?: string;
+  /** The entries along the bottom; none draws no bar there. */
   readonly tabs: readonly ConsolePhoneTab[];
   /** Which of them this screen belongs to. */
   readonly activeTab: string;
@@ -190,6 +273,9 @@ export function ConsolePhoneShell({
   home,
   back = false,
   actions,
+  menu,
+  more,
+  moreLabel,
   tabs,
   activeTab,
   children,
@@ -203,7 +289,7 @@ export function ConsolePhoneShell({
     // taller of the two puts its bottom row under them - which `ConsoleWindow` says once for
     // every shell rather than once per shell.
     <ConsoleWindow>
-      <ConsolePhoneBar title={title} brand={brand} home={home} back={back} actions={actions} />
+      <ConsolePhoneBar title={menu ? undefined : title} brand={brand} home={home} back={back} actions={actions} menu={menu} more={more} moreLabel={moreLabel} />
 
       {/* The screen, with its own footer inside it - a committing action belongs at the near end
           of the reach rather than in the bar at the top, and which action that is only the screen
@@ -216,20 +302,24 @@ export function ConsolePhoneShell({
         {/* On a phone every footer with actions of its own takes two lines, so a footer reads the
             same on every record (user decision of 2026-12-17). */}
         <div className="flex-1 min-h-0 overflow-y-auto">
-          <ActionBarStackProvider stack>{children}</ActionBarStackProvider>
+          <PhoneTitleInPage.Provider value={menu !== undefined}>
+            <ActionBarStackProvider stack>{children}</ActionBarStackProvider>
+          </PhoneTitleInPage.Provider>
         </div>
         {overlay}
       </div>
 
-      <nav
-        className="flex shrink-0"
-        aria-label={t("phone.areas")}
-        {...slotAttributes(phoneTabbarStyle, {})}
-      >
-        {tabs.map((tab) => (
-          <PhoneTab key={tab.key} tab={tab} active={tab.key === activeTab} />
-        ))}
-      </nav>
+      {tabs.length > 0 ? (
+        <nav
+          className="flex shrink-0"
+          aria-label={t("phone.areas")}
+          {...slotAttributes(phoneTabbarStyle, {})}
+        >
+          {tabs.map((tab) => (
+            <PhoneTab key={tab.key} tab={tab} active={tab.key === activeTab} />
+          ))}
+        </nav>
+      ) : null}
     </ConsoleWindow>
   );
 }

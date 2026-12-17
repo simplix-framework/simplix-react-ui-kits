@@ -9,6 +9,43 @@ export const phoneBarStyle = defineSlotStyle({
   defaultVariants: {},
 });
 
+/** The menu button at the head of the phone bar. */
+export const phoneBarMenuStyle = defineSlotStyle({
+  slot: "console-phone-bar-menu",
+  as: "part",
+  base: "shrink-0",
+  variants: {},
+  defaultVariants: {},
+});
+
+/**
+ * The phone bar's 「⋮」 and the column it grows into: one face from the button down, its height
+ * eased open over the screen below. `open` lets the column show what it holds.
+ */
+export const phoneBarMoreStyle = defineSlotStyle({
+  slot: "console-phone-bar-more",
+  base: "absolute right-0 top-0 z-30 flex w-11 flex-col items-center overflow-hidden rounded-md border border-input bg-background transition-[max-height,box-shadow] duration-[var(--dur-base)] ease-[var(--ease)]",
+  variants: { open: { true: "max-h-80 shadow-lg", false: "max-h-11" } },
+  defaultVariants: { open: false },
+});
+
+/** The 「⋮」 itself, at the head of the column. */
+export const phoneBarMoreToggleStyle = defineSlotStyle({
+  slot: "console-phone-bar-more-toggle",
+  as: "part",
+  base: "shrink-0 rounded-none bg-transparent",
+  variants: {},
+  defaultVariants: {},
+});
+
+/** The controls the column holds, one under another below the 「⋮」. */
+export const phoneBarMoreItemsStyle = defineSlotStyle({
+  slot: "console-phone-bar-more-items",
+  base: "flex flex-col items-center gap-1 pb-1 [&>*]:shrink-0",
+  variants: {},
+  defaultVariants: {},
+});
+
 /** The page title in the bar at the top of a phone screen: the screen's one level-one heading, drawn at the bar's weight. */
 export const phoneBarTitleStyle = defineSlotStyle({
   slot: "console-phone-bar-title",

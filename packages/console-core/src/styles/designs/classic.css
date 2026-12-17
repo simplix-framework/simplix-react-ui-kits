@@ -1975,6 +1975,18 @@
   [data-slot="console-page-header-actions"][data-slot][data-s-console-page-header-actions] {
     @apply ml-auto;
   }
+  [data-slot="console-phone-bar-more-items"][data-slot][data-s-console-phone-bar-more-items] {
+    @apply flex flex-col items-center gap-1 pb-1;
+  }
+  [data-slot="console-phone-bar-more"][data-slot][data-s-console-phone-bar-more] {
+    @apply absolute right-0 top-0 z-30 flex w-11 flex-col items-center overflow-hidden rounded-md border border-input bg-background transition-[max-height,box-shadow] duration-[var(--dur-base)] ease-[var(--ease)];
+  }
+  [data-slot="console-phone-bar-more"][data-open="true"][data-s-console-phone-bar-more] {
+    @apply max-h-80 shadow-lg;
+  }
+  [data-slot="console-phone-bar-more"][data-open="false"][data-s-console-phone-bar-more] {
+    @apply max-h-11;
+  }
   [data-slot="console-phone-menu-sheet-title-row"][data-slot][data-s-console-phone-menu-sheet-title-row] {
     @apply min-h-11 gap-2 pr-12;
   }
@@ -2619,11 +2631,23 @@
   :where([data-part="console-page-header-metadata"])[data-part][data-p-console-page-header-metadata] {
     @apply mt-4;
   }
+  :where([data-part="console-page-header-phone-actions"])[data-part][data-p-console-page-header-phone-actions] {
+    @apply [&_[data-slot=button]]:!h-10 [&_[data-slot=button]]:!min-h-10 [&_[data-slot=button]]:!min-w-10 [&_[data-slot=button]:has(svg)]:!w-10 [&_[data-slot=button]:has(svg)]:!px-0 [&_[data-slot=button]:has(svg)]:!gap-0 [&_[role=group]]:!h-10 [&_[role=group]_[data-slot=button]]:!h-full [&_[role=group]_[data-slot=button]]:!min-h-0 [&_[data-slot=button]:is([data-variant=primary],[data-variant=default])]:order-last;
+  }
+  :where([data-part="console-page-header-phone-title"])[data-part][data-p-console-page-header-phone-title] {
+    @apply text-xl leading-tight;
+  }
   :where([data-part="console-page-header"])[data-part][data-p-console-page-header] {
     @apply mb-1 border-b-0 pb-0 [&_h1+*]:mt-1.5;
   }
   :where([data-part="console-phone-action-bar"])[data-part][data-p-console-phone-action-bar] {
     @apply border-t border-border bg-card px-3 py-2;
+  }
+  :where([data-part="console-phone-bar-menu"])[data-part][data-p-console-phone-bar-menu] {
+    @apply shrink-0;
+  }
+  :where([data-part="console-phone-bar-more-toggle"])[data-part][data-p-console-phone-bar-more-toggle] {
+    @apply shrink-0 rounded-none bg-transparent;
   }
   :where([data-part="console-phone-bar"])[data-part][data-p-console-phone-bar] {
     @apply border-b border-border bg-card px-2 py-1;
@@ -3047,6 +3071,9 @@
   }
   :where([data-slot="console-notifications-sub"])[data-s-console-notifications-sub] {
     @apply [&_svg]:size-3 [&_svg]:shrink-0;
+  }
+  :where([data-slot="console-phone-bar-more-items"])[data-s-console-phone-bar-more-items] {
+    @apply [&>*]:shrink-0;
   }
   :where([data-slot="console-phone-tab"])[data-s-console-phone-tab] {
     @apply focus-visible:outline-none focus-visible:shadow-[var(--focus-halo)];

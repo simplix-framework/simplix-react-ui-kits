@@ -1,9 +1,10 @@
+import { useContext } from "react";
 import { Flex, Heading, Stack, Text, usePageHeaderState } from "@simplix-react/ui";
 
 import { NoticeMenu, useNoticeEntries } from "../notice";
 import { useDocumentTitle } from "./document-title";
-import { useConsoleOnAPhone } from "./phone-shell";
-import { pageHeaderActionsStyle, pageHeaderDescriptionStyle, pageHeaderMetadataStyle, pageHeaderStyle } from "./page-header.style";
+import { PhoneTitleInPage, useConsoleOnAPhone } from "./phone-shell";
+import { pageHeaderActionsStyle, pageHeaderDescriptionStyle, pageHeaderMetadataStyle, pageHeaderPhoneActionsStyle, pageHeaderPhoneTitleStyle, pageHeaderStyle } from "./page-header.style";
 import { partAttributes } from "@simplix-react/ui/design";
 
 /**
@@ -47,11 +48,28 @@ export function phoneRowHasContent({ back, actions, noticeCount }: { readonly ba
 export function ConsolePageHeader() {
   const { title, back, description, metadata, center, actions } = usePageHeaderState();
   const onAPhone = useConsoleOnAPhone();
+  const titleInPage = useContext(PhoneTitleInPage);
   const notices = useNoticeEntries();
   // The header is mounted on every routed screen at every width, so the tab names the page here
   // (a title that is not text names nothing).
   useDocumentTitle(typeof title === "string" ? title : undefined);
   if (!title) return null;
+  if (onAPhone && titleInPage) {
+    // The phone bar carries the menu and the brand alone, so the title is drawn here, with the
+    // screen's actions on its row, every control 40px tall (user decision of 2026-12-17).
+    return (
+      <Flex align="center" gap="sm" {...partAttributes(pageHeaderStyle, {})}>
+        {back ? <Flex align="center" className="shrink-0">{back}</Flex> : null}
+        <Heading level={1} className="min-w-0 flex-1 truncate" {...partAttributes(pageHeaderPhoneTitleStyle, {})}>
+          {title}
+        </Heading>
+        <Flex align="center" gap="sm" shrink={false} {...partAttributes(pageHeaderPhoneActionsStyle, {})}>
+          <NoticeMenu />
+          {actions}
+        </Flex>
+      </Flex>
+    );
+  }
   if (onAPhone) {
     if (!phoneRowHasContent({ back, actions, noticeCount: notices.length })) return null;
     // **The notice controls do not depend on the screen having actions.** This path drew nothing at

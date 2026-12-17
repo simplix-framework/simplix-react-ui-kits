@@ -38,3 +38,25 @@ export const pageHeaderDescriptionStyle = defineSlotStyle({
   variants: {},
   defaultVariants: {},
 });
+
+/** The page title on a phone whose bar carries the brand alone: the screen's level-one heading. */
+export const pageHeaderPhoneTitleStyle = defineSlotStyle({
+  slot: "console-page-header-phone-title",
+  as: "part",
+  base: "text-xl leading-tight",
+  variants: {},
+  defaultVariants: {},
+});
+
+/**
+ * The actions beside the title on a phone: every control 40px tall, a button with a glyph as wide as
+ * it is tall, a group of buttons as tall as the rest, the filled action last, at the thumb's end of
+ * the row. Whether a glyph button hides its words is the product's to say.
+ */
+export const pageHeaderPhoneActionsStyle = defineSlotStyle({
+  slot: "console-page-header-phone-actions",
+  as: "part",
+  base: "[&_[data-slot=button]]:!h-10 [&_[data-slot=button]]:!min-h-10 [&_[data-slot=button]]:!min-w-10 [&_[data-slot=button]:has(svg)]:!w-10 [&_[data-slot=button]:has(svg)]:!px-0 [&_[data-slot=button]:has(svg)]:!gap-0 [&_[role=group]]:!h-10 [&_[role=group]_[data-slot=button]]:!h-full [&_[role=group]_[data-slot=button]]:!min-h-0 [&_[data-slot=button]:is([data-variant=primary],[data-variant=default])]:order-last",
+  variants: {},
+  defaultVariants: {},
+});
