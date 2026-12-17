@@ -21,6 +21,8 @@ version and date, then opens a fresh `Unreleased` section for the following deve
 
 - A tabbed `RecordForm` counts on each tab the required fields still unanswered there, in an 18px round badge on the warning's soft ground after the tab's name, and a screen reader hears the tab as 「기본 정보, 빠진 필수 항목 1개」. The badge under the form's title counted them for the whole form and did not say which tab held them. `CountedTab` takes `lacking` for it.
 
+- `RecordForm` takes a `country` field: a country picked from a list searched by its name in the reader's language, its English name or its code, each drawn with its flag (the framework's `CountryField`). The value is the ISO 3166-1 alpha-2 code, `""` for none. A nationality drawn as a `select` listed some 250 countries with no search.
+
 ### Fixed
 
 - On a phone (767px and narrower) every control of a `RecordList`'s toolbar and pager is 40px tall: the chips, the sort, the filter, column and view buttons, an active filter's chip with its remove button (36x40, where it was 14x14), the search field, the page size and the page buttons (40x40). They kept their desktop sizes there, 24px to 32px.
