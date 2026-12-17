@@ -86,7 +86,7 @@ export function {{EntityPascal}}Form(props: {{EntityPascal}}FormProps) {
     <RecordForm
       title={editing ? words.editTitle : words.add}
       sections={[{ key: "main", fields: generated }]}
-      submitLabel={words.save}
+      submitLabel={editing ? words.save : words.register}
       onCancel={props.onCancel}
       onSubmit={async (values) => {
         const written = contract.request({{EntityPascal}}FormFields, values);

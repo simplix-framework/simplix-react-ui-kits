@@ -164,6 +164,7 @@
   "screen": {
     "edit": "編集",
     "save": "保存",
+    "register": "登録",
     "add": "{{entity}}を追加",
     "editTitle": "{{entity}}を編集",
     "emptyTitle": "{{entities}}はまだありません",

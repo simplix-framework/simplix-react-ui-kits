@@ -164,6 +164,7 @@
   "screen": {
     "edit": "편집",
     "save": "저장",
+    "register": "등록",
     "add": "{{entity}} 추가",
     "editTitle": "{{entity}} 편집",
     "emptyTitle": "{{entities}} 없음",

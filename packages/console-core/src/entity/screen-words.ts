@@ -17,6 +17,8 @@ export interface ScreenWords {
   readonly view: string;
   readonly edit: string;
   readonly save: string;
+  /** The commit of a form that creates a record (「등록」); an edit form commits with `save`. */
+  readonly register: string;
   /** The first tab of a record that has more than one. */
   readonly overview: string;
   /** The tab holding the record's change history from the audit log. */
@@ -87,6 +89,7 @@ export function useScreenWords(entity: string, names?: { readonly label?: string
       changes: t("screen.changes"),
       timeline: t("screen.timeline"),
       save: t("screen.save"),
+      register: t("screen.register"),
       // The verbs set the singular name inside a sentence, so a name capitalised as a title ("Release
       // file") reads "Add release file", as the plural does in the empty title.
       add: t("screen.add", { entity: inSentence(label) }),

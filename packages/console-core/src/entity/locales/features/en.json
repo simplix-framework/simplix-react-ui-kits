@@ -170,6 +170,7 @@
   "screen": {
     "edit": "Edit",
     "save": "Save",
+    "register": "Register",
     "add": "Add {{entity}}",
     "editTitle": "Edit {{entity}}",
     "emptyTitle": "No {{entities}} yet",
