@@ -15,6 +15,7 @@ import {
   TooltipTrigger,
   cn,
   type IconName,
+  ActionBarStackProvider,
 } from "@simplix-react/ui";
 import { partAttributes, slotAttributes } from "@simplix-react/ui/design";
 
@@ -212,7 +213,11 @@ export function ConsolePhoneShell({
       {/* raw layout: the box between the two bars that the overlay is placed against, around the
           screen's own scroller, so what floats does not scroll away with the screen */}
       <div className="relative flex min-h-0 flex-1 flex-col">
-        <div className="flex-1 min-h-0 overflow-y-auto">{children}</div>
+        {/* On a phone every footer with actions of its own takes two lines, so a footer reads the
+            same on every record (user decision of 2026-12-17). */}
+        <div className="flex-1 min-h-0 overflow-y-auto">
+          <ActionBarStackProvider stack>{children}</ActionBarStackProvider>
+        </div>
         {overlay}
       </div>
 
