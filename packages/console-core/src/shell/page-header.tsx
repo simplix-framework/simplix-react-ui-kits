@@ -39,7 +39,8 @@ export function phoneRowHasContent({ back, actions, noticeCount }: { readonly ba
  * something this screen does, and it is the one control on the row that leaves. Above the title,
  * quiet and small, it says where the reader is instead.
  *
- * <p><b>On a phone the title and the sentence under it are not drawn here.</b> The phone's own bar
+ * <p><b>On a phone whose bar carries the title, the title and the sentence under it are not drawn
+ * here</b> (a bar that carries the menu and the brand alone leaves both to this header). The phone's own bar
  * carries the title, and drawn in both places the screen opens with its name twice — once in the
  * chrome and once again at the top of the content, with the description pushing the first row of
  * the screen off the fold. What stays is the action group: a screen's verbs have to be reachable
@@ -56,18 +57,27 @@ export function ConsolePageHeader() {
   if (!title) return null;
   if (onAPhone && titleInPage) {
     // The phone bar carries the menu and the brand alone, so the title is drawn here, with the
-    // screen's actions on its row, every control 40px tall (user decision of 2026-12-17).
+    // screen's actions on its row, every control 40px tall (user decision of 2026-12-17). The
+    // description stands under that row across the whole width, whatever the actions beside the
+    // title, since it is the one place a phone says what the screen is for (user decision of 2026-12-18).
     return (
-      <Flex align="center" gap="sm" {...partAttributes(pageHeaderStyle, {})}>
-        {back ? <Flex align="center" className="shrink-0">{back}</Flex> : null}
-        <Heading level={1} className="min-w-0 flex-1 truncate" {...partAttributes(pageHeaderPhoneTitleStyle, {})}>
-          {title}
-        </Heading>
-        <Flex align="center" gap="sm" shrink={false} {...partAttributes(pageHeaderPhoneActionsStyle, {})}>
-          <NoticeMenu />
-          {actions}
+      <Stack gap="none" {...partAttributes(pageHeaderStyle, {})}>
+        <Flex align="center" gap="sm">
+          {back ? <Flex align="center" className="shrink-0">{back}</Flex> : null}
+          <Heading level={1} className="min-w-0 flex-1 truncate" {...partAttributes(pageHeaderPhoneTitleStyle, {})}>
+            {title}
+          </Heading>
+          <Flex align="center" gap="sm" shrink={false} {...partAttributes(pageHeaderPhoneActionsStyle, {})}>
+            <NoticeMenu />
+            {actions}
+          </Flex>
         </Flex>
-      </Flex>
+        {description ? (
+          <Text size="sm" tone="muted" {...partAttributes(pageHeaderDescriptionStyle, {})}>
+            {description}
+          </Text>
+        ) : null}
+      </Stack>
     );
   }
   if (onAPhone) {
