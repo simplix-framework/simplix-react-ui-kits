@@ -150,7 +150,7 @@ export interface RecordDetailProps {
   readonly verbs?: readonly RecordVerb[];
   /**
    * The record's own actions (resume, submit, resend, …), drawn in the footer's leading group in
-   * this order: a `primary` one stands first and is filled. Delete and edit are not among them:
+   * this order, except that a `primary` one is moved to the head of the group and filled. Delete and edit are not among them:
    * they are `remove` and `edit`, the footer's standard group.
    */
   readonly actions?: readonly RecordVerb[];

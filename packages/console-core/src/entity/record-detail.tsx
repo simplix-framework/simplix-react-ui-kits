@@ -345,7 +345,11 @@ export function RecordDetail({
         // that closes it draws no footer row.
         <CrudDetail.DefaultActions
           {...(onBack ? { onBack } : { onClose })}
-          actions={[...(footerTabVerbs ?? []), ...actions].map(verbAsBarAction)}
+          // A verb to press first (`primary`) stands at the head of the group, the rest keep their order.
+          actions={[...(footerTabVerbs ?? []), ...actions]
+            .map((verb, index) => ({ verb, index }))
+            .sort((a, b) => Number(b.verb.kind === "primary") - Number(a.verb.kind === "primary") || a.index - b.index)
+            .map(({ verb }, index) => verbAsBarAction(verb, index))}
           onDelete={remove ? () => remove.onClick?.() : undefined}
           deleteLabel={remove?.label}
           deleteDisabled={remove ? Boolean(remove.disabled) || remove.pending !== undefined : undefined}
