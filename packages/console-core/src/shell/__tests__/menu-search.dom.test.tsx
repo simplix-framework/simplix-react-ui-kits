@@ -40,9 +40,29 @@ describe("ConsoleMenuSearch", () => {
   it("opens the palette from the column's field", () => {
     const onOpen = vi.fn();
     mount(createElement(ConsoleMenuSearch, { onOpen }));
-    expect(searchButton()?.textContent).toContain("⌘K");
     act(() => searchButton()?.click());
     expect(onOpen).toHaveBeenCalledTimes(1);
+  });
+
+  it("prints the palette's keys as the reader's keyboard does: ⌘K on Apple systems, Ctrl K elsewhere", () => {
+    const platform = vi.spyOn(navigator, "platform", "get");
+    try {
+      platform.mockReturnValue("MacIntel");
+      mount(createElement(ConsoleMenuSearch, { onOpen: vi.fn() }));
+      expect(host?.querySelector("kbd")?.textContent).toBe("⌘K");
+      act(() => root?.unmount());
+      host?.remove();
+      platform.mockReturnValue("Win32");
+      mount(createElement(ConsoleMenuSearch, { onOpen: vi.fn() }));
+      expect(host?.querySelector("kbd")?.textContent).toBe("Ctrl K");
+      act(() => root?.unmount());
+      host?.remove();
+      platform.mockReturnValue("Linux x86_64");
+      mount(createElement(ConsoleMenuSearch, { onOpen: vi.fn() }));
+      expect(host?.querySelector("kbd")?.textContent).toBe("Ctrl K");
+    } finally {
+      platform.mockRestore();
+    }
   });
 
   it("is a glyph without the field's word or key on the rail", () => {
