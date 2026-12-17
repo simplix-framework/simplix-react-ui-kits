@@ -194,3 +194,37 @@ export function MenuInk() {
     />
   );
 }
+
+/**
+ * Keeps the current row in view in the column body it scrolls with.
+ *
+ * <p>Scrolls the body when the body is drawn, when the current row changes and when the body's own
+ * box changes size. A bar drawn after the first paint (a status bar under the shell) takes height
+ * off the body: a row revealed before that (the administration area's audit log, near the foot of a
+ * long menu) ended up under the search and the services held at the column's foot. The current
+ * row's scroll margin (`menuRowStyle`) keeps 8px between it and the body's edge. A fold opening or closing
+ * inside the body does not scroll it, so a branch the reader opens stays where they pressed it.
+ */
+export function MenuCurrentInView() {
+  const self = useRef<HTMLSpanElement>(null);
+
+  useEffect(() => {
+    const body = self.current?.parentElement;
+    if (!body) return;
+    const reveal = () => {
+      const row = body.querySelector<HTMLElement>('[data-slot="console-menu-row"][data-current="true"]');
+      if (row && !row.closest('[data-open="false"]')) row.scrollIntoView?.({ block: "nearest" });
+    };
+    reveal();
+    const sizes = new ResizeObserver(reveal);
+    sizes.observe(body);
+    const changes = new MutationObserver(reveal);
+    changes.observe(body, { subtree: true, attributes: true, attributeFilter: ["data-current"] });
+    return () => {
+      sizes.disconnect();
+      changes.disconnect();
+    };
+  }, []);
+
+  return <span ref={self} hidden />;
+}

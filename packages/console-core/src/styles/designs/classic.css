@@ -1907,7 +1907,7 @@
     @apply font-medium;
   }
   [data-slot="console-menu-row"][data-current="true"][data-s-console-menu-row] {
-    @apply bg-accent;
+    @apply bg-accent scroll-my-2;
   }
   [data-slot="console-menu-slot"][data-slot][data-s-console-menu-slot] {
     @apply flex shrink-0 overflow-clip transition-[width] duration-[var(--dur-slow)] ease-[var(--ease)];

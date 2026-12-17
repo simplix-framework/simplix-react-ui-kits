@@ -17,7 +17,7 @@ import {
   menuRailStyle,
 } from "./menu-tree.style";
 import { ConsoleMenuGlyph, MENU_MEASURE } from "./menu-tree-marks";
-import { MenuInk } from "./menu-tree-fold";
+import { MenuCurrentInView, MenuInk } from "./menu-tree-fold";
 
 /** Props for {@link ConsoleMenuRail}. */
 export interface ConsoleMenuRailProps {
@@ -209,6 +209,7 @@ export function ConsoleMenuColumn({
       >
         {children}
         <MenuInk />
+        <MenuCurrentInView />
       </Stack>
       {search != null && <div {...partAttributes(menuSearchBoxStyle, {})}>{search}</div>}
       {foot}

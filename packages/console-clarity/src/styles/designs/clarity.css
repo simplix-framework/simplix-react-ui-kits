@@ -1922,7 +1922,7 @@
     @apply font-normal;
   }
   [data-slot="console-menu-row"][data-current="true"][data-s-console-menu-row] {
-    @apply bg-[var(--menu-current,var(--primary-soft))] font-(--fw-strong) text-[var(--menu-current-fg,var(--primary-text))];
+    @apply scroll-my-2 bg-[var(--menu-current,var(--primary-soft))] font-(--fw-strong) text-[var(--menu-current-fg,var(--primary-text))];
   }
   [data-slot="console-menu-slot"][data-slot][data-s-console-menu-slot] {
     @apply flex shrink-0 overflow-clip transition-[width] duration-[var(--dur-slow)] ease-[var(--ease)];
