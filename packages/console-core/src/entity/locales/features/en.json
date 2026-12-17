@@ -19,6 +19,8 @@
     "progressDone": "Required fields filled",
     "errorCount_one": "{{count, number}} input error",
     "errorCount_other": "{{count, number}} input errors",
+    "tabLacking_one": "{{count, number}} required field missing",
+    "tabLacking_other": "{{count, number}} required fields missing",
     "changeCount_one": "{{count, number}} change",
     "changeCount_other": "{{count, number}} changes",
     "clear": "Clear",

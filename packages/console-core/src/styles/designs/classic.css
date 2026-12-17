@@ -1027,6 +1027,9 @@
   [data-slot="console-wording-button"][data-grade="URGENT"][data-s-console-wording-button] {
     @apply border-destructive bg-destructive text-destructive-foreground;
   }
+  [data-slot="console-page-tab-lacking"][data-slot][data-s-console-page-tab-lacking] {
+    @apply inline-grid size-4.5 shrink-0 place-items-center rounded-full bg-warning/15 text-(length:--fs-2xs) leading-none font-semibold tabular-nums text-warning;
+  }
   [data-slot="console-page-tab-missing"][data-slot][data-s-console-page-tab-missing] {
     @apply text-amber-500;
   }

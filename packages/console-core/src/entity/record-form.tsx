@@ -18,7 +18,7 @@ import { formFoldAllStyle } from "./record-form-fold.style";
 import { RecordSettingRow, RecordSettingRows } from "./record-form-setting-row";
 import { RecordFormReview, type RecordFormStepOptions } from "./record-form-steps";
 import { stepFlowStyle } from "./record-form-steps.style";
-import { fieldShown, firstMissingRequired, formFieldErrors, infoOf, initialFieldValue, requiredProgress, sectionFieldsDrawn } from "./record-form-rules";
+import { fieldShown, firstMissingRequired, formFieldErrors, infoOf, initialFieldValue, missingRequired, requiredProgress, sectionFieldsDrawn } from "./record-form-rules";
 import type { RecordFieldNotice, RecordFormField, RecordFormSection, RecordMarkTone } from "./record-form-types";
 
 export type { RecordFieldOffer, RecordFormField, RecordFormPart, RecordFormSection, RecordOption } from "./record-form-types";
@@ -593,6 +593,7 @@ export function RecordForm({ title, titleHidden = false, sections, notices, note
   const { t } = useTranslation(PACKAGE_NAMESPACE + "/features");
   const form = useRecordFormValues(sections, derive, written, fieldErrors);
   const progress = requiredProgress(sections, form.values);
+  const unanswered = missingRequired(sections, form.values);
   // The screen is told the values after the render that holds them, by whichever callback it passes now.
   const told = useRef(onValuesChange);
   told.current = onValuesChange;
@@ -832,7 +833,17 @@ export function RecordForm({ title, titleHidden = false, sections, notices, note
           <TabsList variant="underline" className="h-auto flex-wrap">
             {tabbed.map((tab) => {
               const errors = erring.filter((key) => tabOfField[key] === tab.key).length;
-              return <CountedTab key={tab.key} value={tab.key} label={tab.label} missing={errors > 0 ? t("recordForm.errorCount", { count: errors }) : undefined} />;
+              // How many of the required fields the badge under the title counts stand on this tab.
+              const lacking = unanswered.filter((key) => tabOfField[key] === tab.key).length;
+              return (
+                <CountedTab
+                  key={tab.key}
+                  value={tab.key}
+                  label={tab.label}
+                  lacking={{ count: lacking, label: t("recordForm.tabLacking", { count: lacking }) }}
+                  missing={errors > 0 ? t("recordForm.errorCount", { count: errors }) : undefined}
+                />
+              );
             })}
           </TabsList>
           {tabbed.map((tab) => (

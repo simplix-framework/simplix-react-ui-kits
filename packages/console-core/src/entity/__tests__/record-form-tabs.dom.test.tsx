@@ -51,6 +51,13 @@ async function mount(props: Partial<RecordFormProps> = {}) {
 const drawn = (form: HTMLElement) => [...form.querySelectorAll("[data-record-field]")].map((one) => one.getAttribute("data-record-field"));
 const tabNamed = (form: HTMLElement, label: string) => [...form.querySelectorAll<HTMLElement>('[role="tab"]')].find((one) => one.textContent?.includes(label));
 
+/** A tab's name without the count of its required fields left, drawn for the eye and the ear. */
+function tabLabel(tab: HTMLElement): string {
+  const label = tab.cloneNode(true) as HTMLElement;
+  for (const mark of label.querySelectorAll("[data-tab-lacking], .sr-only")) mark.remove();
+  return label.textContent ?? "";
+}
+
 async function press(tab: HTMLElement | undefined) {
   await act(async () => {
     // Radix opens a tab on the primary button's press.
@@ -62,7 +69,7 @@ async function press(tab: HTMLElement | undefined) {
 describe("a tabbed RecordForm", () => {
   it("draws a strip of its tabs and the sections of the first one", async () => {
     const form = await mount();
-    expect([...form.querySelectorAll('[role="tab"]')].map((one) => one.textContent)).toEqual(["Course", "Exam"]);
+    expect([...form.querySelectorAll<HTMLElement>('[role="tab"]')].map(tabLabel)).toEqual(["Course", "Exam"]);
     // A section that names no tab, or one the form does not declare, stands on the first tab.
     expect(drawn(form)).toEqual(["name", "note"]);
   });
@@ -93,6 +100,23 @@ describe("a tabbed RecordForm", () => {
     expect(drawn(form)).toEqual(["mark"]);
     expect(tabNamed(form, "Exam")?.querySelector("[data-tab-missing]")).not.toBeNull();
     expect(tabNamed(form, "Course")?.querySelector("[data-tab-missing]")).toBeNull();
+  });
+
+  it("counts on each tab the required fields left there, and names the count for a screen reader", async () => {
+    const form = await mount();
+    const lacking = (label: string) => tabNamed(form, label)?.querySelector("[data-tab-lacking]")?.textContent;
+    expect(lacking("Course")).toBeUndefined();
+    expect(lacking("Exam")).toBe("1");
+    expect(tabNamed(form, "Exam")?.querySelector(".sr-only")?.textContent).toBe(", recordForm.tabLacking");
+    await press(tabNamed(form, "Exam"));
+    const mark = form.querySelector<HTMLInputElement>('[data-record-field="mark"] input');
+    await act(async () => {
+      const set = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")?.set;
+      set?.call(mark, "80");
+      mark?.dispatchEvent(new Event("input", { bubbles: true }));
+      await Promise.resolve();
+    });
+    expect(lacking("Exam")).toBeUndefined();
   });
 
   it("opens at the tab of the field it is sent to", async () => {

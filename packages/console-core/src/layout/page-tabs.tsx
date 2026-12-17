@@ -4,7 +4,7 @@ import { CircleAlert } from "lucide-react";
 
 import { useGroupedFigure } from "@simplix-react/i18n/react";
 import { NumericText } from "./numeric-text";
-import { countedTabCountStyle, pageTabMissingStyle, pageTabPanelStyle, pageTabsStyle } from "./page-tabs.style";
+import { countedTabCountStyle, pageTabLackingStyle, pageTabMissingStyle, pageTabPanelStyle, pageTabsStyle } from "./page-tabs.style";
 import { partAttributes, slotAttributes } from "@simplix-react/ui/design";
 
 interface PageTabsProps {
@@ -113,6 +113,12 @@ interface CountedTabProps {
    * icon so a record's missing parts are seen without opening every tab.
    */
   readonly missing?: string;
+  /**
+   * How many required fields on the tab are still unanswered, drawn after the name as a count on the
+   * warning's ground, and what a screen reader hears after the tab's name for it (「빠진 필수 항목
+   * 1개」). Absent or zero, nothing is drawn.
+   */
+  readonly lacking?: { readonly count: number; readonly label: string };
   /** Why the tab cannot be opened yet; set, the tab is drawn disabled with this as its tooltip. */
   readonly disabled?: string;
 }
@@ -124,7 +130,7 @@ interface CountedTabProps {
  * 「잠긴 계정 2」 is the thing an operator is looking for, and a count only visible after the press
  * makes them press every tab in turn.
  */
-export function CountedTab({ value, label, count, missing, disabled }: CountedTabProps) {
+export function CountedTab({ value, label, count, missing, lacking, disabled }: CountedTabProps) {
   const grouped = useGroupedFigure();
   const trigger = (
     // `group` is here so the count below can follow the trigger's own state. Nothing else on the
@@ -163,6 +169,15 @@ export function CountedTab({ value, label, count, missing, disabled }: CountedTa
             {grouped(count)}
           </NumericText>
         )}
+        {lacking && lacking.count > 0 ? (
+          // The figure is for the eye; the trigger's name reads 「기본 정보, 빠진 필수 항목 1개」.
+          <>
+            <span aria-hidden data-tab-lacking {...slotAttributes(pageTabLackingStyle, {})}>
+              {grouped(lacking.count)}
+            </span>
+            <span className="sr-only">, {lacking.label}</span>
+          </>
+        ) : null}
         {missing ? (
           // Icon only, so the strip keeps its width; the words are the icon's title and its name.
           <CircleAlert aria-label={missing} role="img" data-tab-missing className="size-3.5 shrink-0" {...slotAttributes(pageTabMissingStyle, {})}>

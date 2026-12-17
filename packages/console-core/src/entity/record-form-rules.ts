@@ -212,6 +212,24 @@ export function requiredProgress(sections: readonly RecordFormSection[], values:
 }
 
 /**
+ * The required fields that are drawn and still not answered, in the order the sections declare
+ * them: what a tabbed form counts on each tab. A switch and a tick always hold a value, so neither
+ * is counted, as {@link requiredProgress} counts none.
+ *
+ * @param sections the form's sections
+ * @param values the values the form holds
+ */
+export function missingRequired(sections: readonly RecordFormSection[], values: Readonly<Record<string, unknown>>): string[] {
+  const missing: string[] = [];
+  for (const section of sections)
+    for (const field of section.fields) {
+      if (!field.required || field.kind === "switch" || field.kind === "tick" || !fieldShown(field, values)) continue;
+      if (validateField(field, values[field.key]) !== null) missing.push(field.key);
+    }
+  return missing;
+}
+
+/**
  * The first required field, in the order the sections declare them, that is drawn and still not
  * answered: where the form's progress badge takes the reader. A switch and a tick always hold a
  * value, so neither is counted, as {@link requiredProgress} counts none.
