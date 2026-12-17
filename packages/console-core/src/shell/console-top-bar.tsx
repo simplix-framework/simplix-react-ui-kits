@@ -30,7 +30,7 @@ import { ConsoleAreaSwitch, type ConsoleArea } from "./area-switch";
 import { ConsoleBarSearch } from "./command-palette";
 import { CountedIconButton } from "./counted-icon-button";
 import { PACKAGE_NAMESPACE } from "./locales";
-import { ConsoleNotificationsList, type NotificationArea, type NotificationMessage } from "./notifications-list";
+import { ConsoleNotificationsList, type NotificationArea, type NotificationMessage, type NotificationsPress, type NotificationsTabs } from "./notifications-list";
 import {
   previewAccountCaretStyle,
   previewAccountNameStyle,
@@ -85,6 +85,14 @@ export interface ConsoleTopBarNotifications {
   readonly messages?: readonly NotificationMessage[];
   /** The press that settles every message at once; absent where none is unread. */
   readonly settleAll?: { readonly label: string; readonly onClick: () => void };
+  /** Splits the list into the messages and the waiting work, one tab each. */
+  readonly tabs?: NotificationsTabs;
+  /** How many messages are unread, counted on the messages' tab. */
+  readonly unread?: number;
+  /** The line beside the settling press over the messages. */
+  readonly unreadLine?: string;
+  /** The press at the foot of the messages that opens every message received. */
+  readonly showAll?: NotificationsPress;
 }
 
 /** The signed-in person and what their menu holds. */
@@ -363,7 +371,17 @@ function NotificationsButton({
       {/* Under the bell and aligned to its right edge, as wide as a message needs, so a title and its
           first lines read whole: the side menu's flyout opened beside the bell at a menu's width. */}
       <PopoverContent side="bottom" align="end" sideOffset={8} {...partAttributes(notificationsPanelStyle, {})}>
-        <ConsoleNotificationsList title={notifications.label} empty={notifications.empty} waiting={notifications.waiting} messages={notifications.messages} settleAll={notifications.settleAll} />
+        <ConsoleNotificationsList
+          title={notifications.label}
+          empty={notifications.empty}
+          waiting={notifications.waiting}
+          messages={notifications.messages}
+          settleAll={notifications.settleAll}
+          tabs={notifications.tabs}
+          unread={notifications.unread}
+          unreadLine={notifications.unreadLine}
+          showAll={notifications.showAll}
+        />
       </PopoverContent>
     </Popover>
   );

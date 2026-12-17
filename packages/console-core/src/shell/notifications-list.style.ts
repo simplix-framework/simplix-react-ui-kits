@@ -37,22 +37,21 @@ export const notificationsHeadStyle = defineSlotStyle({
   defaultVariants: { titled: true },
 });
 
-/** The panel's name in its head. */
+/** The panel's name in its head, after the bell the top bar draws. */
 export const notificationsHeadTitleStyle = defineSlotStyle({
   slot: "console-notifications-head-title",
-  base: "text-sm font-semibold text-foreground",
+  base: "gap-2 text-sm font-semibold text-foreground [&>svg]:size-4 [&>svg]:shrink-0",
   variants: {},
   defaultVariants: {},
 });
 
 /**
- * One destination with how many wait there, drawn as the press it is: a framed row on the raised
- * ground with its count and an arrow at its end, its ground and line deepened on a hover. It spans
- * what a message spans, and its name starts where a message's title does.
+ * One destination with how many wait there: its mark, its name over what waits there, and its count
+ * and an arrow at its end, lit on a hover as a message is.
  */
 export const notificationsAreaRowStyle = defineSlotStyle({
   slot: "console-notifications-area-row",
-  base: "mb-1 min-h-11 gap-2.5 rounded-lg border border-border bg-[var(--surface-2)] px-2 py-2 text-left text-sm font-semibold text-foreground transition-colors duration-[var(--dur-fast)] hover:border-[var(--border-strong)] hover:bg-[var(--surface-3)] focus-visible:outline-2 focus-visible:outline-ring [&_[data-slot=console-notifications-unread]]:mt-0",
+  base: "min-h-12 gap-2.5 rounded-lg px-2 py-2 text-left text-sm font-semibold text-foreground transition-colors duration-[var(--dur-fast)] hover:bg-muted focus-visible:outline-2 focus-visible:outline-ring",
   variants: {},
   defaultVariants: {},
 });
@@ -73,61 +72,132 @@ export const notificationsRuleStyle = defineSlotStyle({
   defaultVariants: {},
 });
 
-/**
- * One message, on the panel's own ground and lit on a hover, ruled off from the next; its removing
- * control shows on a hover or the focus, and always on a screen with no hover.
- */
+/** One message, lit on a hover; an unread one on a faint ground of the confirming blue. */
 export const notificationsMessageStyle = defineSlotStyle({
   slot: "console-notifications-message",
-  base: "border-b border-border transition-colors duration-[var(--dur-fast)] last:border-b-0 hover:bg-muted",
-  variants: { unread: { true: "", false: "" } },
+  base: "rounded-lg transition-colors duration-[var(--dur-fast)] hover:bg-muted",
+  variants: { unread: { true: "bg-[color-mix(in_srgb,var(--action-confirm)_6%,var(--card))]", false: "" } },
   defaultVariants: { unread: false },
 });
 
 /** The message's own press: its mark, title, body and time. */
 export const notificationsMessageBodyStyle = defineSlotStyle({
   slot: "console-notifications-message-body",
-  base: "gap-2.5 px-2 py-3 pr-9 text-left focus-visible:outline-2 focus-visible:outline-ring",
+  base: "gap-2.5 rounded-lg px-2 py-2.5 text-left focus-visible:outline-2 focus-visible:outline-ring",
   variants: {},
   defaultVariants: {},
 });
 
-/** The mark before a message: a dot while it is unread, its place kept once it is read. */
+/** The dot under a message's time while it is unread. */
 export const notificationsUnreadStyle = defineSlotStyle({
   slot: "console-notifications-unread",
-  base: "mt-1.5 size-2 rounded-full",
-  variants: { unread: { true: "bg-primary", false: "bg-transparent" } },
+  base: "size-2 rounded-full",
+  variants: { unread: { true: "bg-[var(--action-confirm)]", false: "bg-transparent" } },
   defaultVariants: { unread: false },
 });
 
-/** What the message says first: strong while it is unread. */
+/** What the message says first: strong while it is unread, over two lines at most. */
 export const notificationsTitleStyle = defineSlotStyle({
   slot: "console-notifications-title",
-  base: "text-sm text-foreground",
+  base: "line-clamp-2 text-sm leading-snug text-foreground",
   variants: { unread: { true: "font-semibold", false: "font-medium" } },
   defaultVariants: { unread: false },
 });
 
-/** The message's body, over two lines at most, in a softer ink than its title and darker than its time. */
+/** The message's body, over two lines at most, in a softer ink than its title. */
 export const notificationsBodyStyle = defineSlotStyle({
   slot: "console-notifications-body",
-  base: "mt-0.5 line-clamp-2 text-(length:--fs-cell) leading-snug text-foreground/75",
+  base: "mt-0.5 line-clamp-2 text-xs font-normal leading-snug text-muted-foreground",
   variants: {},
   defaultVariants: {},
 });
 
-/** When the message came: the smallest and lightest line, after a clock mark. */
-export const notificationsSubStyle = defineSlotStyle({
-  slot: "console-notifications-sub",
-  base: "mt-1.5 gap-1 text-xs text-muted-foreground tabular-nums [&_svg]:size-3 [&_svg]:shrink-0",
+/** The end of a message: when it came, and the unread dot under it. */
+export const notificationsSideStyle = defineSlotStyle({
+  slot: "console-notifications-side",
+  base: "gap-1.5 pt-0.5 text-xs text-muted-foreground tabular-nums",
   variants: {},
   defaultVariants: {},
 });
 
-/** The control that removes a message, at the message's corner. */
+/** The round a kind's mark stands in, tinted by its tone. */
+export const notificationsKindStyle = defineSlotStyle({
+  slot: "console-notifications-kind",
+  base: "size-8 rounded-full [&>svg]:size-4",
+  variants: {
+    tone: {
+      info: "bg-[color-mix(in_srgb,var(--tone-info)_14%,var(--card))] text-[var(--tone-info)]",
+      success: "bg-[color-mix(in_srgb,var(--tone-success)_14%,var(--card))] text-[var(--tone-success)]",
+      warning: "bg-[color-mix(in_srgb,var(--tone-warning)_16%,var(--card))] text-[var(--tone-warning)]",
+      danger: "bg-[color-mix(in_srgb,var(--tone-danger)_14%,var(--card))] text-[var(--tone-danger)]",
+      neutral: "bg-[var(--surface-3)] text-muted-foreground",
+    },
+  },
+  defaultVariants: { tone: "neutral" },
+});
+
+/** The heading over the messages of one day. */
+export const notificationsGroupStyle = defineSlotStyle({
+  slot: "console-notifications-group",
+  base: "px-2 pb-1 pt-2.5 text-xs font-semibold text-muted-foreground first:pt-1",
+  variants: {},
+  defaultVariants: {},
+});
+
+/** The strip of the two tabs under the head, on a sunken ground with the chosen tab raised; in a phone's sheet, whose body already pads, it adds no side room. */
+export const notificationsTabsStyle = defineSlotStyle({
+  slot: "console-notifications-tabs",
+  base: "mx-3 mt-2 gap-1 rounded-lg bg-[var(--surface-3)] p-1 [[data-part=console-phone-screen-body]_&]:mx-0 [[data-part=console-phone-screen-body]_&]:mt-0",
+  variants: {},
+  defaultVariants: {},
+});
+
+/** One tab: its mark, its name and its count. */
+export const notificationsTabStyle = defineSlotStyle({
+  slot: "console-notifications-tab",
+  base: "min-h-8 gap-1.5 rounded-md px-2 text-sm transition-colors duration-[var(--dur-fast)] focus-visible:outline-2 focus-visible:outline-ring [&>svg]:size-3.5 [&>svg]:shrink-0",
+  variants: {
+    chosen: {
+      true: "bg-card font-semibold text-foreground shadow-sm",
+      false: "font-medium text-muted-foreground hover:text-foreground",
+    },
+  },
+  defaultVariants: { chosen: false },
+});
+
+/** The count on a tab: in the confirming blue on the chosen tab, quiet on the other. */
+export const notificationsTabCountStyle = defineSlotStyle({
+  slot: "console-notifications-tab-count",
+  base: "inline-flex h-4.5 min-w-4.5 items-center justify-center rounded-full px-1.5 text-xs font-semibold tabular-nums",
+  variants: {
+    chosen: {
+      true: "bg-[var(--action-confirm)] text-[var(--action-confirm-foreground)]",
+      false: "bg-[var(--border-strong)] text-foreground",
+    },
+  },
+  defaultVariants: { chosen: false },
+});
+
+/** The line over the messages: how many are unread, and the press that settles them. */
+export const notificationsToolbarStyle = defineSlotStyle({
+  slot: "console-notifications-toolbar",
+  base: "gap-2 px-4 pb-1 pt-2.5 text-xs text-muted-foreground [[data-part=console-phone-screen-body]_&]:px-1",
+  variants: {},
+  defaultVariants: {},
+});
+
+/** The foot under the messages, holding the press that opens them all. */
+export const notificationsFootStyle = defineSlotStyle({
+  slot: "console-notifications-foot",
+  base: "border-t border-border p-1.5",
+  variants: {},
+  defaultVariants: {},
+});
+
+/** The press that removes a message, at the message's end. */
 export const notificationsRemoveStyle = defineSlotStyle({
   slot: "console-notifications-remove",
-  base: "right-1.5 top-2.5 opacity-0 transition-opacity duration-[var(--dur-fast)] [[data-slot=console-notifications-message]:hover_&]:opacity-100 [[data-slot=console-notifications-message]:focus-within_&]:opacity-100 [@media(hover:none)]:opacity-100",
+  base: "px-1 text-muted-foreground",
   variants: {},
   defaultVariants: {},
 });
@@ -136,6 +206,54 @@ export const notificationsRemoveStyle = defineSlotStyle({
 export const notificationsEmptyStyle = defineSlotStyle({
   slot: "console-notifications-empty",
   base: "gap-2 px-4 py-10 text-center text-sm text-muted-foreground",
+  variants: {},
+  defaultVariants: {},
+});
+
+/** The dialog's name after the bell. */
+export const notificationsDialogTitleStyle = defineSlotStyle({
+  slot: "console-notifications-dialog-title",
+  base: "gap-2 [&>svg]:size-5 [&>svg]:shrink-0",
+  variants: {},
+  defaultVariants: {},
+});
+
+/** The filters under the dialog's name: read state, period and the settling press, then the kinds. */
+export const notificationsDialogFiltersStyle = defineSlotStyle({
+  slot: "console-notifications-dialog-filters",
+  base: "mt-3 gap-2.5",
+  variants: {},
+  defaultVariants: {},
+});
+
+/** The dialog's list of messages. */
+export const notificationsDialogListStyle = defineSlotStyle({
+  slot: "console-notifications-dialog-list",
+  base: "-mx-2",
+  variants: {},
+  defaultVariants: {},
+});
+
+/** The dialog's foot: how long messages are kept, and the pages. */
+export const notificationsDialogFootStyle = defineSlotStyle({
+  slot: "console-notifications-dialog-foot",
+  base: "gap-2",
+  variants: {},
+  defaultVariants: {},
+});
+
+/** How long messages are kept, at the dialog's foot. */
+export const notificationsDialogNoteStyle = defineSlotStyle({
+  slot: "console-notifications-dialog-note",
+  base: "text-xs text-muted-foreground",
+  variants: {},
+  defaultVariants: {},
+});
+
+/** The line of the read state, the period and the settling press. */
+export const notificationsDialogControlsStyle = defineSlotStyle({
+  slot: "console-notifications-dialog-controls",
+  base: "gap-2",
   variants: {},
   defaultVariants: {},
 });

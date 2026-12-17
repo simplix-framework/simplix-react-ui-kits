@@ -1,4 +1,5 @@
-import { BellOffIcon, CheckCheckIcon, ChevronRightIcon, ClockIcon, XIcon } from "lucide-react";
+import { useState, type ReactNode } from "react";
+import { BellIcon, BellOffIcon, CheckCheckIcon, ChevronRightIcon, ClipboardListIcon, InboxIcon, Trash2Icon } from "lucide-react";
 import { Badge, Button } from "@simplix-react/ui";
 import { slotAttributes } from "@simplix-react/ui/design";
 
@@ -7,23 +8,38 @@ import {
   notificationsAreaRowStyle,
   notificationsBodyStyle,
   notificationsEmptyStyle,
+  notificationsFootStyle,
+  notificationsGroupStyle,
   notificationsHeadStyle,
   notificationsHeadTitleStyle,
+  notificationsKindStyle,
   notificationsListStyle,
   notificationsMessageBodyStyle,
   notificationsMessageStyle,
   notificationsRemoveStyle,
   notificationsRuleStyle,
-  notificationsSubStyle,
+  notificationsSideStyle,
+  notificationsTabCountStyle,
+  notificationsTabStyle,
+  notificationsTabsStyle,
   notificationsTitleStyle,
+  notificationsToolbarStyle,
   notificationsUnreadStyle,
 } from "./notifications-list.style";
+
+/** The colour a notification's kind mark is drawn in. */
+export type NotificationTone = "info" | "success" | "warning" | "danger" | "neutral";
 
 /** One destination of an area, with how many wait there. */
 export interface NotificationAreaRow {
   readonly key: string;
   readonly label: string;
   readonly count: number;
+  /** What waits there, in a line under the name. */
+  readonly description?: string;
+  /** The mark of the destination, drawn in a round of its tone. */
+  readonly icon?: ReactNode;
+  readonly tone?: NotificationTone;
   /** Goes to the destination. */
   readonly onOpen: () => void;
 }
@@ -42,6 +58,11 @@ export interface NotificationMessage {
   readonly body?: string;
   /** When it came, as the caller words it. */
   readonly at?: string;
+  /** The day it came, as the caller words it (「오늘」): messages in a row with one day stand under one heading. */
+  readonly group?: string;
+  /** The mark of the message's kind, drawn in a round of its tone. */
+  readonly icon?: ReactNode;
+  readonly tone?: NotificationTone;
   /** Whether the reader has not opened it yet. */
   readonly unread?: boolean;
   /** Opens what the message is about. */
@@ -50,9 +71,29 @@ export interface NotificationMessage {
   readonly remove?: { readonly label: string; readonly onClick: () => void };
 }
 
+/** A press the list offers, in the caller's words. */
+export interface NotificationsPress {
+  readonly label: string;
+  readonly onClick: () => void;
+}
+
+/** The two tabs of the list: the messages received and the work that waits. */
+export interface NotificationsTabs {
+  /** What the tab strip chooses, for a screen reader. */
+  readonly label: string;
+  /** The messages' tab (「받은 알림」). */
+  readonly messages: string;
+  /** The waiting work's tab (「처리할 일」). */
+  readonly waiting: string;
+  /** What the messages' tab says when no message stands. */
+  readonly messagesEmpty: string;
+  /** What the waiting work's tab says when nothing waits. */
+  readonly waitingEmpty: string;
+}
+
 /** Props for {@link ConsoleNotificationsList}. */
 export interface ConsoleNotificationsListProps {
-  /** The panel's name (「알림」), drawn in its head beside the press that settles every message. */
+  /** The panel's name (「알림」), drawn in its head after the bell. */
   readonly title?: string;
   /** What the list says when nothing waits and no message stands. */
   readonly empty: string;
@@ -61,16 +102,27 @@ export interface ConsoleNotificationsListProps {
   /** The messages addressed to the reader, newest first. */
   readonly messages?: readonly NotificationMessage[];
   /** The press that settles every message at once (「모두 읽음」); absent where none is unread. */
-  readonly settleAll?: { readonly label: string; readonly onClick: () => void };
+  readonly settleAll?: NotificationsPress;
+  /**
+   * Splits the list into the messages and the waiting work, one tab each, the messages first. Absent,
+   * the waiting work stands over the messages in one list.
+   */
+  readonly tabs?: NotificationsTabs;
+  /** How many messages are unread, counted on the messages' tab. */
+  readonly unread?: number;
+  /** The line beside the settling press over the messages (「읽지 않은 알림 3건」). */
+  readonly unreadLine?: string;
+  /** The press at the foot of the messages that opens every message received (「받은 알림 전체 보기」). */
+  readonly showAll?: NotificationsPress;
 }
 
 /**
- * The press that settles every message at once (「모두 읽음」): in the list's head, or on the line of
- * a sheet's title where the sheet names the list itself.
+ * The press that settles every message at once (「모두 읽음」): an outlined button with its mark, so
+ * it reads as a press and not as a line of text.
  */
-export function ConsoleNotificationsSettleAll({ settleAll }: { readonly settleAll: { readonly label: string; readonly onClick: () => void } }) {
+export function ConsoleNotificationsSettleAll({ settleAll }: { readonly settleAll: NotificationsPress }) {
   return (
-    <Button type="button" size="xs" variant="ghost" onClick={settleAll.onClick}>
+    <Button type="button" size="xs" variant="outline" onClick={settleAll.onClick}>
       <CheckCheckIcon aria-hidden className="size-3.5" />
       {settleAll.label}
     </Button>
@@ -87,82 +139,197 @@ export function waitingAreas(waiting: readonly NotificationArea[] | undefined): 
   return (waiting ?? []).map((area) => ({ ...area, rows: area.rows.filter((row) => row.count > 0) })).filter((area) => area.rows.length > 0);
 }
 
+/** What the list says where nothing stands, under a struck bell. */
+function NotificationsEmpty({ text }: { readonly text: string }) {
+  return (
+    <div className="flex flex-col items-center" {...slotAttributes(notificationsEmptyStyle, {})}>
+      <BellOffIcon aria-hidden className="size-5" />
+      <p>{text}</p>
+    </div>
+  );
+}
+
+/** The work that waits, a row per destination, grouped by area for a screen reader. */
+function WaitingRows({ areas }: { readonly areas: readonly NotificationArea[] }) {
+  return areas.map((area) => (
+    // The area is the group's name for a screen reader alone: a destination's own name says where
+    // it leads, and a line per area cost a row of the panel (user request of 2026-12-15).
+    <div key={area.key} role="group" aria-label={area.label} className="flex flex-col">
+      {area.rows.map((row) => (
+        <button key={row.key} type="button" className="flex w-full items-center" onClick={row.onOpen} {...slotAttributes(notificationsAreaRowStyle, {})}>
+          {row.icon ? (
+            <span aria-hidden className="flex shrink-0 items-center justify-center" {...slotAttributes(notificationsKindStyle, { tone: row.tone ?? "neutral" })}>
+              {row.icon}
+            </span>
+          ) : null}
+          <span className="flex min-w-0 flex-1 flex-col">
+            <span className="truncate">{row.label}</span>
+            {row.description ? <span className="truncate" {...slotAttributes(notificationsBodyStyle, {})}>{row.description}</span> : null}
+          </span>
+          <span className="flex shrink-0 items-center" {...slotAttributes(notificationsAreaRowEndStyle, {})}>
+            <Badge variant="destructive">{shownCount(row.count)}</Badge>
+            <ChevronRightIcon aria-hidden />
+          </span>
+        </button>
+      ))}
+    </div>
+  ));
+}
+
+/**
+ * The messages, newest first: a heading over each day, the kind's mark, a title strong while unread,
+ * the body under it, and the time at the end with a dot under it while unread. A message that can be
+ * removed carries its own removing press at its end.
+ */
+export function NotificationMessageRows({ messages }: { readonly messages: readonly NotificationMessage[] }) {
+  return messages.map((message, index) => {
+    const unread = Boolean(message.unread);
+    const heading = message.group && message.group !== messages[index - 1]?.group ? message.group : undefined;
+    return (
+      <div key={message.key} className="flex min-w-0 flex-col">
+        {heading ? <div {...slotAttributes(notificationsGroupStyle, {})}>{heading}</div> : null}
+        <div className="flex min-w-0 items-center" {...slotAttributes(notificationsMessageStyle, { unread })}>
+          <button type="button" className="flex min-w-0 flex-1 items-start" onClick={message.onOpen} {...slotAttributes(notificationsMessageBodyStyle, {})}>
+            {message.icon ? (
+              <span aria-hidden className="flex shrink-0 items-center justify-center" {...slotAttributes(notificationsKindStyle, { tone: message.tone ?? "neutral" })}>
+                {message.icon}
+              </span>
+            ) : null}
+            <span className="flex min-w-0 flex-1 flex-col">
+              <span {...slotAttributes(notificationsTitleStyle, { unread })}>
+                {message.title}
+              </span>
+              {message.body ? <span {...slotAttributes(notificationsBodyStyle, {})}>{message.body}</span> : null}
+            </span>
+            <span className="flex shrink-0 flex-col items-end" {...slotAttributes(notificationsSideStyle, {})}>
+              {message.at ?? null}
+              <span aria-hidden {...slotAttributes(notificationsUnreadStyle, { unread })} />
+            </span>
+          </button>
+          {message.remove ? (
+            <span className="shrink-0" {...slotAttributes(notificationsRemoveStyle, {})}>
+              <Button type="button" size="icon-xs" variant="ghost" aria-label={message.remove.label} title={message.remove.label} onClick={message.remove.onClick}>
+                <Trash2Icon aria-hidden className="size-3.5" />
+              </Button>
+            </span>
+          ) : null}
+        </div>
+      </div>
+    );
+  });
+}
+
+/** The line over the messages: how many are unread, and the press that settles them. */
+function MessagesToolbar({ unreadLine, settleAll }: { readonly unreadLine?: string; readonly settleAll?: NotificationsPress }) {
+  if (!unreadLine && !settleAll) return null;
+  return (
+    <div className="flex items-center justify-between" {...slotAttributes(notificationsToolbarStyle, {})}>
+      <span>{unreadLine}</span>
+      {settleAll ? <ConsoleNotificationsSettleAll settleAll={settleAll} /> : null}
+    </div>
+  );
+}
+
+type NotificationsTab = "messages" | "waiting";
+
+/** One tab of the strip: its mark, its name and its count. */
+function NotificationsTabButton({ tab, chosen, label, count, icon, onChoose }: { readonly tab: NotificationsTab; readonly chosen: boolean; readonly label: string; readonly count: number; readonly icon: ReactNode; readonly onChoose: (tab: NotificationsTab) => void }) {
+  return (
+    <button type="button" role="tab" aria-selected={chosen} tabIndex={chosen ? 0 : -1} className="flex flex-1 items-center justify-center" onClick={() => onChoose(tab)} {...slotAttributes(notificationsTabStyle, { chosen })}>
+      {icon}
+      {label}
+      <span {...slotAttributes(notificationsTabCountStyle, { chosen })}>{shownCount(count)}</span>
+    </button>
+  );
+}
+
 /**
  * What the console's bell opens: everything that waits on the reader in one place. A head names the
- * panel and offers to settle every message; the work that waits comes first, grouped by the area of
- * the menu it stands in (named for a screen reader), each destination with its count and a press that
- * leads there; then the messages
- * addressed to the reader, newest first, an unread one marked by a dot and a strong title, its body
- * read over two lines, each opening what it is about. With neither it says so in the caller's words.
+ * panel after the bell. With tabs, the messages received and the work that waits stand on a tab
+ * each, the messages first: over the messages a line says how many are unread beside the press that
+ * settles them, the messages stand under a heading per day, and a press at the foot opens them all;
+ * the waiting work is a row per destination with its count, leading there. Without tabs the waiting
+ * work stands over the messages in one list, and the settling press in the head.
  */
-export function ConsoleNotificationsList({ title, empty, waiting, messages = [], settleAll }: ConsoleNotificationsListProps) {
+export function ConsoleNotificationsList({ title, empty, waiting, messages = [], settleAll, tabs, unread = 0, unreadLine, showAll }: ConsoleNotificationsListProps) {
   const areas = waitingAreas(waiting);
+  // Until the reader picks a tab, the list opens on the messages, or on the waiting work while no
+  // message stands; read on every draw, so messages that arrive after the panel opened lead.
+  const [picked, setTab] = useState<NotificationsTab | null>(null);
+  const tab: NotificationsTab = picked ?? (messages.length === 0 && areas.length > 0 ? "waiting" : "messages");
+  const titled = Boolean(title);
+  const headPress = tabs ? undefined : settleAll;
   const head =
-    title || settleAll ? (
+    title || headPress ? (
       // Without a name (a sheet that names itself) the head is the settling press alone, at the list's end.
-      <div className="flex items-center justify-between" {...slotAttributes(notificationsHeadStyle, { titled: Boolean(title) })}>
-        {title ? <span {...slotAttributes(notificationsHeadTitleStyle, {})}>{title}</span> : <span />}
-        {settleAll ? <ConsoleNotificationsSettleAll settleAll={settleAll} /> : null}
+      <div className="flex items-center justify-between" {...slotAttributes(notificationsHeadStyle, { titled })}>
+        {title ? (
+          <span className="flex items-center" {...slotAttributes(notificationsHeadTitleStyle, {})}>
+            <BellIcon aria-hidden />
+            {title}
+          </span>
+        ) : (
+          <span />
+        )}
+        {headPress ? <ConsoleNotificationsSettleAll settleAll={headPress} /> : null}
       </div>
     ) : null;
+
+  if (tabs) {
+    const waitingTotal = areas.reduce((sum, area) => sum + area.rows.reduce((inArea, row) => inArea + row.count, 0), 0);
+    return (
+      <div className="flex flex-col">
+        {head}
+        <div role="tablist" aria-label={tabs.label} className="flex" {...slotAttributes(notificationsTabsStyle, {})}>
+          <NotificationsTabButton tab="messages" chosen={tab === "messages"} label={tabs.messages} count={unread} icon={<InboxIcon aria-hidden />} onChoose={setTab} />
+          <NotificationsTabButton tab="waiting" chosen={tab === "waiting"} label={tabs.waiting} count={waitingTotal} icon={<ClipboardListIcon aria-hidden />} onChoose={setTab} />
+        </div>
+        <div role="tabpanel" aria-label={tab === "messages" ? tabs.messages : tabs.waiting} className="flex flex-col">
+          {tab === "messages" ? (
+            <>
+              {messages.length > 0 ? <MessagesToolbar unreadLine={unreadLine} settleAll={settleAll} /> : null}
+              {messages.length > 0 ? (
+                <div className="flex flex-col overflow-y-auto" {...slotAttributes(notificationsListStyle, {})}>
+                  <NotificationMessageRows messages={messages} />
+                </div>
+              ) : (
+                <NotificationsEmpty text={tabs.messagesEmpty} />
+              )}
+              {showAll ? (
+                <div {...slotAttributes(notificationsFootStyle, {})}>
+                  <Button type="button" size="sm" variant="ghost" className="w-full" onClick={showAll.onClick}>
+                    {showAll.label}
+                    <ChevronRightIcon aria-hidden className="size-4" />
+                  </Button>
+                </div>
+              ) : null}
+            </>
+          ) : areas.length > 0 ? (
+            <div className="flex flex-col overflow-y-auto" {...slotAttributes(notificationsListStyle, {})}>
+              <WaitingRows areas={areas} />
+            </div>
+          ) : (
+            <NotificationsEmpty text={tabs.waitingEmpty} />
+          )}
+        </div>
+      </div>
+    );
+  }
+
   if (areas.length === 0 && messages.length === 0)
     return (
       <div className="flex flex-col">
         {head}
-        <div className="flex flex-col items-center" {...slotAttributes(notificationsEmptyStyle, {})}>
-          <BellOffIcon aria-hidden className="size-5" />
-          <p>{empty}</p>
-        </div>
+        <NotificationsEmpty text={empty} />
       </div>
     );
   return (
     <div className="flex flex-col">
       {head}
       <div className="flex flex-col overflow-y-auto" {...slotAttributes(notificationsListStyle, {})}>
-        {areas.map((area) => (
-          // The area is the group's name for a screen reader alone: a destination's own name says where
-          // it leads, and a line per area cost a row of the panel (user request of 2026-12-15).
-          <div key={area.key} role="group" aria-label={area.label} className="flex flex-col">
-            {area.rows.map((row) => (
-              <button key={row.key} type="button" className="flex w-full items-center" onClick={row.onOpen} {...slotAttributes(notificationsAreaRowStyle, {})}>
-                {/* The mark's place a message keeps, so the name starts where a message's title does. */}
-                <span aria-hidden className="shrink-0" {...slotAttributes(notificationsUnreadStyle, { unread: false })} />
-                <span className="min-w-0 flex-1 truncate">{row.label}</span>
-                <span className="flex shrink-0 items-center" {...slotAttributes(notificationsAreaRowEndStyle, {})}>
-                  <Badge variant="destructive">{shownCount(row.count)}</Badge>
-                  <ChevronRightIcon aria-hidden />
-                </span>
-              </button>
-            ))}
-          </div>
-        ))}
+        <WaitingRows areas={areas} />
         {areas.length > 0 && messages.length > 0 ? <div aria-hidden {...slotAttributes(notificationsRuleStyle, {})} /> : null}
-        {messages.map((message) => (
-          <div key={message.key} className="relative" {...slotAttributes(notificationsMessageStyle, { unread: Boolean(message.unread) })}>
-            <button type="button" className="flex w-full items-start" onClick={message.onOpen} {...slotAttributes(notificationsMessageBodyStyle, {})}>
-              <span aria-hidden className="shrink-0" {...slotAttributes(notificationsUnreadStyle, { unread: Boolean(message.unread) })} />
-              <span className="flex min-w-0 flex-1 flex-col">
-                <span className="truncate" {...slotAttributes(notificationsTitleStyle, { unread: Boolean(message.unread) })}>
-                  {message.title}
-                </span>
-                {message.body ? <span {...slotAttributes(notificationsBodyStyle, {})}>{message.body}</span> : null}
-                {message.at ? (
-                  <span className="flex items-center" {...slotAttributes(notificationsSubStyle, {})}>
-                    <ClockIcon aria-hidden />
-                    {message.at}
-                  </span>
-                ) : null}
-              </span>
-            </button>
-            {message.remove ? (
-              <span className="absolute" {...slotAttributes(notificationsRemoveStyle, {})}>
-                <Button type="button" size="icon-xs" variant="ghost" aria-label={message.remove.label} title={message.remove.label} onClick={message.remove.onClick}>
-                  <XIcon aria-hidden className="size-3.5" />
-                </Button>
-              </span>
-            ) : null}
-          </div>
-        ))}
+        <NotificationMessageRows messages={messages} />
       </div>
     </div>
   );

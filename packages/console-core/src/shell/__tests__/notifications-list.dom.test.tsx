@@ -86,4 +86,45 @@ describe("ConsoleNotificationsList", () => {
     const without = draw({ messages: [{ key: "n1", title: "Visit approved", onOpen: () => undefined }] });
     expect([...without.querySelectorAll("button")].some((one) => one.textContent === "Mark all read")).toBe(false);
   });
+
+  const tabs = { label: "Notification lists", messages: "Received", waiting: "To do", messagesEmpty: "No messages", waitingEmpty: "Nothing to do" };
+
+  it("puts the messages and the waiting work on a tab each, the messages first, each tab with its count", () => {
+    const drawn = draw({ tabs, unread: 1, waiting: [area([["Desk", 2], ["Requests", 3]])], messages: [{ key: "n1", title: "Visit approved", unread: true, onOpen: () => undefined }] });
+    const strip = [...drawn.querySelectorAll('[role="tab"]')];
+    expect(strip.map((one) => [one.textContent, one.getAttribute("aria-selected")])).toEqual([["Received1", "true"], ["To do5", "false"]]);
+    expect(drawn.textContent).toContain("Visit approved");
+    expect(drawn.textContent).not.toContain("Desk");
+    act(() => (strip[1] as HTMLButtonElement).click());
+    expect(drawn.textContent).toContain("Desk");
+    expect(drawn.textContent).not.toContain("Visit approved");
+  });
+
+  it("opens on the waiting work where no message stands, and says so on the messages' tab", () => {
+    const drawn = draw({ tabs, waiting: [area([["Desk", 2]])], messages: [] });
+    expect(drawn.querySelector('[role="tab"][aria-selected="true"]')?.textContent).toContain("To do");
+    act(() => (drawn.querySelector('[role="tab"]') as HTMLButtonElement).click());
+    expect(drawn.textContent).toContain("No messages");
+  });
+
+  it("over the messages says how many are unread beside the settling press, and opens them all from the foot", () => {
+    const settle = vi.fn();
+    const showAll = vi.fn();
+    const drawn = draw({ title: "Notifications", tabs, unread: 1, unreadLine: "1 unread", settleAll: { label: "Mark all read", onClick: settle }, showAll: { label: "All received", onClick: showAll }, messages: [{ key: "n1", title: "Visit approved", unread: true, onOpen: () => undefined }] });
+    const toolbar = drawn.querySelector('[data-slot="console-notifications-toolbar"]');
+    expect(toolbar?.textContent).toBe("1 unread" + "Mark all read");
+    expect(drawn.querySelector('[data-slot="console-notifications-head"]')?.textContent).toBe("Notifications");
+    act(() => (toolbar?.querySelector("button") as HTMLButtonElement).click());
+    expect(settle).toHaveBeenCalledTimes(1);
+    act(() => ([...drawn.querySelectorAll("button")].find((one) => one.textContent === "All received") as HTMLButtonElement).click());
+    expect(showAll).toHaveBeenCalledTimes(1);
+  });
+
+  it("draws a heading over each day once, and a message's kind mark in its tone", () => {
+    const at = (key: string, group: string) => ({ key, title: key, group, onOpen: () => undefined });
+    const drawn = draw({ messages: [{ ...at("a", "Today"), icon: createElement("svg"), tone: "danger" as const }, at("b", "Today"), at("c", "Yesterday")] });
+    expect([...drawn.querySelectorAll('[data-slot="console-notifications-group"]')].map((one) => one.textContent)).toEqual(["Today", "Yesterday"]);
+    expect([...drawn.querySelectorAll('[data-slot="console-notifications-kind"]')].map((one) => one.getAttribute("data-tone"))).toEqual(["danger"]);
+  });
 });
+
