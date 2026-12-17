@@ -3003,6 +3003,9 @@
   :where([data-slot="console-record-markdown-table"])[data-s-console-record-markdown-table] {
     @apply first:!mt-0 last:!mb-0 [&_th]:break-keep [&_td]:break-keep [&_th]:[overflow-wrap:break-word] [&_td]:[overflow-wrap:break-word] [&_th]:align-top [&_td]:align-top [&_th]:py-2 [&_th]:h-auto;
   }
+  :where([data-slot="console-record-tab-lists-choice"])[data-s-console-record-tab-lists-choice] {
+    @apply max-sm:w-full max-sm:[&_[data-slot=segmented-control]]:grid max-sm:[&_[data-slot=segmented-control]]:w-full max-sm:[&_[data-slot=segmented-control]]:grid-cols-2 max-sm:[&_[data-slot=segmented-control-item]]:h-auto max-sm:[&_[data-slot=segmented-control-item]]:min-h-8 max-sm:[&_[data-slot=segmented-control-item]]:py-1 max-sm:[&_[data-slot=segmented-control-item]]:leading-tight max-sm:[&_[data-slot=segmented-control-item]]:whitespace-normal max-sm:[&_[data-slot=segmented-control-item]]:[word-break:keep-all];
+  }
   :where([data-slot="console-record-badge-hue"])[data-s-console-record-badge-hue] {
     @apply [&>[data-slot=status-badge]]:!border-transparent;
   }

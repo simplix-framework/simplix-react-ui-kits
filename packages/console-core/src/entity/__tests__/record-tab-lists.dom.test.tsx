@@ -62,4 +62,10 @@ describe("a tab's lists", () => {
     expect(host?.textContent).not.toContain("Add grant");
     expect(tab("Documents").getAttribute("aria-selected")).toBe("true");
   });
+
+  it("holds the control in the slot that lays it in two columns on a phone", () => {
+    draw([rowsList("grants", "Grants", [], "Add grant"), rowsList("documents", "Documents", [], "Add document")]);
+    const tablist = host?.querySelector('[role="tablist"]');
+    expect(tablist?.parentElement?.getAttribute("data-slot")).toBe("console-record-tab-lists-choice");
+  });
 });

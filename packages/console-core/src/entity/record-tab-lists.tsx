@@ -1,11 +1,13 @@
 import { useState } from "react";
 import { Flex, Stack } from "@simplix-react/ui";
+import { slotAttributes } from "@simplix-react/ui/design";
 import { SegmentedControl } from "@simplix-react/ui/interaction";
 import { useGroupedFigure } from "@simplix-react/i18n/react";
 
 import { RecordVerbs } from "./record-blocks";
 import type { RecordTabContent, RecordTabList } from "./record-detail-types";
 import { SubList } from "./record-detail-sublist";
+import { recordTabListsChoiceStyle } from "./record-tab-lists.style";
 
 /**
  * The rows one of a tab's lists holds: the count the screen gave, else the list's own total once it
@@ -42,8 +44,8 @@ export function chosenTabList(lists: readonly RecordTabList[], picked: string | 
 }
 
 /**
- * A tab's lists drawn one at a time: the control that names each with its count, the chosen list's
- * verbs beside it, and the chosen list under them. Each list is its own sub-list, so a list drawn
+ * A tab's lists drawn one at a time: the control that names each with its count (two columns on a
+ * phone), the chosen list's verbs beside it, and the chosen list under them. Each list is its own sub-list, so a list drawn
  * as the main table does not leave the next one chosen drawn as one too.
  *
  * @param content the tab's lists and the one chosen first
@@ -64,7 +66,9 @@ export function TabLists({ content, label }: { readonly content: RecordTabConten
       {lists.length > 1 || (chosen.verbs?.length ?? 0) > 0 ? (
         <Flex align="center" justify={lists.length > 1 ? "between" : "end"} gap="sm" wrap>
           {lists.length > 1 ? (
-            <SegmentedControl label={label ?? lists.map((entry) => entry.label).join(", ")} options={options} value={chosen.key} onChange={setPicked} />
+            <span className="flex items-center" {...slotAttributes(recordTabListsChoiceStyle, {})}>
+              <SegmentedControl label={label ?? lists.map((entry) => entry.label).join(", ")} options={options} value={chosen.key} onChange={setPicked} />
+            </span>
           ) : null}
           <RecordVerbs verbs={chosen.verbs} end />
         </Flex>
