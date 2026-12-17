@@ -62,7 +62,8 @@ export function ConsolePageHeader() {
     // title, since it is the one place a phone says what the screen is for (user decision of 2026-12-18).
     return (
       <Stack gap="none" {...partAttributes(pageHeaderStyle, {})}>
-        <Flex align="center" gap="sm">
+        {/* The header's design centres its children on the cross axis, so the row and the description claim the width themselves. */}
+        <Flex align="center" gap="sm" className="w-full">
           {back ? <Flex align="center" className="shrink-0">{back}</Flex> : null}
           <Heading level={1} className="min-w-0 flex-1 truncate" {...partAttributes(pageHeaderPhoneTitleStyle, {})}>
             {title}
@@ -73,7 +74,7 @@ export function ConsolePageHeader() {
           </Flex>
         </Flex>
         {description ? (
-          <Text size="sm" tone="muted" {...partAttributes(pageHeaderDescriptionStyle, {})}>
+          <Text size="sm" tone="muted" className="w-full" {...partAttributes(pageHeaderDescriptionStyle, {})}>
             {description}
           </Text>
         ) : null}
