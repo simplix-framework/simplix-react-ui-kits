@@ -11,6 +11,16 @@ version and date, then opens a fresh `Unreleased` section for the following deve
 
 ## [0.1.6] - Unreleased
 
+### Changed
+
+- The search field at the foot of the menu and the top bar's search print the palette's keys as the reader's keyboard does: 「⌘K」 on Apple systems and 「Ctrl K」 elsewhere, where every system read 「⌘K」.
+- A notice card's title line stands as tall as the controls at its right (28px beside the card's own button, 24px beside the close button alone) and centres its words, and the card's glyph moves down to the same middle, so the glyph, the title and the buttons share one centre. A one-line card keeps its height.
+
+### Fixed
+
+- The top bar's account button is named after the account for a screen reader at every width (「Admin 계정 메뉴」, 「Admin account menu」). Below 1281px its name folds away beside a decorative avatar, and the button had no name.
+- The command palette's dialog carries a description for a screen reader (what it finds and that Esc closes it), which stops the dialog's missing-description warning in the console.
+
 ## [0.1.5] - 2026-12-15
 
 ### Added
