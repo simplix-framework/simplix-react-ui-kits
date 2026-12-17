@@ -4,7 +4,8 @@ import { type RefObject, useEffect, useState } from "react";
 const ROOM = "h-10";
 
 /** What is left when it does not, so the content does not sit on the status strip. */
-const RESTING = "h-2";
+export const RESTING_ROOM = "h-2";
+const RESTING = RESTING_ROOM;
 
 /**
  * How much room to leave under a scrolling region's last card.

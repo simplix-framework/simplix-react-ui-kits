@@ -13,6 +13,7 @@ version and date, then opens a fresh `Unreleased` section for the following deve
 
 ### Fixed
 
+- `ConsoleContentColumn` draws no spacer at its foot on a phone while nothing scrolls: a phone has no status strip to keep clear of, and the spacer with the column's gap left a 28px band under a record's footer. `RESTING_ROOM` names the spacer height `useScrollEndRoom` returns then.
 - `ConsolePhoneShell` lays its screen out as a column, so the content column is bounded to the screen between the two bars: a form or a record on a phone scrolls its body and keeps its footer (cancel and save, or the record's actions) at the bottom of the viewport, where the footer used to end the page below the fold.
 
 ## [0.1.6] - 2026-12-17
