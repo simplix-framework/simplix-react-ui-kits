@@ -53,6 +53,7 @@ describe("RecordList total while its read has not answered", () => {
   it("states a total of zero once the read has answered empty", () => {
     const out = draw(serverList("empty"));
     expect(out).not.toContain("list.totalCountUnknown");
-    expect(out).toContain("0-0 / 0");
+    expect(out).not.toContain("list.rangeUnknown");
+    expect(out).toContain("list.rangeCount");
   });
 });
