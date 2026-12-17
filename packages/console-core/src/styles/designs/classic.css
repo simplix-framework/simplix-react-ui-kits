@@ -2181,6 +2181,54 @@
   :where([data-part="console-verb-reason"])[data-part][data-p-console-verb-reason] {
     @apply flex max-w-72 items-start gap-2 border border-[var(--reason-tip-line)] !bg-[var(--reason-tip-bg)] px-3 py-2 text-xs leading-normal !text-[var(--reason-tip-fg)] shadow-[var(--reason-tip-shadow)] [&_[data-slot=tooltip-arrow]]:!bg-[var(--reason-tip-bg)] [&_[data-slot=tooltip-arrow]]:!fill-[var(--reason-tip-bg)] [&_[data-slot=tooltip-arrow]]:border-r [&_[data-slot=tooltip-arrow]]:border-b [&_[data-slot=tooltip-arrow]]:border-[var(--reason-tip-line)];
   }
+  :where([data-part="console-record-browse-chips"])[data-part][data-p-console-record-browse-chips] {
+    @apply mr-auto flex min-w-0 flex-1 flex-wrap items-center gap-1.5 text-sm [&>span]:text-muted-foreground;
+  }
+  :where([data-part="console-record-browse-empty"])[data-part][data-p-console-record-browse-empty] {
+    @apply flex flex-col items-start gap-2 px-2 py-6 text-sm text-muted-foreground;
+  }
+  :where([data-part="console-record-browse-node"])[data-part][data-p-console-record-browse-node] {
+    @apply flex min-h-9 items-center gap-0.5 rounded-sm text-sm [&_[data-toggle]]:inline-flex [&_[data-toggle]]:size-6 [&_[data-toggle]]:shrink-0 [&_[data-toggle]]:items-center [&_[data-toggle]]:justify-center [&_[data-toggle]_svg]:size-4 [&_[data-choose]]:min-h-9 [&_[data-choose]]:flex-1 [&_[data-choose]]:truncate [&_[data-choose]]:rounded-sm [&_[data-choose]]:px-2 [&_[data-choose]]:text-left;
+  }
+  :where([data-part="console-record-browse-node"][data-part-chosen="true"])[data-part][data-p-console-record-browse-node] {
+    @apply [&_[data-choose]]:bg-primary/10 [&_[data-choose]]:font-semibold [&_[data-choose]]:text-foreground;
+  }
+  :where([data-part="console-record-browse-node"][data-part-chosen="false"])[data-part][data-p-console-record-browse-node] {
+    @apply [&_[data-choose]:hover]:bg-muted;
+  }
+  :where([data-part="console-record-browse-panes"])[data-part][data-p-console-record-browse-panes] {
+    @apply grid min-h-0 gap-4;
+  }
+  :where([data-part="console-record-browse-panes"][data-part-phone="true"])[data-part][data-p-console-record-browse-panes] {
+    @apply flex-1 grid-cols-1;
+  }
+  :where([data-part="console-record-browse-panes"][data-part-phone="false"])[data-part][data-p-console-record-browse-panes] {
+    @apply h-[min(60dvh,560px)] grid-cols-[16rem_minmax(0,1fr)];
+  }
+  :where([data-part="console-record-browse-row"])[data-part][data-p-console-record-browse-row] {
+    @apply border-b border-border last:border-b-0 [&>label]:flex [&>label]:min-h-11 [&>label]:cursor-pointer [&>label]:items-start [&>label]:gap-3 [&>label]:px-2 [&>label]:py-2 [&>label>button]:mt-0.5 [&_[data-text]]:flex [&_[data-text]]:min-w-0 [&_[data-text]]:flex-1 [&_[data-text]]:flex-col [&_[data-text]]:gap-0.5 [&_[data-name]]:flex [&_[data-name]]:flex-wrap [&_[data-name]]:items-baseline [&_[data-name]]:gap-x-1.5 [&_[data-name]>strong]:font-semibold [&_[data-detail]]:text-sm [&_[data-detail]]:text-muted-foreground [&_[data-scopes]]:truncate [&_[data-scopes]]:text-sm [&_[data-scopes]]:text-muted-foreground [&_[data-note]]:text-xs [&_[data-note]]:text-muted-foreground [&_[data-unavailable]]:text-xs [&_[data-unavailable]]:text-muted-foreground;
+  }
+  :where([data-part="console-record-browse-row"][data-part-picked="true"])[data-part][data-p-console-record-browse-row] {
+    @apply [&>label]:bg-primary/5;
+  }
+  :where([data-part="console-record-browse-row"][data-part-picked="false"])[data-part][data-p-console-record-browse-row] {
+    @apply [&>label:hover]:bg-muted;
+  }
+  :where([data-part="console-record-browse-row"][data-part-disabled="true"])[data-part][data-p-console-record-browse-row] {
+    @apply [&>label]:cursor-not-allowed [&_[data-name]]:opacity-60;
+  }
+  :where([data-part="console-record-browse-rows"])[data-part][data-p-console-record-browse-rows] {
+    @apply flex min-h-0 flex-col gap-2 [&_[data-heading]]:text-sm [&_[data-heading]]:font-semibold [&>ul]:min-h-0 [&>ul]:flex-1 [&>ul]:overflow-y-auto [&>ul]:overscroll-contain [&>[role=radiogroup]]:min-h-0 [&>[role=radiogroup]]:flex-1 [&>[role=radiogroup]]:overflow-y-auto [&>[role=radiogroup]]:overscroll-contain;
+  }
+  :where([data-part="console-record-browse-scope-step"])[data-part][data-p-console-record-browse-scope-step] {
+    @apply h-auto min-h-10 w-full justify-start gap-2 [&>span]:text-muted-foreground [&>strong]:flex-1 [&>strong]:truncate [&>strong]:text-left;
+  }
+  :where([data-part="console-record-browse-tree"])[data-part][data-p-console-record-browse-tree] {
+    @apply min-h-0 overflow-y-auto overscroll-contain rounded-md border border-border p-1;
+  }
+  :where([data-part="console-record-browse-tree"][data-part-phone="true"])[data-part][data-p-console-record-browse-tree] {
+    @apply border-0 p-0;
+  }
   :where([data-part="console-record-body"])[data-part][data-p-console-record-body] {
     @apply [&>[data-slot=console-notice-card]:first-child]:mt-2 [&>[data-slot=alert-banner]:first-child]:mt-2;
   }

@@ -32,6 +32,8 @@ import type {
   VerdictValue,
 } from "./record-form-types";
 import { EntitySearchCombobox } from "./entity-search-combobox";
+import { RecordBrowseDialog } from "./record-browse-dialog";
+import type { RecordBrowse } from "./record-browse";
 import type { FieldErrorCode } from "./record-form-rules";
 import { PACKAGE_NAMESPACE } from "./locales";
 import { otpDigitStyle, otpGroupStyle } from "./record-form.style";
@@ -175,7 +177,10 @@ export function ReferenceField({ field, common, value, onChange }: { readonly fi
   const peek = usePeekHost();
   const name = field.search.options.find((option) => option.value === value)?.label;
   const peekKind = field.peek ? field.peekKind : undefined;
+  const [browsing, setBrowsing] = useState(false);
+  const browse = field.browse && !common.disabled ? field.browse : undefined;
   return (
+    <>
     <EntitySearchCombobox
       {...common}
       value={value}
@@ -187,9 +192,10 @@ export function ReferenceField({ field, common, value, onChange }: { readonly fi
       // A field with a peek always gives the wrapper its trailing control, which draws the button only
       // while a record is picked: the picker keeps its place when the first pick appears.
       suffixControl={
-        peekKind ? (
+        peekKind || browse ? (
           <>
-            {value ? (
+            {browse ? <BrowseButton browse={browse} onOpen={() => setBrowsing(true)} /> : null}
+            {peekKind && value ? (
               <Button type="button" size="icon-sm" variant="ghost" aria-label={t("recordForm.peek", { target: name ?? "" })} onClick={() => peek.open({ kind: peekKind, target: { id: value, name } })}>
                 <EyeIcon />
               </Button>
@@ -198,6 +204,27 @@ export function ReferenceField({ field, common, value, onChange }: { readonly fi
         ) : undefined
       }
     />
+    {browse ? (
+      <RecordBrowseDialog
+        open={browsing}
+        onOpenChange={setBrowsing}
+        browse={browse}
+        title={common.label}
+        value={value ? [value] : []}
+        onConfirm={(values) => onChange(values[0] ?? "")}
+      />
+    ) : null}
+    </>
+  );
+}
+
+/** The button beside a reference field that opens its browse dialog. */
+function BrowseButton({ browse, onOpen }: { readonly browse: RecordBrowse; readonly onOpen: () => void }) {
+  const { t } = useTranslation(PACKAGE_NAMESPACE + "/features");
+  return (
+    <Button type="button" size="sm" variant="outline" onClick={onOpen}>
+      {browse.label ?? t("recordBrowse.open")}
+    </Button>
   );
 }
 
@@ -206,17 +233,35 @@ export function ReferenceMultiField({ field, common, value, onChange }: { readon
   // A search moves on to other pages, so the names of what was picked are kept as they were seen.
   const names = useRef(new Map<string, string>());
   for (const option of field.search.options) names.current.set(option.value, option.label);
+  const [browsing, setBrowsing] = useState(false);
+  const browse = field.browse && !common.disabled ? field.browse : undefined;
   return (
     <Stack gap="xs">
       <EntitySearchCombobox
         {...common}
         value=""
         onChange={(id) => {
-          if (id && !value.includes(id)) onChange([...value, id]);
+          if (id && !value.includes(id) && (field.browse?.limit === undefined || value.length < field.browse.limit)) onChange([...value, id]);
         }}
         search={field.search}
         placeholder={field.placeholder}
+        suffixControl={browse ? <BrowseButton browse={browse} onOpen={() => setBrowsing(true)} /> : undefined}
       />
+      {browse ? (
+        <RecordBrowseDialog
+          open={browsing}
+          onOpenChange={setBrowsing}
+          browse={browse}
+          title={common.label}
+          multiple
+          value={value}
+          names={names.current}
+          onConfirm={(values, rows) => {
+            for (const row of rows) names.current.set(row.value, row.label);
+            onChange([...values]);
+          }}
+        />
+      ) : null}
       {value.length > 0 ? (
         <Flex gap="xs" wrap>
           {value.map((id) => (

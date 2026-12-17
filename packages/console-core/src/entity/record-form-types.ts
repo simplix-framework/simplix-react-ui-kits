@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import type { RecordBrowse } from "./record-browse";
 import type { EntitySearch, LanguageSelectorPlacement } from "@simplix-react/ui";
 
 import type { EvidenceItem } from "../attachment";
@@ -311,9 +312,9 @@ export type RecordFormField =
   /** One tick box a paper form prints beside an item (□ 화재): ticked or not, no third answer. */
   | ({ readonly kind: "tick"; readonly value?: boolean } & FieldCommon)
   /** One record picked through a server search; `peek` with `peekKind` draws a preview button. */
-  | ({ readonly kind: "reference"; readonly value?: string; readonly search: EntitySearch; readonly peek?: boolean; readonly peekKind?: string } & FieldCommon)
+  | ({ readonly kind: "reference"; readonly value?: string; readonly search: EntitySearch; readonly peek?: boolean; readonly peekKind?: string; readonly browse?: RecordBrowse } & FieldCommon)
   /** Several records picked through a server search. */
-  | ({ readonly kind: "referenceMulti"; readonly value?: readonly string[]; readonly search: EntitySearch } & FieldCommon)
+  | ({ readonly kind: "referenceMulti"; readonly value?: readonly string[]; readonly search: EntitySearch; readonly browse?: RecordBrowse } & FieldCommon)
   /**
    * Evidence attached through `onAdd`. Each of `evidenceKinds` missing from the value is drawn as
    * an empty slot, and a required field needs every one of them.

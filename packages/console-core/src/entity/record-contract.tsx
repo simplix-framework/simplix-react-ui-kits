@@ -81,7 +81,7 @@ export function useRecordContract(entity: string, overrides: ContractOverrides =
   const zone = useRecordTimeZone(entity);
   const referenceValue = useReferenceValue();
   const { languages } = useI18nEditLanguage();
-  const { tones, searches, facets } = overrides;
+  const { tones, searches, browses, facets } = overrides;
   // A product that draws booleans as marks (`ConsoleProduct.booleans`) keeps the badge's words and tone.
   const marked = useConsoleBooleans() === "mark";
 
@@ -190,7 +190,8 @@ export function useRecordContract(entity: string, overrides: ContractOverrides =
         case "reference": {
           const search = searches?.[field.name];
           const peekKind = peekKindOf(field, record);
-          if (search) return { ...common, kind: "reference", value: raw == null ? "" : String(raw), search, peek: Boolean(peekKind), peekKind };
+          const browse = browses?.[field.name];
+          if (search) return { ...common, kind: "reference", value: raw == null ? "" : String(raw), search, peek: Boolean(peekKind), peekKind, ...(browse ? { browse } : {}) };
           return { ...common, kind: "text", value: raw == null ? "" : String(raw) };
         }
         case "i18nText": {
@@ -220,7 +221,7 @@ export function useRecordContract(entity: string, overrides: ContractOverrides =
           return { ...common, kind: "text", value: raw == null ? "" : String(raw) };
       }
     },
-    [enumLabel, fieldLabel, labelOf, languages, searches, t, zone],
+    [browses, enumLabel, fieldLabel, labelOf, languages, searches, t, zone],
   );
 
   /**

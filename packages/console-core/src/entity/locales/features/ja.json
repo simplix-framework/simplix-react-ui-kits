@@ -226,5 +226,31 @@
     "goToPage": "ページへ移動",
     "close": "閉じる",
     "unregistered": "コンソールにはこの種類の記録を表示する画面がないため、ここでは開けません。"
+  },
+  "recordBrowse": {
+    "open": "一覧から探す",
+    "all": "すべて",
+    "scope": "範囲",
+    "within": "{{scope}}（下位を含む）",
+    "rowsOf": "{{scope}}の一覧",
+    "search": "名前で検索",
+    "loading": "読み込み中",
+    "empty": "該当する項目はありません",
+    "emptyIn": "{{scope}}には「{{query}}」に該当する項目はありません",
+    "outside": "すべての範囲で{{count, number}}件見つかりました",
+    "showAll": "すべてで表示",
+    "more": "さらに表示",
+    "narrow": "ほかにも結果があります。名前か範囲で絞り込んでください",
+    "moreScopes": "{{first}} 他{{count, number}}",
+    "picked": "{{count, number}}件選択",
+    "pickedOfLimit": "{{count, number}}/{{limit, number}}件選択",
+    "limitReached": "これ以上選択できません",
+    "unpick": "{{name}}の選択を解除",
+    "cancel": "キャンセル",
+    "confirm": "選択",
+    "back": "一覧に戻る",
+    "chooseScope": "{{scope}}を選択",
+    "expand": "{{scope}}を展開",
+    "collapse": "{{scope}}を折りたたむ"
   }
 }

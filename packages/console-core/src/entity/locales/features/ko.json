@@ -226,5 +226,31 @@
     "goToPage": "페이지로 이동",
     "close": "닫기",
     "unregistered": "콘솔에 이 종류의 항목을 보여 줄 화면이 없어 여기에서 열 수 없습니다."
+  },
+  "recordBrowse": {
+    "open": "목록에서 찾기",
+    "all": "전체",
+    "scope": "범위",
+    "within": "{{scope}} (하위 포함)",
+    "rowsOf": "{{scope}}의 목록",
+    "search": "이름으로 찾기",
+    "loading": "불러오는 중",
+    "empty": "맞는 항목이 없습니다",
+    "emptyIn": "{{scope}}에는 「{{query}}」에 맞는 항목이 없습니다",
+    "outside": "전체에서 {{count, number}}건을 찾았습니다",
+    "showAll": "전체에서 보기",
+    "more": "더 보기",
+    "narrow": "결과가 더 있습니다. 이름이나 범위로 좁혀 주세요",
+    "moreScopes": "{{first}} 외 {{count, number}}",
+    "picked": "{{count, number}}개 선택",
+    "pickedOfLimit": "{{count, number}}/{{limit, number}}개 선택",
+    "limitReached": "더 선택할 수 없습니다",
+    "unpick": "{{name}} 선택 해제",
+    "cancel": "취소",
+    "confirm": "선택",
+    "back": "목록으로",
+    "chooseScope": "{{scope}} 선택",
+    "expand": "{{scope}} 펼치기",
+    "collapse": "{{scope}} 접기"
   }
 }
