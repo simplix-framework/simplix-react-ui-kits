@@ -107,6 +107,19 @@ function focusField(key: string | undefined): void {
 }
 
 /**
+ * Moves the focus to the control of the first field the form draws, where the form opens: the
+ * field is at the form's top, so nothing is scrolled.
+ *
+ * @param key - The field's key, as its wrapper's `data-record-field` carries it.
+ */
+function focusFirstField(key: string): void {
+  requestAnimationFrame(() => {
+    const wrapper = document.querySelector(`[data-record-field="${CSS.escape(key)}"]`);
+    FOCUS_ORDER.map((selector) => wrapper?.querySelector<HTMLElement>(selector)).find(Boolean)?.focus({ preventScroll: true });
+  });
+}
+
+/**
  * A refusal the page's own check raised before any request went out. It carries the refused fields
  * in the shape of a server's validation answer (`errors`), so the form marks them the same way, and
  * is marked as a check so the banner heads it as one and not as the server's refusal.
@@ -492,6 +505,11 @@ export interface RecordFormProps {
    * escaping as an unhandled error while the form looks as if nothing happened.
    */
   readonly onSubmit?: (values: Readonly<Record<string, unknown>>) => void | Promise<unknown>;
+  /**
+   * Closes the form the reader opened (a new record, an edit). A form that takes it was opened, so
+   * its first field takes the focus when it is first drawn, unless `openAt` names another; a form
+   * that stands as a page's own body (a settings page) takes none and leaves the focus alone.
+   */
   readonly onCancel?: () => void;
   /** Actions beside the submit, such as a narrower alternative. */
   readonly actions?: readonly RecordVerb[];
@@ -657,12 +675,22 @@ export function RecordForm({ title, titleHidden = false, sections, notices, note
   }, [step, stepped]);
   // A reader sent here for one field starts at it. The move is made once, in the first render that
   // draws the field, so a field that waits for a read is still reached and a later render moves nothing.
+  // A form the reader opened with no field named starts at its first field the same way: the panel
+  // or dialog that holds it puts the focus on its first control as it opens, before the fields are
+  // drawn, which left it on the dialog's width handle or on the opening button.
   const opened = useRef(false);
+  const firstKey = (stepped ? activeKeys : sections.filter((section) => !tabbed || sectionTab(section, tabbed) === openTab).flatMap((section) => sectionFieldsDrawn(section, form.values).map((field) => field.key)))[0];
   useEffect(() => {
-    if (!openAt || stepped || opened.current) return;
-    if (!document.querySelector(`[data-record-field="${CSS.escape(openAt)}"]`)) return;
+    if (opened.current) return;
+    if (openAt && !stepped) {
+      if (!document.querySelector(`[data-record-field="${CSS.escape(openAt)}"]`)) return;
+      opened.current = true;
+      focusField(openAt);
+      return;
+    }
+    if (!onCancel || firstKey === undefined || !document.querySelector(`[data-record-field="${CSS.escape(firstKey)}"]`)) return;
     opened.current = true;
-    focusField(openAt);
+    focusFirstField(firstKey);
   });
   // Leaving with typed input asks first, whether by the cancel button or the panel's close, and
   // closing the tab warns too. A save in flight is not unsaved, so it never asks.
