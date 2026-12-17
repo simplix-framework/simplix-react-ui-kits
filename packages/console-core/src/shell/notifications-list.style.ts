@@ -210,10 +210,14 @@ export const notificationsDialogTitleStyle = defineSlotStyle({
   defaultVariants: {},
 });
 
-/** The filters under the dialog's name: read state, period and the settling press, then the kinds. */
+/**
+ * The filters under the dialog's name: read state and period, then the kinds. The header keeps the
+ * close button's room at its end (56px against 20px at its start); the filters reach past it to end
+ * where the list below ends.
+ */
 export const notificationsDialogFiltersStyle = defineSlotStyle({
   slot: "console-notifications-dialog-filters",
-  base: "mt-3 gap-2.5",
+  base: "-me-9 mt-3 gap-2.5",
   variants: {},
   defaultVariants: {},
 });

@@ -1925,7 +1925,7 @@
     @apply gap-2;
   }
   [data-slot="console-notifications-dialog-filters"][data-slot][data-s-console-notifications-dialog-filters] {
-    @apply mt-3 gap-2.5;
+    @apply -me-9 mt-3 gap-2.5;
   }
   [data-slot="console-notifications-dialog-foot"][data-slot][data-s-console-notifications-dialog-foot] {
     @apply gap-2;
