@@ -23,11 +23,11 @@ afterEach(() => {
   host = undefined;
 });
 
-async function draw(value: string, onSubmit: RecordFormProps["onSubmit"], searchable?: boolean, locatable?: boolean) {
+async function draw(value: string, onSubmit: RecordFormProps["onSubmit"], locatable?: boolean) {
   host = document.createElement("div");
   document.body.append(host);
   root = createRoot(host);
-  const sections: RecordFormProps["sections"] = [{ key: "main", fields: [{ key: "nationality", kind: "country", label: "Nationality", value, searchable, locatable }] }];
+  const sections: RecordFormProps["sections"] = [{ key: "main", fields: [{ key: "nationality", kind: "country", label: "Nationality", value, locatable }] }];
   await act(async () => {
     root?.render(createElement(UIProvider, { children: createElement(RecordForm, { title: "Visitor", submitLabel: "Save", sections, onSubmit }) }));
     await Promise.resolve();
@@ -60,25 +60,12 @@ describe("a RecordForm country field", () => {
     expect(sent).toHaveBeenCalledWith(expect.objectContaining({ nationality: "JP" }));
   });
 
-  it("opens its list with no search input when it is not searchable", async () => {
-    const sent = vi.fn();
-    const form = await draw("", sent, false);
-    await press(form.querySelector('[data-record-field="nationality"] [role=combobox]'));
-    expect(document.querySelector("[cmdk-input]")).toBeNull();
-    await press(document.querySelector('[cmdk-item][data-value="JP"]'));
-    await act(async () => {
-      form.querySelector("form")?.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true }));
-      await Promise.resolve();
-    });
-    expect(sent).toHaveBeenCalledWith(expect.objectContaining({ nationality: "JP" }));
-  });
-
   it("draws the button for the reader's own country unless it is not locatable", async () => {
     const located = await draw("", vi.fn());
     expect(located.querySelector('[data-record-field="nationality"] [data-slot="field-detect-button"]')).not.toBeNull();
     act(() => root?.unmount());
     host?.remove();
-    const plain = await draw("", vi.fn(), true, false);
+    const plain = await draw("", vi.fn(), false);
     expect(plain.querySelector('[data-record-field="nationality"] [data-slot="field-detect-button"]')).toBeNull();
   });
 });
