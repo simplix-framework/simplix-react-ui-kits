@@ -21,6 +21,7 @@ import { partAttributes, slotAttributes } from "@simplix-react/ui/design";
 
 import { ConsoleWindow } from "./console-window";
 import { PACKAGE_NAMESPACE } from "./locales";
+import { consoleWindowBodyStyle } from "./console-window.style";
 import { previewBrandLinkStyle } from "./preview-chrome.style";
 import { phoneBarMenuStyle, phoneBarMoreItemsStyle, phoneBarMoreStyle, phoneBarMoreToggleStyle, phoneBarStyle, phoneBarTitleStyle, phoneTabBadgeStyle, phoneTabLabelStyle, phoneTabStyle, phoneTabbarStyle } from "./phone-shell.style";
 import { TOUCH_TARGET } from "./phone-window";
@@ -298,7 +299,9 @@ export function ConsolePhoneShell({
           is not a way of laying children out */}
       {/* raw layout: the box between the two bars that the overlay is placed against, around the
           screen's own scroller, so what floats does not scroll away with the screen */}
-      <div className="relative flex min-h-0 flex-1 flex-col">
+      {/* The window body, as on a wide window: an app paints the page ground on this part, so a
+          phone shows the same ground under its white panels. */}
+      <div className="flex min-h-0 flex-1 flex-col" {...partAttributes(consoleWindowBodyStyle, {})}>
         {/* On a phone every footer with actions of its own takes two lines, so a footer reads the
             same on every record (user decision of 2026-12-17). A column, so the screen's own
             column is bounded to this box: a form or a record then scrolls its body and keeps its

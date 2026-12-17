@@ -18,7 +18,8 @@ version and date, then opens a fresh `Unreleased` section for the following deve
 
 ### Fixed
 
-- `ConsolePageHeader` on a phone whose bar carries the menu and the brand alone draws the page's description under the row of the title and its actions, across the whole width, where it dropped it.
+- `ConsolePhoneShell` marks the box between its two bars as the window body (`console-window-body`), as a wide window does, so an app that paints the page ground on that part shows the same ground on a phone.
+- `ConsolePageHeader` on a phone whose bar carries the menu and the brand alone draws the page's description under the row of the title and its actions, 8px below it, across the whole width, where it dropped it.
 - `ConsoleContentColumn` draws no spacer at its foot on a phone while nothing scrolls: a phone has no status strip to keep clear of, and the spacer with the column's gap left a 28px band under a record's footer. `RESTING_ROOM` names the spacer height `useScrollEndRoom` returns then.
 - `ConsolePhoneShell` lays its screen out as a column, so the content column is bounded to the screen between the two bars: a form or a record on a phone scrolls its body and keeps its footer (cancel and save, or the record's actions) at the bottom of the viewport, where the footer used to end the page below the fold.
 
