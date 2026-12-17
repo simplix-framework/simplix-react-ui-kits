@@ -300,8 +300,11 @@ export function ConsolePhoneShell({
           screen's own scroller, so what floats does not scroll away with the screen */}
       <div className="relative flex min-h-0 flex-1 flex-col">
         {/* On a phone every footer with actions of its own takes two lines, so a footer reads the
-            same on every record (user decision of 2026-12-17). */}
-        <div className="flex-1 min-h-0 overflow-y-auto">
+            same on every record (user decision of 2026-12-17). A column, so the screen's own
+            column is bounded to this box: a form or a record then scrolls its body and keeps its
+            footer at the bottom of the viewport, where it would otherwise end the page below the
+            fold. */}
+        <div className="flex flex-1 min-h-0 flex-col overflow-y-auto">
           <PhoneTitleInPage.Provider value={menu !== undefined}>
             <ActionBarStackProvider stack>{children}</ActionBarStackProvider>
           </PhoneTitleInPage.Provider>

@@ -61,7 +61,7 @@ export type {
 export type { MatrixCell, MatrixCellTone, MatrixProps, MatrixRow } from "./matrix";
 export type { ApprovalFlowProps, ApprovalStep, ApprovalStepAction, ApprovalStepState } from "./approval-flow";
 export { usePeekTarget } from "./use-peek-target";
-export { useScrollEndRoom } from "./use-scroll-end-room";
+export { RESTING_ROOM, useScrollEndRoom } from "./use-scroll-end-room";
 export type { PeekTargetController } from "./use-peek-target";
 export { PageNote } from "./page-note";
 export type { PageNoteProps } from "./page-note";

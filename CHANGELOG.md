@@ -15,6 +15,11 @@ version and date, then opens a fresh `Unreleased` section for the following deve
 
 - A `RecordDetail` tab takes `lists` (`RecordTabList`: key, label, list, count, verbs) and `defaultList`: several sub-collections under one tab, one drawn at a time under a segmented control that names each with its count, the chosen list's verbs beside the control. The tab counts the sum of its lists unless it gives its own `count` (`null` for no figure), and each list decides its compact or full form from its own rows, so a record with many collections keeps its tab strip short. On a phone the control spans the tab and lays its choices in two equal columns (slot `console-record-tab-lists-choice`), a name longer than its column breaking between words and the chosen one painted in place of the sliding thumb.
 
+### Fixed
+
+- `ConsoleContentColumn` draws no spacer at its foot on a phone while nothing scrolls: a phone has no status strip to keep clear of, and the spacer with the column's gap left a 28px band under a record's footer. `RESTING_ROOM` names the spacer height `useScrollEndRoom` returns then.
+- `ConsolePhoneShell` lays its screen out as a column, so the content column is bounded to the screen between the two bars: a form or a record on a phone scrolls its body and keeps its footer (cancel and save, or the record's actions) at the bottom of the viewport, where the footer used to end the page below the fold.
+
 ## [0.1.6] - 2026-12-17
 
 ### Added
