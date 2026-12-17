@@ -16,6 +16,10 @@ version and date, then opens a fresh `Unreleased` section for the following deve
 - A `RecordDetail` tab takes `lists` (`RecordTabList`: key, label, list, count, verbs) and `defaultList`: several sub-collections under one tab, one drawn at a time under a segmented control that names each with its count, the chosen list's verbs beside the control. The tab counts the sum of its lists unless it gives its own `count` (`null` for no figure), and each list decides its compact or full form from its own rows, so a record with many collections keeps its tab strip short. On a phone the control spans the tab and lays its choices in two equal columns (slot `console-record-tab-lists-choice`), a name longer than its column breaking between words and the chosen one painted in place of the sliding thumb.
 - A record form field takes `fullRow`: it takes the whole row of the grid it stands in (a repeated row's cells among them) while its neighbours keep their columns, for a value that can run long, such as an email or a phone with its country (slot `console-full-row-field`).
 
+### Changed
+
+- `RecordList` hands its quick filters to the filter bar as `chips`, so they stand with the applied filters, a rule between them, beside the count and the tools while the row holds them and on a line of their own under them otherwise. A narrow list keeps the count, the sort and the filter button on the first line, the search on the second and each kind of badge on a line of its own.
+
 ### Fixed
 
 - `ConsolePhoneShell` marks the box between its two bars as the window body (`console-window-body`), as a wide window does, so an app that paints the page ground on that part shows the same ground on a phone.
