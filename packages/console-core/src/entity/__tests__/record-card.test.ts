@@ -14,6 +14,18 @@ describe("cardLayout", () => {
   it("gathers badge values into one unlabelled row in column order", () => {
     expect(cardLayout(columns).badges.map((b) => b.key)).toEqual(["decision", "types", "status"]);
   });
+  it("names by their columns the badges of the row that read alike, and leaves the others as they are", () => {
+    const layout = cardLayout([
+      { key: "outcome", header: "판정", value: { badge: { label: "경고", tone: "warning" as const } } },
+      { key: "action", header: "매치 조치", value: { badge: { label: "경고", tone: "warning" as const } } },
+      { key: "strength", header: "매치 강도", value: { badge: { label: "이름만 일치" } } },
+    ]);
+    expect(layout.badges.map((b) => b.value)).toEqual([
+      { badge: { label: "판정 경고", tone: "warning" } },
+      { badge: { label: "매치 조치 경고", tone: "warning" } },
+      { badge: { label: "이름만 일치" } },
+    ]);
+  });
   it("keeps the label of every other value for the grid", () => {
     expect(cardLayout(columns).lines.map((l) => l.header)).toEqual(["계약", "작업일", "교대조"]);
   });

@@ -48,8 +48,29 @@ export const isEmpty = (value: RecordValue) => value === null || value === undef
 export const isBadge = (value: RecordValue) => typeof value === "object" && value !== null && ("badges" in value || ("badge" in value && !("text" in value)));
 
 /**
+ * Names the badges of a card's row that would read alike: a badge whose label another badge of the
+ * row also reads takes its column's header before the label (「판정 경고」 · 「매치 조치 경고」), since
+ * the row draws no labels and two 「경고」 side by side do not say which is which. Every other badge
+ * keeps its own label, which says what it is.
+ */
+function namedAlike<K>(badges: readonly { readonly key: K; readonly header: string; readonly value: RecordValue }[]): { key: K; value: RecordValue }[] {
+  // A value that is one badge alone; a text with a badge beside it is drawn as a labelled line.
+  const single = (value: RecordValue) => (typeof value === "object" && value !== null && "badge" in value && value.badge && !("text" in value) ? value.badge : undefined);
+  const labels = badges.flatMap(({ value }) => {
+    const badge = single(value);
+    return badge ? [badge.label] : typeof value === "object" && value !== null && "badges" in value ? value.badges.map((one) => one.label) : [];
+  });
+  return badges.map(({ key, header, value }) => {
+    const badge = single(value);
+    if (!badge || labels.filter((label) => label === badge.label).length < 2) return { key, value };
+    return { key, value: { ...(value as object), badge: { ...badge, label: `${header} ${badge.label}` } } as RecordValue };
+  });
+}
+
+/**
  * Splits a row's values for its card. A value drawn as badges says what it is by itself, so it
- * joins one unlabelled row under the title; any other value keeps its label and takes a cell of a
+ * joins one unlabelled row under the title, named by its column only where two badges of the row
+ * would read alike; any other value keeps its label and takes a cell of a
  * two-column grid, or the grid's full width when its text would wrap in a cell. An empty value
  * is left out, so a card is as tall as what the row has, unless its column is kept (`keep`, a
  * column some other card fills): then it holds its cell empty, so every label stands in the same
@@ -63,7 +84,7 @@ export const isBadge = (value: RecordValue) => typeof value === "object" && valu
 export function cardLayout<K>(
   columns: readonly { readonly key: K; readonly header: string; readonly value: RecordValue; readonly place?: CardPlace; readonly wide?: boolean; readonly keep?: boolean }[],
 ): CardLayout<K> {
-  const badges: { key: K; value: RecordValue }[] = [];
+  const badges: { key: K; header: string; value: RecordValue }[] = [];
   const lines: { key: K; header: string; value: RecordValue; wide: boolean }[] = [];
   for (const column of columns) {
     if (column.place === "hidden") continue;
@@ -72,10 +93,10 @@ export function cardLayout<K>(
       continue;
     }
     const place = column.place ?? (isBadge(column.value) ? "badges" : "lines");
-    if (place === "badges") badges.push({ key: column.key, value: column.value });
+    if (place === "badges") badges.push({ key: column.key, header: column.header, value: column.value });
     else lines.push({ key: column.key, header: column.header, value: column.value, wide: column.wide ?? textOf(column.value).length > CARD_WIDE_TEXT });
   }
-  return { badges, lines };
+  return { badges: namedAlike(badges), lines };
 }
 
 /**
