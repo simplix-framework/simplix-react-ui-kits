@@ -19,12 +19,13 @@ export const phoneBarMenuStyle = defineSlotStyle({
 });
 
 /**
- * The phone bar's 「⋮」 and the column it grows into: one face from the button down, its height
- * eased open over the screen below. `open` lets the column show what it holds.
+ * The phone bar's 「⋮」 and the column it grows into: one face from the button down, the neutral
+ * ground the bar's other buttons stand on (the menu, the bell), its height eased open over the
+ * screen below. `open` lets the column show what it holds.
  */
 export const phoneBarMoreStyle = defineSlotStyle({
   slot: "console-phone-bar-more",
-  base: "absolute right-0 top-0 z-30 flex w-11 flex-col items-center overflow-hidden rounded-md border border-input bg-background transition-[max-height,box-shadow] duration-[var(--dur-base)] ease-[var(--ease)]",
+  base: "absolute right-0 top-0 z-30 flex w-11 flex-col items-center overflow-hidden rounded-md bg-[var(--surface-2)] transition-[max-height,box-shadow] duration-[var(--dur-base)] ease-[var(--ease)]",
   variants: { open: { true: "max-h-80 shadow-lg", false: "max-h-11" } },
   defaultVariants: { open: false },
 });

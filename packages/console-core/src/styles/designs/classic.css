@@ -1979,7 +1979,7 @@
     @apply flex flex-col items-center gap-1 pb-1;
   }
   [data-slot="console-phone-bar-more"][data-slot][data-s-console-phone-bar-more] {
-    @apply absolute right-0 top-0 z-30 flex w-11 flex-col items-center overflow-hidden rounded-md border border-input bg-background transition-[max-height,box-shadow] duration-[var(--dur-base)] ease-[var(--ease)];
+    @apply absolute right-0 top-0 z-30 flex w-11 flex-col items-center overflow-hidden rounded-md bg-[var(--surface-2)] transition-[max-height,box-shadow] duration-[var(--dur-base)] ease-[var(--ease)];
   }
   [data-slot="console-phone-bar-more"][data-open="true"][data-s-console-phone-bar-more] {
     @apply max-h-80 shadow-lg;
