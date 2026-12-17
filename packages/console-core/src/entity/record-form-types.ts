@@ -237,9 +237,10 @@ export type RecordFormField =
    * its English name or its code, each drawn with its flag. The value is the ISO 3166-1 alpha-2
    * code, `""` for none: a nationality, where a plain select of some 250 countries makes the reader
    * scroll for the one they want. The empty field reads 「국가 선택」 and the search 「국가 검색...」,
-   * the framework's words: the framework's field takes one placeholder for both.
+   * the framework's words: the framework's field takes one placeholder for both. `searchable: false`
+   * opens the list with no search input, for a reader who picks by scrolling it.
    */
-  | ({ readonly kind: "country"; readonly value?: string } & FieldCommon)
+  | ({ readonly kind: "country"; readonly value?: string; readonly searchable?: boolean } & FieldCommon)
   /** A phone number, written with the calling code of a country the reader picks; `defaultCountry` is the one it opens on. */
   | ({ readonly kind: "phone"; readonly value?: string; readonly defaultCountry?: string } & FieldCommon)
   /**

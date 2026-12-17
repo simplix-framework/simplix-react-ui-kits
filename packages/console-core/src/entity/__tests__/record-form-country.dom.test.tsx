@@ -23,11 +23,11 @@ afterEach(() => {
   host = undefined;
 });
 
-async function draw(value: string, onSubmit: RecordFormProps["onSubmit"]) {
+async function draw(value: string, onSubmit: RecordFormProps["onSubmit"], searchable?: boolean) {
   host = document.createElement("div");
   document.body.append(host);
   root = createRoot(host);
-  const sections: RecordFormProps["sections"] = [{ key: "main", fields: [{ key: "nationality", kind: "country", label: "Nationality", value }] }];
+  const sections: RecordFormProps["sections"] = [{ key: "main", fields: [{ key: "nationality", kind: "country", label: "Nationality", value, searchable }] }];
   await act(async () => {
     root?.render(createElement(UIProvider, { children: createElement(RecordForm, { title: "Visitor", submitLabel: "Save", sections, onSubmit }) }));
     await Promise.resolve();
@@ -52,6 +52,19 @@ describe("a RecordForm country field", () => {
     await press(field?.querySelector("[role=combobox]"));
     const search = document.querySelector<HTMLInputElement>("[cmdk-input]");
     expect(search).not.toBeNull();
+    await press(document.querySelector('[cmdk-item][data-value="JP"]'));
+    await act(async () => {
+      form.querySelector("form")?.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true }));
+      await Promise.resolve();
+    });
+    expect(sent).toHaveBeenCalledWith(expect.objectContaining({ nationality: "JP" }));
+  });
+
+  it("opens its list with no search input when it is not searchable", async () => {
+    const sent = vi.fn();
+    const form = await draw("", sent, false);
+    await press(form.querySelector('[data-record-field="nationality"] [role=combobox]'));
+    expect(document.querySelector("[cmdk-input]")).toBeNull();
     await press(document.querySelector('[cmdk-item][data-value="JP"]'));
     await act(async () => {
       form.querySelector("form")?.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true }));
