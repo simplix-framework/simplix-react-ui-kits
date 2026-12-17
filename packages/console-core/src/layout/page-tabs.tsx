@@ -115,11 +115,11 @@ interface CountedTabProps {
   readonly missing?: string;
   /**
    * How many fields on the tab the reader still has to see to (a form's unanswered required fields
-   * and fields showing an error), drawn after the name as a count, in the danger's tone where
-   * `tone` says one of them shows an error and the warning's otherwise, and what a screen reader
-   * hears after the tab's name for it (「확인할 항목 2개」). Absent or zero, nothing is drawn.
+   * and fields showing an error), drawn after the name as a count on the danger's ground, and what
+   * a screen reader hears after the tab's name for it (「확인할 항목 2개」). Absent or zero, nothing
+   * is drawn.
    */
-  readonly lacking?: { readonly count: number; readonly label: string; readonly tone?: "warning" | "danger" };
+  readonly lacking?: { readonly count: number; readonly label: string };
   /** Why the tab cannot be opened yet; set, the tab is drawn disabled with this as its tooltip. */
   readonly disabled?: string;
 }
@@ -173,7 +173,7 @@ export function CountedTab({ value, label, count, missing, lacking, disabled }: 
         {lacking && lacking.count > 0 ? (
           // The figure is for the eye; the trigger's name reads 「기본 정보, 빠진 필수 항목 1개」.
           <>
-            <span aria-hidden data-tab-lacking {...slotAttributes(pageTabLackingStyle, { tone: lacking.tone ?? "warning" })}>
+            <span aria-hidden data-tab-lacking {...slotAttributes(pageTabLackingStyle, {})}>
               {grouped(lacking.count)}
             </span>
             <span className="sr-only">, {lacking.label}</span>

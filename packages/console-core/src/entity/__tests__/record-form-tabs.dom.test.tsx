@@ -98,10 +98,9 @@ describe("a tabbed RecordForm", () => {
     });
     expect(onSubmit).not.toHaveBeenCalled();
     expect(drawn(form)).toEqual(["mark"]);
-    // The unanswered field now shows its error: the tab's one count turns to the danger's tone and counts it once.
+    // The unanswered field now shows its error too: the tab still draws one count, and counts it once.
     const mark = tabNamed(form, "Exam")?.querySelector<HTMLElement>("[data-tab-lacking]");
     expect(mark?.textContent).toBe("1");
-    expect(mark?.getAttribute("data-tone")).toBe("danger");
     expect(tabNamed(form, "Exam")?.querySelectorAll("[data-tab-lacking], [data-tab-missing]")).toHaveLength(1);
     expect(tabNamed(form, "Course")?.querySelector("[data-tab-lacking], [data-tab-missing]")).toBeNull();
   });
@@ -126,9 +125,8 @@ describe("a tabbed RecordForm", () => {
       fieldErrors: (values) => ({ contact: values.contact === "not-an-address" ? "Enter an email address" : undefined }),
     });
     const mark = () => tabNamed(form, "Exam")?.querySelector<HTMLElement>("[data-tab-lacking]");
-    // The page's check marks the address at once: the unanswered field and the address, in the danger's tone.
+    // The page's check marks the address at once: the unanswered field and the address.
     expect(mark()?.textContent).toBe("2");
-    expect(mark()?.getAttribute("data-tone")).toBe("danger");
     // A submit marks the unanswered field with an error too, and it is still counted once.
     await act(async () => {
       form.querySelector("form")?.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true }));
@@ -136,10 +134,9 @@ describe("a tabbed RecordForm", () => {
     });
     expect(onSubmit).not.toHaveBeenCalled();
     expect(mark()?.textContent).toBe("2");
-    expect(mark()?.getAttribute("data-tone")).toBe("danger");
   });
 
-  it("counts on each tab the required fields left there in the warning's tone, and names the count for a screen reader", async () => {
+  it("counts on each tab the required fields left there and names the count for a screen reader", async () => {
     const form = await mount();
     const lacking = (label: string) => tabNamed(form, label)?.querySelector("[data-tab-lacking]")?.textContent;
     expect(lacking("Course")).toBeUndefined();

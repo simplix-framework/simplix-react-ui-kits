@@ -861,15 +861,14 @@ export function RecordForm({ title, titleHidden = false, sections, notices, note
           <TabsList variant="underline" className="h-auto flex-wrap">
             {tabbed.map((tab) => {
               // One count per tab: the fields on it that are required and unanswered or show an
-              // error, each field once. It turns to the danger's tone once one of them shows an error.
-              const errors = erring.filter((key) => tabOfField[key] === tab.key);
-              const count = new Set([...errors, ...unanswered.filter((key) => tabOfField[key] === tab.key)]).size;
+              // error, each field once.
+              const count = new Set([...erring, ...unanswered].filter((key) => tabOfField[key] === tab.key)).size;
               return (
                 <CountedTab
                   key={tab.key}
                   value={tab.key}
                   label={tab.label}
-                  lacking={{ count, label: t("recordForm.tabLacking", { count }), tone: errors.length > 0 ? "danger" : "warning" }}
+                  lacking={{ count, label: t("recordForm.tabLacking", { count }) }}
                 />
               );
             })}

@@ -86,9 +86,8 @@ export const pageSlots: Record<string, string> = {
   "console-counted-tab-count":
     "h-[18px] min-w-5 self-auto rounded-full bg-[var(--surface-3)] px-1.5 text-center text-(length:--fs-label) leading-[18px] font-semibold text-muted-foreground transition-colors duration-[var(--dur-base)] group-data-[state=active]:bg-[var(--primary-soft)] group-data-[state=active]:text-[var(--primary-text)]",
 
-  // A form tab's count of fields to see to, in the text ink of its tone on the tone's soft ground.
-  "console-page-tab-lacking tone=warning": "text-[var(--warning-text)]",
-  "console-page-tab-lacking tone=danger": "text-[var(--destructive-text)]",
+  // A form tab's count of fields to see to, in the danger's text ink on its soft ground.
+  "console-page-tab-lacking": "text-[var(--destructive-text)]",
 
   // A notice card's title in the heavier weight; an explanation card sets its title and the line
   // under it side by side on one row, and its button is a quiet one whose chevron turns as the
