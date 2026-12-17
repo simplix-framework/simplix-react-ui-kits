@@ -23,7 +23,6 @@ import {
   notificationsTabStyle,
   notificationsTabsStyle,
   notificationsTitleStyle,
-  notificationsToolbarStyle,
   notificationsUnreadStyle,
 } from "./notifications-list.style";
 
@@ -110,8 +109,6 @@ export interface ConsoleNotificationsListProps {
   readonly tabs?: NotificationsTabs;
   /** How many messages are unread, counted on the messages' tab. */
   readonly unread?: number;
-  /** The line beside the settling press over the messages (「읽지 않은 알림 3건」). */
-  readonly unreadLine?: string;
   /** The press at the foot of the messages that opens every message received (「받은 알림 전체 보기」). */
   readonly showAll?: NotificationsPress;
 }
@@ -179,54 +176,59 @@ function WaitingRows({ areas }: { readonly areas: readonly NotificationArea[] })
 /**
  * The messages, newest first: a heading over each day, the kind's mark, a title strong while unread,
  * the body under it, and the time at the end with a dot under it while unread. A message that can be
- * removed carries its own removing press at its end.
+ * removed carries its own removing press at its end. The press that settles every message stands at
+ * the end of the first heading, right over the list, so it costs no line of its own; messages with
+ * no day give it a line of its own.
  */
-export function NotificationMessageRows({ messages }: { readonly messages: readonly NotificationMessage[] }) {
-  return messages.map((message, index) => {
-    const unread = Boolean(message.unread);
-    const heading = message.group && message.group !== messages[index - 1]?.group ? message.group : undefined;
-    return (
-      <div key={message.key} className="flex min-w-0 flex-col">
-        {heading ? <div {...slotAttributes(notificationsGroupStyle, {})}>{heading}</div> : null}
-        <div className="flex min-w-0 items-center" {...slotAttributes(notificationsMessageStyle, { unread })}>
-          <button type="button" className="flex min-w-0 flex-1 items-start" onClick={message.onOpen} {...slotAttributes(notificationsMessageBodyStyle, {})}>
-            {message.icon ? (
-              <span aria-hidden className="flex shrink-0 items-center justify-center" {...slotAttributes(notificationsKindStyle, { tone: message.tone ?? "neutral" })}>
-                {message.icon}
-              </span>
-            ) : null}
-            <span className="flex min-w-0 flex-1 flex-col">
-              <span {...slotAttributes(notificationsTitleStyle, { unread })}>
-                {message.title}
-              </span>
-              {message.body ? <span {...slotAttributes(notificationsBodyStyle, {})}>{message.body}</span> : null}
-            </span>
-            <span className="flex shrink-0 flex-col items-end" {...slotAttributes(notificationsSideStyle, {})}>
-              {message.at ?? null}
-              <span aria-hidden {...slotAttributes(notificationsUnreadStyle, { unread })} />
-            </span>
-          </button>
-          {message.remove ? (
-            <span className="shrink-0" {...slotAttributes(notificationsRemoveStyle, {})}>
-              <Button type="button" size="icon-xs" variant="ghost" aria-label={message.remove.label} title={message.remove.label} onClick={message.remove.onClick}>
-                <Trash2Icon aria-hidden className="size-3.5" />
-              </Button>
-            </span>
-          ) : null}
-        </div>
-      </div>
-    );
-  });
-}
-
-/** The line over the messages: how many are unread, and the press that settles them. */
-function MessagesToolbar({ unreadLine, settleAll }: { readonly unreadLine?: string; readonly settleAll?: NotificationsPress }) {
-  if (!unreadLine && !settleAll) return null;
+export function NotificationMessageRows({ messages, settleAll }: { readonly messages: readonly NotificationMessage[]; readonly settleAll?: NotificationsPress }) {
+  const press = settleAll ? <ConsoleNotificationsSettleAll settleAll={settleAll} /> : null;
   return (
-    <div className="flex items-center justify-between" {...slotAttributes(notificationsToolbarStyle, {})}>
-      <span>{unreadLine}</span>
-      {settleAll ? <ConsoleNotificationsSettleAll settleAll={settleAll} /> : null}
-    </div>
+    <>
+      {press && !messages[0]?.group ? (
+        <div className="flex items-center justify-end" {...slotAttributes(notificationsGroupStyle, { pressed: true })}>
+          {press}
+        </div>
+      ) : null}
+      {messages.map((message, index) => {
+        const unread = Boolean(message.unread);
+        const heading = message.group && message.group !== messages[index - 1]?.group ? message.group : undefined;
+        const withPress = Boolean(press && heading && index === 0);
+        return (
+          <div key={message.key} className="flex min-w-0 flex-col">
+            {heading ? (
+              <div className="flex items-center justify-between" {...slotAttributes(notificationsGroupStyle, { pressed: withPress })}>
+                <span>{heading}</span>
+                {withPress ? press : null}
+              </div>
+            ) : null}
+            <div className="flex min-w-0 items-center" {...slotAttributes(notificationsMessageStyle, { unread })}>
+              <button type="button" className="flex min-w-0 flex-1 items-start" onClick={message.onOpen} {...slotAttributes(notificationsMessageBodyStyle, {})}>
+                {message.icon ? (
+                  <span aria-hidden className="flex shrink-0 items-center justify-center" {...slotAttributes(notificationsKindStyle, { tone: message.tone ?? "neutral" })}>
+                    {message.icon}
+                  </span>
+                ) : null}
+                <span className="flex min-w-0 flex-1 flex-col">
+                  <span {...slotAttributes(notificationsTitleStyle, { unread })}>{message.title}</span>
+                  {message.body ? <span {...slotAttributes(notificationsBodyStyle, {})}>{message.body}</span> : null}
+                </span>
+                <span className="flex shrink-0 flex-col items-end" {...slotAttributes(notificationsSideStyle, {})}>
+                  {message.at ?? null}
+                  <span aria-hidden {...slotAttributes(notificationsUnreadStyle, { unread })} />
+                </span>
+              </button>
+              {message.remove ? (
+                <span className="shrink-0" {...slotAttributes(notificationsRemoveStyle, {})}>
+                  <Button type="button" size="icon-xs" variant="ghost" aria-label={message.remove.label} title={message.remove.label} onClick={message.remove.onClick}>
+                    <Trash2Icon aria-hidden className="size-3.5" />
+                  </Button>
+                </span>
+              ) : null}
+            </div>
+          </div>
+        );
+      })}
+    </>
   );
 }
 
@@ -246,12 +248,12 @@ function NotificationsTabButton({ tab, chosen, label, count, icon, onChoose }: {
 /**
  * What the console's bell opens: everything that waits on the reader in one place. A head names the
  * panel after the bell. With tabs, the messages received and the work that waits stand on a tab
- * each, the messages first: over the messages a line says how many are unread beside the press that
- * settles them, the messages stand under a heading per day, and a press at the foot opens them all;
+ * each, the messages first: the messages stand under a heading per day, the first heading carrying
+ * the press that settles them, and a press at the foot opens them all;
  * the waiting work is a row per destination with its count, leading there. Without tabs the waiting
  * work stands over the messages in one list, and the settling press in the head.
  */
-export function ConsoleNotificationsList({ title, empty, waiting, messages = [], settleAll, tabs, unread = 0, unreadLine, showAll }: ConsoleNotificationsListProps) {
+export function ConsoleNotificationsList({ title, empty, waiting, messages = [], settleAll, tabs, unread = 0, showAll }: ConsoleNotificationsListProps) {
   const areas = waitingAreas(waiting);
   // Until the reader picks a tab, the list opens on the messages, or on the waiting work while no
   // message stands; read on every draw, so messages that arrive after the panel opened lead.
@@ -287,10 +289,9 @@ export function ConsoleNotificationsList({ title, empty, waiting, messages = [],
         <div role="tabpanel" aria-label={tab === "messages" ? tabs.messages : tabs.waiting} className="flex flex-col">
           {tab === "messages" ? (
             <>
-              {messages.length > 0 ? <MessagesToolbar unreadLine={unreadLine} settleAll={settleAll} /> : null}
               {messages.length > 0 ? (
                 <div className="flex flex-col overflow-y-auto" {...slotAttributes(notificationsListStyle, {})}>
-                  <NotificationMessageRows messages={messages} />
+                  <NotificationMessageRows messages={messages} settleAll={settleAll} />
                 </div>
               ) : (
                 <NotificationsEmpty text={tabs.messagesEmpty} />

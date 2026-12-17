@@ -34,7 +34,7 @@ function draw(props: Partial<Props>) {
     period: { label: "Period", options: [{ key: "today", label: "Today" }, { key: "week", label: "7 days" }], value: "week", onChange: () => undefined },
     messages: [],
     empty: "No messages",
-    pagination: { page: 1, pageSize: 20, total: 0, totalPages: 0, onPageChange: () => undefined },
+    pagination: { page: 1, totalPages: 0, range: "0 / 0", previous: "Previous", next: "Next", onPageChange: () => undefined },
   };
   act(() => root?.render(createElement(UIProvider, { children: createElement(ConsoleNotificationsDialog<"all" | "unread", "today" | "week", "any" | "visit">, { ...base, ...props }) })));
   return document.body;
@@ -57,12 +57,22 @@ describe("ConsoleNotificationsDialog", () => {
     const drawn = draw({
       messages: [{ key: "n1", title: "Visit approved", group: "Today", unread: true, onOpen: () => undefined, remove: { label: "Delete", onClick: onRemove } }],
       kinds: { label: "Kind", options: [{ value: "any", label: "Any" }, { value: "visit", label: "Visits" }], value: "any", onChange: onKind },
-      pagination: { page: 1, pageSize: 20, total: 1, totalPages: 1, onPageChange: () => undefined },
+      pagination: { page: 1, totalPages: 1, range: "1-1 / 1", previous: "Previous", next: "Next", onPageChange: () => undefined },
     });
     expect(drawn.querySelector('[data-slot="console-notifications-group"]')?.textContent).toBe("Today");
     act(() => (drawn.querySelector('button[aria-label="Delete"]') as HTMLButtonElement).click());
     expect(onRemove).toHaveBeenCalledTimes(1);
     act(() => ([...drawn.querySelectorAll("button")].find((one) => one.textContent === "Visits") as HTMLButtonElement).click());
     expect(onKind).toHaveBeenCalledWith("visit");
+  });
+
+  it("moves between pages from the foot and says how many the page holds", () => {
+    const onPage = vi.fn();
+    const drawn = draw({ pagination: { page: 1, totalPages: 2, range: "1-20 / 24", previous: "Previous", next: "Next", onPageChange: onPage } });
+    const pager = drawn.querySelector('[data-slot="console-notifications-dialog-pager"]');
+    expect(pager?.textContent).toBe("1-20 / 24" + "1 / 2");
+    expect((pager?.querySelector('button[aria-label="Previous"]') as HTMLButtonElement).disabled).toBe(true);
+    act(() => (pager?.querySelector('button[aria-label="Next"]') as HTMLButtonElement).click());
+    expect(onPage).toHaveBeenCalledWith(2);
   });
 });

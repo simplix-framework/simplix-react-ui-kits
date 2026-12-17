@@ -107,17 +107,22 @@ describe("ConsoleNotificationsList", () => {
     expect(drawn.textContent).toContain("No messages");
   });
 
-  it("over the messages says how many are unread beside the settling press, and opens them all from the foot", () => {
+  it("puts the settling press at the end of the first day's heading, and opens them all from the foot", () => {
     const settle = vi.fn();
     const showAll = vi.fn();
-    const drawn = draw({ title: "Notifications", tabs, unread: 1, unreadLine: "1 unread", settleAll: { label: "Mark all read", onClick: settle }, showAll: { label: "All received", onClick: showAll }, messages: [{ key: "n1", title: "Visit approved", unread: true, onOpen: () => undefined }] });
-    const toolbar = drawn.querySelector('[data-slot="console-notifications-toolbar"]');
-    expect(toolbar?.textContent).toBe("1 unread" + "Mark all read");
+    const drawn = draw({ title: "Notifications", tabs, unread: 1, settleAll: { label: "Mark all read", onClick: settle }, showAll: { label: "All received", onClick: showAll }, messages: [{ key: "n1", title: "Visit approved", group: "Today", unread: true, onOpen: () => undefined }, { key: "n2", title: "Visit rejected", group: "Yesterday", onOpen: () => undefined }] });
+    const headings = [...drawn.querySelectorAll('[data-slot="console-notifications-group"]')];
+    expect(headings.map((one) => one.textContent)).toEqual(["Today" + "Mark all read", "Yesterday"]);
     expect(drawn.querySelector('[data-slot="console-notifications-head"]')?.textContent).toBe("Notifications");
-    act(() => (toolbar?.querySelector("button") as HTMLButtonElement).click());
+    act(() => (headings[0].querySelector("button") as HTMLButtonElement).click());
     expect(settle).toHaveBeenCalledTimes(1);
     act(() => ([...drawn.querySelectorAll("button")].find((one) => one.textContent === "All received") as HTMLButtonElement).click());
     expect(showAll).toHaveBeenCalledTimes(1);
+  });
+
+  it("gives the settling press a line of its own over messages with no day", () => {
+    const drawn = draw({ tabs, unread: 1, settleAll: { label: "Mark all read", onClick: () => undefined }, messages: [{ key: "n1", title: "Visit approved", unread: true, onOpen: () => undefined }] });
+    expect(drawn.querySelector('[data-slot="console-notifications-group"]')?.textContent).toBe("Mark all read");
   });
 
   it("draws a heading over each day once, and a message's kind mark in its tone", () => {

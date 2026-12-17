@@ -1936,6 +1936,9 @@
   [data-slot="console-notifications-body"][data-slot][data-s-console-notifications-body] {
     @apply mt-0.5 line-clamp-2 text-xs font-normal leading-snug text-muted-foreground;
   }
+  [data-slot="console-notifications-dialog-choice"][data-slot][data-s-console-notifications-dialog-choice] {
+    @apply gap-2 text-xs font-semibold text-muted-foreground;
+  }
   [data-slot="console-notifications-dialog-controls"][data-slot][data-s-console-notifications-dialog-controls] {
     @apply gap-2;
   }
@@ -1951,6 +1954,9 @@
   [data-slot="console-notifications-dialog-note"][data-slot][data-s-console-notifications-dialog-note] {
     @apply text-xs text-muted-foreground;
   }
+  [data-slot="console-notifications-dialog-pager"][data-slot][data-s-console-notifications-dialog-pager] {
+    @apply ml-auto gap-2 text-xs text-muted-foreground tabular-nums;
+  }
   [data-slot="console-notifications-dialog-title"][data-slot][data-s-console-notifications-dialog-title] {
     @apply gap-2;
   }
@@ -1961,7 +1967,10 @@
     @apply border-t border-border p-1.5;
   }
   [data-slot="console-notifications-group"][data-slot][data-s-console-notifications-group] {
-    @apply px-2 pb-1 pt-2.5 text-xs font-semibold text-muted-foreground;
+    @apply gap-2 px-2 pb-1 pt-2.5 text-xs font-semibold text-muted-foreground;
+  }
+  [data-slot="console-notifications-group"][data-pressed="true"][data-s-console-notifications-group] {
+    @apply pt-1;
   }
   [data-slot="console-notifications-head"][data-slot][data-s-console-notifications-head] {
     @apply gap-2;
@@ -2043,9 +2052,6 @@
   }
   [data-slot="console-notifications-title"][data-unread="false"][data-s-console-notifications-title] {
     @apply font-medium;
-  }
-  [data-slot="console-notifications-toolbar"][data-slot][data-s-console-notifications-toolbar] {
-    @apply gap-2 px-4 pb-1 pt-2.5 text-xs text-muted-foreground;
   }
   [data-slot="console-notifications-unread"][data-slot][data-s-console-notifications-unread] {
     @apply size-2 rounded-full;
@@ -3183,11 +3189,17 @@
   :where([data-slot="console-notifications-area-row"])[data-s-console-notifications-area-row] {
     @apply hover:bg-muted focus-visible:outline-2 focus-visible:outline-ring;
   }
+  :where([data-slot="console-notifications-dialog-chips"])[data-s-console-notifications-dialog-chips] {
+    @apply max-sm:-mx-1 max-sm:overflow-x-auto max-sm:px-1 max-sm:[scrollbar-width:none] max-sm:[&>*]:flex-nowrap max-sm:[&_button]:shrink-0;
+  }
+  :where([data-slot="console-notifications-dialog-choice"])[data-s-console-notifications-dialog-choice] {
+    @apply max-sm:w-full max-sm:[&>[aria-hidden]]:hidden max-sm:[&_[data-slot=segmented-control]]:w-full max-sm:[&_[data-slot=segmented-control-item]]:flex-1;
+  }
+  :where([data-slot="console-notifications-dialog-pager"])[data-s-console-notifications-dialog-pager] {
+    @apply [&>[aria-current]]:font-semibold [&>[aria-current]]:text-foreground;
+  }
   :where([data-slot="console-notifications-dialog-title"])[data-s-console-notifications-dialog-title] {
     @apply [&>svg]:size-5 [&>svg]:shrink-0;
-  }
-  :where([data-slot="console-notifications-group"])[data-s-console-notifications-group] {
-    @apply first:pt-1;
   }
   :where([data-slot="console-notifications-head-title"])[data-s-console-notifications-head-title] {
     @apply [&>svg]:size-4 [&>svg]:shrink-0;
@@ -3212,9 +3224,6 @@
   }
   :where([data-slot="console-notifications-tabs"])[data-s-console-notifications-tabs] {
     @apply [[data-part=console-phone-screen-body]_&]:mx-0 [[data-part=console-phone-screen-body]_&]:mt-0;
-  }
-  :where([data-slot="console-notifications-toolbar"])[data-s-console-notifications-toolbar] {
-    @apply [[data-part=console-phone-screen-body]_&]:px-1;
   }
   :where([data-slot="console-phone-bar-more-items"])[data-s-console-phone-bar-more-items] {
     @apply [&>*]:shrink-0;

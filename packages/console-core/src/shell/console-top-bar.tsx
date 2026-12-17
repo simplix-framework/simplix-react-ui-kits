@@ -89,8 +89,6 @@ export interface ConsoleTopBarNotifications {
   readonly tabs?: NotificationsTabs;
   /** How many messages are unread, counted on the messages' tab. */
   readonly unread?: number;
-  /** The line beside the settling press over the messages. */
-  readonly unreadLine?: string;
   /** The press at the foot of the messages that opens every message received. */
   readonly showAll?: NotificationsPress;
 }
@@ -379,7 +377,6 @@ function NotificationsButton({
           settleAll={notifications.settleAll}
           tabs={notifications.tabs}
           unread={notifications.unread}
-          unreadLine={notifications.unreadLine}
           showAll={notifications.showAll}
         />
       </PopoverContent>

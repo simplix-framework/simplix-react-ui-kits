@@ -136,12 +136,12 @@ export const notificationsKindStyle = defineSlotStyle({
   defaultVariants: { tone: "neutral" },
 });
 
-/** The heading over the messages of one day. */
+/** The heading over the messages of one day; the first one carries the settling press at its end. */
 export const notificationsGroupStyle = defineSlotStyle({
   slot: "console-notifications-group",
-  base: "px-2 pb-1 pt-2.5 text-xs font-semibold text-muted-foreground first:pt-1",
-  variants: {},
-  defaultVariants: {},
+  base: "gap-2 px-2 pb-1 pt-2.5 text-xs font-semibold text-muted-foreground",
+  variants: { pressed: { true: "pt-1", false: "" } },
+  defaultVariants: { pressed: false },
 });
 
 /** The strip of the two tabs under the head, on a sunken ground with the chosen tab raised; in a phone's sheet, whose body already pads, it adds no side room. */
@@ -176,14 +176,6 @@ export const notificationsTabCountStyle = defineSlotStyle({
     },
   },
   defaultVariants: { chosen: false },
-});
-
-/** The line over the messages: how many are unread, and the press that settles them. */
-export const notificationsToolbarStyle = defineSlotStyle({
-  slot: "console-notifications-toolbar",
-  base: "gap-2 px-4 pb-1 pt-2.5 text-xs text-muted-foreground [[data-part=console-phone-screen-body]_&]:px-1",
-  variants: {},
-  defaultVariants: {},
 });
 
 /** The foot under the messages, holding the press that opens them all. */
@@ -250,10 +242,37 @@ export const notificationsDialogNoteStyle = defineSlotStyle({
   defaultVariants: {},
 });
 
-/** The line of the read state, the period and the settling press. */
+/** The line of the read state and, at its end, the period. */
 export const notificationsDialogControlsStyle = defineSlotStyle({
   slot: "console-notifications-dialog-controls",
   base: "gap-2",
+  variants: {},
+  defaultVariants: {},
+});
+
+/**
+ * One choice of the dialog with its visible name: on a phone it spans the dialog and its options share
+ * the width equally, the name staying hidden behind the choice's own label.
+ */
+export const notificationsDialogChoiceStyle = defineSlotStyle({
+  slot: "console-notifications-dialog-choice",
+  base: "gap-2 text-xs font-semibold text-muted-foreground max-sm:w-full max-sm:[&>[aria-hidden]]:hidden max-sm:[&_[data-slot=segmented-control]]:w-full max-sm:[&_[data-slot=segmented-control-item]]:flex-1",
+  variants: {},
+  defaultVariants: {},
+});
+
+/** The kind chips: on a phone one line that scrolls sideways rather than wrapping. */
+export const notificationsDialogChipsStyle = defineSlotStyle({
+  slot: "console-notifications-dialog-chips",
+  base: "max-sm:-mx-1 max-sm:overflow-x-auto max-sm:px-1 max-sm:[scrollbar-width:none] max-sm:[&>*]:flex-nowrap max-sm:[&_button]:shrink-0",
+  variants: {},
+  defaultVariants: {},
+});
+
+/** How many messages the page holds, and the presses to the pages around it. */
+export const notificationsDialogPagerStyle = defineSlotStyle({
+  slot: "console-notifications-dialog-pager",
+  base: "ml-auto gap-2 text-xs text-muted-foreground tabular-nums [&>[aria-current]]:font-semibold [&>[aria-current]]:text-foreground",
   variants: {},
   defaultVariants: {},
 });

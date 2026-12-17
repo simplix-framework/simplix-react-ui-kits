@@ -1,14 +1,17 @@
-import { BellIcon, BellOffIcon } from "lucide-react";
-import { ChoiceChips, CrudList, Dialog, DialogFooter, DialogHeader, DialogTitle, type ChoiceChipOption } from "@simplix-react/ui";
+import { BellIcon, BellOffIcon, ChevronLeftIcon, ChevronRightIcon } from "lucide-react";
+import { Button, ChoiceChips, Dialog, DialogFooter, DialogHeader, DialogTitle, type ChoiceChipOption } from "@simplix-react/ui";
 import { slotAttributes } from "@simplix-react/ui/design";
 import { SegmentedControl, type SegmentedControlOption } from "@simplix-react/ui/interaction";
 
 import { BoundedDialogContent } from "../layout/bounded-dialog-content";
-import { ConsoleNotificationsSettleAll, NotificationMessageRows, type NotificationMessage, type NotificationsPress } from "./notifications-list";
+import { NotificationMessageRows, type NotificationMessage, type NotificationsPress } from "./notifications-list";
 import {
+  notificationsDialogChipsStyle,
+  notificationsDialogChoiceStyle,
   notificationsDialogControlsStyle,
   notificationsDialogFiltersStyle,
   notificationsDialogFootStyle,
+  notificationsDialogPagerStyle,
   notificationsDialogListStyle,
   notificationsDialogNoteStyle,
   notificationsDialogTitleStyle,
@@ -52,18 +55,23 @@ export interface ConsoleNotificationsDialogProps<R extends string, P extends str
   /** The page in force, counted from 1, and how to move between pages. */
   readonly pagination: {
     readonly page: number;
-    readonly pageSize: number;
-    readonly total: number | null | undefined;
     readonly totalPages: number;
+    /** The messages the page holds of all, in the caller's words (「1–20 / 24건」). */
+    readonly range: string;
+    /** The names of the presses to the page before and after, for a screen reader. */
+    readonly previous: string;
+    readonly next: string;
     readonly onPageChange: (page: number) => void;
   };
 }
 
 /**
  * Every message received, in a dialog over the screen the reader is on. Over the list it offers to
- * show every message or the unread ones alone, how far back to go, which kind, and the press that
- * settles every message; the list stands under a heading per day, each message with its own
- * removing press, and the foot says how long messages are kept beside the pages.
+ * show every message or the unread ones alone and, at the line's end, how far back to go, then a
+ * chip per kind; the list stands under a heading per day, the first carrying the press that settles
+ * every message, each message with its own removing press, and the foot says how long messages are
+ * kept, how many the page holds and moves between pages. On a phone each choice spans the dialog in
+ * equal parts and the chips stay on one line that scrolls sideways.
  */
 export function ConsoleNotificationsDialog<R extends string, P extends string, K extends string>({
   open,
@@ -90,18 +98,25 @@ export function ConsoleNotificationsDialog<R extends string, P extends string, K
             </span>
           </DialogTitle>
           <div className="flex flex-col" {...slotAttributes(notificationsDialogFiltersStyle, {})}>
-            <div className="flex flex-wrap items-center" {...slotAttributes(notificationsDialogControlsStyle, {})}>
-              <SegmentedControl label={read.label} options={read.options} value={read.value} onChange={read.onChange} />
-              <SegmentedControl label={period.label} options={period.options} value={period.value} onChange={period.onChange} />
-              <span className="flex-1" />
-              {settleAll ? <ConsoleNotificationsSettleAll settleAll={settleAll} /> : null}
+            <div className="flex flex-wrap items-center justify-between" {...slotAttributes(notificationsDialogControlsStyle, {})}>
+              <span className="flex items-center" {...slotAttributes(notificationsDialogChoiceStyle, {})}>
+                <SegmentedControl label={read.label} options={read.options} value={read.value} onChange={read.onChange} />
+              </span>
+              <span className="flex items-center" {...slotAttributes(notificationsDialogChoiceStyle, {})}>
+                <span aria-hidden>{period.label}</span>
+                <SegmentedControl label={period.label} options={period.options} value={period.value} onChange={period.onChange} />
+              </span>
             </div>
-            {kinds ? <ChoiceChips label={kinds.label} options={kinds.options} value={kinds.value} onChange={kinds.onChange} /> : null}
+            {kinds ? (
+              <div {...slotAttributes(notificationsDialogChipsStyle, {})}>
+                <ChoiceChips label={kinds.label} options={kinds.options} value={kinds.value} onChange={kinds.onChange} />
+              </div>
+            ) : null}
           </div>
         </DialogHeader>
         {messages.length > 0 ? (
           <div className="flex min-w-0 flex-col" {...slotAttributes(notificationsDialogListStyle, {})}>
-            <NotificationMessageRows messages={messages} />
+            <NotificationMessageRows messages={messages} settleAll={settleAll} />
           </div>
         ) : (
           <div className="flex flex-col items-center" {...slotAttributes(notificationsEmptyStyle, {})}>
@@ -112,13 +127,18 @@ export function ConsoleNotificationsDialog<R extends string, P extends string, K
         <DialogFooter>
           <div className="flex w-full flex-wrap items-center justify-between" {...slotAttributes(notificationsDialogFootStyle, {})}>
             {note ? <span {...slotAttributes(notificationsDialogNoteStyle, {})}>{note}</span> : <span />}
-            <CrudList.Pagination
-              page={pagination.page}
-              pageSize={pagination.pageSize}
-              total={pagination.total}
-              totalPages={pagination.totalPages}
-              onPageChange={pagination.onPageChange}
-            />
+            <span className="flex items-center" {...slotAttributes(notificationsDialogPagerStyle, {})}>
+              <span>{pagination.range}</span>
+              <Button type="button" size="icon-sm" variant="outline" aria-label={pagination.previous} disabled={pagination.page <= 1} onClick={() => pagination.onPageChange(pagination.page - 1)}>
+                <ChevronLeftIcon aria-hidden />
+              </Button>
+              <span aria-current="page">
+                {pagination.page} / {Math.max(pagination.totalPages, 1)}
+              </span>
+              <Button type="button" size="icon-sm" variant="outline" aria-label={pagination.next} disabled={pagination.page >= pagination.totalPages} onClick={() => pagination.onPageChange(pagination.page + 1)}>
+                <ChevronRightIcon aria-hidden />
+              </Button>
+            </span>
           </div>
         </DialogFooter>
       </BoundedDialogContent>
