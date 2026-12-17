@@ -88,6 +88,11 @@ export type RecordFilter<Row> =
       readonly operators?: readonly SearchOperator[];
       /** The values to pick from where the field holds a closed set; absent, the reader types. */
       readonly options?: readonly { readonly value: string; readonly label: string }[];
+      /**
+       * The list always holds a value for it, as for a scope the endpoint reads one of and has no
+       * 「all」 for: its chip has no remove button and clearing the filters keeps it.
+       */
+      readonly required?: boolean;
     }
   | { readonly kind: "number"; readonly field: keyof Row & string; readonly label: string }
   /**

@@ -171,6 +171,7 @@ export function filterDef<Row>(filter: RecordFilter<Row>): FilterDef {
     operators,
     defaultOperator: operators[0],
     ...(filter.options ? { options: [...filter.options] } : {}),
+    ...(filter.required ? { required: true } : {}),
   };
 }
 
