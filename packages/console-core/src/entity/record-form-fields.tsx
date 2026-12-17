@@ -6,7 +6,7 @@ import { partAttributes, slotAttributes } from "@simplix-react/ui/design";
 
 import { PACKAGE_NAMESPACE } from "./locales";
 import { RecordFieldInfoButton } from "./record-field-info";
-import { choiceFieldStyle, repeatRowStyle, tickFieldStyle } from "./record-form.style";
+import { choiceFieldStyle, fullRowFieldStyle, repeatRowStyle, tickFieldStyle } from "./record-form.style";
 import { RecordPreviousValue } from "./record-form-changes";
 import { recordFieldMarkStyle } from "./record-form-changes.style";
 import { ChoiceCardsField } from "./record-form-field-choice-cards";
@@ -91,7 +91,7 @@ export interface RecordFieldViewProps {
  */
 export function RecordFieldView(props: RecordFieldViewProps) {
   return (
-    <Stack gap="none" data-record-field={props.field.key} {...(props.field.kind === "radio" && props.field.cards ? partAttributes(choiceFieldStyle, {}) : props.mark ? partAttributes(recordFieldMarkStyle, { mark: props.mark }) : {})}>
+    <Stack gap="none" data-record-field={props.field.key} {...(props.field.kind === "radio" && props.field.cards ? partAttributes(choiceFieldStyle, {}) : props.field.fullRow ? partAttributes(fullRowFieldStyle, {}) : props.mark ? partAttributes(recordFieldMarkStyle, { mark: props.mark }) : {})}>
       <FieldBody {...props} />
     </Stack>
   );

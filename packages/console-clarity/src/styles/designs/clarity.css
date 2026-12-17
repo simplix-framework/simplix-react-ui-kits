@@ -2262,6 +2262,9 @@
   :where([data-part="console-form-status-count"])[data-part][data-p-console-form-status-count] {
     @apply text-destructive;
   }
+  :where([data-part="console-full-row-field"])[data-part][data-p-console-full-row-field] {
+    @apply col-span-full;
+  }
   :where([data-part="console-otp-digit"])[data-part][data-p-console-otp-digit] {
     @apply h-14 w-12 rounded-[var(--radius-surface)] border border-border bg-card p-0 text-center text-2xl font-semibold tabular-nums shadow-[var(--shadow-1)] focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary/30 aria-invalid:border-destructive aria-invalid:ring-destructive/30 disabled:bg-muted disabled:opacity-60;
   }
