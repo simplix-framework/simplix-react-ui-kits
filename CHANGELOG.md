@@ -11,6 +11,10 @@ version and date, then opens a fresh `Unreleased` section for the following deve
 
 ## [0.1.7] - Unreleased
 
+### Fixed
+
+- `ConsolePhoneShell` lays its screen out as a column, so the content column is bounded to the screen between the two bars: a form or a record on a phone scrolls its body and keeps its footer (cancel and save, or the record's actions) at the bottom of the viewport, where the footer used to end the page below the fold.
+
 ## [0.1.6] - 2026-12-17
 
 ### Added
