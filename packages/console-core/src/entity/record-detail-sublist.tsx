@@ -1,9 +1,9 @@
 import { useRef, useState } from "react";
 import { useTranslation } from "@simplix-react/i18n/react";
-import { DetailFieldWrapper, Dialog, DialogFooter, DialogHeader, DialogTitle, Flex, Grid } from "@simplix-react/ui";
+import { ActionBar, DetailFieldWrapper, Dialog, DialogFooter, DialogHeader, DialogTitle, Grid } from "@simplix-react/ui";
 import { slotAttributes } from "@simplix-react/ui/design";
 
-import { RecordVerbs, type RecordVerb } from "./record-blocks";
+import { verbAsBarAction, verbAsBarStandard, type RecordVerb } from "./record-blocks";
 import { BoundedDialogContent } from "../layout/bounded-dialog-content";
 import { recordSublistStyle } from "./record-detail.style";
 import {
@@ -88,19 +88,24 @@ export function rowDialogVerbs<Row>(
   actions: readonly RecordAction<Row>[],
   open: RecordRowOpen<Row> | undefined,
   onClose: () => void,
-): { readonly danger: RecordVerb[]; readonly plain: RecordVerb[] } {
+): { readonly danger: RecordVerb[]; readonly plain: RecordVerb[]; readonly remove?: RecordVerb; readonly edit?: RecordVerb } {
+  const verbOf = (action: RecordAction<Row>, danger: boolean): RecordVerb => ({
+    label: actionLabelFor(action, row),
+    kind: danger ? "danger" : "plain",
+    disabled: action.disabled?.(row) || undefined,
+    onClick: () => {
+      action.onClick?.(row);
+      onClose();
+    },
+  });
+  // Delete and edit are the footer's standard group; the rest are the row's own verbs.
+  const removeAction = actions.find((action) => actionTypeFor(action, row) === "delete");
+  const editAction = actions.find((action) => actionTypeFor(action, row) === "edit");
   const verbs = (danger: boolean): RecordVerb[] =>
     actions
+      .filter((action) => action !== removeAction && action !== editAction)
       .filter((action) => DESTRUCTIVE_ACTIONS.has(actionTypeFor(action, row)) === danger)
-      .map((action) => ({
-        label: actionLabelFor(action, row),
-        kind: danger ? "danger" : "plain",
-        disabled: action.disabled?.(row) || undefined,
-        onClick: () => {
-          action.onClick?.(row);
-          onClose();
-        },
-      }));
+      .map((action) => verbOf(action, danger));
   const leads: RecordVerb[] = open
     ? [
         {
@@ -113,7 +118,12 @@ export function rowDialogVerbs<Row>(
         },
       ]
     : [];
-  return { danger: verbs(true), plain: [...leads, ...verbs(false)] };
+  return {
+    danger: verbs(true),
+    plain: [...leads, ...verbs(false)],
+    ...(removeAction ? { remove: verbOf(removeAction, true) } : {}),
+    ...(editAction ? { edit: verbOf(editAction, false) } : {}),
+  };
 }
 
 /**
@@ -136,7 +146,7 @@ function RecordRowDialog<Row>({
   readonly open?: RecordRowOpen<Row>;
   readonly onClose: () => void;
 }) {
-  const { danger, plain } = row === null ? { danger: [], plain: [] } : rowDialogVerbs(row, actions, open, onClose);
+  const { danger, plain, remove, edit } = row === null ? { danger: [], plain: [], remove: undefined, edit: undefined } : rowDialogVerbs(row, actions, open, onClose);
   return (
     <Dialog open={row !== null} onOpenChange={(open) => (open ? undefined : onClose())}>
       {row !== null ? (
@@ -151,12 +161,14 @@ function RecordRowDialog<Row>({
               </DetailFieldWrapper>
             ))}
           </Grid>
-          {danger.length + plain.length > 0 ? (
+          {danger.length + plain.length > 0 || remove || edit ? (
             <DialogFooter>
-              <Flex justify="between" gap="sm" wrap flex>
-                <RecordVerbs verbs={danger} />
-                <RecordVerbs verbs={plain} end />
-              </Flex>
+              {/* The row's own verbs lead; delete and edit are the standard group at the end. */}
+              <ActionBar
+                actions={[...plain, ...danger].map(verbAsBarAction)}
+                remove={remove ? verbAsBarStandard(remove) : undefined}
+                confirm={edit ? verbAsBarStandard(edit) : undefined}
+              />
             </DialogFooter>
           ) : null}
         </BoundedDialogContent>

@@ -30,9 +30,20 @@ describe("the verbs of a row opened over its record", () => {
     expect(closed).toHaveBeenCalledTimes(1);
   });
 
-  it("keeps a destructive action at the start, apart from the way on", () => {
-    const { plain, danger } = rowDialogVerbs(row, [{ type: "delete", label: "Remove", onClick: () => undefined }], { label: "Open", onOpen: () => undefined }, () => undefined);
-    expect(danger.map((verb) => verb.label)).toEqual(["Remove"]);
+  it("hands delete and edit to the footer's standard group, apart from the row's own verbs", () => {
+    const { plain, danger, remove, edit } = rowDialogVerbs(
+      row,
+      [
+        { type: "delete", label: "Remove", onClick: () => undefined },
+        { type: "edit", label: "Change", onClick: () => undefined },
+        { type: "cancel", label: "Withdraw", onClick: () => undefined },
+      ],
+      { label: "Open", onOpen: () => undefined },
+      () => undefined,
+    );
+    expect(remove?.label).toBe("Remove");
+    expect(edit?.label).toBe("Change");
+    expect(danger.map((verb) => verb.label)).toEqual(["Withdraw"]);
     expect(plain.map((verb) => verb.label)).toEqual(["Open"]);
   });
 });

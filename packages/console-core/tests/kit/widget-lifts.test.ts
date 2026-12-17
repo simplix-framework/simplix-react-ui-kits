@@ -115,11 +115,12 @@ describe("a holder whose list exports no column hook", () => {
   });
 });
 
-/** Runs the rendered `generatedActions` statement the way the screen does, with the three values it reads. */
+/** Runs the rendered delete and edit statements the way the screen does, with the three values they read. */
 function drawnVerbs(source: string, scope: { record: object | undefined; onDelete?: boolean; onEdit?: boolean }): string[] {
-  const statement = source.match(/const generatedActions =[\s\S]*?;\n/)?.[0];
-  if (!statement) throw new Error("the rendered detail has no generatedActions statement");
-  const js = ts.transpileModule(`${statement}\nreturn generatedActions;`, { compilerOptions: { target: ts.ScriptTarget.ES2022 }, reportDiagnostics: false }).outputText;
+  const remove = source.match(/const removeVerb =[^\n]*\n/)?.[0];
+  const edit = source.match(/const editVerb =[^\n]*\n/)?.[0];
+  if (!remove || !edit) throw new Error("the rendered detail has no removeVerb or editVerb statement");
+  const js = ts.transpileModule(`${remove}${edit}\nreturn [removeVerb, editVerb].filter(Boolean);`, { compilerOptions: { target: ts.ScriptTarget.ES2022 }, reportDiagnostics: false }).outputText;
   const props = { onDelete: scope.onDelete ? () => undefined : undefined, onEdit: scope.onEdit ? () => undefined : undefined };
   const run = new Function("record", "props", "words", "recordName", js) as (...args: unknown[]) => { label: string }[];
   return run(scope.record, props, { delete: "Delete", edit: "Edit" }, "Name").map((verb) => verb.label);
@@ -127,6 +128,12 @@ function drawnVerbs(source: string, scope: { record: object | undefined; onDelet
 
 describe("a detail's footer verbs", () => {
   const source = render("detail.hbs", context);
+
+  it("hands delete and edit to the footer's standard group, apart from the record's own actions", () => {
+    expect(source).toContain("remove={removeVerb}");
+    expect(source).toContain("edit={editVerb}");
+    expect(source).toContain("const generatedActions: RecordVerb[] = [];");
+  });
 
   it("are drawn once the record has answered", () => {
     expect(drawnVerbs(source, { record: { productId: "p1" }, onDelete: true, onEdit: true })).toEqual(["Delete", "Edit"]);

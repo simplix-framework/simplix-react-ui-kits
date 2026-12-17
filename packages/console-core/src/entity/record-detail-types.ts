@@ -148,8 +148,16 @@ export interface RecordDetailProps {
   readonly defaultTab?: string;
   /** The reading verbs: they open something else and change nothing on this record. */
   readonly verbs?: readonly RecordVerb[];
-  /** The record's finishing actions, beside the close control; the last primary one is the main one. */
+  /**
+   * The record's own actions (resume, submit, resend, …), drawn in the footer's leading group in
+   * this order: a `primary` one stands first and is filled. Delete and edit are not among them:
+   * they are `remove` and `edit`, the footer's standard group.
+   */
   readonly actions?: readonly RecordVerb[];
+  /** Delete: the first of the footer's standard group, then `edit`, then close. */
+  readonly remove?: RecordVerb;
+  /** Edit: the footer's standard group, between `remove` and close. */
+  readonly edit?: RecordVerb;
   readonly onClose?: () => void;
   /** Draws a back control in the footer in place of close, for a record standing as a page. */
   readonly onBack?: () => void;

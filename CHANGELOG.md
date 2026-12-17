@@ -15,6 +15,10 @@ version and date, then opens a fresh `Unreleased` section for the following deve
 
 - `TileTrend` takes `verdict` (`TileTrendVerdict`: `better`, `worse`, `neutral`), the screen's own reading of a movement. Given, it wins over the reading from the tile's tone, so a figure that warns because it fell (check-ins down on last month) is drawn as worse news.
 
+### Changed
+
+- The footers of `RecordDetail`, `RecordForm`, `ActionDialog`, the row dialog of a record's sub-list, the error dialog, the statute dialog, the help card, the attachment viewer and the peek dialog are the framework's `ActionBar`: the record's own actions lead, and delete, the commit (edit, save, register) and the way out (close, cancel) are one joined group at the end, in that order. `RecordDetail` takes `remove` and `edit` for that group, apart from `actions`, its own actions; the `detail.hbs` template generates them so. `RecordForm` takes `remove`, and a stepped form's 「이전」 and 「다음」 lead while its cancel stays at the end. `ActionDialog`'s `submit.role` (`action`, the default, `delete` or `save`) says whether the decision leads or is the standard group's. A row dialog hands its row's delete and edit to the standard group (`rowDialogVerbs` returns `remove` and `edit`). A `RecordVerb` marked `low` is the first a short footer folds into its 「⋯」 menu (`verbAsBarAction`, `verbAsBarStandard`).
+
 ### Fixed
 
 - The bulk action bar of `RecordList` is as wide as its actions on a narrow window, where it was half the window wide and dropped its buttons to a second line.

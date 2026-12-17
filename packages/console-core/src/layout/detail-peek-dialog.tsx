@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 
 import {
+  ActionBar,
   Button,
   Dialog,
   DialogDescription,
@@ -233,23 +234,29 @@ export function DetailPeekDialog({
           </PeekTitleContext.Provider>
         </PeekBodyContext.Provider>
         <DialogFooter>
-          <Button variant="outline" onClick={() => onOpenChange(false)}>
-            {closeLabel}
-          </Button>
-          {goToLabel !== undefined && (goToHref !== undefined || onGoTo) ? (
-            <Button
-              onClick={() => {
-                if (onGoTo) {
-                  onGoTo();
-                  return;
-                }
-                if (goToHref !== undefined) goToPage(goToHref);
-              }}
-            >
-              <ExternalLinkIcon className="size-4" />
-              {goToLabel}
-            </Button>
-          ) : null}
+          {/* Going on to the record's own page is this dialog's action: it leads, filled. */}
+          <ActionBar
+            actions={
+              goToLabel !== undefined && (goToHref !== undefined || onGoTo)
+                ? [
+                    {
+                      key: "go-to",
+                      label: goToLabel,
+                      icon: <ExternalLinkIcon className="size-4" />,
+                      tone: "emphasis",
+                      onClick: () => {
+                        if (onGoTo) {
+                          onGoTo();
+                          return;
+                        }
+                        if (goToHref !== undefined) goToPage(goToHref);
+                      },
+                    },
+                  ]
+                : []
+            }
+            exit={{ label: closeLabel, onClick: () => onOpenChange(false) }}
+          />
         </DialogFooter>
       </BoundedDialogContent>
     </Dialog>

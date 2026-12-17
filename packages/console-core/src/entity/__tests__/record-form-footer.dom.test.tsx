@@ -227,11 +227,14 @@ describe("default", () => {
     expect(onSubmit).toHaveBeenCalledTimes(1);
   });
 
-  it("with a cancel the footer spreads as before and draws no line", () => {
+  it("with a cancel the footer ends with the commit and the cancel, joined, and draws no line", () => {
     mount({ onCancel: () => undefined });
-    expect(actions().getAttribute("data-part-spread")).toBe("true");
     expect(host?.querySelector('[data-slot="console-form-status"]')).toBeNull();
-    expect(actions().firstElementChild?.tagName).toBe("BUTTON");
+    const buttons = Array.from(actions().querySelectorAll("button"));
+    // The standard group: the commit, then the way out, side by side at the end.
+    expect(buttons.map((button) => button.getAttribute("data-part-tone"))).toEqual(["confirm", "plain"]);
+    expect(buttons[0]?.parentElement).toBe(buttons[1]?.parentElement);
+    expect(buttons[1]?.textContent).toBe("common.cancel");
   });
 
   it("SettingsForm still holds Save until a change and draws none of the new parts", () => {

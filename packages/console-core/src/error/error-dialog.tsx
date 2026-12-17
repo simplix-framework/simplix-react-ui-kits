@@ -4,7 +4,7 @@ import { useTranslation } from "@simplix-react/i18n/react";
 import { PACKAGE_NAMESPACE } from "./locales";
 import { useOptionalTranslation } from "../i18n";
 import {
-  Button,
+  ActionBar,
   Dialog,
   DialogDescription,
   DialogFooter,
@@ -136,14 +136,10 @@ export function ErrorDialog({ detail }: ErrorDialogProps) {
         )}
 
         <DialogFooter>
-          <Flex gap="sm" justify="end">
-            {errors.length > 1 && (
-              <Button variant="outline" onClick={dismissAllErrors}>
-                {t("error.dismissAll")} ({errors.length})
-              </Button>
-            )}
-            <Button onClick={dismissError}>{t("error.close")}</Button>
-          </Flex>
+          <ActionBar
+            actions={errors.length > 1 ? [{ key: "dismiss-all", label: `${t("error.dismissAll")} (${errors.length})`, onClick: dismissAllErrors }] : []}
+            exit={{ label: t("error.close"), onClick: dismissError }}
+          />
         </DialogFooter>
       </BoundedDialogContent>
     </Dialog>

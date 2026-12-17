@@ -19,7 +19,7 @@ import { CopyableDetailField } from "../clipboard/copyable-detail-field";
 import { InitialsAvatar } from "../identity/initials-avatar";
 import { CountedTab } from "../layout/page-tabs";
 import { PeekTitleContext } from "../layout/peek-body";
-import { RecordNote, RecordNoticeMenu, RecordNotices, RecordVerbButton, RecordVerbs, standingNoticeKeys } from "./record-blocks";
+import { RecordNote, RecordNoticeMenu, RecordNotices, RecordVerbButton, RecordVerbs, standingNoticeKeys, verbAsBarAction } from "./record-blocks";
 import { PermissionMatrix } from "./permission-matrix";
 import {
   recordBodyStyle,
@@ -224,6 +224,8 @@ export function RecordDetail({
   defaultTab,
   verbs,
   actions = [],
+  remove,
+  edit,
   onClose,
   onBack,
   head,
@@ -338,30 +340,21 @@ export function RecordDetail({
       auditData={tabs && tabs.length > 1 && openTab !== tabs[0]?.key ? undefined : audit}
       displayZone={zone}
       footer={
-        <CrudDetail.DefaultActions {...(onBack ? { onBack } : { onClose })}>
-          {/* A record with no command hands the footer nothing, so a row that would hold only the
-              close its head already draws is not drawn. */}
-          {actions.length === 0 && !(footerTabVerbs && footerTabVerbs.length > 0) ? null : footerTabVerbs && footerTabVerbs.length > 0 ? (
-            // Two groups, so the row has one place to break: the open tab's verbs above, the
-            // record's commands below.
-            <Flex gap="xs" wrap justify="end">
-              <RecordVerbs verbs={footerTabVerbs} end />
-              <Flex gap="xs" wrap justify="end">
-                {actions.map((action) => (
-                  <RecordVerbButton key={action.label} verb={action} />
-                ))}
-              </Flex>
-            </Flex>
-          ) : (
-            // One group, so the footer row keeps the commands together at its end rather than
-            // spreading each one across the row.
-            <Flex gap="xs" wrap justify="end">
-              {actions.map((action) => (
-                <RecordVerbButton key={action.label} verb={action} />
-              ))}
-            </Flex>
-          )}
-        </CrudDetail.DefaultActions>
+        // The open tab's verbs (when drawn in the footer) lead the record's own actions; delete,
+        // edit and close are the standard group at the end. A record with no command and a head
+        // that closes it draws no footer row.
+        <CrudDetail.DefaultActions
+          {...(onBack ? { onBack } : { onClose })}
+          actions={[...(footerTabVerbs ?? []), ...actions].map(verbAsBarAction)}
+          onDelete={remove ? () => remove.onClick?.() : undefined}
+          deleteLabel={remove?.label}
+          deleteDisabled={remove ? Boolean(remove.disabled) || remove.pending !== undefined : undefined}
+          deleteDisabledReason={remove?.disabled}
+          onEdit={edit ? () => edit.onClick?.() : undefined}
+          editLabel={edit?.label}
+          editDisabled={edit ? Boolean(edit.disabled) || edit.pending !== undefined : undefined}
+          editDisabledReason={edit?.disabled}
+        />
       }
     >
       <Stack gap="sm" {...partAttributes(recordBodyStyle, {})}>

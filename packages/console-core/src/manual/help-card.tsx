@@ -1,20 +1,18 @@
 import { type ReactNode, useCallback, useState } from "react";
 import { useTranslation } from "@simplix-react/i18n/react";
 import {
-  Button,
+  ActionBar,
   Dialog,
   DialogDescription,
   DialogFooter,
   DialogHeader,
   DialogTitle,
-  Flex,
   Stack,
 } from "@simplix-react/ui";
 
 import { BoundedDialogContent } from "../layout/bounded-dialog-content";
 import { NoticeCard, NoticeDeclaration } from "../notice";
 import type { DismissibleNoticeKind } from "../notice";
-import { PushEnd } from "../layout/push-edge";
 
 interface HelpCardProps {
   /**
@@ -179,16 +177,8 @@ export function HelpCard({
               right, so the action carries `ml-auto` and the two ends stay apart — and a dialog
               with nothing but 「닫기」 is left exactly where it was. */}
           <DialogFooter>
-            <Button variant="outline" onClick={() => setOpen(false)}>
-              {t("help.close")}
-            </Button>
-            {action ? (
-              <PushEnd>
-                <Flex gap="sm" align="center">
-                  {action}
-                </Flex>
-              </PushEnd>
-            ) : null}
+            {/* The card's own action leads, as the caller drew it; Close ends the bar. */}
+            <ActionBar leading={action ?? undefined} exit={{ label: t("help.close"), onClick: () => setOpen(false) }} />
           </DialogFooter>
         </BoundedDialogContent>
       </Dialog>

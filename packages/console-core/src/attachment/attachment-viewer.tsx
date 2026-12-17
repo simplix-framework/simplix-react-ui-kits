@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type RefObject } from "react";
 import { useTranslation } from "@simplix-react/i18n/react";
-import { Button, Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle, Flex, Text, getAttachmentTransport, useDialogMaximized } from "@simplix-react/ui";
+import { ActionBar, Button, Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle, Flex, Text, getAttachmentTransport, useDialogMaximized } from "@simplix-react/ui";
 
 import { partAttributes, slotAttributes } from "@simplix-react/ui/design";
 
@@ -136,16 +136,26 @@ function ViewerBody({ open, onClose, title, read, downloadName, allowDownload, f
             ))}
           </dl>
         ) : null}
-        {file && allowDownload !== false ? (
-          <Button asChild variant="outline">
-            <a href={file.url} download={downloadName ?? "attachment"}>
-              {t("viewer.download")}
-            </a>
-          </Button>
-        ) : null}
-        <Button variant="outline" onClick={onClose}>
-          {t("viewer.close")}
-        </Button>
+        {/* Download is the viewer's own action and leads; Close ends the bar. */}
+        <ActionBar
+          actions={
+            file && allowDownload !== false
+              ? [
+                  {
+                    key: "download",
+                    label: t("viewer.download"),
+                    onClick: () => {
+                      const link = document.createElement("a");
+                      link.href = file.url;
+                      link.download = downloadName ?? "attachment";
+                      link.click();
+                    },
+                  },
+                ]
+              : []
+          }
+          exit={{ label: t("viewer.close"), onClick: onClose }}
+        />
       </DialogFooter>
     </>
   );

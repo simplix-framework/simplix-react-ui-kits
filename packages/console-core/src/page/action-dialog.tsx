@@ -1,10 +1,10 @@
 import { useEffect, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { useTranslation } from "@simplix-react/i18n/react";
-import { Button, CrudDetail, DetailFieldWrapper, Dialog, DialogFooter, DialogHeader, DialogTitle, Flex, Stack, Stepline, useUnsavedChanges } from "@simplix-react/ui";
+import { ActionBar, CrudDetail, DetailFieldWrapper, Dialog, DialogFooter, DialogHeader, DialogTitle, Flex, Stack, Stepline, useUnsavedChanges } from "@simplix-react/ui";
 
 import { PACKAGE_NAMESPACE } from "../entity/locales";
-import { RecordNote, RecordNoticeMenu, RecordNotices, RecordVerbButton, RefusalNotice, standingNoticeKeys, type RecordNotice, type RecordVerb } from "../entity/record-blocks";
+import { RecordNote, RecordNoticeMenu, RecordNotices, RefusalNotice, standingNoticeKeys, verbAsBarAction, type RecordNotice, type RecordVerb } from "../entity/record-blocks";
 import type { RecordSection } from "../entity/record-detail";
 import { fieldLabelsOf, initialValues, RecordFormSections, refusalOf, useRecordFormValues, valuesChanged, type RecordFormSection, type SubmitRefusal } from "../entity/record-form";
 import { RecordValueView } from "../entity/record-value";
@@ -36,9 +36,9 @@ export interface ActionDialogProps {
   /** Where the request stands, with the step being decided now. */
   readonly steps?: { readonly items: readonly ActionStep[]; readonly current: string; readonly done?: readonly string[] };
   readonly note?: string;
-  /** Verbs on the leading side: closing, refusing. */
+  /** Verbs ahead of the decision in the footer's leading group: going back a step, refusing. */
   readonly leading?: readonly RecordVerb[];
-  /** Verbs on the trailing side, the main one last. */
+  /** Verbs after the decision in the footer's leading group. */
   readonly trailing?: readonly RecordVerb[];
   /**
    * The button that finishes the dialog, drawn last: it checks the required fields and hands the
@@ -49,6 +49,11 @@ export interface ActionDialogProps {
   readonly submit?: {
     readonly label: string;
     readonly kind?: "primary" | "danger";
+    /**
+     * Where the button stands. `action` (the default) is the dialog's own decision, leading the
+     * footer; `delete` and `save` are the footer's standard group, beside the close.
+     */
+    readonly role?: "action" | "delete" | "save";
     /** Why the decision cannot be made yet, beyond an empty required field; drawn under the button. */
     readonly disabled?: string;
     /** The word on the button while a returned promise is pending; the default is the kit's own running word. */
@@ -204,45 +209,42 @@ function ActionDialogBody({
           <RecordNote text={note} />
         </Stack>
         <DialogFooter>
-          <Flex gap="sm" justify="between" className="w-full">
-            <Flex gap="sm" align="start">
-              <Button size="sm" variant="outline" disabled={pending} onClick={leave}>
-                {closeLabel ?? tUi("common.cancel")}
-              </Button>
-              {leading.map((verb) => (
-                <RecordVerbButton key={verb.label} verb={verb} />
-              ))}
-            </Flex>
-            <Flex gap="sm" align="start">
-              {trailing.map((verb) => (
-                <RecordVerbButton key={verb.label} verb={verb} />
-              ))}
-              {submit ? (
-                <RecordVerbButton
-                  verb={{
-                    label: submit.label,
-                    kind: submit.kind === "danger" ? "danger" : "primary",
-                    disabled: blocked,
-                    pending: pending ? (submit.runningLabel ?? t("actionDialog.running")) : undefined,
-                    onClick: () => {
-                      setRefusal(undefined);
-                      // The render that switches the guard off happens before the decision runs.
-                      flushSync(() => setDeciding(true));
-                      settleSubmit(submit.onSubmit(form.values), {
-                        pending: setPending,
-                        done: () => onOpenChange(false),
-                        // The typed reason stays in the form, which this dialog still holds.
-                        refused: (error) => {
-                          setDeciding(false);
-                          setRefusal(refusalOf(error, fields.flatMap((section) => section.fields.map((field) => field.key)), fieldLabelsOf(fields)));
-                        },
-                      });
-                    },
-                  }}
-                />
-              ) : null}
-            </Flex>
-          </Flex>
+          {(() => {
+            const run = () => {
+              if (!submit) return;
+              setRefusal(undefined);
+              // The render that switches the guard off happens before the decision runs.
+              flushSync(() => setDeciding(true));
+              settleSubmit(submit.onSubmit(form.values), {
+                pending: setPending,
+                done: () => onOpenChange(false),
+                // The typed reason stays in the form, which this dialog still holds.
+                refused: (error) => {
+                  setDeciding(false);
+                  setRefusal(refusalOf(error, fields.flatMap((section) => section.fields.map((field) => field.key)), fieldLabelsOf(fields)));
+                },
+              });
+            };
+            const busy = pending ? (submit?.runningLabel ?? t("actionDialog.running")) : undefined;
+            const standard = submit
+              ? { label: submit.label, onClick: run, disabled: Boolean(blocked) || pending, disabledReason: blocked, loading: pending, loadingText: busy }
+              : undefined;
+            const role = submit?.role ?? "action";
+            // A delete or a save is the standard group's; any other decision is the dialog's own
+            // action and leads, after the verbs that go back, filled unless it is hard to take back.
+            const lead =
+              submit && role === "action"
+                ? [{ key: "submit", label: submit.label, onClick: run, tone: submit.kind === "danger" ? ("caution" as const) : ("emphasis" as const), disabled: Boolean(blocked) || pending, disabledReason: blocked, loading: pending, loadingText: busy }]
+                : [];
+            return (
+              <ActionBar
+                actions={[...leading.map(verbAsBarAction), ...lead, ...trailing.map((verb, i) => verbAsBarAction(verb, leading.length + 1 + i))]}
+                remove={role === "delete" ? standard : undefined}
+                confirm={role === "save" ? standard : undefined}
+                exit={{ label: closeLabel ?? tUi("common.cancel"), onClick: leave, disabled: pending }}
+              />
+            );
+          })()}
         </DialogFooter>
       </BoundedDialogContent>
       {unsavedDialog}

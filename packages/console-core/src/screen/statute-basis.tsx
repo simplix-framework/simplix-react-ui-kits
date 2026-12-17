@@ -2,6 +2,7 @@ import { InfoIcon, ScaleIcon } from "lucide-react";
 import { useState, type ReactNode } from "react";
 import { useTranslation } from "@simplix-react/i18n/react";
 import {
+  ActionBar,
   AlertBanner,
   Button,
   Dialog,
@@ -168,9 +169,7 @@ export function StatuteBasisDialog({
         </Stack>
 
         <DialogFooter>
-          <Button variant="outline" onClick={() => onOpenChange(false)}>
-            {t("statute.close")}
-          </Button>
+          <ActionBar exit={{ label: t("statute.close"), onClick: () => onOpenChange(false) }} />
         </DialogFooter>
       </BoundedDialogContent>
     </Dialog>

@@ -1,12 +1,12 @@
 import { useCallback, useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { getErrorMessage, getValidationErrors } from "@simplix-react/api";
 import { useTranslation } from "@simplix-react/i18n/react";
-import { Button, CrudForm, Flex, Heading, Stack, StepIndicator, Tabs, TabsContent, TabsList, Text, useUnsavedChanges } from "@simplix-react/ui";
+import { ActionBar, Button, CrudForm, Flex, Heading, Stack, StepIndicator, Tabs, TabsContent, TabsList, Text, useUnsavedChanges } from "@simplix-react/ui";
 import { partAttributes, slotAttributes } from "@simplix-react/ui/design";
 import { CheckIcon, ChevronsDownUpIcon, ChevronsUpDownIcon } from "lucide-react";
 
 import { CountedTab } from "../layout/page-tabs";
-import { RecordNote, RecordNotices, RecordVerbButton, RefusalNotice, type RecordNotice, type RecordVerb } from "./record-blocks";
+import { RecordNote, RecordNotices, RecordVerbButton, RefusalNotice, verbAsBarAction, verbAsBarStandard, type RecordNotice, type RecordVerb } from "./record-blocks";
 import { FormErrorSummary } from "./form-error-summary";
 import { RecordFormBusyContext } from "./record-form-busy";
 import { PACKAGE_NAMESPACE } from "./locales";
@@ -493,8 +493,10 @@ export interface RecordFormProps {
    */
   readonly onSubmit?: (values: Readonly<Record<string, unknown>>) => void | Promise<unknown>;
   readonly onCancel?: () => void;
-  /** Actions beside the submit, such as a narrower alternative. */
+  /** The form's own actions, in the footer's leading group (a narrower alternative). */
   readonly actions?: readonly RecordVerb[];
+  /** Delete, for a form that edits a record: the first of the footer's standard group. */
+  readonly remove?: RecordVerb;
   /** What the form edits beyond its fields, drawn under them: a permission matrix, a list of rows. */
   readonly children?: ReactNode;
   /**
@@ -588,7 +590,7 @@ export interface RecordFormProps {
  * fields, the messages that explain them, and the finishing verbs. Required fields left empty are
  * marked when the reader tries to finish, and nothing is sent until they are filled.
  */
-export function RecordForm({ title, titleHidden = false, sections, notices, note, submitLabel, runningLabel, onSubmit, onCancel, actions = [], children, fieldNotices, derive, onValuesChange, written, steps, tabs, openAt, markChanges, fieldErrors, foldAll, footer = "inline", submitWhen = "always", submitDisabled }: RecordFormProps) {
+export function RecordForm({ title, titleHidden = false, sections, notices, note, submitLabel, runningLabel, onSubmit, onCancel, actions = [], remove, children, fieldNotices, derive, onValuesChange, written, steps, tabs, openAt, markChanges, fieldErrors, foldAll, footer = "inline", submitWhen = "always", submitDisabled }: RecordFormProps) {
   const { t: tUi } = useTranslation("simplix/ui");
   const { t } = useTranslation(PACKAGE_NAMESPACE + "/features");
   const form = useRecordFormValues(sections, derive, written, fieldErrors);
@@ -770,38 +772,38 @@ export function RecordForm({ title, titleHidden = false, sections, notices, note
         ) : undefined
       }
       footer={
-        <CrudForm.Actions spread={Boolean(onCancel) || (stepped && step > 0) || statusShown}>
-          {statusShown ? (
-            <span aria-live="polite" {...slotAttributes(formStatusStyle, { alert: erring.length > 0 ? true : undefined })}>
-              {erring.length > 0 ? (
-                <Button type="button" variant="link" size="link" onClick={() => {
-                  toTabOf(erring[0]);
-                  form.reveal(erring[0]!);
-                }} {...partAttributes(formStatusCountStyle, {})}>
-                  {t("recordForm.errorCount", { count: erring.length })}
-                </Button>
-              ) : (
-                (reason ?? (uploading ? t("recordForm.uploadHold") : form.changed.length > 0 ? t("recordForm.changeCount", { count: form.changed.length }) : ""))
-              )}
-            </span>
-          ) : null}
-          {stepped && step > 0 ? (
-            <Button type="button" size="sm" variant="outline" onClick={() => goTo(step - 1)} disabled={pending}>
-              {t("recordForm.back")}
-            </Button>
-          ) : onCancel ? (
-            <Button type="button" size="sm" variant="outline" onClick={leave}>
-              {tUi("common.cancel")}
-            </Button>
-          ) : null}
-          {!stepped || reviewing
-            ? actions.map((action) => (
-                <RecordVerbButton key={action.label} verb={action} />
-              ))
-            : null}
-          <Button type="submit" size="sm" loading={pending} loadingText={runningLabel ?? t("recordForm.saving")} disabled={held}>
-            {stepped && !reviewing ? t("recordForm.next") : submitLabel}
-          </Button>
+        <CrudForm.Actions>
+          <ActionBar
+            // The status line (errors, changes, why it is held) leads, as the caller's own node.
+            leading={statusShown ? (
+              <span aria-live="polite" {...slotAttributes(formStatusStyle, { alert: erring.length > 0 ? true : undefined })}>
+                {erring.length > 0 ? (
+                  <Button type="button" variant="link" size="link" onClick={() => {
+                    toTabOf(erring[0]);
+                    form.reveal(erring[0]!);
+                  }} {...partAttributes(formStatusCountStyle, {})}>
+                    {t("recordForm.errorCount", { count: erring.length })}
+                  </Button>
+                ) : (
+                  (reason ?? (uploading ? t("recordForm.uploadHold") : form.changed.length > 0 ? t("recordForm.changeCount", { count: form.changed.length }) : ""))
+                )}
+              </span>
+            ) : undefined}
+            // A step back and a step forward are no CRUD verbs: they lead, the way back first.
+            actions={[
+              ...(stepped && step > 0 ? [{ key: "back", label: t("recordForm.back"), onClick: () => goTo(step - 1), disabled: pending }] : []),
+              ...(stepped && !reviewing
+                ? [{ key: "next", label: t("recordForm.next"), tone: "emphasis" as const, type: "submit" as const, disabled: held, loading: pending, loadingText: runningLabel ?? t("recordForm.saving") }]
+                : actions.map(verbAsBarAction)),
+            ]}
+            remove={remove && (!stepped || reviewing) ? verbAsBarStandard(remove) : undefined}
+            confirm={
+              !stepped || reviewing
+                ? { label: submitLabel, type: "submit", disabled: held, loading: pending, loadingText: runningLabel ?? t("recordForm.saving") }
+                : undefined
+            }
+            exit={onCancel ? { label: tUi("common.cancel"), onClick: leave } : undefined}
+          />
         </CrudForm.Actions>
       }
     >

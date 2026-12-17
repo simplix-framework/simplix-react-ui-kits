@@ -5,7 +5,7 @@
  * matches. It is the record's start: its tabs, verbs, notices and fields are customised here, in
  * this file, and a later template change is merged into it three ways.
  */
-import { {{#if (or statusBadgeField statusField)}}badgeOf, {{/if}}fieldEnumsOf, RECORD_READ_META, RecordDetail, {{#if holders.length}}listTotal, useAllowed, {{/if}}useRecordContract, useScreenWords, type ContractField, type RecordField{{#if holders.length}}, type RecordTab{{/if}} } from "{{@kit.package}}/entity";
+import { {{#if (or statusBadgeField statusField)}}badgeOf, {{/if}}fieldEnumsOf, RECORD_READ_META, RecordDetail, {{#if holders.length}}listTotal, useAllowed, {{/if}}useRecordContract, useScreenWords, type ContractField, type RecordField, type RecordVerb{{#if holders.length}}, type RecordTab{{/if}} } from "{{@kit.package}}/entity";
 {{#if holders.length}}
 import { adaptForcedList, forcedScope, {{#if holdersKeywordSearch}}SEARCHABLE_KEYWORD_PARAM, {{/if}}useCrudList } from "@simplix-react/ui";
 {{/if}}
@@ -146,12 +146,11 @@ export function {{EntityPascal}}Detail(props: {{EntityPascal}}DetailProps) {
   const recordName = record ? {{#if displayNameField}}contract.recordName(NAME_FIELDS, row){{else}}String(record.{{rowIdField}} ?? ""){{/if}} : "";
   // Verbs are drawn once the record has answered: pressed while the read is held or has failed, Delete would
   // name a record nobody can see and skip any delete lock that reads the record.
-  const generatedActions = record
-    ? [
-        ...(props.onDelete ? [{ label: words.delete, kind: "danger" as const, onClick: () => props.onDelete?.(recordName) }] : []),
-        ...(props.onEdit ? [{ label: words.edit, onClick: props.onEdit }] : []),
-      ]
-    : [];
+  // Delete and edit are the footer's standard group; the record's own actions, when a screen adds
+  // them, go in `generatedActions`.
+  const generatedActions: RecordVerb[] = [];
+  const removeVerb = record && props.onDelete ? { label: words.delete, onClick: () => props.onDelete?.(recordName) } : undefined;
+  const editVerb = record && props.onEdit ? { label: words.edit, onClick: props.onEdit } : undefined;
   // A read that failed says so in a notice, rather than drawing a record with nothing in it.
   // A panel is titled by what people call the record, never by its key (frontend invariant #36).
   return (
@@ -162,6 +161,8 @@ export function {{EntityPascal}}Detail(props: {{EntityPascal}}DetailProps) {
       status={headerStatus}
       notices={isError ? [{ key: "read-failed", tone: "danger" as const, title: words.readFailed }] : []}
       actions={generatedActions}
+      remove={removeVerb}
+      edit={editVerb}
       defaultTab={props.initialTab}
       tabs={tabs}
       sections={tabs ? undefined : [{ key: "overview", fields: generated }]}

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { AlertBanner, Button, Flex, Stack, type StatusTone, Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@simplix-react/ui";
+import { AlertBanner, Button, Flex, Stack, type ActionBarAction, type ActionBarStandard, type StatusTone, Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@simplix-react/ui";
 import { CircleAlertIcon, CircleCheckIcon, InfoIcon, TriangleAlertIcon } from "lucide-react";
 import { partAttributes, slotAttributes } from "@simplix-react/ui/design";
 
@@ -79,6 +79,43 @@ export interface RecordVerb {
    * knows beside its neighbours; a verb that cannot be taken back keeps its word.
    */
   readonly iconOnly?: boolean;
+  /**
+   * A footer's verb of lower importance: the first to go into the footer's 「⋯」 menu when the
+   * footer is short of room.
+   */
+  readonly low?: boolean;
+}
+
+/**
+ * A verb as a footer bar action: `primary` is the one to press first (filled), `danger` is hard to
+ * take back (its label in the delete ink), anything else is plain.
+ */
+export function verbAsBarAction(verb: RecordVerb, index: number): ActionBarAction {
+  return {
+    key: `${index}:${verb.label}`,
+    label: verb.label,
+    icon: verb.icon,
+    iconOnly: verb.iconOnly,
+    onClick: verb.onClick,
+    tone: verb.kind === "primary" ? "emphasis" : verb.kind === "danger" ? "caution" : "plain",
+    disabled: Boolean(verb.disabled) || verb.pending !== undefined,
+    disabledReason: verb.disabled,
+    loading: verb.pending !== undefined,
+    loadingText: verb.pending,
+    low: verb.low,
+  };
+}
+
+/** A verb as a footer bar's standard button (delete, commit or the way out). */
+export function verbAsBarStandard(verb: RecordVerb): ActionBarStandard {
+  return {
+    label: verb.label,
+    onClick: verb.onClick,
+    disabled: Boolean(verb.disabled) || verb.pending !== undefined,
+    disabledReason: verb.disabled,
+    loading: verb.pending !== undefined,
+    loadingText: verb.pending,
+  };
 }
 
 const NOTICE_TONE: Record<RecordNotice["tone"], StatusTone> = {
