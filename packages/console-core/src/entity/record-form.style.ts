@@ -190,6 +190,15 @@ export const choiceFieldStyle = defineSlotStyle({
   defaultVariants: {},
 });
 
+/** A field marked `fullRow` takes the whole row of its grid, its neighbours keeping their columns. */
+export const fullRowFieldStyle = defineSlotStyle({
+  slot: "console-full-row-field",
+  as: "part",
+  base: "col-span-full",
+  variants: {},
+  defaultVariants: {},
+});
+
 /** What the cards of a choice measure their columns against: the width the field has. */
 export const choiceCardsFrameStyle = defineSlotStyle({
   slot: "console-choice-cards-frame",

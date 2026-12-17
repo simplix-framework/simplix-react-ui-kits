@@ -179,3 +179,36 @@ describe("a text field that offers values already in use", () => {
     expect(host.querySelector("input")?.hasAttribute("list")).toBe(false);
   });
 });
+
+describe("a cell marked fullRow", () => {
+  const wide: RecordFormProps["sections"] = [
+    {
+      key: "s",
+      fields: [
+        {
+          key: "people",
+          kind: "repeat",
+          label: "People",
+          initialRows: 1,
+          columns: [
+            { key: "name", kind: "text", label: "Name" },
+            { key: "email", kind: "email", label: "Email", fullRow: true },
+            { key: "language", kind: "text", label: "Language" },
+          ],
+        },
+      ],
+    },
+  ];
+
+  it("takes the whole row of its grid while its neighbours keep their columns", () => {
+    host = document.createElement("div");
+    document.body.append(host);
+    root = createRoot(host);
+    act(() => root?.render(createElement(UIProvider, { children: createElement(RecordForm, { title: "Invite", submitLabel: "Send", sections: wide }) })));
+    const cells = [...(host?.querySelectorAll('[data-part="repeat-row"] [data-record-field]') ?? [])];
+    expect(cells.map((cell) => cell.getAttribute("data-record-field"))).toEqual(["name", "email", "language"]);
+    expect(cells[1]?.getAttribute("data-part")).toBe("console-full-row-field");
+    expect(cells[0]?.getAttribute("data-part")).not.toBe("console-full-row-field");
+    expect(cells[2]?.getAttribute("data-part")).not.toBe("console-full-row-field");
+  });
+});

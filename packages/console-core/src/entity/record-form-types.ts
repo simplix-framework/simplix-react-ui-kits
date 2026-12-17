@@ -65,6 +65,11 @@ export interface FieldCommon {
   /** What the field says of itself in a settings row (`RecordFormSection.rows`); ignored elsewhere. */
   readonly row?: RecordFieldRow;
   /**
+   * Takes the whole row of the grid it stands in, whatever its columns: a value that can run long
+   * (an email, a phone with its country) beside neighbours that keep their columns.
+   */
+  readonly fullRow?: boolean;
+  /**
    * A short explanation behind a button beside the field's name; a function reads the values as
    * they stand. It is drawn in a settings row and on the label line of the `units` number, the
    * `cards` radio, `row` and `part` kinds, and ignored on a kind the framework draws, which takes

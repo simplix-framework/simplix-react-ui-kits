@@ -245,8 +245,8 @@ export function RecordList<Row>({
       data-flip-key="search"
       className={
         filtered
-          ? "min-w-0 max-w-60 flex-1 basis-28 @max-md/record-list:max-w-none"
-          : "w-60 shrink-0 @max-md/record-list:w-auto @max-md/record-list:min-w-0 @max-md/record-list:basis-full"
+          ? "min-w-0 max-w-60 flex-1 basis-28 @max-md/record-list:max-w-none [&_input]:max-w-none"
+          : "w-60 shrink-0 @max-md/record-list:w-auto @max-md/record-list:min-w-0 @max-md/record-list:basis-full [&_input]:max-w-none"
       }
     >
       <CrudList.Search
@@ -284,18 +284,28 @@ export function RecordList<Row>({
                 count={counted ? total : undefined}
                 countLoading={counted && total === undefined}
                 leading={
-                  leading || chipRow || arrangeControl || sortItem ? (
+                  arrangeControl || sortItem ? (
                     <>
-                      {leading}
-                      {chipRow}
                       {arrangeControl}
                       {sortItem}
                     </>
                   ) : undefined
                 }
+                // The quick filters stand with the applied filters, set apart by a rule: on the row
+                // while it holds them, on a line of their own under it once it does not (user decision
+                // of 2026-12-18). A narrow frame keeps the count on the first line with the sort and the
+                // filter at its end, the search across the second and each kind of badge on a line of its own.
+                chips={
+                  leading || chipRow ? (
+                    <>
+                      {leading}
+                      {chipRow}
+                    </>
+                  ) : undefined
+                }
                 trailing={search ?? undefined}
                 maxBadges={3}
-                className="[&>[data-slot=crud-filter-bar-trailing]]:min-w-0 [&>[data-slot=crud-filter-bar-trailing]]:flex-1 [&>[data-slot=crud-filter-bar-trailing]]:basis-48 [&>[data-slot=crud-filter-bar-trailing]]:justify-end @max-md/record-list:[&>[data-slot=crud-filter-bar-trailing]]:ml-0 @max-md/record-list:[&>[data-slot=crud-filter-bar-trailing]]:basis-full @max-md/record-list:[&>[data-slot=crud-filter-bar-trailing]]:flex-nowrap"
+                className="[&>[data-slot=crud-filter-bar-trailing]]:min-w-0 [&>[data-slot=crud-filter-bar-trailing]]:flex-1 [&>[data-slot=crud-filter-bar-trailing]]:flex-nowrap [&>[data-slot=crud-filter-bar-trailing]]:justify-end @max-md/record-list:[&>[data-slot=crud-filter-bar-leading]]:contents @max-md/record-list:[&>[data-slot=crud-filter-bar-leading]>[data-part=console-record-list-sort]]:order-1 @max-md/record-list:[&>[data-slot=crud-filter-bar-leading]>[data-part=console-record-list-sort]]:ml-auto @max-md/record-list:has-[[data-part=console-record-list-sort]]:[&>[data-slot=crud-filter-bar-trailing]>[data-slot=crud-filter-bar-segment]]:ml-0 @max-md/record-list:[&>[data-slot=crud-filter-bar-trailing]]:contents @max-md/record-list:[&>[data-slot=crud-filter-bar-trailing]>[data-slot=crud-filter-bar-segment]]:order-1 @max-md/record-list:[&>[data-slot=crud-filter-bar-trailing]>[data-slot=crud-filter-bar-segment]]:ml-auto @max-md/record-list:[&>[data-slot=crud-filter-bar-trailing]>[data-flip-key=search]]:order-2 @max-md/record-list:[&>[data-slot=crud-filter-bar-trailing]>[data-flip-key=search]]:basis-full @max-md/record-list:[&>[data-slot=crud-filter-bar-badges]]:order-4 @max-md/record-list:[&>[data-slot=crud-filter-bar-badges]]:basis-full @max-md/record-list:[&_[data-slot=crud-filter-bar-badges-divider]]:hidden @max-md/record-list:[&_[data-slot=crud-filter-bar-badges-break]]:block"
               />
             ) : counted || leading || chipRow || search || arrangeControl || viewToggle || sortItem ? (
               // No filters to offer: the count, the chips and the search stand on their own row rather
