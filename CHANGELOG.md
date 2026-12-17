@@ -21,7 +21,7 @@ version and date, then opens a fresh `Unreleased` section for the following deve
 
 - A tabbed `RecordForm` counts on each tab the fields there the reader still has to see to, each field once: those required and unanswered, and those showing an error. The count stands after the tab's name in an 18px round badge, on the warning's soft ground while the fields are only unanswered and on the danger's once one shows an error, and a screen reader hears the tab as 「기본 정보, 확인할 항목 2개」. It replaces the warning icon a tab with an erring field drew. The badge under the form's title counted the required fields for the whole form and did not say which tab held them. `CountedTab` takes `lacking` for it.
 
-- `RecordForm` takes a `country` field: a country picked from a list searched by its name in the reader's language, its English name or its code, each drawn with its flag (the framework's `CountryField`). The value is the ISO 3166-1 alpha-2 code, `""` for none. A nationality drawn as a `select` listed some 250 countries with no search. `searchable: false` opens the list with no search input.
+- `RecordForm` takes a `country` field: a country picked from a list searched by its name in the reader's language, its English name or its code, each drawn with its flag (the framework's `CountryField`). The value is the ISO 3166-1 alpha-2 code, `""` for none. A nationality drawn as a `select` listed some 250 countries with no search. `searchable: false` opens the list with no search input, and `locatable: false` leaves out the button that picks the country of the reader's time zone.
 
 ### Fixed
 

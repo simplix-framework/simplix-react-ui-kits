@@ -269,7 +269,7 @@ function FieldBody({ field, value, onChange, error, liveError, warning, errorsSh
       return <FormFields.LocationPickerField {...common} latitude={place.latitude} longitude={place.longitude} onLocationChange={(latitude, longitude) => onChange({ latitude, longitude })} />;
     }
     case "country":
-      return <FormFields.CountryField {...common} value={(value as string) ?? ""} onChange={onChange} searchable={field.searchable} />;
+      return <FormFields.CountryField {...common} value={(value as string) ?? ""} onChange={onChange} searchable={field.searchable} locatable={field.locatable} />;
     case "phone":
       return <FormFields.PhoneField {...common} value={(value as string) ?? ""} onChange={onChange} defaultCountry={field.defaultCountry} placeholder={field.placeholder} />;
     case "password": {

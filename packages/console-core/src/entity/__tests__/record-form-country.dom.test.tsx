@@ -23,11 +23,11 @@ afterEach(() => {
   host = undefined;
 });
 
-async function draw(value: string, onSubmit: RecordFormProps["onSubmit"], searchable?: boolean) {
+async function draw(value: string, onSubmit: RecordFormProps["onSubmit"], searchable?: boolean, locatable?: boolean) {
   host = document.createElement("div");
   document.body.append(host);
   root = createRoot(host);
-  const sections: RecordFormProps["sections"] = [{ key: "main", fields: [{ key: "nationality", kind: "country", label: "Nationality", value, searchable }] }];
+  const sections: RecordFormProps["sections"] = [{ key: "main", fields: [{ key: "nationality", kind: "country", label: "Nationality", value, searchable, locatable }] }];
   await act(async () => {
     root?.render(createElement(UIProvider, { children: createElement(RecordForm, { title: "Visitor", submitLabel: "Save", sections, onSubmit }) }));
     await Promise.resolve();
@@ -71,5 +71,14 @@ describe("a RecordForm country field", () => {
       await Promise.resolve();
     });
     expect(sent).toHaveBeenCalledWith(expect.objectContaining({ nationality: "JP" }));
+  });
+
+  it("draws the button for the reader's own country unless it is not locatable", async () => {
+    const located = await draw("", vi.fn());
+    expect(located.querySelector('[data-record-field="nationality"] [data-slot="field-detect-button"]')).not.toBeNull();
+    act(() => root?.unmount());
+    host?.remove();
+    const plain = await draw("", vi.fn(), true, false);
+    expect(plain.querySelector('[data-record-field="nationality"] [data-slot="field-detect-button"]')).toBeNull();
   });
 });
