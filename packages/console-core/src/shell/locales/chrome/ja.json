@@ -52,11 +52,14 @@
     }
   },
   "help": "ヘルプ",
+  "account": "{{name}} のアカウントメニュー",
   "palette": {
     "title": "コマンドパレット",
     "search": "検索",
     "placeholder": "画面・メニュー・操作を検索",
     "placeholderRecords": "レコード・画面・操作を検索",
+    "description": "画面、メニュー、操作を探して Enter で開きます。Esc で閉じます。",
+    "descriptionRecords": "レコード、画面、操作を探して Enter で開きます。Esc で閉じます。",
     "empty": "「{{query}}」に一致する項目はありません",
     "move": "移動",
     "run": "開く",

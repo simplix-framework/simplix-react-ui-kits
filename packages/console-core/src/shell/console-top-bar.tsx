@@ -287,7 +287,9 @@ export function ConsoleTopBar({
           )}
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
-              <Button variant="ghost" size="sm" {...partAttributes(previewAccountStyle, {})}>
+              {/* Named for a screen reader at every width: below 1281px the name folds away and the
+                  avatar is decorative, which left the button with no name of its own. */}
+              <Button variant="ghost" size="sm" aria-label={t("account", { name: account.name })} {...partAttributes(previewAccountStyle, {})}>
                 {account.picture ? <UserAvatar name={account.name} decorative userId={account.id} src={account.picture} /> : <InitialsAvatar name={account.name} seed={account.id ?? account.name} />}
                 <EllipsisText maxWidth="sm" {...partAttributes(previewAccountNameStyle, {})}>
                   {account.name}

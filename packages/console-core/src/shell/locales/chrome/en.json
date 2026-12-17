@@ -52,11 +52,14 @@
     }
   },
   "help": "Help",
+  "account": "{{name}} account menu",
   "palette": {
     "title": "Command palette",
     "search": "Search",
     "placeholder": "Find screens, menus and actions",
     "placeholderRecords": "Search records, screens and actions",
+    "description": "Find a screen, a menu or an action and open it with Enter. Esc closes the palette.",
+    "descriptionRecords": "Find a record, a screen or an action and open it with Enter. Esc closes the palette.",
     "empty": "Nothing matches “{{query}}”",
     "move": "Move",
     "run": "Open",

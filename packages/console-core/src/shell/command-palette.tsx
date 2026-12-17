@@ -10,6 +10,7 @@ import {
   CommandList,
   Dialog,
   DialogContent,
+  DialogDescription,
   DialogTitle,
   useRouter,
 } from "@simplix-react/ui";
@@ -347,6 +348,7 @@ export function ConsoleCommandPalette({ open, onOpenChange, commands, records, r
         {...partAttributes(paletteStyle, {})}
       >
         <DialogTitle className="sr-only">{t("palette.title")}</DialogTitle>
+        <DialogDescription className="sr-only">{t(searching ? "palette.descriptionRecords" : "palette.description")}</DialogDescription>
         <Command shouldFilter={false} loop value={selected} onValueChange={setSelected} onKeyDown={onKeyDown}>
           <div className="flex items-center" {...slotAttributes(paletteFieldStyle, {})}>
             <CommandInput
