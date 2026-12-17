@@ -103,7 +103,6 @@ export function ConsoleNotificationsDialog<R extends string, P extends string, K
                 <SegmentedControl label={read.label} options={read.options} value={read.value} onChange={read.onChange} />
               </span>
               <span className="flex items-center" {...slotAttributes(notificationsDialogChoiceStyle, {})}>
-                <span aria-hidden>{period.label}</span>
                 <SegmentedControl label={period.label} options={period.options} value={period.value} onChange={period.onChange} />
               </span>
             </div>

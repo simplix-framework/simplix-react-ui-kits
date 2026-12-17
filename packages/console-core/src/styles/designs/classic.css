@@ -1921,9 +1921,6 @@
   [data-slot="console-notifications-body"][data-slot][data-s-console-notifications-body] {
     @apply mt-0.5 line-clamp-2 text-xs font-normal leading-snug text-muted-foreground;
   }
-  [data-slot="console-notifications-dialog-choice"][data-slot][data-s-console-notifications-dialog-choice] {
-    @apply gap-2 text-xs font-semibold text-muted-foreground;
-  }
   [data-slot="console-notifications-dialog-controls"][data-slot][data-s-console-notifications-dialog-controls] {
     @apply gap-2;
   }
@@ -1991,7 +1988,7 @@
     @apply max-h-[min(32rem,calc(100vh-8rem))] p-2;
   }
   [data-slot="console-notifications-message-body"][data-slot][data-s-console-notifications-message-body] {
-    @apply gap-2.5 rounded-lg px-2 py-2.5 text-left;
+    @apply gap-2.5 rounded-lg py-2.5 pl-2 pr-1 text-left;
   }
   [data-slot="console-notifications-message"][data-slot][data-s-console-notifications-message] {
     @apply rounded-lg transition-colors duration-[var(--dur-fast)];
@@ -2000,13 +1997,13 @@
     @apply bg-[color-mix(in_srgb,var(--action-confirm)_6%,var(--card))];
   }
   [data-slot="console-notifications-remove"][data-slot][data-s-console-notifications-remove] {
-    @apply px-1 text-muted-foreground;
+    @apply pr-1 text-muted-foreground;
   }
   [data-slot="console-notifications-rule"][data-slot][data-s-console-notifications-rule] {
     @apply mx-2 my-1.5 border-t border-border;
   }
   [data-slot="console-notifications-side"][data-slot][data-s-console-notifications-side] {
-    @apply gap-1.5 pt-0.5 text-xs text-muted-foreground tabular-nums;
+    @apply text-xs text-muted-foreground tabular-nums;
   }
   [data-slot="console-notifications-tab-count"][data-slot][data-s-console-notifications-tab-count] {
     @apply inline-flex h-4.5 min-w-4.5 items-center justify-center rounded-full px-1.5 text-xs font-semibold tabular-nums;
@@ -2039,7 +2036,7 @@
     @apply font-medium;
   }
   [data-slot="console-notifications-unread"][data-slot][data-s-console-notifications-unread] {
-    @apply size-2 rounded-full;
+    @apply -right-0.5 -top-0.5 size-2.5 rounded-full ring-2 ring-card;
   }
   [data-slot="console-notifications-unread"][data-unread="true"][data-s-console-notifications-unread] {
     @apply bg-[var(--action-confirm)];
@@ -3136,7 +3133,7 @@
     @apply max-sm:-mx-1 max-sm:overflow-x-auto max-sm:px-1 max-sm:[scrollbar-width:none] max-sm:[&>*]:flex-nowrap max-sm:[&_button]:shrink-0;
   }
   :where([data-slot="console-notifications-dialog-choice"])[data-s-console-notifications-dialog-choice] {
-    @apply max-sm:w-full max-sm:[&>[aria-hidden]]:hidden max-sm:[&_[data-slot=segmented-control]]:w-full max-sm:[&_[data-slot=segmented-control-item]]:flex-1;
+    @apply max-sm:w-full max-sm:[&_[data-slot=segmented-control]]:w-full max-sm:[&_[data-slot=segmented-control-item]]:flex-1;
   }
   :where([data-slot="console-notifications-dialog-pager"])[data-s-console-notifications-dialog-pager] {
     @apply [&>[aria-current]]:font-semibold [&>[aria-current]]:text-foreground;

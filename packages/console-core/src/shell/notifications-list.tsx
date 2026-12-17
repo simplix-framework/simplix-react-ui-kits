@@ -174,8 +174,8 @@ function WaitingRows({ areas }: { readonly areas: readonly NotificationArea[] })
 }
 
 /**
- * The messages, newest first: a heading over each day, the kind's mark, a title strong while unread,
- * the body under it, and the time at the end with a dot under it while unread. A message that can be
+ * The messages, newest first: a heading over each day, the kind's mark with a dot on its corner while
+ * unread, a title strong while unread, the body under it, and the time at the end, in the row's middle. A message that can be
  * removed carries its own removing press at its end. The press that settles every message stands at
  * the end of the first heading, right over the list, so it costs no line of its own; messages with
  * no day give it a line of its own.
@@ -202,20 +202,17 @@ export function NotificationMessageRows({ messages, settleAll }: { readonly mess
               </div>
             ) : null}
             <div className="flex min-w-0 items-center" {...slotAttributes(notificationsMessageStyle, { unread })}>
-              <button type="button" className="flex min-w-0 flex-1 items-start" onClick={message.onOpen} {...slotAttributes(notificationsMessageBodyStyle, {})}>
-                {message.icon ? (
-                  <span aria-hidden className="flex shrink-0 items-center justify-center" {...slotAttributes(notificationsKindStyle, { tone: message.tone ?? "neutral" })}>
-                    {message.icon}
-                  </span>
-                ) : null}
+              <button type="button" className="flex min-w-0 flex-1 items-center" onClick={message.onOpen} {...slotAttributes(notificationsMessageBodyStyle, {})}>
+                {/* The unread dot sits on the kind's mark, so the time keeps the middle of the row. */}
+                <span aria-hidden className="relative flex shrink-0 items-center justify-center" {...slotAttributes(notificationsKindStyle, { tone: message.tone ?? "neutral" })}>
+                  {message.icon ?? null}
+                  <span className="absolute" {...slotAttributes(notificationsUnreadStyle, { unread })} />
+                </span>
                 <span className="flex min-w-0 flex-1 flex-col">
                   <span {...slotAttributes(notificationsTitleStyle, { unread })}>{message.title}</span>
                   {message.body ? <span {...slotAttributes(notificationsBodyStyle, {})}>{message.body}</span> : null}
                 </span>
-                <span className="flex shrink-0 flex-col items-end" {...slotAttributes(notificationsSideStyle, {})}>
-                  {message.at ?? null}
-                  <span aria-hidden {...slotAttributes(notificationsUnreadStyle, { unread })} />
-                </span>
+                {message.at ? <span className="shrink-0" {...slotAttributes(notificationsSideStyle, {})}>{message.at}</span> : null}
               </button>
               {message.remove ? (
                 <span className="shrink-0" {...slotAttributes(notificationsRemoveStyle, {})}>

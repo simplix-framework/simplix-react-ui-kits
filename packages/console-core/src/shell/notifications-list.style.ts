@@ -83,15 +83,15 @@ export const notificationsMessageStyle = defineSlotStyle({
 /** The message's own press: its mark, title, body and time. */
 export const notificationsMessageBodyStyle = defineSlotStyle({
   slot: "console-notifications-message-body",
-  base: "gap-2.5 rounded-lg px-2 py-2.5 text-left focus-visible:outline-2 focus-visible:outline-ring",
+  base: "gap-2.5 rounded-lg py-2.5 pl-2 pr-1 text-left focus-visible:outline-2 focus-visible:outline-ring",
   variants: {},
   defaultVariants: {},
 });
 
-/** The dot under a message's time while it is unread. */
+/** The dot on the corner of a message's kind mark while it is unread, ringed off the mark. */
 export const notificationsUnreadStyle = defineSlotStyle({
   slot: "console-notifications-unread",
-  base: "size-2 rounded-full",
+  base: "-right-0.5 -top-0.5 size-2.5 rounded-full ring-2 ring-card",
   variants: { unread: { true: "bg-[var(--action-confirm)]", false: "bg-transparent" } },
   defaultVariants: { unread: false },
 });
@@ -112,10 +112,10 @@ export const notificationsBodyStyle = defineSlotStyle({
   defaultVariants: {},
 });
 
-/** The end of a message: when it came, and the unread dot under it. */
+/** When a message came, at its end. */
 export const notificationsSideStyle = defineSlotStyle({
   slot: "console-notifications-side",
-  base: "gap-1.5 pt-0.5 text-xs text-muted-foreground tabular-nums",
+  base: "text-xs text-muted-foreground tabular-nums",
   variants: {},
   defaultVariants: {},
 });
@@ -189,7 +189,7 @@ export const notificationsFootStyle = defineSlotStyle({
 /** The press that removes a message, at the message's end. */
 export const notificationsRemoveStyle = defineSlotStyle({
   slot: "console-notifications-remove",
-  base: "px-1 text-muted-foreground",
+  base: "pr-1 text-muted-foreground",
   variants: {},
   defaultVariants: {},
 });
@@ -251,12 +251,11 @@ export const notificationsDialogControlsStyle = defineSlotStyle({
 });
 
 /**
- * One choice of the dialog with its visible name: on a phone it spans the dialog and its options share
- * the width equally, the name staying hidden behind the choice's own label.
+ * One choice of the dialog: on a phone it spans the dialog and its options share the width equally.
  */
 export const notificationsDialogChoiceStyle = defineSlotStyle({
   slot: "console-notifications-dialog-choice",
-  base: "gap-2 text-xs font-semibold text-muted-foreground max-sm:w-full max-sm:[&>[aria-hidden]]:hidden max-sm:[&_[data-slot=segmented-control]]:w-full max-sm:[&_[data-slot=segmented-control-item]]:flex-1",
+  base: "max-sm:w-full max-sm:[&_[data-slot=segmented-control]]:w-full max-sm:[&_[data-slot=segmented-control-item]]:flex-1",
   variants: {},
   defaultVariants: {},
 });

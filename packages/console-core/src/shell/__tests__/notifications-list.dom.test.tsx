@@ -125,11 +125,15 @@ describe("ConsoleNotificationsList", () => {
     expect(drawn.querySelector('[data-slot="console-notifications-group"]')?.textContent).toBe("Mark all read");
   });
 
-  it("draws a heading over each day once, and a message's kind mark in its tone", () => {
+  it("draws a heading over each day once, and each message's kind mark in its tone, quiet where none is given", () => {
     const at = (key: string, group: string) => ({ key, title: key, group, onOpen: () => undefined });
     const drawn = draw({ messages: [{ ...at("a", "Today"), icon: createElement("svg"), tone: "danger" as const }, at("b", "Today"), at("c", "Yesterday")] });
     expect([...drawn.querySelectorAll('[data-slot="console-notifications-group"]')].map((one) => one.textContent)).toEqual(["Today", "Yesterday"]);
-    expect([...drawn.querySelectorAll('[data-slot="console-notifications-kind"]')].map((one) => one.getAttribute("data-tone"))).toEqual(["danger"]);
+    expect([...drawn.querySelectorAll('[data-slot="console-notifications-kind"]')].map((one) => one.getAttribute("data-tone"))).toEqual(["danger", "neutral", "neutral"]);
+  });
+
+  it("marks an unread message by a dot on its kind mark", () => {
+    const drawn = draw({ messages: [{ key: "a", title: "a", unread: true, onOpen: () => undefined }, { key: "b", title: "b", onOpen: () => undefined }] });
+    expect([...drawn.querySelectorAll('[data-slot="console-notifications-kind"] [data-slot="console-notifications-unread"]')].map((one) => one.getAttribute("data-unread"))).toEqual(["true", "false"]);
   });
 });
-
