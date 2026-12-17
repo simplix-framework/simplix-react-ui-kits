@@ -21,6 +21,7 @@ version and date, then opens a fresh `Unreleased` section for the following deve
 
 ### Fixed
 
+- On a phone (767px and narrower) every control of a `RecordList`'s toolbar and pager is 40px tall: the chips, the sort, the filter, column and view buttons, an active filter's chip with its remove button (36x40, where it was 14x14), the search field, the page size and the page buttons (40x40). They kept their desktop sizes there, 24px to 32px.
 - The top bar's account button is named after the account for a screen reader at every width (「Admin 계정 메뉴」, 「Admin account menu」). Below 1281px its name folds away beside a decorative avatar, and the button had no name.
 - The command palette's dialog carries a description for a screen reader (what it finds and that Esc closes it), which stops the dialog's missing-description warning in the console.
 

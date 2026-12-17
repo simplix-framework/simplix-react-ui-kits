@@ -2868,6 +2868,9 @@
   :where([data-slot="console-record-chip-dot"])[data-s-console-record-chip-dot] {
     @apply [[aria-pressed=true]>&]:ring-1 [[aria-pressed=true]>&]:ring-background;
   }
+  :where([data-slot="console-record-list"])[data-s-console-record-list] {
+    @apply max-md:[&_[data-slot=crud-chip-filter-chip]]:!h-10 max-md:[&_[data-part=console-record-list-sort]]:!h-10 max-md:[&_[data-slot=crud-filter-bar-segment]]:!h-auto max-md:[&_[data-slot=crud-filter-bar-trigger]]:!h-10 max-md:[&_[data-slot=crud-filter-bar-clear-button]]:!size-10 max-md:[&_[data-slot=crud-filter-bar-columns-button]]:!size-10 max-md:[&_[data-slot=crud-filter-bar-view-button]]:!size-10 max-md:[&_[data-filter-chip]]:!h-10 max-md:[&_[data-filter-more]]:!h-10 max-md:[&_[data-slot=crud-filter-bar-chip-remove]]:-my-px max-md:[&_[data-slot=crud-filter-bar-chip-remove]]:-mr-1 max-md:[&_[data-slot=crud-filter-bar-chip-remove]]:!h-10 max-md:[&_[data-slot=crud-filter-bar-chip-remove]]:!w-9 max-md:[&_input[type=search]]:!h-10 max-md:[&_[data-part=crud-list-page-size]]:!h-10 max-md:[&_[data-slot=crud-list-page-button]]:!h-10 max-md:[&_[data-slot=crud-list-page-button][data-numbered=false]]:!w-10 max-md:[&_[data-slot=crud-list-page-button][data-numbered=true]]:!min-w-10;
+  }
   :where([data-slot="console-record-list"][data-nested="false"])[data-s-console-record-list] {
     @apply [&>[data-testid=crud-list]]:gap-0;
   }
