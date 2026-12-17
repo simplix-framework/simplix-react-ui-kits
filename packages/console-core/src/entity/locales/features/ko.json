@@ -17,7 +17,7 @@
     "progressBadge": "필수",
     "progressDone": "필수 입력 완료",
     "errorCount": "입력 오류 {{count, number}}개",
-    "tabLacking": "빠진 필수 항목 {{count, number}}개",
+    "tabLacking": "확인할 항목 {{count, number}}개",
     "changeCount": "변경 {{count, number}}개",
     "clear": "지우기",
     "unitOf": "{{label}} 단위",

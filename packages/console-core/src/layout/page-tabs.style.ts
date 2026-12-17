@@ -33,14 +33,17 @@ export const countedTabCountStyle = defineSlotStyle({
 
 /** The mark beside a tab's label that says something on the tab is still missing. */
 /**
- * How many required fields a form's tab still lacks: an 18px round count on the warning's soft
- * ground, after the tab's name.
+ * How many fields of a form's tab the reader still has to see to: an 18px round count after the
+ * tab's name, on the warning's soft ground while they are only unanswered and on the danger's once
+ * one of them shows an error.
  */
 export const pageTabLackingStyle = defineSlotStyle({
   slot: "console-page-tab-lacking",
-  base: "inline-grid size-4.5 shrink-0 place-items-center rounded-full bg-warning/15 text-(length:--fs-2xs) leading-none font-semibold tabular-nums text-warning",
-  variants: {},
-  defaultVariants: {},
+  base: "inline-grid size-4.5 shrink-0 place-items-center rounded-full text-(length:--fs-2xs) leading-none font-semibold tabular-nums",
+  variants: {
+    tone: { warning: "bg-warning/15 text-warning", danger: "bg-destructive/10 text-destructive" },
+  },
+  defaultVariants: { tone: "warning" },
 });
 
 export const pageTabMissingStyle = defineSlotStyle({

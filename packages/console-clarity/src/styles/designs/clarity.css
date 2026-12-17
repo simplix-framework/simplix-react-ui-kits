@@ -1031,7 +1031,13 @@
     @apply border-destructive bg-destructive text-destructive-foreground;
   }
   [data-slot="console-page-tab-lacking"][data-slot][data-s-console-page-tab-lacking] {
-    @apply inline-grid size-4.5 shrink-0 place-items-center rounded-full bg-warning/15 text-(length:--fs-2xs) leading-none font-semibold tabular-nums text-[var(--warning-text)];
+    @apply inline-grid size-4.5 shrink-0 place-items-center rounded-full text-(length:--fs-2xs) leading-none font-semibold tabular-nums;
+  }
+  [data-slot="console-page-tab-lacking"][data-tone="warning"][data-s-console-page-tab-lacking] {
+    @apply bg-warning/15 text-[var(--warning-text)];
+  }
+  [data-slot="console-page-tab-lacking"][data-tone="danger"][data-s-console-page-tab-lacking] {
+    @apply bg-destructive/10 text-[var(--destructive-text)];
   }
   [data-slot="console-page-tab-missing"][data-slot][data-s-console-page-tab-missing] {
     @apply text-amber-500;

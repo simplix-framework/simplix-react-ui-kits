@@ -860,16 +860,16 @@ export function RecordForm({ title, titleHidden = false, sections, notices, note
           {/* The strip wraps onto a second line rather than hiding tabs behind a scroll arrow, as a record's does. */}
           <TabsList variant="underline" className="h-auto flex-wrap">
             {tabbed.map((tab) => {
-              const errors = erring.filter((key) => tabOfField[key] === tab.key).length;
-              // How many of the required fields the badge under the title counts stand on this tab.
-              const lacking = unanswered.filter((key) => tabOfField[key] === tab.key).length;
+              // One count per tab: the fields on it that are required and unanswered or show an
+              // error, each field once. It turns to the danger's tone once one of them shows an error.
+              const errors = erring.filter((key) => tabOfField[key] === tab.key);
+              const count = new Set([...errors, ...unanswered.filter((key) => tabOfField[key] === tab.key)]).size;
               return (
                 <CountedTab
                   key={tab.key}
                   value={tab.key}
                   label={tab.label}
-                  lacking={{ count: lacking, label: t("recordForm.tabLacking", { count: lacking }) }}
-                  missing={errors > 0 ? t("recordForm.errorCount", { count: errors }) : undefined}
+                  lacking={{ count, label: t("recordForm.tabLacking", { count }), tone: errors.length > 0 ? "danger" : "warning" }}
                 />
               );
             })}

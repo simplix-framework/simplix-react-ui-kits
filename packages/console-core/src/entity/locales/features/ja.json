@@ -17,7 +17,7 @@
     "progressBadge": "必須",
     "progressDone": "必須入力完了",
     "errorCount": "入力エラー {{count, number}}件",
-    "tabLacking": "未入力の必須項目 {{count, number}}件",
+    "tabLacking": "確認する項目 {{count, number}}件",
     "changeCount": "変更 {{count, number}}件",
     "clear": "クリア",
     "unitOf": "{{label}}の単位",
