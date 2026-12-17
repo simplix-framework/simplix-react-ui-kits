@@ -135,7 +135,7 @@ export function StageBoard({ label, columns, motionKey = 0 }: StageBoardProps) {
             {/* raw layout: the cards are a list that scrolls within the column; size containment
                 keeps the cards out of its least height, so the board is as tall as its frame */}
             <ul aria-label={column.label} className="flex flex-1 list-none flex-col overflow-y-auto overscroll-contain contain-size" {...slotAttributes(stageListStyle, { shade })}>
-              {column.cards.length === 0 ? <li className="shrink-0" {...slotAttributes(stageEmptyStyle, {})}>{column.empty}</li> : column.cards.map((card) => <StageCardItem key={card.key} card={card} />)}
+              {column.cards.length === 0 ? <li className="flex shrink-0 grow flex-col items-center justify-center" {...slotAttributes(stageEmptyStyle, {})}>{column.empty}</li> : column.cards.map((card) => <StageCardItem key={card.key} card={card} />)}
               {column.foot ? (
                 <li className="flex shrink-0 flex-col items-center" {...slotAttributes(stageFootStyle, {})}>
                   <span>{column.foot.text}</span>

@@ -13,6 +13,8 @@ version and date, then opens a fresh `Unreleased` section for the following deve
 
 ### Changed
 
+- An empty stage of `StageBoard` stands its statement in the middle of the stage's column, where it sat at the column's top. An empty `WorkPage` body fills the page's body the same way.
+- A record tab whose list holds nothing fills the record to its foot, with the empty state in the middle of the list's card: every box from the record's content to the state grows, and a box that holds no empty state keeps its size.
 - The search field at the foot of the menu and the top bar's search print the palette's keys as the reader's keyboard does: 「⌘K」 on Apple systems and 「Ctrl K」 elsewhere, where every system read 「⌘K」. The shortcut list opened with 「?」 names the palette's chord the same way, where it listed ⌘ K alone (the preview chrome) or ⌘ K and Ctrl K together (`useConsoleSearch`).
 - A notice card's title line stands as tall as the controls at its right (28px beside the card's own button, 24px beside the close button alone) and centres its words, and the card's glyph moves down to the same middle, so the glyph, the title and the buttons share one centre. A one-line card keeps its height.
 

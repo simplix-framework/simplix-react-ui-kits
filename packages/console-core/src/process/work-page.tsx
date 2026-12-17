@@ -136,7 +136,7 @@ export function WorkPage({ kind, title, stage, onClose, backLabel, turn, procedu
           <Stack gap="none" className="min-h-0 flex-1 overflow-auto">
             {children ??
               (empty ? (
-                <Stack gap="none" {...partAttributes(workEmptyStyle, {})}>
+                <Stack gap="none" flex {...partAttributes(workEmptyStyle, {})}>
                   <EmptyState size="sm" title={empty.title} description={empty.description} />
                 </Stack>
               ) : null)}
