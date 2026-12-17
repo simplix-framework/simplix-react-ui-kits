@@ -1,9 +1,10 @@
 import { type ReactNode, useRef } from "react";
 import { Stack } from "@simplix-react/ui";
 
-import { useScrollEndRoom } from "../layout";
+import { RESTING_ROOM, useScrollEndRoom } from "../layout";
 import { ConsolePageHeader } from "./page-header";
 import { SelfAccessNotice } from "./self-access-notice";
+import { useConsoleOnAPhone } from "./phone-window";
 import { contentColumnBodyStyle, contentColumnStyle } from "./content-column.style";
 import { partAttributes, slotAttributes } from "@simplix-react/ui/design";
 
@@ -44,6 +45,11 @@ export function ConsoleContentColumn({ children }: ConsoleContentColumnProps) {
   // remember to call the hook above whatever early return its own layout needs.
   const content = useRef<HTMLElement>(null);
   const room = useScrollEndRoom(content);
+  // A phone has no status strip to keep clear of: where nothing scrolls the screen ends at the foot
+  // of the window, and the spacer with the gap before it left a 28px band under a record's footer
+  // (user request of 2026-12-17). Dropping it cannot start an overflow, so the measure stays put.
+  const phone = useConsoleOnAPhone();
+  const spacer = !(phone && room === RESTING_ROOM);
 
   return (
     // The scroll owner is a `<main>` rather than a `div`, and `Stack` renders a `div` and takes no
@@ -64,7 +70,7 @@ export function ConsoleContentColumn({ children }: ConsoleContentColumnProps) {
         {/* The permissions every gated control depends on: a failed read is told above the screen it empties. */}
         <SelfAccessNotice />
         {children}
-        <div aria-hidden className={`${room} shrink-0 pointer-events-none`} />
+        {spacer ? <div aria-hidden className={`${room} shrink-0 pointer-events-none`} /> : null}
       </Stack>
     </main>
   );
