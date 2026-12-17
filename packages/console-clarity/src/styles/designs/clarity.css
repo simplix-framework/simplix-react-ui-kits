@@ -3187,7 +3187,7 @@
     @apply hover:bg-muted focus-visible:outline-2 focus-visible:outline-ring;
   }
   :where([data-slot="console-notifications-dialog-chips"])[data-s-console-notifications-dialog-chips] {
-    @apply max-sm:-mx-1 max-sm:overflow-x-auto max-sm:px-1 max-sm:[scrollbar-width:none] max-sm:[&>*]:flex-nowrap max-sm:[&_button]:shrink-0;
+    @apply max-sm:overflow-x-auto max-sm:[scrollbar-width:none] max-sm:[&>*]:w-full max-sm:[&>*]:flex-nowrap max-sm:[&_button]:flex-1 max-sm:[&_button]:justify-center max-sm:[&_button]:px-1.5;
   }
   :where([data-slot="console-notifications-dialog-choice"])[data-s-console-notifications-dialog-choice] {
     @apply max-sm:w-full max-sm:[&_[data-slot=segmented-control]]:w-full max-sm:[&_[data-slot=segmented-control-item]]:flex-1;

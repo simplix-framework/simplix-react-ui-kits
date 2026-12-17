@@ -260,10 +260,13 @@ export const notificationsDialogChoiceStyle = defineSlotStyle({
   defaultVariants: {},
 });
 
-/** The kind chips: on a phone one line that scrolls sideways rather than wrapping. */
+/**
+ * The kind chips: on a phone one line whose chips share the width equally, tighter so the short names
+ * fit; a line still too wide scrolls sideways rather than wrapping.
+ */
 export const notificationsDialogChipsStyle = defineSlotStyle({
   slot: "console-notifications-dialog-chips",
-  base: "max-sm:-mx-1 max-sm:overflow-x-auto max-sm:px-1 max-sm:[scrollbar-width:none] max-sm:[&>*]:flex-nowrap max-sm:[&_button]:shrink-0",
+  base: "max-sm:overflow-x-auto max-sm:[scrollbar-width:none] max-sm:[&>*]:w-full max-sm:[&>*]:flex-nowrap max-sm:[&_button]:flex-1 max-sm:[&_button]:justify-center max-sm:[&_button]:px-1.5",
   variants: {},
   defaultVariants: {},
 });
