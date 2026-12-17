@@ -34,6 +34,22 @@ export interface RecordSection {
   readonly fields: readonly RecordField[];
 }
 
+/** One of the sub-collections a tab holds together, see {@link RecordTabContent.lists}. */
+export interface RecordTabList {
+  readonly key: string;
+  /** Its name on the control that chooses among the tab's lists. */
+  readonly label: string;
+  // The rows of a sub-list are the screen's own type, so the tab carries them untyped.
+  readonly list: RecordListProps<any>;
+  /**
+   * The rows it holds, drawn after its name and added into the tab's count. Absent, the list's
+   * own total once it has answered.
+   */
+  readonly count?: number;
+  /** Its own verbs (「반입물 추가」), drawn beside the control while it is the one chosen. */
+  readonly verbs?: readonly RecordVerb[];
+}
+
 /** What a tab of a {@link RecordDetail} holds, drawn top to bottom. */
 export interface RecordTabContent {
   /**
@@ -45,6 +61,16 @@ export interface RecordTabContent {
   /** A sub-collection, drawn with every list feature unless the tab turns one off. */
   // The rows of a sub-list are the screen's own type, so the tab carries them untyped.
   readonly list?: RecordListProps<any>;
+  /**
+   * Several sub-collections of one subject (the consents and the signatures of a person), drawn
+   * one at a time under the sections: a segmented control names each with its count, and the
+   * chosen one is drawn as {@link list} is, with its own verbs beside the control. A record whose
+   * tabs outgrow one strip keeps its tabs few this way, where one tab per collection would not.
+   * A tab gives `lists` or `list`, never both. One list is drawn without the control.
+   */
+  readonly lists?: readonly RecordTabList[];
+  /** The list of {@link lists} chosen first, by key; absent, the first. */
+  readonly defaultList?: string;
   /** The list's own heading, where the tab's sections above it are about something else (「협조 요청」 under 「작업 전 논의」). */
   readonly listTitle?: string;
   /** What a role may do, by area and action, under the sections. */
@@ -82,7 +108,12 @@ export interface RecordTabContent {
 export interface RecordTab extends RecordTabContent {
   readonly key: string;
   readonly label: string;
-  readonly count?: number;
+  /**
+   * The figure after its name. Absent on a tab with {@link RecordTabContent.lists}, the sum of
+   * their counts once every one is known; a tab that counts something else (the requests that
+   * wait) gives its own, and `null` draws no figure at all.
+   */
+  readonly count?: number | null;
   /** What the tab still lacks (「미등록」); see {@link CountedTab}. */
   readonly missing?: string;
   /** Why the tab cannot be opened yet; see {@link CountedTab}. */

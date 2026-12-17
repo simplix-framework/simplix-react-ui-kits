@@ -11,6 +11,10 @@ version and date, then opens a fresh `Unreleased` section for the following deve
 
 ## [0.1.7] - Unreleased
 
+### Added
+
+- A `RecordDetail` tab takes `lists` (`RecordTabList`: key, label, list, count, verbs) and `defaultList`: several sub-collections under one tab, one drawn at a time under a segmented control that names each with its count, the chosen list's verbs beside the control. The tab counts the sum of its lists unless it gives its own `count` (`null` for no figure), and each list decides its compact or full form from its own rows, so a record with many collections keeps its tab strip short.
+
 ## [0.1.6] - 2026-12-17
 
 ### Added

@@ -46,8 +46,9 @@ import { ScoreSheet } from "../screen/score-sheet";
 import { useCrudPresentation } from "../page/crud-page";
 import { useScreenTimeZone } from "../datetime/screen-time-zone";
 import { DetailPresentationSwitch, type DetailPresentationSwitchProps } from "../page/detail-presentation-switch";
-import type { RecordDetailProps, RecordSection, RecordTabContent, RecordTabToggle } from "./record-detail-types";
+import type { RecordDetailProps, RecordSection, RecordTab, RecordTabContent, RecordTabToggle } from "./record-detail-types";
 import { SubList } from "./record-detail-sublist";
+import { TabLists, tabListCount, tabListsCount } from "./record-tab-lists";
 
 function TabToggle({ toggle }: { readonly toggle: RecordTabToggle }) {
   const id = useId();
@@ -93,6 +94,12 @@ function Sections({ sections }: { readonly sections?: readonly RecordSection[] }
   );
 }
 
+/** The figure after a tab's name: its own, none for `null`, else the sum of its lists'. */
+function tabCountOf(tab: RecordTab): number | undefined {
+  if (tab.count === null) return undefined;
+  return tab.count ?? (tab.lists && tab.lists.length > 0 ? tabListsCount(tab.lists) : undefined);
+}
+
 /** Whether a tab holds anything to read besides its notices. */
 function holdsContent(content: RecordTabContent): boolean {
   return Boolean(
@@ -106,7 +113,8 @@ function holdsContent(content: RecordTabContent): boolean {
       content.evidence ||
       content.history ||
       content.changes ||
-      (content.list && (content.list.list ? content.list.list.pagination.total : content.list.rows?.length ?? 0) > 0),
+      (content.list && (content.list.list ? content.list.list.pagination.total : content.list.rows?.length ?? 0) > 0) ||
+      content.lists?.some((entry) => (tabListCount(entry) ?? 0) > 0),
   );
 }
 
@@ -122,7 +130,7 @@ function holdsContent(content: RecordTabContent): boolean {
  * @param content what the tab holds
  * @param count the total the tab's label counts, which decides whether its list is drawn compact or full
  */
-export function RecordTabBody({ content, count }: { readonly content: RecordTabContent; readonly count?: number }): ReactNode {
+export function RecordTabBody({ content, count, label }: { readonly content: RecordTabContent; readonly count?: number; readonly label?: string }): ReactNode {
   if (content.empty && !holdsContent(content)) {
     const action = content.empty.action;
     return (
@@ -160,6 +168,7 @@ export function RecordTabBody({ content, count }: { readonly content: RecordTabC
           <SubList list={content.list} count={count} />
         )
       ) : null}
+      {content.lists && content.lists.length > 0 ? <TabLists content={content} label={label} /> : null}
       {content.matrix ? (
         <Stack gap="xs">
           {content.matrix.title ? <Heading level={5}>{content.matrix.title}</Heading> : null}
@@ -264,7 +273,7 @@ export function RecordDetail({
     <Stack gap="sm">
       {tabsTrailing ? <Flex justify="end">{tabsTrailing}</Flex> : null}
       {verbsInFooter ? null : <RecordVerbs verbs={only.verbs} end />}
-      <RecordTabBody content={only} count={only.count} />
+      <RecordTabBody content={only} count={tabCountOf(only)} label={only.label} />
     </Stack>
   ) : tabs && tabs.length > 0 ? (
     <Tabs value={openTab} onValueChange={setOpenTab}>
@@ -272,7 +281,7 @@ export function RecordDetail({
       <Flex align="center" justify="between" gap="sm" wrap>
         <TabsList variant="underline" className="h-auto flex-wrap">
           {tabs.map((tab) => (
-            <CountedTab key={tab.key} value={tab.key} label={tab.label} count={tab.count} missing={tab.missing} disabled={tab.disabled} />
+            <CountedTab key={tab.key} value={tab.key} label={tab.label} count={tabCountOf(tab)} missing={tab.missing} disabled={tab.disabled} />
           ))}
         </TabsList>
         {tabsTrailing}
@@ -288,7 +297,7 @@ export function RecordDetail({
         >
           <Stack gap="sm">
             {verbsInFooter ? null : <RecordVerbs verbs={tab.verbs} end />}
-            <RecordTabBody content={tab} count={tab.count} />
+            <RecordTabBody content={tab} count={tabCountOf(tab)} label={tab.label} />
           </Stack>
         </TabsContent>
       ))}
