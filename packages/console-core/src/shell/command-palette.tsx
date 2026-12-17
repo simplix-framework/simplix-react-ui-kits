@@ -125,7 +125,7 @@ function Highlighted({ label, query }: { readonly label: string; readonly query:
  * The key a reader holds with another key (Enter to open a row in a new tab, K to open the
  * palette), as their keyboard prints it: ⌘ on Apple systems, Ctrl elsewhere.
  */
-function modifierKey(): string {
+export function modifierKey(): string {
   return typeof navigator !== "undefined" && /Mac|iP(hone|ad|od)/.test(navigator.platform) ? "⌘" : "Ctrl";
 }
 

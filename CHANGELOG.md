@@ -13,7 +13,7 @@ version and date, then opens a fresh `Unreleased` section for the following deve
 
 ### Changed
 
-- The search field at the foot of the menu and the top bar's search print the palette's keys as the reader's keyboard does: 「⌘K」 on Apple systems and 「Ctrl K」 elsewhere, where every system read 「⌘K」.
+- The search field at the foot of the menu and the top bar's search print the palette's keys as the reader's keyboard does: 「⌘K」 on Apple systems and 「Ctrl K」 elsewhere, where every system read 「⌘K」. The shortcut list opened with 「?」 names the palette's chord the same way, where it listed ⌘ K alone (the preview chrome) or ⌘ K and Ctrl K together (`useConsoleSearch`).
 - A notice card's title line stands as tall as the controls at its right (28px beside the card's own button, 24px beside the close button alone) and centres its words, and the card's glyph moves down to the same middle, so the glyph, the title and the buttons share one centre. A one-line card keeps its height.
 
 ### Fixed

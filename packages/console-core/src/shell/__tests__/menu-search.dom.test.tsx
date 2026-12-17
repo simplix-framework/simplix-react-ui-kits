@@ -3,6 +3,7 @@ import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { TooltipProvider, UIProvider } from "@simplix-react/ui";
 
+import { modifierKey } from "../command-palette";
 import { ConsoleMenuSearch } from "../menu-search";
 import { ConsoleMenuColumn, ConsoleMenuRail } from "../menu-tree";
 
@@ -50,6 +51,8 @@ describe("ConsoleMenuSearch", () => {
       platform.mockReturnValue("MacIntel");
       mount(createElement(ConsoleMenuSearch, { onOpen: vi.fn() }));
       expect(host?.querySelector("kbd")?.textContent).toBe("⌘K");
+      // The shortcut list's chord takes the same modifier.
+      expect(modifierKey()).toBe("⌘");
       act(() => root?.unmount());
       host?.remove();
       platform.mockReturnValue("Win32");
@@ -60,6 +63,7 @@ describe("ConsoleMenuSearch", () => {
       platform.mockReturnValue("Linux x86_64");
       mount(createElement(ConsoleMenuSearch, { onOpen: vi.fn() }));
       expect(host?.querySelector("kbd")?.textContent).toBe("Ctrl K");
+      expect(modifierKey()).toBe("Ctrl");
     } finally {
       platform.mockRestore();
     }

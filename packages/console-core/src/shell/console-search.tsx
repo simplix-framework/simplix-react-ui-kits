@@ -2,7 +2,7 @@ import { KeyboardIcon, LanguagesIcon, MoonIcon, PanelLeftCloseIcon, PanelLeftOpe
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { useLocalePicker, useTranslation } from "@simplix-react/i18n/react";
 
-import { ConsoleCommandPalette, ConsoleShortcutList, type ConsoleCommand, type ConsoleShortcut } from "./command-palette";
+import { ConsoleCommandPalette, ConsoleShortcutList, modifierKey, type ConsoleCommand, type ConsoleShortcut } from "./command-palette";
 import { useConsoleHotkeys } from "./console-hotkeys";
 import type { FederatedSearchSource } from "./federated-search";
 import { PACKAGE_NAMESPACE } from "./locales";
@@ -144,7 +144,8 @@ export function useConsoleSearch({ destinations, route, navigate, records, recen
 
   const shortcutRows = useMemo<ConsoleShortcut[]>(
     () => [
-      { label: t("shortcuts.palette"), keys: [["⌘", "K"], ["Ctrl", "K"]] },
+      // The modifier as the reader's keyboard prints it, as the search fields print it.
+      { label: t("shortcuts.palette"), keys: [[modifierKey(), "K"]] },
       { label: t("shortcuts.search"), keys: [["/"]] },
       ...(collapse ? [{ label: t("shortcuts.rail"), keys: [["["]] }] : []),
       { label: t("shortcuts.close"), keys: [["Esc"]] },
