@@ -2301,6 +2301,15 @@
   :where([data-part="console-notice-action"][data-part-kind="help"])[data-part][data-p-console-notice-action] {
     @apply gap-1;
   }
+  :where([data-part="console-notice-title"])[data-part][data-p-console-notice-title] {
+    @apply flex items-center;
+  }
+  :where([data-part="console-notice-title"][data-part-action="true"])[data-part][data-p-console-notice-title] {
+    @apply min-h-7;
+  }
+  :where([data-part="console-notice-title"][data-part-action="false"])[data-part][data-p-console-notice-title] {
+    @apply min-h-6;
+  }
   :where([data-part="console-notice-menu-action"])[data-part][data-p-console-notice-menu-action] {
     @apply rounded-md border border-input bg-background px-2 py-1 text-xs font-medium;
   }
@@ -2930,6 +2939,18 @@
   }
   :where([data-slot="console-manual-resizer"])[data-s-console-manual-resizer] {
     @apply hover:bg-border focus-visible:bg-border focus-visible:outline-none;
+  }
+  :where([data-slot="console-explanation-card"][data-action="true"])[data-s-console-explanation-card] {
+    @apply [&_[data-slot=alert-banner-icon]]:mt-1.5;
+  }
+  :where([data-slot="console-explanation-card"][data-action="false"])[data-s-console-explanation-card] {
+    @apply [&_[data-slot=alert-banner-icon]]:mt-1;
+  }
+  :where([data-slot="console-notice-card"][data-action="true"])[data-s-console-notice-card] {
+    @apply [&_[data-slot=alert-banner-icon]]:mt-1.5;
+  }
+  :where([data-slot="console-notice-card"][data-action="false"])[data-s-console-notice-card] {
+    @apply [&_[data-slot=alert-banner-icon]]:mt-1;
   }
   :where([data-slot="presentation-choice"])[data-s-presentation-choice] {
     @apply hover:bg-muted/60 focus-visible:outline-none focus-visible:shadow-[var(--focus-halo)];
