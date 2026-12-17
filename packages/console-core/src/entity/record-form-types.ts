@@ -232,6 +232,16 @@ export type RecordFormField =
    */
   | ({ readonly kind: "sealedFile"; readonly value?: string; readonly source: RecordFileSource; readonly accept: RecordFileRule; readonly onView?: (attachmentId: string) => void; readonly viewLabel?: string } & FieldCommon)
   | ({ readonly kind: "richText"; readonly value?: string; readonly tools?: "basic" | "standard" | "advanced"; readonly height?: number } & FieldCommon)
+  /**
+   * A country, picked from a list the reader can search by the country's name in their language,
+   * its English name or its code, each drawn with its flag. The value is the ISO 3166-1 alpha-2
+   * code, `""` for none: a nationality, where a plain select of some 250 countries makes the reader
+   * scroll for the one they want. The empty field reads 「국가 선택」 and the search 「국가 검색...」,
+   * the framework's words: the framework's field takes one placeholder for both. `locatable: false`
+   * leaves out the button that picks the country of the reader's time zone, for a value the
+   * reader's own location says nothing of (a visitor's nationality).
+   */
+  | ({ readonly kind: "country"; readonly value?: string; readonly locatable?: boolean } & FieldCommon)
   /** A phone number, written with the calling code of a country the reader picks; `defaultCountry` is the one it opens on. */
   | ({ readonly kind: "phone"; readonly value?: string; readonly defaultCountry?: string } & FieldCommon)
   /**

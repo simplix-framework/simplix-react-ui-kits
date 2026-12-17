@@ -2,7 +2,7 @@ import { SearchIcon } from "lucide-react";
 import { useTranslation } from "@simplix-react/i18n/react";
 import { slotAttributes } from "@simplix-react/ui/design";
 
-import { ConsoleKeyCap } from "./command-palette";
+import { ConsoleKeyCap, paletteKeys } from "./command-palette";
 import { menuSearchLabelStyle, menuSearchStyle } from "./menu-search.style";
 import { ConsoleMenuRailButton } from "./menu-tree";
 import { PACKAGE_NAMESPACE } from "./locales";
@@ -34,7 +34,7 @@ export function ConsoleMenuSearch({ onOpen, layout = "column" }: ConsoleMenuSear
     <button type="button" onClick={onOpen} aria-label={t("palette.search")} aria-haspopup="dialog" title={t("palette.placeholder")} {...slotAttributes(menuSearchStyle, {})}>
       <SearchIcon aria-hidden size={16} className="shrink-0" />
       <span {...slotAttributes(menuSearchLabelStyle, {})}>{t("palette.search")}</span>
-      <ConsoleKeyCap>⌘K</ConsoleKeyCap>
+      <ConsoleKeyCap>{paletteKeys()}</ConsoleKeyCap>
     </button>
   );
 }

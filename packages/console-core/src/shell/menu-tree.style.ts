@@ -98,8 +98,8 @@ export const menuRowStyle = defineSlotStyle({
     },
     /** A cluster branch, or the current link, is set a step heavier. */
     strong: { true: "font-medium", false: "" },
-    /** The link of the page the reader is on. */
-    current: { true: "bg-accent", false: "" },
+    /** The link of the page the reader is on, kept 8px from the scrolling body's edge when it is scrolled into view. */
+    current: { true: "bg-accent scroll-my-2", false: "" },
   },
   defaultVariants: { kind: "branch", strong: false, current: false },
 });

@@ -4,10 +4,15 @@ import { defineSlotStyle } from "@simplix-react/ui/design";
  * Everything a record list draws: its toolbar, its table and its pager. A list standing on a page
  * is one card holding all three with no gaps between them; one nested in a record's tab takes the
  * frame of the form its tab chose.
+ *
+ * <p>On a phone (767px and narrower) every control of the toolbar and the pager is 40px tall for a
+ * thumb: the chips, the sort, the filter and column buttons, an active filter's chip and its
+ * remove button, the search field, the page size and the page buttons. They are the framework's parts,
+ * sized by their own utilities, so the rules carry the important flag.
  */
 export const recordListStyle = defineSlotStyle({
   slot: "console-record-list",
-  base: "",
+  base: "max-md:[&_[data-slot=crud-chip-filter-chip]]:!h-10 max-md:[&_[data-part=console-record-list-sort]]:!h-10 max-md:[&_[data-slot=crud-filter-bar-segment]]:!h-auto max-md:[&_[data-slot=crud-filter-bar-trigger]]:!h-10 max-md:[&_[data-slot=crud-filter-bar-clear-button]]:!size-10 max-md:[&_[data-slot=crud-filter-bar-columns-button]]:!size-10 max-md:[&_[data-slot=crud-filter-bar-view-button]]:!size-10 max-md:[&_[data-filter-chip]]:!h-10 max-md:[&_[data-filter-more]]:!h-10 max-md:[&_[data-slot=crud-filter-bar-chip-remove]]:-my-px max-md:[&_[data-slot=crud-filter-bar-chip-remove]]:-mr-1 max-md:[&_[data-slot=crud-filter-bar-chip-remove]]:!h-10 max-md:[&_[data-slot=crud-filter-bar-chip-remove]]:!w-9 max-md:[&_input[type=search]]:!h-10 max-md:[&_[data-part=crud-list-page-size]]:!h-10 max-md:[&_[data-slot=crud-list-page-button]]:!h-10 max-md:[&_[data-slot=crud-list-page-button][data-numbered=false]]:!w-10 max-md:[&_[data-slot=crud-list-page-button][data-numbered=true]]:!min-w-10",
   variants: {
     nested: { true: "", false: "shrink-0 overflow-clip rounded-lg border bg-card [&>[data-testid=crud-list]]:gap-0" },
   },

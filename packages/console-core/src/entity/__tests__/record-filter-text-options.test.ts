@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { SearchOperator } from "@simplix-react/ui";
 
 import { recordFilterOf } from "../record-contract";
 import { filterDef } from "../record-list";
@@ -29,5 +30,10 @@ describe("a text filter over a closed set of values", () => {
     const filter = recordFilterOf<{ name: string }>({ kind: "text", field: "name" }, "Name", enumLabel);
     expect(filter).toEqual({ kind: "text", field: "name", label: "Name" });
     expect(filter && "options" in filterDef(filter)).toBe(false);
+  });
+
+  it("hands a required filter to the filter bar as required, and leaves any other optional", () => {
+    expect(filterDef<{ scope: string }>({ kind: "text", field: "scope", label: "Scope", operators: [SearchOperator.EQUALS], options: [{ value: "pending", label: "Pending" }], required: true })).toMatchObject({ type: "text", field: "scope", required: true });
+    expect("required" in filterDef<{ name: string }>({ kind: "text", field: "name", label: "Name" })).toBe(false);
   });
 });

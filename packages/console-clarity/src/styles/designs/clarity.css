@@ -1030,6 +1030,9 @@
   [data-slot="console-wording-button"][data-grade="URGENT"][data-s-console-wording-button] {
     @apply border-destructive bg-destructive text-destructive-foreground;
   }
+  [data-slot="console-page-tab-lacking"][data-slot][data-s-console-page-tab-lacking] {
+    @apply inline-grid size-4.5 shrink-0 place-items-center rounded-full bg-destructive/10 text-(length:--fs-2xs) leading-none font-semibold tabular-nums text-[var(--destructive-text)];
+  }
   [data-slot="console-page-tab-missing"][data-slot][data-s-console-page-tab-missing] {
     @apply text-amber-500;
   }
@@ -1922,7 +1925,7 @@
     @apply font-normal;
   }
   [data-slot="console-menu-row"][data-current="true"][data-s-console-menu-row] {
-    @apply bg-[var(--menu-current,var(--primary-soft))] font-(--fw-strong) text-[var(--menu-current-fg,var(--primary-text))];
+    @apply scroll-my-2 bg-[var(--menu-current,var(--primary-soft))] font-(--fw-strong) text-[var(--menu-current-fg,var(--primary-text))];
   }
   [data-slot="console-menu-slot"][data-slot][data-s-console-menu-slot] {
     @apply flex shrink-0 overflow-clip transition-[width] duration-[var(--dur-slow)] ease-[var(--ease)];
@@ -2419,7 +2422,13 @@
     @apply gap-1 border-transparent bg-[var(--surface-2)] hover:bg-[color-mix(in_oklch,var(--surface-2),var(--foreground)_7%)] shadow-none focus-visible:shadow-[var(--focus-halo)] hover:text-foreground;
   }
   :where([data-part="console-notice-title"])[data-part][data-p-console-notice-title] {
-    @apply font-semibold;
+    @apply flex items-center font-semibold;
+  }
+  :where([data-part="console-notice-title"][data-part-action="true"])[data-part][data-p-console-notice-title] {
+    @apply min-h-7;
+  }
+  :where([data-part="console-notice-title"][data-part-action="false"])[data-part][data-p-console-notice-title] {
+    @apply min-h-6;
   }
   :where([data-part="console-notice-menu-action"])[data-part][data-p-console-notice-menu-action] {
     @apply rounded-[var(--radius-control)] border border-[var(--border-strong)] bg-background px-2 py-1 text-xs font-medium;
@@ -2958,6 +2967,9 @@
   :where([data-slot="console-record-chip-dot"])[data-s-console-record-chip-dot] {
     @apply [[aria-pressed=true]>&]:ring-1 [[aria-pressed=true]>&]:ring-background;
   }
+  :where([data-slot="console-record-list"])[data-s-console-record-list] {
+    @apply max-md:[&_[data-slot=crud-chip-filter-chip]]:!h-10 max-md:[&_[data-part=console-record-list-sort]]:!h-10 max-md:[&_[data-slot=crud-filter-bar-segment]]:!h-auto max-md:[&_[data-slot=crud-filter-bar-trigger]]:!h-10 max-md:[&_[data-slot=crud-filter-bar-clear-button]]:!size-10 max-md:[&_[data-slot=crud-filter-bar-columns-button]]:!size-10 max-md:[&_[data-slot=crud-filter-bar-view-button]]:!size-10 max-md:[&_[data-filter-chip]]:!h-10 max-md:[&_[data-filter-more]]:!h-10 max-md:[&_[data-slot=crud-filter-bar-chip-remove]]:-my-px max-md:[&_[data-slot=crud-filter-bar-chip-remove]]:-mr-1 max-md:[&_[data-slot=crud-filter-bar-chip-remove]]:!h-10 max-md:[&_[data-slot=crud-filter-bar-chip-remove]]:!w-9 max-md:[&_input[type=search]]:!h-10 max-md:[&_[data-part=crud-list-page-size]]:!h-10 max-md:[&_[data-slot=crud-list-page-button]]:!h-10 max-md:[&_[data-slot=crud-list-page-button][data-numbered=false]]:!w-10 max-md:[&_[data-slot=crud-list-page-button][data-numbered=true]]:!min-w-10;
+  }
   :where([data-slot="console-record-list"][data-nested="false"])[data-s-console-record-list] {
     @apply [&>[data-testid=crud-list]]:gap-0;
   }
@@ -3078,6 +3090,18 @@
   :where([data-slot="console-manual-resizer"])[data-s-console-manual-resizer] {
     @apply hover:bg-border focus-visible:bg-border focus-visible:outline-none;
   }
+  :where([data-slot="console-explanation-card"][data-action="true"])[data-s-console-explanation-card] {
+    @apply [&_[data-slot=alert-banner-icon]]:mt-1.5;
+  }
+  :where([data-slot="console-explanation-card"][data-action="false"])[data-s-console-explanation-card] {
+    @apply [&_[data-slot=alert-banner-icon]]:mt-1;
+  }
+  :where([data-slot="console-notice-card"][data-action="true"])[data-s-console-notice-card] {
+    @apply [&_[data-slot=alert-banner-icon]]:mt-1.5;
+  }
+  :where([data-slot="console-notice-card"][data-action="false"])[data-s-console-notice-card] {
+    @apply [&_[data-slot=alert-banner-icon]]:mt-1;
+  }
   :where([data-slot="presentation-choice"])[data-s-presentation-choice] {
     @apply hover:bg-muted/60 focus-visible:outline-none focus-visible:shadow-[var(--focus-halo)];
   }
@@ -3142,7 +3166,7 @@
     @apply [&_[cmdk-input-wrapper]]:min-w-0 [&_[cmdk-input-wrapper]]:flex-1 [&_[cmdk-input-wrapper]]:border-b-0 [&_input]:outline-none [&_input]:shadow-none;
   }
   :where([data-slot="console-content-column"])[data-s-console-content-column] {
-    @apply [&_[data-slot=console-record-list]_[data-slot=crud-list-view][data-grid=false]_[data-slot=crud-card]]:rounded-none [&_[data-slot=console-record-list]_[data-slot=crud-list-view][data-grid=false]_[data-slot=crud-card]]:border-0 [&_[data-slot=console-record-list]_[data-slot=crud-list-view][data-grid=false]_[data-slot=crud-card]]:border-b [&_[data-slot=console-record-list]_[data-slot=crud-list-view][data-grid=false]_[data-slot=crud-card]]:shadow-none [&_[data-slot=console-record-list]_[data-slot=crud-list-view][data-grid=false]_[data-slot=crud-card]:last-child]:border-b-0 [&_[data-slot=console-record-list]_[data-slot=crud-list-view][data-grid=false]]:p-0 [&_[data-slot=console-record-list]_[data-slot=crud-list-view][data-grid=false]>[data-slot=stack]]:gap-0 [&_[data-slot=crud-list-detail-detail]_[data-slot=section-shell]]:rounded-none [&_[data-slot=crud-list-detail-detail]_[data-slot=section-shell]]:border-0 [&_[data-slot=section-shell]_[data-slot=table-card-frame]]:rounded-none [&_[data-slot=section-shell]_[data-slot=table-card-frame]]:border-x-0 [&_[data-slot=crud-list-detail-detail]_[data-slot=empty-state]]:border-0 [&_[data-slot=crud-list-detail-detail]_[data-slot=empty-state]]:bg-transparent [&_[data-slot=console-record-list]_[data-slot=empty-state]]:border-0 [&_[data-slot=console-record-list]_[data-slot=empty-state]]:bg-transparent [&_[data-slot=crud-list-detail-detail]_[data-slot=table-card-frame]]:rounded-none [&_[data-slot=crud-list-detail-detail]_[data-slot=table-card-frame]]:border-x-0 [&_[data-slot=crud-list-detail-detail]_[data-slot=console-matrix-frame]]:rounded-none [&_[data-slot=crud-list-detail-detail]_[data-slot=console-matrix-frame]]:border-x-0 [&_[data-slot=crud-list-detail-detail]_[data-slot=console-record-list]]:rounded-none [&_[data-slot=crud-list-detail-detail]_[data-slot=console-record-list]]:border-x-0 max-[900px]:px-5 max-[900px]:pt-5;
+    @apply [&_[data-part=crud-detail-content]:has([data-slot=console-record-sublist]_[data-slot=empty-state])]:flex [&_[data-part=crud-detail-content]:has([data-slot=console-record-sublist]_[data-slot=empty-state])]:flex-[1_0_auto] [&_[data-part=crud-detail-content]:has([data-slot=console-record-sublist]_[data-slot=empty-state])]:flex-col [&_[data-part=crud-detail-content]:has([data-slot=console-record-sublist]_[data-slot=empty-state])_:has([data-slot=empty-state])]:flex [&_[data-part=crud-detail-content]:has([data-slot=console-record-sublist]_[data-slot=empty-state])_:has([data-slot=empty-state])]:flex-[1_0_auto] [&_[data-part=crud-detail-content]:has([data-slot=console-record-sublist]_[data-slot=empty-state])_:has([data-slot=empty-state])]:flex-col [&_[data-slot=console-record-list]_[data-slot=crud-list-view][data-grid=false]_[data-slot=crud-card]]:rounded-none [&_[data-slot=console-record-list]_[data-slot=crud-list-view][data-grid=false]_[data-slot=crud-card]]:border-0 [&_[data-slot=console-record-list]_[data-slot=crud-list-view][data-grid=false]_[data-slot=crud-card]]:border-b [&_[data-slot=console-record-list]_[data-slot=crud-list-view][data-grid=false]_[data-slot=crud-card]]:shadow-none [&_[data-slot=console-record-list]_[data-slot=crud-list-view][data-grid=false]_[data-slot=crud-card]:last-child]:border-b-0 [&_[data-slot=console-record-list]_[data-slot=crud-list-view][data-grid=false]]:p-0 [&_[data-slot=console-record-list]_[data-slot=crud-list-view][data-grid=false]>[data-slot=stack]]:gap-0 [&_[data-slot=crud-list-detail-detail]_[data-slot=section-shell]]:rounded-none [&_[data-slot=crud-list-detail-detail]_[data-slot=section-shell]]:border-0 [&_[data-slot=section-shell]_[data-slot=table-card-frame]]:rounded-none [&_[data-slot=section-shell]_[data-slot=table-card-frame]]:border-x-0 [&_[data-slot=crud-list-detail-detail]_[data-slot=empty-state]]:border-0 [&_[data-slot=crud-list-detail-detail]_[data-slot=empty-state]]:bg-transparent [&_[data-slot=console-record-list]_[data-slot=empty-state]]:border-0 [&_[data-slot=console-record-list]_[data-slot=empty-state]]:bg-transparent [&_[data-slot=crud-list-detail-detail]_[data-slot=table-card-frame]]:rounded-none [&_[data-slot=crud-list-detail-detail]_[data-slot=table-card-frame]]:border-x-0 [&_[data-slot=crud-list-detail-detail]_[data-slot=console-matrix-frame]]:rounded-none [&_[data-slot=crud-list-detail-detail]_[data-slot=console-matrix-frame]]:border-x-0 [&_[data-slot=crud-list-detail-detail]_[data-slot=console-record-list]]:rounded-none [&_[data-slot=crud-list-detail-detail]_[data-slot=console-record-list]]:border-x-0 max-[900px]:px-5 max-[900px]:pt-5;
   }
   :where([data-slot="console-display-settings-group"])[data-s-console-display-settings-group] {
     @apply [&>h3]:text-xs [&>h3]:font-semibold [&>h3]:text-muted-foreground;

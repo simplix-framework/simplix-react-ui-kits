@@ -216,13 +216,16 @@ export function NoticeCard({
   // they have already put away — the one outcome this whole mechanism exists to prevent.
   if (!dismissals.ready || dismissals.isHidden(noticeKey)) return null;
 
+  // Whether the card draws its own button beside the close button: the title line takes the
+  // height of the taller control.
+  const hasAction = Boolean(actionLabel && onAction);
   const card = (
     <div
       ref={box}
       className={arriving ? ARRIVING : undefined}
       {...(kind === "help"
-        ? slotAttributes(explanationCardStyle, { kind })
-        : slotAttributes(noticeCardStyle, { kind }))}
+        ? slotAttributes(explanationCardStyle, { kind, action: hasAction })
+        : slotAttributes(noticeCardStyle, { kind, action: hasAction }))}
     >
     <AlertBanner
       tone={style.tone}
@@ -236,7 +239,7 @@ export function NoticeCard({
       trailing={
         <Flex align="center" gap="xs">
           {trailing}
-          {actionLabel && onAction && (
+          {hasAction && (
             <Button
               type="button"
               variant="outline"
@@ -267,7 +270,7 @@ export function NoticeCard({
       <Stack gap="none">
         {/* The title and the line under it; a design may set them side by side on one line. */}
         <div className="flex" {...slotAttributes(noticeTextStyle, { kind })}>
-          <Text weight="medium" {...partAttributes(noticeTitleStyle, {})}>
+          <Text weight="medium" {...partAttributes(noticeTitleStyle, { action: hasAction })}>
             {title}
           </Text>
           {hint && (

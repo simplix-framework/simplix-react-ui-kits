@@ -7,7 +7,7 @@ import { partAttributes } from "@simplix-react/ui/design";
 import { zoneLabel } from "../datetime";
 import { ManualPanel, useManualStore } from "../manual";
 import type { ConsoleArea } from "./area-switch";
-import { ConsoleCommandPalette, ConsoleShortcutList, type ConsoleCommand, type ConsoleShortcut } from "./command-palette";
+import { ConsoleCommandPalette, ConsoleShortcutList, modifierKey, type ConsoleCommand, type ConsoleShortcut } from "./command-palette";
 import { useConsole } from "./console-context";
 import { ConsoleStatusStrip, type ConsoleStatusStripProps, ConsoleTopBar } from "./console-top-bar";
 import { useConsoleHotkeys } from "./console-hotkeys";
@@ -176,7 +176,8 @@ export function ConsolePreviewWindowChrome({
 
   const shortcutRows = useMemo<ConsoleShortcut[]>(
     () => [
-      { label: t("shortcuts.palette"), keys: [["⌘", "K"]] },
+      // The modifier as the reader's keyboard prints it, as the search fields print it.
+      { label: t("shortcuts.palette"), keys: [[modifierKey(), "K"]] },
       { label: t("shortcuts.search"), keys: [["/"]] },
       { label: t("shortcuts.rail"), keys: [["["]] },
       ...goTo.map(({ letter, destination }) => ({

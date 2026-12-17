@@ -85,10 +85,20 @@ describe("a RecordForm opened at a field", () => {
     expect(document.activeElement?.getAttribute("role")).toBe("combobox");
   });
 
-  it("opens at its top when no field is named", async () => {
+  it("opens at its top when no field is named and it stands as a page's own body", async () => {
     await draw({ sections: sections(true) });
     expect(focusedField()).toBeNull();
     expect(Element.prototype.scrollIntoView).not.toHaveBeenCalled();
+  });
+
+  it("starts at its first field when the reader opened it, without scrolling", async () => {
+    await draw({ sections: sections(true), onCancel: () => {} });
+    expect(focusedField()).toBe("name");
+    expect(Element.prototype.scrollIntoView).not.toHaveBeenCalled();
+    // A later render of the open form leaves the reader where they are.
+    host?.querySelector<HTMLElement>('[data-record-field="place"] input')?.focus();
+    await draw({ sections: sections(true), onCancel: () => {} });
+    expect(focusedField()).toBe("place");
   });
 
   it("names a chosen node of a tree by its chosen label", async () => {
