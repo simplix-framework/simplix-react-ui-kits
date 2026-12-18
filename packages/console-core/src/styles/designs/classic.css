@@ -826,6 +826,9 @@
   [data-slot="console-record-badge-hue"][data-slot][data-s-console-record-badge-hue] {
     @apply inline-flex whitespace-nowrap;
   }
+  [data-slot="console-record-code-display"][data-slot][data-s-console-record-code-display] {
+    @apply font-mono text-3xl leading-tight font-semibold tracking-[0.2em] whitespace-nowrap text-foreground;
+  }
   [data-slot="console-record-icon-tile"][data-slot][data-s-console-record-icon-tile] {
     @apply inline-flex size-5.5 shrink-0 items-center justify-center rounded-md;
   }

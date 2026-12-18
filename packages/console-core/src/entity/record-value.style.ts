@@ -21,6 +21,17 @@ export const recordMarkStyle = defineSlotStyle({
   defaultVariants: { tone: "neutral" },
 });
 
+/**
+ * A code a person reads off the screen to type elsewhere (`code: "display"`): 30px semibold in the
+ * monospaced face, letter-spaced so each character stands apart, kept on one line.
+ */
+export const recordCodeDisplayStyle = defineSlotStyle({
+  slot: "console-record-code-display",
+  base: "font-mono text-3xl leading-tight font-semibold tracking-[0.2em] whitespace-nowrap text-foreground",
+  variants: {},
+  defaultVariants: {},
+});
+
 /** A small glyph before a text value (a building, a floor): 14px, in the muted ink. */
 export const recordValueIconStyle = defineSlotStyle({
   slot: "console-record-value-icon",

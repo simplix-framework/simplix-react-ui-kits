@@ -20,7 +20,7 @@ import { RecordExcerpt } from "./record-excerpt";
 import { useReferenceState } from "./reference-state";
 import { RecordMeter, type RecordMeterValue } from "./record-meter";
 import { recordFigureStyle } from "./record-excerpt.style";
-import { recordBadgeHueStyle, recordIconTileStyle, recordMarkStyle, recordProseBlockStyle, recordReferenceStyle, recordValueIconStyle } from "./record-value.style";
+import { recordBadgeHueStyle, recordCodeDisplayStyle, recordIconTileStyle, recordMarkStyle, recordProseBlockStyle, recordReferenceStyle, recordValueIconStyle } from "./record-value.style";
 import { PACKAGE_NAMESPACE } from "./locales";
 import { useOverflows } from "./use-overflows";
 import type { FigureSign } from "./record-figure";
@@ -86,8 +86,12 @@ export type RecordValue =
       /**
        * The text is an identifier the reader may type or compare (a code, a setting key), drawn in
        * the monospaced face so it reads as one rather than as a sentence.
+       *
+       * <p>`"display"`: a short code a person reads off the screen to type on another device (a
+       * kiosk's registration code), drawn large and letter-spaced in the monospaced face so it can be
+       * read at a distance and each character told apart.
        */
-      readonly code?: boolean;
+      readonly code?: boolean | "display";
       /**
        * The text is drawn as a block of its own that keeps its line breaks and scrolls inside.
        *
@@ -408,7 +412,9 @@ export function RecordValueView({ value, label }: { readonly value: RecordValue;
               {value.icon}
             </span>
           ) : null}
-          {value.code ? (
+          {value.code === "display" ? (
+            <code {...slotAttributes(recordCodeDisplayStyle, {})}>{value.text}</code>
+          ) : value.code ? (
             <Text as="code" font="mono" className={TEXT_FITS}>
               {value.text}
             </Text>
