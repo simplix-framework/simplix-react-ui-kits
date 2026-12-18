@@ -8,7 +8,8 @@ import { useRecordFileApi } from "./use-record-file-api";
 /**
  * One file kept with the record through its attachment endpoints. The file is uploaded when it is
  * picked and the field's value is its id, so the form's request names the file and never carries
- * it. On an edit the stored file is read first, and the field is drawn once it is known, so the
+ * it. A stored file the reader removes is only dropped from the value and the save removes it; a file
+ * uploaded in this edit is deleted at once. On an edit the stored file is read first, and the field is drawn once it is known, so the
  * reader never faces an empty field over a record that has a file.
  */
 export function FileField({ field, common, value, onChange }: { readonly field: FieldOf<"file">; readonly common: Common; readonly value: string; readonly onChange: (next: string) => void }) {
@@ -66,7 +67,7 @@ export function FileField({ field, common, value, onChange }: { readonly field: 
       value={files}
       initialAttachments={stored}
       api={api}
-      config={{ maxAttachments: 1, maxFileSize: field.accept.maxFileSize, allowedMimeTypes: [...field.accept.mimeTypes], ...(field.accept.extensions ? { allowedExtensions: [...field.accept.extensions] } : {}) }}
+      config={{ maxAttachments: 1, deleteOnSave: true, maxFileSize: field.accept.maxFileSize, allowedMimeTypes: [...field.accept.mimeTypes], ...(field.accept.extensions ? { allowedExtensions: [...field.accept.extensions] } : {}) }}
       onChange={change}
     />
   );

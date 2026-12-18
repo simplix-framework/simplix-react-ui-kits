@@ -20,8 +20,9 @@ function sentenceOf(cause: unknown, otherwise: string): string {
 /**
  * One file the server encrypts as it stores it and issues no address for (an ID document). The
  * field draws the file's name and size and nothing of its content: no thumbnail, no preview and no
- * download: its mark is a lock. The file is uploaded when picked or dropped and deleted at once when
- * removed, and the field's value is its id. An upload on its way can be stopped, and one that failed
+ * download: its mark is a lock. The file is uploaded when picked or dropped, and the field's value is
+ * its id. A file uploaded in this edit is deleted at once when removed; the file the saved record
+ * named when the form opened is only dropped from the value and removed by the save. An upload on its way can be stopped, and one that failed
  * stays as a row to send again. The original is opened only by the screen, through `onView`, and only for the
  * file the saved record named when the form opened.
  */
@@ -112,17 +113,29 @@ export function SealedFileField({ field, common, value, onChange }: { readonly f
     }
   };
 
+  // Drops a file from the rows and the value; the server is asked to delete nothing here.
+  const drop = (target: AttachmentRecord) => {
+    const remaining = rows.filter((row) => row.attachmentId !== target.attachmentId);
+    setRows(remaining);
+    if (viewable === target.attachmentId) setViewable(null);
+    tell(heldAfterDelete(held.current, target.attachmentId ?? "", remaining));
+    setMessage("");
+  };
+
+  // The file the saved record named when the form opened is removed with the save, which commits
+  // the field's value; a file uploaded in this edit belongs to no saved record and is deleted now.
+  const requestRemove = (row: AttachmentRecord) => {
+    if (opened && row.attachmentId === opened) drop(row);
+    else setRemoving(row);
+  };
+
   const remove = async () => {
     const target = removing;
     if (!target?.attachmentId) return;
     setDeleting(true);
     try {
       await api.delete(target.attachmentId);
-      const remaining = rows.filter((row) => row.attachmentId !== target.attachmentId);
-      setRows(remaining);
-      if (viewable === target.attachmentId) setViewable(null);
-      tell(heldAfterDelete(held.current, target.attachmentId, remaining));
-      setMessage("");
+      drop(target);
     } catch (cause) {
       setMessage(sentenceOf(cause, t("recordForm.sealedFile.removeFailed")));
     } finally {
@@ -149,7 +162,7 @@ export function SealedFileField({ field, common, value, onChange }: { readonly f
             caption={[fileMark(row.originalName ?? undefined, row.mimeType ?? undefined).ending, row.fileSize != null ? formatBytes(row.fileSize) : null, t("recordForm.sealedFile.sealed")].filter(Boolean).join(" · ")}
           >
             {onView && row.attachmentId && row.attachmentId === viewable ? <FileAction name={field.viewLabel ?? t("recordForm.sealedFile.view")} icon={<LockKeyholeOpenIcon />} onClick={() => onView(row.attachmentId ?? "")} /> : null}
-            <FileAction name={t("recordForm.sealedFile.remove", { name: row.originalName ?? "" })} icon={<Trash2Icon />} disabled={disabled} onClick={() => setRemoving(row)} />
+            <FileAction name={t("recordForm.sealedFile.remove", { name: row.originalName ?? "" })} icon={<Trash2Icon />} disabled={disabled} onClick={() => requestRemove(row)} />
           </FileRow>
         ))}
         {uploading ? (
@@ -210,7 +223,6 @@ export function SealedFileField({ field, common, value, onChange }: { readonly f
           if (!open && !deleting) setRemoving(null);
         }}
         title={t("recordForm.sealedFile.removeTitle")}
-        description={t("recordForm.sealedFile.removeMessage")}
         confirmLabel={t("recordForm.sealedFile.removeConfirm")}
         destructive
         onConfirm={() => void remove()}
