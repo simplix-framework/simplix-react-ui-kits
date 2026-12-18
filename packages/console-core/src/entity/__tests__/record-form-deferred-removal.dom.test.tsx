@@ -118,7 +118,7 @@ describe("sealedFileDefersStoredRemoval", () => {
 });
 
 describe("imageFieldOnlyClearsValue", () => {
-  it("clears the value on the trash button and sends no delete request", async () => {
+  it("clears a stored image's value on the trash button and sends no delete request and shows no confirmation", async () => {
     const sent = vi.fn();
     const form = await mount({ key: "imageId", kind: "image", label: "Picture", value: "f1", source, accept: { maxFileSize: 1000, mimeTypes: ["image/png"] } }, sent);
     await act(async () => {
@@ -126,6 +126,38 @@ describe("imageFieldOnlyClearsValue", () => {
       await Promise.resolve();
     });
     expect(api.delete).not.toHaveBeenCalled();
+    expect(document.querySelector('[role="alertdialog"], [role="dialog"]')).toBeNull();
+    await submit(form);
+    expect(sent.mock.calls[0]?.[0]).toMatchObject({ imageId: "" });
+  });
+});
+
+describe("imageFieldDeletesSessionUpload", () => {
+  it("deletes an image uploaded in this edit after the confirmation and clears the value", async () => {
+    api.upload.mockResolvedValue({ attachmentId: "n1", originalName: "new.png", mimeType: "image/png", fileSize: 10 });
+    api.delete.mockResolvedValue(undefined);
+    const sent = vi.fn();
+    const form = await mount({ key: "imageId", kind: "image", label: "Picture", value: "", source, accept: { maxFileSize: 1000, mimeTypes: ["image/png"] } }, sent);
+    const input = form.querySelector<HTMLInputElement>('input[type="file"]');
+    Object.defineProperty(input, "files", { configurable: true, value: [new File(["x"], "new.png", { type: "image/png" })] });
+    await act(async () => {
+      input?.dispatchEvent(new Event("change", { bubbles: true }));
+      await Promise.resolve();
+    });
+    await vi.waitFor(() => expect(form.textContent).toContain("new.png"));
+    await act(async () => {
+      form.querySelector<HTMLButtonElement>('button[aria-label="recordForm.image.remove"]')?.click();
+      await Promise.resolve();
+    });
+    expect(api.delete).not.toHaveBeenCalled();
+    const confirm = [...document.querySelectorAll<HTMLButtonElement>("button")].find((b) => b.textContent === "recordForm.sealedFile.removeConfirm");
+    expect(confirm).toBeDefined();
+    await act(async () => {
+      confirm?.click();
+      await Promise.resolve();
+    });
+    await vi.waitFor(() => expect(api.delete).toHaveBeenCalledWith("n1"));
+    await vi.waitFor(() => expect(form.textContent).not.toContain("new.png"));
     await submit(form);
     expect(sent.mock.calls[0]?.[0]).toMatchObject({ imageId: "" });
   });

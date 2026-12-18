@@ -13,7 +13,7 @@ version and date, then opens a fresh `Unreleased` section for the following deve
 
 ### Changed
 
-- The `file` and `sealedFile` record form fields no longer delete a stored file when it is removed: the file the saved record named is only dropped from the field's value, without a confirmation, and the save removes it. A file uploaded in the current edit is still deleted at once (the `sealedFile` kind keeps its confirmation for it). The `image` field is unchanged: its trash button only clears the value. The `recordForm.sealedFile.removeMessage` text is removed from the `features` locales.
+- The `file` and `sealedFile` record form fields no longer delete a stored file when it is removed: the file the saved record named is only dropped from the field's value, without a confirmation, and the save removes it. A file uploaded in the current edit is still deleted at once (the `sealedFile` kind keeps its confirmation for it). The `image` field follows the same rule: removing the picture the saved record named only clears the value, and removing a picture uploaded in the current edit deletes it at once after a confirmation. The `recordForm.sealedFile.removeMessage` text is removed from the `features` locales.
 
 ## [0.1.7] - 2026-12-17
 
