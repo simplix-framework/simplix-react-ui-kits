@@ -74,7 +74,8 @@ describe("a record form tree field with node data", () => {
     expect(byRole("checkbox", "Org")).toBeUndefined();
     await press(button("Org")!);
     expect((byRole("checkbox", "Ben") as HTMLButtonElement).disabled).toBe(true);
-    expect(document.body.textContent).toContain("No channel");
+    expect(byRole("checkbox", "Ben")?.closest('[data-slot="field-tree-row"]')?.getAttribute("title")).toBe("No channel");
+    expect(document.body.textContent).not.toContain("No channel");
     expect((byRole("checkbox", "Cho") as HTMLButtonElement).disabled).toBe(true);
     await press(byRole("checkbox", "Ann")!);
     expect(chips()).toEqual(["Ann"]);

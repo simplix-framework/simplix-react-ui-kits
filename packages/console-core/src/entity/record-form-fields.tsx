@@ -52,7 +52,7 @@ const treeChoiceRules = {
   getIcon: (node: RecordTreeChoice) => node.icon,
   isBranch: (node: RecordTreeChoice) => node.branch ?? (node.children?.length ?? 0) > 0,
   isSelectable: (node: RecordTreeChoice) => node.selectable !== false,
-  // A shut node with a reason says why on its row; one shut without a reason is shut with no text.
+  // A shut node with a reason says why in its tooltip; one shut without a reason has none.
   getDisabledReason: (node: RecordTreeChoice) => (typeof node.disabled === "string" ? node.disabled : node.disabled ? "" : undefined),
 };
 
