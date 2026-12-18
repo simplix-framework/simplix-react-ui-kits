@@ -11,6 +11,10 @@ version and date, then opens a fresh `Unreleased` section for the following deve
 
 ## [0.1.8] - Unreleased
 
+### Added
+
+- A `RecordTreeChoice` carries `icon` (drawn before its label, in the tree and the chosen value), `branch` (a folder even with nothing under it), `selectable` (`false`: it only opens on its name) and `disabled` (it is drawn shut; a string says why as its tooltip), so one `tree` or `treeMulti` field can offer the staff under their organizations. The `treeMulti` field kind takes `cascade` (checking a folder chooses every choosable node under it and only those are stored), `limit` (the most values at once, counted under the tree as `n / limit`) and `countUnit` (a fully chosen folder reads as one value with its count, 「영업1팀 3명」).
+
 ## [0.1.7] - 2026-12-17
 
 ### Added

@@ -289,7 +289,12 @@ export type RecordFormField =
   | ({ readonly kind: "tree"; readonly value?: string; readonly nodes: readonly RecordTreeChoice[]; readonly loading?: boolean; readonly disabledValue?: string } & FieldCommon)
   /** Several choices from a hierarchy, picked on its tree. `loading` holds the control while the tree is read. */
   /** `reveal` is the value of a node the reader came for: the tree opens with the branches above it open and its row in view. */
-  | ({ readonly kind: "treeMulti"; readonly value?: readonly string[]; readonly nodes: readonly RecordTreeChoice[]; readonly loading?: boolean; readonly reveal?: string } & FieldCommon)
+  /**
+   * `cascade`: checking a folder chooses every choosable node under it and only those are stored; a
+   * folder all of whose nodes are chosen reads as one chosen value with their count and `countUnit`
+   * (「영업1팀 3명」). `limit`: the most values chosen at once, counted under the tree as `n / limit`.
+   */
+  | ({ readonly kind: "treeMulti"; readonly value?: readonly string[]; readonly nodes: readonly RecordTreeChoice[]; readonly loading?: boolean; readonly reveal?: string; readonly cascade?: boolean; readonly limit?: number; readonly countUnit?: string } & FieldCommon)
   | ({ readonly kind: "date"; readonly value?: string } & FieldCommon)
   /** A place picked on a map: its coordinates. A required one asks for a place other than zero and zero. */
   | ({ readonly kind: "place"; readonly value?: RecordPlace | null } & FieldCommon)
