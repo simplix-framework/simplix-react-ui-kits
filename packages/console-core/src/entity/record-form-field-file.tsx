@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { FormFields, type AttachmentRecord } from "@simplix-react/ui";
 
 import type { Common, FieldOf } from "./record-form-field-parts";
+import { useFieldBusy } from "./record-form-busy";
 import { heldFileId, ownFiles, sameFiles } from "./record-form-file";
 import { useRecordFileApi } from "./use-record-file-api";
 
@@ -15,6 +16,9 @@ import { useRecordFileApi } from "./use-record-file-api";
 export function FileField({ field, common, value, onChange }: { readonly field: FieldOf<"file">; readonly common: Common; readonly value: string; readonly onChange: (next: string) => void }) {
   const { basePath, group, entityId, tempEntityId, shared } = field.source;
   const api = useRecordFileApi(field.source);
+  const [uploading, setUploading] = useState(false);
+  // The form holds its save while a file is on its way: saved now, the record would not name it.
+  useFieldBusy(field.key, uploading);
   const [files, setFiles] = useState<AttachmentRecord[]>([]);
   // What the record already stores, or null while it is being read. A new record stores nothing.
   const [stored, setStored] = useState<AttachmentRecord[] | null>(entityId || value ? null : []);
@@ -69,6 +73,7 @@ export function FileField({ field, common, value, onChange }: { readonly field: 
       api={api}
       config={{ maxAttachments: 1, deleteOnSave: true, maxFileSize: field.accept.maxFileSize, allowedMimeTypes: [...field.accept.mimeTypes], ...(field.accept.extensions ? { allowedExtensions: [...field.accept.extensions] } : {}) }}
       onChange={change}
+      onUploadingChange={setUploading}
     />
   );
 }

@@ -154,4 +154,20 @@ describe("saveHeldWhileUploading", () => {
     await submit(form);
     expect(sent).not.toHaveBeenCalled();
   });
+
+  it("holds the save of a form while a file field upload is on its way", async () => {
+    api.list.mockResolvedValue([]);
+    api.upload.mockImplementation(pending);
+    const sent = vi.fn();
+    const form = await mount({ key: "k", kind: "file", label: "File", value: "", source: { ...source, entityId: undefined }, accept }, sent);
+    const input = form.querySelector<HTMLInputElement>('input[type="file"]');
+    Object.defineProperty(input, "files", { configurable: true, value: [new File(["x"], "a.pdf", { type: "application/pdf" })] });
+    await act(async () => {
+      input?.dispatchEvent(new Event("change", { bubbles: true }));
+      await new Promise((r) => setTimeout(r, 50));
+    });
+    await vi.waitFor(() => expect(api.upload).toHaveBeenCalled());
+    await submit(form);
+    expect(sent).not.toHaveBeenCalled();
+  });
 });
