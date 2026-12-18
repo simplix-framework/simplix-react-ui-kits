@@ -24,6 +24,15 @@ import type {
   VerdictValue,
 } from "./record-form-types";
 import { writeOffer } from "./record-form-types";
+
+/** How a tree field reads the icon, folder, choosable and disabled data of its `RecordTreeChoice` nodes. */
+const treeChoiceRules = {
+  getIcon: (node: RecordTreeChoice) => node.icon,
+  isBranch: (node: RecordTreeChoice) => node.branch ?? (node.children?.length ?? 0) > 0,
+  isSelectable: (node: RecordTreeChoice) => node.selectable !== false,
+  // A shut node with a reason says why on its row; one shut without a reason is shut with no text.
+  getDisabledReason: (node: RecordTreeChoice) => (typeof node.disabled === "string" ? node.disabled : node.disabled ? "" : undefined),
+};
 import {
   AttachmentField,
   CheckPairField,
@@ -158,6 +167,7 @@ function FieldBody({ field, value, onChange, error, liveError, warning, errorsSh
           getDisplayName={(node) => node.label}
           disabledItemId={field.disabledValue}
           placeholder={field.placeholder}
+          {...treeChoiceRules}
         />
       );
     case "treeMulti":
@@ -170,9 +180,12 @@ function FieldBody({ field, value, onChange, error, liveError, warning, errorsSh
           isLoading={field.loading}
           config={{ idField: "value", childrenField: "children" }}
           getDisplayName={(node) => node.label}
-          getChipLabel={(node) => node.chosenLabel ?? node.label}
+          getChipLabel={(node, count) => (count === undefined ? node.chosenLabel ?? node.label : `${node.chosenLabel ?? node.label} ${count}${field.countUnit ?? ""}`)}
           revealId={field.reveal}
           placeholder={field.placeholder}
+          selectionMode={field.cascade ? "leaf-cascade" : "node"}
+          maxCount={field.limit}
+          {...treeChoiceRules}
         />
       );
     case "date":
