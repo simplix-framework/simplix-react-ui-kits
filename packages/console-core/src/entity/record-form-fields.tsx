@@ -24,15 +24,6 @@ import type {
   VerdictValue,
 } from "./record-form-types";
 import { writeOffer } from "./record-form-types";
-
-/** How a tree field reads the icon, folder, choosable and disabled data of its `RecordTreeChoice` nodes. */
-const treeChoiceRules = {
-  getIcon: (node: RecordTreeChoice) => node.icon,
-  isBranch: (node: RecordTreeChoice) => node.branch ?? (node.children?.length ?? 0) > 0,
-  isSelectable: (node: RecordTreeChoice) => node.selectable !== false,
-  // A shut node with a reason says why on its row; one shut without a reason is shut with no text.
-  getDisabledReason: (node: RecordTreeChoice) => (typeof node.disabled === "string" ? node.disabled : node.disabled ? "" : undefined),
-};
 import {
   AttachmentField,
   CheckPairField,
@@ -55,6 +46,15 @@ import { SealedFileField } from "./record-form-field-sealed-file";
 import { choicePrompt, encodeInstant, formatLocalDate, pad, parseTime } from "./record-form-field-values";
 import type { RecordPlace } from "./record-place";
 import type { RecordTreeChoice } from "./record-tree-choice";
+
+/** How a tree field reads the icon, folder, choosable and disabled data of its `RecordTreeChoice` nodes. */
+const treeChoiceRules = {
+  getIcon: (node: RecordTreeChoice) => node.icon,
+  isBranch: (node: RecordTreeChoice) => node.branch ?? (node.children?.length ?? 0) > 0,
+  isSelectable: (node: RecordTreeChoice) => node.selectable !== false,
+  // A shut node with a reason says why on its row; one shut without a reason is shut with no text.
+  getDisabledReason: (node: RecordTreeChoice) => (typeof node.disabled === "string" ? node.disabled : node.disabled ? "" : undefined),
+};
 
 /** Props for {@link RecordFieldView}. */
 export interface RecordFieldViewProps {
