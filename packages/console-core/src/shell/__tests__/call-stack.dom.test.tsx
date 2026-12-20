@@ -32,6 +32,20 @@ const button = (within: Element, name: string) => [...within.querySelectorAll("b
 const waiting = (over: Partial<ConsoleCall> = {}): ConsoleCall => ({ key: "c1", kind: "Staff call", title: "Lobby kiosk 1", place: "Main gate", since: "Called at 09:57", answer: { label: "Respond", onClick: () => undefined }, ...over });
 
 describe("ConsoleCallStack", () => {
+  it("draws its controls in the head before the dismiss control, and the head as before without them", () => {
+    const withControls = draw({ calls: [waiting({ controls: createElement("button", { type: "button" }, "x"), dismiss: { label: "Close", onClick: () => undefined } })] });
+    const head = withControls.querySelector("[role=article] > div") as Element;
+    const buttons = [...head.querySelectorAll("button")];
+    expect(buttons.map((one) => one.textContent || one.getAttribute("aria-label"))).toEqual(["x", "Close"]);
+    act(() => root?.unmount());
+    host?.remove();
+    const plain = draw({ calls: [waiting({ dismiss: { label: "Close", onClick: () => undefined } })] });
+    expect([...(plain.querySelector("[role=article] > div") as Element).querySelectorAll("button")].map((one) => one.getAttribute("aria-label"))).toEqual(["Close"]);
+    act(() => root?.unmount());
+    host?.remove();
+    expect(draw({ calls: [waiting()] }).querySelector("[role=article] > div > span:last-child")?.textContent).toBe("Staff call");
+  });
+
   it("draws nothing with no call and no foot", () => {
     expect(draw({ calls: [] }).querySelector("[role=region]")).toBeNull();
   });
