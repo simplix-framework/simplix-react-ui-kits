@@ -27,7 +27,7 @@ export const recordMarkStyle = defineSlotStyle({
  */
 export const recordCodeDisplayStyle = defineSlotStyle({
   slot: "console-record-code-display",
-  base: "font-mono text-3xl leading-tight font-semibold tracking-[0.2em] whitespace-nowrap text-foreground",
+  base: "font-mono text-3xl leading-tight font-semibold tracking-(--console-code-tracking) whitespace-nowrap text-foreground",
   variants: {},
   defaultVariants: {},
 });

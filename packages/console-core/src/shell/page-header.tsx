@@ -61,7 +61,7 @@ export function ConsolePageHeader() {
     // description stands under that row across the whole width, whatever the actions beside the
     // title, since it is the one place a phone says what the screen is for (user decision of 2026-12-18).
     return (
-      <Stack gap="none" {...partAttributes(pageHeaderStyle, {})}>
+      <Stack gap="sm" {...partAttributes(pageHeaderStyle, {})}>
         {/* The header's design centres its children on the cross axis, so the row and the description claim the width themselves. */}
         <Flex align="center" gap="sm" className="w-full">
           {back ? <Flex align="center" className="shrink-0">{back}</Flex> : null}
@@ -74,7 +74,7 @@ export function ConsolePageHeader() {
           </Flex>
         </Flex>
         {description ? (
-          <Text size="sm" tone="muted" className="mt-2 w-full" {...partAttributes(pageHeaderDescriptionStyle, {})}>
+          <Text size="sm" tone="muted" className="w-full" {...partAttributes(pageHeaderDescriptionStyle, {})}>
             {description}
           </Text>
         ) : null}
