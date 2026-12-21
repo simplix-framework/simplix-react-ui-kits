@@ -148,6 +148,8 @@ export interface YouTubePlayerLike {
   playVideo(): void;
   pauseVideo(): void;
   seekTo(seconds: number, allowSeekAhead: boolean): void;
+  /** Loads a video's thumbnail and holds it until `playVideo`, which starts it at `startSeconds`. */
+  cueVideoById(options: { videoId: string; startSeconds?: number }): void;
   mute(): void;
   unMute(): void;
   getCurrentTime(): number;
@@ -238,6 +240,10 @@ function heldVideoId(player: YouTubePlayerLike): string | undefined {
  * off, reporting its position every {@link YOUTUBE_TIME_INTERVAL_MS}. Nothing may be drawn over a
  * YouTube player, so the player's dock stands below it.
  *
+ * A move made before the video first plays cues it at that point instead of seeking: the IFrame API
+ * starts a video that has not played yet when it is sought, so a course opened at its stored
+ * position would play by itself. Until it plays, the position is the cued point.
+ *
  * The position and the length are read only while the frame holds `videoId`: once it holds another
  * video (one the frame moved to by itself), the source pauses it, reports `error` once and reports
  * nothing more, keeping the last position and length of its own video.
@@ -253,6 +259,20 @@ export function youtubeSource(videoId: string, load: YouTubeLoader = loadYouTube
   let strayed = false;
   let ownAt = 0;
   let ownLength = Number.NaN;
+  // The point the frame is cued at, until the video first plays; the frame reports 0 meanwhile.
+  let cuedAt: number | undefined;
+  // Whether the video has played, or was told to: from then on a move is a seek.
+  let starting = false;
+
+  /** Moves the frame to `seconds`: cued while the video has not been told to play, sought after. */
+  const moveTo = (built: YouTubePlayerLike, seconds: number) => {
+    if (starting) {
+      built.seekTo(seconds, true);
+      return;
+    }
+    built.cueVideoById({ videoId, startSeconds: seconds });
+    cuedAt = seconds;
+  };
 
   /** Whether the frame still holds its own video; the first time it does not, stops and says so. */
   const holdsOwn = (built: YouTubePlayerLike) => {
@@ -276,7 +296,8 @@ export function youtubeSource(videoId: string, load: YouTubeLoader = loadYouTube
     ready = true;
     if (asked.muted === true) built.mute();
     else if (asked.muted === false) built.unMute();
-    if (asked.seek !== undefined) built.seekTo(asked.seek, true);
+    if (asked.playing === true) starting = true;
+    if (asked.seek !== undefined) moveTo(built, asked.seek);
     if (asked.playing === true) built.playVideo();
     ticker = setInterval(() => {
       if (holdsOwn(built)) events.emit("time");
@@ -301,8 +322,11 @@ export function youtubeSource(videoId: string, load: YouTubeLoader = loadYouTube
               onReady: () => onReady(built),
               onStateChange: ({ data }) => {
                 if (!holdsOwn(built)) return;
-                if (data === 1) events.emit("play");
-                else if (data === 2) events.emit("pause");
+                if (data === 1) {
+                  starting = true;
+                  cuedAt = undefined;
+                  events.emit("play");
+                } else if (data === 2) events.emit("pause");
                 else if (data === 0) events.emit("ended");
               },
               onPlaybackRateChange: () => {
@@ -322,8 +346,12 @@ export function youtubeSource(videoId: string, load: YouTubeLoader = loadYouTube
     },
     play() {
       const current = live();
-      if (current) current.playVideo();
-      else asked.playing = true;
+      if (!current) {
+        asked.playing = true;
+        return;
+      }
+      starting = true;
+      current.playVideo();
     },
     pause() {
       const current = live();
@@ -332,7 +360,7 @@ export function youtubeSource(videoId: string, load: YouTubeLoader = loadYouTube
     },
     seek(seconds) {
       const current = live();
-      if (current) current.seekTo(seconds, true);
+      if (current) moveTo(current, seconds);
       else asked.seek = seconds;
     },
     setMuted(muted) {
@@ -343,7 +371,7 @@ export function youtubeSource(videoId: string, load: YouTubeLoader = loadYouTube
     },
     position() {
       const current = live();
-      if (current) return current.getCurrentTime();
+      if (current) return cuedAt ?? current.getCurrentTime();
       return strayed ? ownAt : (asked.seek ?? 0);
     },
     duration() {

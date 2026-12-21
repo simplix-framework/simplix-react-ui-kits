@@ -21,6 +21,7 @@ version and date, then opens a fresh `Unreleased` section for the following deve
 
 ### Fixed
 
+- `SiteVideoPlayer` opens a YouTube video given a start (`startSeconds`, a link's `start` or a stored share) paused, as a file and a Vimeo video open: a move made before the video first plays cues it at that point (`cueVideoById`) instead of seeking, which the IFrame API answers by starting the video. `YouTubePlayerLike` takes `cueVideoById`.
 - `ConsolePageHeader` on a phone draws the 8px between the title row and the description from the `console-page-header-description` slot (variant `phone=true`) instead of a class on the element, so each design kit draws it and the design check passes.
 
 ## [0.1.7] - 2026-12-17

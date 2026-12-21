@@ -92,6 +92,11 @@ class FakeYouTubePlayer implements YouTubePlayerLike {
     this.calls.push(`seek ${String(seconds)} ${String(allowSeekAhead)}`);
     this.at = seconds;
   }
+  cueVideoById(options: { videoId: string; startSeconds?: number }) {
+    this.calls.push(`cue ${options.videoId} ${String(options.startSeconds)}`);
+    // A cued video stands at 0 until it plays: the frame reports no position before that.
+    this.at = 0;
+  }
   mute() {
     this.calls.push("mute");
   }
@@ -146,6 +151,39 @@ describe("a YouTube video", () => {
     expect(player.calls).toEqual([]);
     player.options.events.onReady();
     expect(player.calls).toEqual(["mute", "seek 30 true", "play"]);
+  });
+
+  // The IFrame API plays a video that has not started yet when it is sought (seekTo from the
+  // unstarted or cued state), so a start asked without a play has to be cued.
+  it("opens paused at a start asked without a play, cueing it rather than seeking", async () => {
+    const adapter = youtubeSource("M7lc1UVf-VE", () => Promise.resolve(youtubeApi));
+    adapter.load(host);
+    adapter.seek(30);
+    await settle();
+    const player = FakeYouTubePlayer.made[0] as FakeYouTubePlayer;
+    player.options.events.onReady();
+    expect(player.calls).toEqual(["cue M7lc1UVf-VE 30"]);
+    expect(adapter.position()).toBe(30);
+    adapter.play();
+    expect(player.calls).toEqual(["cue M7lc1UVf-VE 30", "play"]);
+  });
+
+  it("cues a move made before the video first played, and seeks once it has played", async () => {
+    const adapter = youtubeSource("M7lc1UVf-VE", () => Promise.resolve(youtubeApi));
+    adapter.load(host);
+    await settle();
+    const player = FakeYouTubePlayer.made[0] as FakeYouTubePlayer;
+    player.options.events.onReady();
+    adapter.seek(45);
+    expect(player.calls).toEqual(["cue M7lc1UVf-VE 45"]);
+    expect(adapter.position()).toBe(45);
+    adapter.play();
+    player.options.events.onStateChange({ data: 1 });
+    player.at = 46;
+    expect(adapter.position()).toBe(46);
+    player.options.events.onStateChange({ data: 2 });
+    adapter.seek(20);
+    expect(player.calls).toEqual(["cue M7lc1UVf-VE 45", "play", "seek 20 true"]);
   });
 
   it("reports the position every 250ms once ready and its states, rate and errors", async () => {
