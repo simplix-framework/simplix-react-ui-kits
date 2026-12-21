@@ -1,7 +1,17 @@
+import type { ReactNode } from "react";
+
 /** A choice of a hierarchy, with the choices under it. */
 export interface RecordTreeChoice {
   readonly value: string;
   readonly label: string;
+  /** Drawn before the label, in the tree and in the chosen value: a folder for an organization, a person for staff. */
+  readonly icon?: ReactNode;
+  /** The node is a folder even with nothing under it, so a cascade never stores it. Left out, "has children". */
+  readonly branch?: boolean;
+  /** `false`: the node only opens on its name and is never chosen (an organization over its staff). */
+  readonly selectable?: boolean;
+  /** A node that cannot be chosen now, drawn shut; a string says why as its tooltip. */
+  readonly disabled?: boolean | string;
   /**
    * What the node is called once it is chosen, where its label in the tree leans on the rows above
    * it: a floor reads 「3F」 under its building and 「Main · 3F」 as a chosen value. Left out, the label.

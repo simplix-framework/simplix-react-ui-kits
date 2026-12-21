@@ -9,7 +9,7 @@ Every package of this repository is released together, under one version. The to
 always the next version, marked `Unreleased`. The release workflow stamps it with the released
 version and date, then opens a fresh `Unreleased` section for the following development version.
 
-## [0.1.8] - Unreleased
+## [0.1.9] - Unreleased
 
 ### Added
 
@@ -26,13 +26,16 @@ version and date, then opens a fresh `Unreleased` section for the following deve
 
 - `init-mockup` writes a root outside a workspace with `packageManager` (`pnpm@10.12.4`, as a project the simplix-react CLI creates) and `pnpm.onlyBuiltDependencies: ["esbuild"]`, so `pnpm install` no longer fails with `ERR_PNPM_IGNORED_BUILDS` on a machine whose pnpm refuses an unapproved install script.
 - `SiteVideoPlayer` opens a YouTube video given a start (`startSeconds`, a link's `start` or a stored share) paused, as a file and a Vimeo video open: a move made before the video first plays cues it at that point (`cueVideoById`) instead of seeking, which the IFrame API answers by starting the video. `YouTubePlayerLike` takes `cueVideoById`.
-- `ConsolePageHeader` on a phone draws the 8px between the title row and the description from the `console-page-header-description` slot (variant `phone=true`) instead of a class on the element, so each design kit draws it and the design check passes.
+
+## [0.1.8] - 2026-12-19
+
+### Added
+
+- A `RecordTreeChoice` carries `icon` (drawn before its label, in the tree and the chosen value), `branch` (a folder even with nothing under it), `selectable` (`false`: it only opens on its name) and `disabled` (it is drawn shut; a string says why as its tooltip), so one `tree` or `treeMulti` field can offer the staff under their organizations. The `treeMulti` field kind takes `cascade` (checking a folder chooses every choosable node under it and only those are stored), `limit` (the most values at once, counted under the tree as `n / limit`) and `countUnit` (a fully chosen folder reads as one value with its count, 「영업1팀 3명」).
 
 ## [0.1.7] - 2026-12-17
 
 ### Added
-
-- `RecordBrowseDialog`: records listed by the node chosen on a tree beside them, the nodes under it included (the staff of an organization), searched by text within that node. A row names its nodes with those under the chosen node first and the rest as 「외 N」, every name in its tooltip; a row can carry a detail, a note and why it cannot be chosen. While the chosen node holds nothing the text matches, the dialog says how many rows match over every node and offers 「전체에서 보기」. One choice or several (`multiple`, capped by `limit`), confirmed by its button; on a phone the tree is a step of its own. The `reference` and `referenceMulti` field kinds take `browse` (`RecordBrowse`: the tree, the node it opens on, the rows of a request), which draws a button beside the field that opens the dialog. A generated form hands it through `useRecordContract`'s `browses` (field → `RecordBrowse`), as it hands `searches`. `localBrowseRows` narrows a list held whole the same way, and `indexScopes`, `withinScope`, `orderedScopeNames`, `scopePath` and `toggledValues` are the judgements the dialog draws by (slots `console-record-browse*`).
 
 - A `RecordDetail` tab takes `lists` (`RecordTabList`: key, label, list, count, verbs) and `defaultList`: several sub-collections under one tab, one drawn at a time under a segmented control that names each with its count, the chosen list's verbs beside the control. The tab counts the sum of its lists unless it gives its own `count` (`null` for no figure), and each list decides its compact or full form from its own rows, so a record with many collections keeps its tab strip short. On a phone the control spans the tab and lays its choices in two equal columns (slot `console-record-tab-lists-choice`), a name longer than its column breaking between words and the chosen one painted in place of the sliding thumb.
 - A record form field takes `fullRow`: it takes the whole row of the grid it stands in (a repeated row's cells among them) while its neighbours keep their columns, for a value that can run long, such as an email or a phone with its country (slot `console-full-row-field`).

@@ -38,6 +38,8 @@ export interface ConsoleCall {
   readonly answered?: string;
   /** Puts the card away on this screen; the call itself stays as it is. Absent, the card has no such control. */
   readonly dismiss?: { readonly label: string; readonly onClick: () => void };
+  /** Controls the console adds to the card, drawn in the card's head left of the dismiss control. Absent, the head is as it is without them. */
+  readonly controls?: ReactNode;
 }
 
 /** Props for {@link ConsoleCallStack}. */
@@ -102,9 +104,10 @@ function CallCard({ call }: { readonly call: ConsoleCall }) {
       <div className="flex items-center" {...slotAttributes(callCardHeadStyle, { tone })}>
         <HeadIcon aria-hidden className="size-3.5 shrink-0" />
         <span>{call.kind}</span>
-        {call.badge || call.dismiss ? (
+        {call.badge || call.controls || call.dismiss ? (
           <span className="flex items-center" {...slotAttributes(callCardHeadEndStyle, {})}>
             {call.badge ? <StatusBadge tone="warning" label={call.badge} /> : null}
+            {call.controls}
             {call.dismiss ? (
               <Button type="button" variant="ghost" size="icon-xs" aria-label={call.dismiss.label} title={call.dismiss.label} onClick={call.dismiss.onClick}>
                 <XIcon aria-hidden className="size-3.5" />
