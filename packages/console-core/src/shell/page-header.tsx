@@ -74,7 +74,7 @@ export function ConsolePageHeader() {
           </Flex>
         </Flex>
         {description ? (
-          <Text size="sm" tone="muted" className="mt-2 w-full" {...partAttributes(pageHeaderDescriptionStyle, {})}>
+          <Text size="sm" tone="muted" className="w-full" {...partAttributes(pageHeaderDescriptionStyle, { phone: true })}>
             {description}
           </Text>
         ) : null}

@@ -30,13 +30,19 @@ export const pageHeaderActionsStyle = defineSlotStyle({
   defaultVariants: {},
 });
 
-/** The sentence under a page header's title that says what the screen is for. */
+/**
+ * The sentence under a page header's title that says what the screen is for. On a phone it stands
+ * under the row that holds the title and the screen's actions, out of reach of the header's
+ * `h1+*` rule, so it keeps 8px from that row itself.
+ */
 export const pageHeaderDescriptionStyle = defineSlotStyle({
   slot: "console-page-header-description",
   as: "part",
   base: "",
-  variants: {},
-  defaultVariants: {},
+  variants: {
+    phone: { true: "mt-2", false: "" },
+  },
+  defaultVariants: { phone: false },
 });
 
 /** The page title on a phone whose bar carries the brand alone: the screen's level-one heading. */

@@ -2799,6 +2799,9 @@
   :where([data-part="console-notifications-panel"])[data-part][data-p-console-notifications-panel] {
     @apply w-[min(26rem,calc(100vw-1.5rem))] overflow-hidden p-0;
   }
+  :where([data-part="console-page-header-description"][data-part-phone="true"])[data-part][data-p-console-page-header-description] {
+    @apply mt-2;
+  }
   :where([data-part="console-page-header-metadata"])[data-part][data-p-console-page-header-metadata] {
     @apply mt-4;
   }
