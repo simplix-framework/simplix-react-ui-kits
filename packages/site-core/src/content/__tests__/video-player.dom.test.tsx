@@ -1,0 +1,306 @@
+import { act, createElement } from "react";
+import { createRoot, type Root } from "react-dom/client";
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+
+import type { VideoSourceAdapter, VideoSourceEvent } from "../video-source";
+import { SiteVideoPlayer, type SiteVideoPlayerProps } from "../video-player";
+
+/**
+ * The course video player over a fake source: the one gauge, the number at its end, the moves held
+ * to what was watched, the rate held at 1, the pause when the page is hidden and the end that counts
+ * only when it was watched to.
+ */
+
+class FakeSource implements VideoSourceAdapter {
+  at = 0;
+  length = Number.NaN;
+  speed = 1;
+  readonly listeners = new Map<VideoSourceEvent, Set<() => void>>();
+  readonly load = vi.fn();
+  readonly play = vi.fn();
+  readonly pause = vi.fn();
+  readonly seek = vi.fn((seconds: number) => {
+    this.at = seconds;
+  });
+  readonly setMuted = vi.fn();
+  readonly setRate = vi.fn((rate: 1) => {
+    this.speed = rate;
+  });
+  readonly destroy = vi.fn();
+  position() {
+    return this.at;
+  }
+  duration() {
+    return this.length;
+  }
+  rate() {
+    return this.speed;
+  }
+  on(event: VideoSourceEvent, listener: () => void) {
+    const set = this.listeners.get(event) ?? new Set();
+    set.add(listener);
+    this.listeners.set(event, set);
+    return () => set.delete(listener);
+  }
+  emit(event: VideoSourceEvent) {
+    act(() => {
+      for (const listener of this.listeners.get(event) ?? []) listener();
+    });
+  }
+  /** Plays to `position` after `seconds` of real time, then reports it. */
+  tick(position: number, seconds: number) {
+    vi.advanceTimersByTime(seconds * 1000);
+    this.at = position;
+    this.emit("time");
+  }
+}
+
+const sources = vi.hoisted(() => ({ next: undefined as unknown, made: [] as unknown[] }));
+vi.mock("../video-source", () => ({
+  createVideoSource: vi.fn(() => {
+    sources.made.push(sources.next);
+    return sources.next;
+  }),
+}));
+
+const labels: SiteVideoPlayerProps["labels"] = {
+  play: "Play",
+  pause: "Pause",
+  back10: "Back 10 seconds",
+  forward10: "Forward 10 seconds",
+  mute: "Mute",
+  unmute: "Unmute",
+  fullscreen: "Full screen",
+  exitFullscreen: "Exit full screen",
+  position: "Position",
+  seekBlocked: "Only the watched part",
+};
+
+let root: Root | undefined;
+let host: HTMLElement | undefined;
+let source: FakeSource;
+
+beforeAll(() => {
+  vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
+});
+
+beforeEach(() => {
+  vi.useFakeTimers();
+  vi.setSystemTime(0);
+  source = new FakeSource();
+  sources.next = source;
+  sources.made = [];
+});
+
+afterEach(() => {
+  act(() => root?.unmount());
+  host?.remove();
+  root = undefined;
+  host = undefined;
+  vi.useRealTimers();
+});
+
+function draw(props: Partial<SiteVideoPlayerProps> = {}) {
+  host = document.createElement("div");
+  document.body.append(host);
+  root = createRoot(host);
+  const all: SiteVideoPlayerProps = { source: { kind: "file", src: "/videos/course.mp4" }, restricted: true, labels, ...props };
+  act(() => root?.render(createElement(SiteVideoPlayer, all)));
+}
+
+const slot = (name: string) => host?.querySelector<HTMLElement>(`[data-slot="${name}"]`) ?? null;
+const button = (label: string) => host?.querySelector<HTMLButtonElement>(`button[aria-label="${label}"]`) ?? null;
+const gauge = () => slot("site-video-player-gauge") as HTMLElement;
+const press = (label: string) => act(() => button(label)?.click());
+const key = (name: string) => act(() => gauge().dispatchEvent(new KeyboardEvent("keydown", { key: name, bubbles: true })));
+
+/** A press and release on the gauge at the share `share` of a track 600px wide. */
+function pressGauge(share: number) {
+  const track = slot("site-video-player-track") as HTMLElement;
+  track.getBoundingClientRect = () => ({ left: 0, width: 600, top: 0, height: 6, right: 600, bottom: 6, x: 0, y: 0, toJSON: () => ({}) });
+  const line = gauge();
+  line.setPointerCapture = () => undefined;
+  line.releasePointerCapture = () => undefined;
+  line.hasPointerCapture = () => true;
+  const at = { clientX: share * 600, button: 0, pointerId: 1, bubbles: true };
+  act(() => {
+    gauge().dispatchEvent(new PointerEvent("pointerdown", at));
+    gauge().dispatchEvent(new PointerEvent("pointerup", at));
+  });
+}
+
+/** Opens a 600-second video at `position` with `watched` seconds counted. */
+function opened(watched: number, position: number, props: Partial<SiteVideoPlayerProps> = {}) {
+  source.length = 600;
+  draw({ watchedSeconds: watched, startSeconds: position, ...props });
+  source.at = position;
+  source.emit("time");
+}
+
+describe("the course video player", () => {
+  it("gaugeShowsSeenAndPosition", () => {
+    opened(186, 60);
+    expect(slot("site-video-player-seen")?.style.width).toBe("31%");
+    expect(slot("site-video-player-played")?.style.width).toBe("10%");
+    expect(slot("site-video-player-knob")?.style.left).toBe("10%");
+    expect(gauge().getAttribute("role")).toBe("slider");
+    expect(gauge().getAttribute("aria-label")).toBe("Position");
+    expect(gauge().getAttribute("aria-valuenow")).toBe("60");
+    expect(gauge().getAttribute("aria-valuemax")).toBe("600");
+    expect(slot("site-video-player-time")?.textContent).toBe("1:00 / 10:00");
+  });
+
+  it("percentLabelAtGaugeEnd", () => {
+    opened(186, 60);
+    const percent = slot("site-video-player-percent");
+    expect(percent?.textContent).toBe("31%");
+    expect(percent?.previousElementSibling).toBe(gauge());
+    expect(host?.textContent).not.toContain("진도");
+  });
+
+  it("seekPastWatchedStopsAtWatchedAndTellsBlocked", () => {
+    const onSeekBlocked = vi.fn();
+    opened(100, 50, { onSeekBlocked });
+    pressGauge(0.5);
+    expect(source.seek).toHaveBeenLastCalledWith(100);
+    expect(onSeekBlocked).toHaveBeenCalledTimes(1);
+    expect(slot("site-video-player-tip")?.textContent).toBe("Only the watched part");
+    act(() => vi.advanceTimersByTime(1800));
+    expect(slot("site-video-player-tip")?.textContent).toBe("");
+    pressGauge(0.1);
+    expect(source.seek).toHaveBeenLastCalledWith(60);
+    expect(onSeekBlocked).toHaveBeenCalledTimes(1);
+  });
+
+  it("forwardButtonDisabledAtWatchedEdge", () => {
+    opened(100, 100);
+    expect(button("Forward 10 seconds")?.disabled).toBe(true);
+    press("Back 10 seconds");
+    expect(source.seek).toHaveBeenLastCalledWith(90);
+    expect(button("Forward 10 seconds")?.disabled).toBe(false);
+    press("Forward 10 seconds");
+    expect(source.seek).toHaveBeenLastCalledWith(100);
+    expect(button("Forward 10 seconds")?.disabled).toBe(true);
+  });
+
+  it("rateOtherThanOneIsReset", () => {
+    opened(100, 50);
+    source.speed = 2;
+    source.emit("rate");
+    expect(source.setRate).toHaveBeenCalledWith(1);
+  });
+
+  it("unrestrictedHasNoPercentAndSeeksFreely", () => {
+    const onSeekBlocked = vi.fn();
+    opened(100, 100, { restricted: false, onSeekBlocked });
+    expect(slot("site-video-player-percent")).toBeNull();
+    expect(slot("site-video-player-seen")?.style.width).toBe("100%");
+    expect(button("Forward 10 seconds")?.disabled).toBe(false);
+    pressGauge(0.5);
+    expect(source.seek).toHaveBeenLastCalledWith(300);
+    expect(onSeekBlocked).not.toHaveBeenCalled();
+    source.speed = 2;
+    source.emit("rate");
+    expect(source.setRate).not.toHaveBeenCalled();
+  });
+
+  it("pausesWhenPageHidden", () => {
+    opened(100, 50);
+    const hidden = vi.spyOn(document, "visibilityState", "get").mockReturnValue("hidden");
+    act(() => document.dispatchEvent(new Event("visibilitychange")));
+    expect(source.pause).toHaveBeenCalledTimes(1);
+    hidden.mockRestore();
+  });
+
+  it("unknownDurationShowsZero", () => {
+    const onProgress = vi.fn();
+    draw({ watchedSeconds: 30, onProgress });
+    source.at = 0;
+    source.emit("time");
+    expect(slot("site-video-player-percent")?.textContent).toBe("0%");
+    expect(slot("site-video-player-seen")?.style.width).toBe("0%");
+    expect(slot("site-video-player-played")?.style.width).toBe("0%");
+    expect(slot("site-video-player-time")?.textContent).toBe("0:00 / 0:00");
+    expect(onProgress).toHaveBeenLastCalledWith({ watchedSeconds: 30, positionSeconds: 0, durationSeconds: 0, percent: 0, playing: false });
+    pressGauge(0.9);
+    expect(source.seek).not.toHaveBeenCalled();
+  });
+
+  it("endedOnlyWhenWatchedToEnd", () => {
+    const onEnded = vi.fn();
+    opened(0, 0, { onEnded });
+    source.emit("play");
+    for (let at = 10; at <= 600; at += 10) source.tick(at, 10);
+    source.emit("ended");
+    expect(onEnded).toHaveBeenCalledTimes(1);
+  });
+
+  it("endedAfterAJumpIsNotCounted", () => {
+    const onEnded = vi.fn();
+    const onSeekBlocked = vi.fn();
+    opened(5, 5, { onEnded, onSeekBlocked });
+    source.emit("play");
+    source.tick(600, 1);
+    expect(source.seek).toHaveBeenLastCalledWith(5);
+    expect(onSeekBlocked).toHaveBeenCalledTimes(1);
+    source.at = 600;
+    source.emit("ended");
+    expect(onEnded).not.toHaveBeenCalled();
+  });
+
+  it("movesByArrowRightOnlyWithinWhatWasWatched", () => {
+    const onSeekBlocked = vi.fn();
+    opened(100, 90, { onSeekBlocked });
+    key("ArrowRight");
+    expect(source.seek).toHaveBeenLastCalledWith(95);
+    key("ArrowRight");
+    expect(source.seek).toHaveBeenLastCalledWith(100);
+    key("ArrowRight");
+    expect(source.seek).toHaveBeenLastCalledWith(100);
+    expect(onSeekBlocked).toHaveBeenCalledTimes(1);
+    key("ArrowLeft");
+    expect(source.seek).toHaveBeenLastCalledWith(95);
+  });
+
+  it("opensNoFurtherThanWatchedWhileRestricted", () => {
+    source.length = 600;
+    draw({ watchedSeconds: 40, startSeconds: 200 });
+    expect(source.seek).toHaveBeenCalledWith(40);
+  });
+
+  it("tellsAnErrorWithWhetherItWasPlaying", () => {
+    const onError = vi.fn();
+    opened(100, 50, { onError });
+    source.emit("play");
+    source.emit("error");
+    expect(onError).toHaveBeenCalledWith(true);
+    source.emit("error");
+    expect(onError).toHaveBeenLastCalledWith(false);
+  });
+
+  it("playsPausesAndMutesThroughTheDock", () => {
+    opened(100, 50);
+    press("Play");
+    expect(source.play).toHaveBeenCalled();
+    source.emit("play");
+    expect(button("Pause")).not.toBeNull();
+    press("Pause");
+    expect(source.pause).toHaveBeenCalled();
+    press("Mute");
+    expect(source.setMuted).toHaveBeenLastCalledWith(true);
+    expect(button("Unmute")).not.toBeNull();
+  });
+
+  it("drawsTheCentrePlayOverTheFileOnly", () => {
+    opened(0, 0);
+    expect(slot("site-video-player-cover")).not.toBeNull();
+    source.emit("play");
+    expect(slot("site-video-player-cover")).toBeNull();
+    act(() => root?.unmount());
+    root = undefined;
+    source = new FakeSource();
+    sources.next = source;
+    draw({ source: { kind: "youtube", videoId: "abc" } });
+    expect(slot("site-video-player-cover")).toBeNull();
+  });
+});

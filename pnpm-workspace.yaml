@@ -27,6 +27,8 @@ catalog:
   '@types/react-dom': ^19.2.3
   jsdom: ^29.0.0
   lucide-react: ^1.34.0
+  # The Vimeo player SDK a site video player drives an embedded Vimeo video with.
+  '@vimeo/player': ^2.30.4
   # Parse a record value's Markdown document (`block: "markdown"`, CommonMark with GFM tables)
   # into a syntax tree the kit draws with its own elements.
   mdast-util-from-markdown: 2.1.0

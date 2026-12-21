@@ -1,0 +1,454 @@
+import type VimeoPlayer from "@vimeo/player";
+
+/**
+ * The sources a site video player drives: an uploaded file in a `<video>` element, a YouTube video
+ * through the IFrame Player API and a Vimeo video through its player SDK. Each draws only the video
+ * itself, with the service's own controls and keyboard turned off, and answers one interface, so
+ * the player draws one control dock for all three.
+ */
+
+/** The events a source reports: the position moved, it started or stopped, it ended, its rate changed, it failed. */
+export type VideoSourceEvent = "time" | "play" | "pause" | "ended" | "rate" | "error";
+
+/** One playing video, whatever plays it. */
+export interface VideoSourceAdapter {
+  /** Draws the video inside `element`. Calls made before the service is ready are carried out once it is. */
+  load(element: HTMLElement): void;
+  play(): void;
+  pause(): void;
+  /** Moves the position to `seconds`. */
+  seek(seconds: number): void;
+  setMuted(muted: boolean): void;
+  /** The position in seconds. */
+  position(): number;
+  /** The length in seconds, `NaN` while it is not known. */
+  duration(): number;
+  /** The playback rate, 1 at normal speed. */
+  rate(): number;
+  /** Puts the rate back to normal speed. */
+  setRate(rate: 1): void;
+  /** Listens to `event` until the returned function is called. */
+  on(event: VideoSourceEvent, listener: () => void): () => void;
+  /** Stops listening and takes the video out of the page. */
+  destroy(): void;
+}
+
+/**
+ * A video a site plays: a file it serves, or a video of YouTube or Vimeo by its id. A YouTube link's
+ * own start (`start`, in seconds) is where the player opens when it is given no `startSeconds`; an
+ * unlisted Vimeo video carries its `hash`.
+ */
+export type SiteVideoSource =
+  | { kind: "file"; src: string }
+  | { kind: "youtube"; videoId: string; start?: number }
+  | { kind: "vimeo"; videoId: string; hash?: string };
+
+/** The listeners of one source and the call that tells them. */
+function listeners() {
+  const byEvent = new Map<VideoSourceEvent, Set<() => void>>();
+  return {
+    on(event: VideoSourceEvent, listener: () => void) {
+      const set = byEvent.get(event) ?? new Set<() => void>();
+      set.add(listener);
+      byEvent.set(event, set);
+      return () => {
+        set.delete(listener);
+      };
+    },
+    emit(event: VideoSourceEvent) {
+      for (const listener of byEvent.get(event) ?? []) listener();
+    },
+    clear() {
+      byEvent.clear();
+    },
+  };
+}
+
+/** What a viewer asked of a service that was not ready yet, carried out in this order once it is. */
+interface Asked {
+  muted?: boolean;
+  seek?: number;
+  playing?: boolean;
+}
+
+/** An uploaded file, played by the browser's own video element with none of its controls. */
+export function fileSource(src: string): VideoSourceAdapter {
+  const events = listeners();
+  let video: HTMLVideoElement | undefined;
+  const forwarded: ReadonlyArray<readonly [string, VideoSourceEvent]> = [
+    ["timeupdate", "time"],
+    ["durationchange", "time"],
+    ["play", "play"],
+    ["pause", "pause"],
+    ["ended", "ended"],
+    ["ratechange", "rate"],
+    ["error", "error"],
+  ];
+  const handlers = forwarded.map(([name, event]) => [name, () => events.emit(event)] as const);
+  // The browser's own menu would offer to save the file.
+  const noMenu = (event: Event) => event.preventDefault();
+  return {
+    load(element) {
+      const created = element.ownerDocument.createElement("video");
+      created.setAttribute("src", src);
+      created.setAttribute("controlslist", "nodownload noplaybackrate");
+      created.preload = "metadata";
+      created.playsInline = true;
+      created.disablePictureInPicture = true;
+      for (const [name, handler] of handlers) created.addEventListener(name, handler);
+      created.addEventListener("contextmenu", noMenu);
+      element.append(created);
+      video = created;
+    },
+    play() {
+      // A refused start (a browser that blocks playback with sound) leaves the element paused, which
+      // its own `pause` state already says; the rejection carries nothing more to draw.
+      video?.play().catch(() => undefined);
+    },
+    pause() {
+      video?.pause();
+    },
+    seek(seconds) {
+      if (video) video.currentTime = seconds;
+    },
+    setMuted(muted) {
+      if (video) video.muted = muted;
+    },
+    position: () => video?.currentTime ?? 0,
+    duration: () => video?.duration ?? Number.NaN,
+    rate: () => video?.playbackRate ?? 1,
+    setRate(rate) {
+      if (video) video.playbackRate = rate;
+    },
+    on: events.on,
+    destroy() {
+      events.clear();
+      if (!video) return;
+      for (const [name, handler] of handlers) video.removeEventListener(name, handler);
+      video.removeEventListener("contextmenu", noMenu);
+      video.pause();
+      // Without a source and a fresh load the element would keep the connection to the file open.
+      video.removeAttribute("src");
+      video.load();
+      video.remove();
+      video = undefined;
+    },
+  };
+}
+
+/** The part of a YouTube IFrame API player the source uses. */
+export interface YouTubePlayerLike {
+  playVideo(): void;
+  pauseVideo(): void;
+  seekTo(seconds: number, allowSeekAhead: boolean): void;
+  mute(): void;
+  unMute(): void;
+  getCurrentTime(): number;
+  /** 0 until the video's metadata has arrived. */
+  getDuration(): number;
+  getPlaybackRate(): number;
+  setPlaybackRate(rate: number): void;
+  destroy(): void;
+}
+
+/** The options a YouTube player is built with. */
+export interface YouTubePlayerOptions {
+  videoId: string;
+  width: string;
+  height: string;
+  playerVars: { controls: 0; disablekb: 1; fs: 0; rel: 0; playsinline: 1; origin: string };
+  events: {
+    onReady: () => void;
+    /** -1 unstarted, 0 ended, 1 playing, 2 paused, 3 buffering, 5 cued. */
+    onStateChange: (event: { data: number }) => void;
+    onPlaybackRateChange: () => void;
+    onError: (event: { data: number }) => void;
+  };
+}
+
+/** The part of the IFrame API (`window.YT`) the source uses. */
+export interface YouTubeApi {
+  Player: new (element: HTMLElement, options: YouTubePlayerOptions) => YouTubePlayerLike;
+}
+
+/** What loads the IFrame API: {@link loadYouTubeApi} on a page, a stand-in in a test. */
+export type YouTubeLoader = () => Promise<YouTubeApi>;
+
+/** The address of the IFrame API script; the page's `script-src` has to allow `https://www.youtube.com`. */
+export const YOUTUBE_API_SCRIPT = "https://www.youtube.com/iframe_api";
+
+/** How often a YouTube source reports its position: the API has no event for it. */
+export const YOUTUBE_TIME_INTERVAL_MS = 250;
+
+interface YouTubeWindow {
+  YT?: Partial<YouTubeApi>;
+  onYouTubeIframeAPIReady?: () => void;
+}
+
+let youtubeApi: Promise<YouTubeApi> | undefined;
+
+/**
+ * Loads the IFrame API once per page: the first call adds its script, and every call answers the
+ * same promise, settled when the API calls `onYouTubeIframeAPIReady`. A script that cannot be
+ * loaded rejects it, and the next player to open adds the script again.
+ */
+export function loadYouTubeApi(): Promise<YouTubeApi> {
+  const page = window as unknown as YouTubeWindow;
+  if (youtubeApi) return youtubeApi;
+  youtubeApi = new Promise<YouTubeApi>((resolve, reject) => {
+    const earlier = page.onYouTubeIframeAPIReady;
+    page.onYouTubeIframeAPIReady = () => {
+      earlier?.();
+      resolve(page.YT as YouTubeApi);
+    };
+    const script = document.createElement("script");
+    script.src = YOUTUBE_API_SCRIPT;
+    script.async = true;
+    script.addEventListener("error", () => {
+      script.remove();
+      youtubeApi = undefined;
+      reject(new Error(`The YouTube IFrame API could not be loaded from ${YOUTUBE_API_SCRIPT}`));
+    });
+    document.head.append(script);
+  });
+  return youtubeApi;
+}
+
+/**
+ * A YouTube video with YouTube's controls, keyboard, full screen button and related videos turned
+ * off, reporting its position every {@link YOUTUBE_TIME_INTERVAL_MS}. Nothing may be drawn over a
+ * YouTube player, so the player's dock stands below it.
+ */
+export function youtubeSource(videoId: string, load: YouTubeLoader = loadYouTubeApi): VideoSourceAdapter {
+  const events = listeners();
+  const asked: Asked = {};
+  let player: YouTubePlayerLike | undefined;
+  let ready = false;
+  let gone = false;
+  let ticker: ReturnType<typeof setInterval> | undefined;
+  let holder: HTMLElement | undefined;
+
+  const onReady = (built: YouTubePlayerLike) => {
+    if (gone) return;
+    ready = true;
+    if (asked.muted === true) built.mute();
+    else if (asked.muted === false) built.unMute();
+    if (asked.seek !== undefined) built.seekTo(asked.seek, true);
+    if (asked.playing === true) built.playVideo();
+    ticker = setInterval(() => events.emit("time"), YOUTUBE_TIME_INTERVAL_MS);
+  };
+  const live = () => (ready && !gone ? player : undefined);
+
+  return {
+    load(element) {
+      holder = element.ownerDocument.createElement("div");
+      element.append(holder);
+      const target = holder;
+      load().then(
+        (api) => {
+          if (gone) return;
+          const built: YouTubePlayerLike = new api.Player(target, {
+            videoId,
+            width: "100%",
+            height: "100%",
+            playerVars: { controls: 0, disablekb: 1, fs: 0, rel: 0, playsinline: 1, origin: window.location.origin },
+            events: {
+              onReady: () => onReady(built),
+              onStateChange: ({ data }) => {
+                if (data === 1) events.emit("play");
+                else if (data === 2) events.emit("pause");
+                else if (data === 0) events.emit("ended");
+              },
+              onPlaybackRateChange: () => events.emit("rate"),
+              onError: () => events.emit("error"),
+            },
+          });
+          player = built;
+        },
+        () => {
+          if (!gone) events.emit("error");
+        },
+      );
+    },
+    play() {
+      const current = live();
+      if (current) current.playVideo();
+      else asked.playing = true;
+    },
+    pause() {
+      const current = live();
+      if (current) current.pauseVideo();
+      else asked.playing = false;
+    },
+    seek(seconds) {
+      const current = live();
+      if (current) current.seekTo(seconds, true);
+      else asked.seek = seconds;
+    },
+    setMuted(muted) {
+      const current = live();
+      if (!current) asked.muted = muted;
+      else if (muted) current.mute();
+      else current.unMute();
+    },
+    position: () => live()?.getCurrentTime() ?? asked.seek ?? 0,
+    duration() {
+      const length = live()?.getDuration() ?? 0;
+      return length > 0 ? length : Number.NaN;
+    },
+    rate: () => live()?.getPlaybackRate() ?? 1,
+    setRate(rate) {
+      live()?.setPlaybackRate(rate);
+    },
+    on: events.on,
+    destroy() {
+      gone = true;
+      events.clear();
+      if (ticker !== undefined) clearInterval(ticker);
+      player?.destroy();
+      holder?.remove();
+    },
+  };
+}
+
+/** The part of a Vimeo SDK player the source uses. */
+export type VimeoPlayerLike = Pick<VimeoPlayer, "on" | "play" | "pause" | "setCurrentTime" | "setMuted" | "setPlaybackRate" | "destroy">;
+
+/** A Vimeo video by its id, or an unlisted one by its address with its hash. */
+export type VimeoVideo = { id: number } | { url: `https://player.vimeo.com/video/${string}` };
+
+/** The options a Vimeo player is built with: the video and the SDK's own controls turned off. */
+export type VimeoPlayerOptions = VimeoVideo & {
+  controls: false;
+  keyboard: false;
+  playsinline: true;
+  pip: false;
+  speed: false;
+};
+
+/** What builds a Vimeo player inside an element: the SDK on a page, a stand-in in a test. */
+export type VimeoFactory = (element: HTMLElement, options: VimeoPlayerOptions) => Promise<VimeoPlayerLike>;
+
+/** Builds a player with `@vimeo/player`, loaded the first time a Vimeo video opens. */
+export const createVimeoPlayer: VimeoFactory = async (element, options) => {
+  const { default: Player } = await import("@vimeo/player");
+  return new Player(element, options);
+};
+
+// A call the SDK refuses (a start the browser blocks) changes nothing the player draws: the SDK's
+// own events report what did happen.
+const refusedChangesNothing = () => undefined;
+
+/**
+ * A Vimeo video with Vimeo's controls, keyboard, picture-in-picture and speed menu turned off. An
+ * unlisted video is opened by its address with `hash`. Vimeo honours `controls: false` only for a
+ * video whose owner's plan allows it; elsewhere its own bar shows, and a move made there is held to
+ * what was watched by the player as any other.
+ */
+export function vimeoSource(videoId: string, hash?: string, create: VimeoFactory = createVimeoPlayer): VideoSourceAdapter {
+  const events = listeners();
+  const asked: Asked = {};
+  let player: VimeoPlayerLike | undefined;
+  let gone = false;
+  let at = 0;
+  let length = Number.NaN;
+  let speed = 1;
+  let holder: HTMLElement | undefined;
+
+  const read = (data: { seconds: number; duration: number }) => {
+    at = data.seconds;
+    if (data.duration > 0) length = data.duration;
+  };
+  const live = () => (gone ? undefined : player);
+
+  return {
+    load(element) {
+      holder = element.ownerDocument.createElement("div");
+      element.append(holder);
+      const video: VimeoVideo = hash
+        ? { url: `https://player.vimeo.com/video/${videoId}?h=${hash}` }
+        : { id: Number(videoId) };
+      create(holder, { ...video, controls: false, keyboard: false, playsinline: true, pip: false, speed: false }).then(
+        (built) => {
+          if (gone) {
+            built.destroy().catch(refusedChangesNothing);
+            return;
+          }
+          player = built;
+          built.on("timeupdate", (data) => {
+            read(data);
+            events.emit("time");
+          });
+          built.on("seeked", (data) => {
+            read(data);
+            events.emit("time");
+          });
+          built.on("play", () => events.emit("play"));
+          built.on("pause", () => events.emit("pause"));
+          built.on("ended", (data) => {
+            read(data);
+            events.emit("ended");
+          });
+          built.on("playbackratechange", (data) => {
+            speed = data.playbackRate;
+            events.emit("rate");
+          });
+          built.on("error", () => events.emit("error"));
+          if (asked.muted !== undefined) built.setMuted(asked.muted).catch(refusedChangesNothing);
+          if (asked.seek !== undefined) built.setCurrentTime(asked.seek).catch(refusedChangesNothing);
+          if (asked.playing === true) built.play().catch(refusedChangesNothing);
+        },
+        () => {
+          if (!gone) events.emit("error");
+        },
+      );
+    },
+    play() {
+      const current = live();
+      if (current) current.play().catch(refusedChangesNothing);
+      else asked.playing = true;
+    },
+    pause() {
+      const current = live();
+      if (current) current.pause().catch(refusedChangesNothing);
+      else asked.playing = false;
+    },
+    seek(seconds) {
+      at = seconds;
+      const current = live();
+      if (current) current.setCurrentTime(seconds).catch(refusedChangesNothing);
+      else asked.seek = seconds;
+    },
+    setMuted(muted) {
+      const current = live();
+      if (current) current.setMuted(muted).catch(refusedChangesNothing);
+      else asked.muted = muted;
+    },
+    position: () => at,
+    duration: () => length,
+    rate: () => speed,
+    setRate(rate) {
+      speed = rate;
+      live()?.setPlaybackRate(rate).catch(refusedChangesNothing);
+    },
+    on: events.on,
+    destroy() {
+      gone = true;
+      events.clear();
+      player?.destroy().catch(refusedChangesNothing);
+      holder?.remove();
+    },
+  };
+}
+
+/** The source of `source`: the file in a video element, or the service's player. */
+export function createVideoSource(source: SiteVideoSource): VideoSourceAdapter {
+  switch (source.kind) {
+    case "file":
+      return fileSource(source.src);
+    case "youtube":
+      return youtubeSource(source.videoId);
+    case "vimeo":
+      return vimeoSource(source.videoId, source.hash);
+  }
+}

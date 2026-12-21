@@ -158,6 +158,32 @@ Every label is a prop: the kit ships no strings, and the product passes its own 
 | `--site-slider-thumb` | the thumb's ground | `var(--site-surface)` |
 | `--site-slider-thumb-line` | the thumb's ring | `var(--site-accent)` |
 | `--site-slider-thumb-hover` | the thumb's ground under the pointer | `var(--site-accent-soft)` |
+| `--site-player-dock` | the course video player's frame and dock, the same in every scheme | `#1c1c1c` |
+| `--site-player-stage` | the ground behind the video | `#0d0f12` |
+| `--site-player-ink` | the dock's marks and words | `#ffffff` |
+| `--site-player-ink-muted` | the length after the position | `#b3babf` |
+| `--site-player-ink-disabled` | a button that cannot move (forward at the watched edge) | `#656d73` |
+| `--site-player-hover` | a dock button's ground under the pointer | white at 8% |
+| `--site-player-track` | the gauge's part not yet watched | white at 18% |
+| `--site-player-seen` | the part watched, the part a viewer may move within | white at 46% |
+| `--site-player-played` | the part up to the position | `#ffffff` |
+| `--site-player-knob` | the knob on the position | `#ffffff` |
+| `--site-player-knob-shadow` | its ring and shadow | a 5px ring of white at 16%, `0 2px 6px` at 50% |
+| `--site-player-main` | the play and pause disc | `#ffffff` |
+| `--site-player-on-main` | its mark, and the play cover's mark | `#15181b` |
+| `--site-player-veil` | the veil over a paused file | black at 28% |
+| `--site-player-cover` | the play cover's disc | white at 96% |
+| `--site-player-cover-shadow` | its shadow | `0 8px 28px` at 40% |
+| `--site-player-tip` | the tip that says a move stops at the watched part | `#ffffff` |
+| `--site-player-on-tip` | its words | `#15181b` |
+| `--site-player-tip-shadow` | its shadow | `0 6px 18px` at 28% |
+| `--site-player-shadow` | the player's shadow; with a 1px ring of white at 14% under `.dark` | `0 14px 40px` at 24% |
+| `--site-player-focus-ring` | the keyboard focus ring on the dock | a 2px dock gap, then a 2px ink ring |
+| `--site-player-focus-ring-inset` | the focus ring of the play cover, inside the video | a 3px ink ring inside |
+| `--site-player-fs-time` | the clock and the watched share | `15px` |
+| `--site-player-fs-time-narrow` | the same in a player narrower than the narrow page tier | `14px` |
+| `--site-player-fs-tip` | the tip's words | `14px` |
+| `--site-player-fs-tip-narrow` | the same in a narrow player | `13px` |
 | `--site-dark-canvas` | a dark band's ground (`data-band="dark"`) | `var(--sidebar)` |
 | `--site-dark-surface` | a dark band's cards and chosen options | `var(--sidebar)` |
 | `--site-dark-surface-sunken` | a dark band's sunken ground | `var(--sidebar-accent)` |
