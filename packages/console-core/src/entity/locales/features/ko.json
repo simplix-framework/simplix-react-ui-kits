@@ -94,7 +94,6 @@
       "view": "원본 열람",
       "remove": "{{name}} 삭제",
       "removeTitle": "파일 삭제",
-      "removeMessage": "이 파일을 바로 삭제합니다. 폼을 취소해도 되돌릴 수 없습니다.",
       "removeConfirm": "삭제",
       "removing": "삭제 중…",
       "listFailed": "파일 목록을 불러오지 못했습니다.",

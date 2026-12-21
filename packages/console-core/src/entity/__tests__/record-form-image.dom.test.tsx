@@ -157,6 +157,59 @@ describe("the rows of an image field", () => {
     configureAttachmentTransport({ fetchBlob });
   });
 
+  it("draws a picture uploaded in this edit from the picked file, and asks the thumbnail address of none", async () => {
+    const upload = vi.fn(async () => ({ attachmentId: "f8", originalName: "gate.png", mimeType: "image/png", fileSize: 3 }));
+    configureAttachmentTransport({ fetchBlob, upload: upload as never });
+    vi.mocked(URL.createObjectURL).mockImplementation((object) => (object instanceof File ? `blob:local-${object.name}` : "blob:picture"));
+    try {
+      const form = await mount("");
+      await pick(form, "gate.png");
+      await vi.waitFor(() => expect(action(form, "preview")).not.toBeNull());
+
+      expect(form.querySelector("img")?.getAttribute("src")).toBe("blob:local-gate.png");
+      expect(fetchBlob).not.toHaveBeenCalledWith(expect.stringContaining("/thumbnail"));
+    } finally {
+      vi.mocked(URL.createObjectURL).mockImplementation(() => "blob:picture");
+      configureAttachmentTransport({ fetchBlob });
+    }
+  });
+
+  it("releases the address of a picked picture when the picture is taken away", async () => {
+    const upload = vi.fn(async () => ({ attachmentId: "f8", originalName: "gate.png", mimeType: "image/png", fileSize: 3 }));
+    configureAttachmentTransport({ fetchBlob, upload: upload as never });
+    vi.mocked(URL.createObjectURL).mockImplementation((object) => (object instanceof File ? `blob:local-${object.name}` : "blob:picture"));
+    try {
+      const form = await mount("");
+      await pick(form, "gate.png");
+      await vi.waitFor(() => expect(form.querySelector("img")?.getAttribute("src")).toBe("blob:local-gate.png"));
+      act(() => root?.unmount());
+      root = undefined;
+
+      expect(URL.revokeObjectURL).toHaveBeenCalledWith("blob:local-gate.png");
+    } finally {
+      vi.mocked(URL.createObjectURL).mockImplementation(() => "blob:picture");
+      configureAttachmentTransport({ fetchBlob });
+    }
+  });
+
+  it("refuses a picked type in the field's own sentence where its rule names one", async () => {
+    host = document.createElement("div");
+    document.body.append(host);
+    root = createRoot(host);
+    const own: RecordFormProps["sections"] = [
+      { key: "s", fields: [{ key: "pic", kind: "image", label: "Picture", value: "", source: { basePath: "/api/v1/question", group: "question-image", entityId: "q1", tempEntityId: "t1" }, accept: { maxFileSize: 1000, mimeTypes: ["image/jpeg"], typeRefusal: "JPEG only" } }] },
+    ];
+    await act(async () => {
+      root?.render(createElement(UIProvider, { children: createElement(RecordForm, { title: "Question", submitLabel: "Save", sections: own }) }));
+      await Promise.resolve();
+    });
+
+    await pick(host, "gate.png");
+
+    expect(host.textContent).toContain("JPEG only");
+    expect(host.textContent).not.toContain("recordForm.image.wrongType");
+  });
+
   it("stops an upload on its way and offers the picker again, with no failure drawn", async () => {
     const upload = vi.fn((_url: string, _file: File, options?: { signal?: AbortSignal }) => new Promise((_resolve, reject) => options?.signal?.addEventListener("abort", () => reject(new Error("aborted")))));
     configureAttachmentTransport({ fetchBlob, upload: upload as never });

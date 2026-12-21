@@ -123,13 +123,13 @@ const escape = () => act(() => void document.dispatchEvent(new KeyboardEvent("ke
 const answerWith = (label: string) => act(() => void [...(asking()?.querySelectorAll("button") ?? [])].find((button) => button.textContent?.includes(label))?.click());
 
 describe("leaving a decision with typed input", () => {
-  it("asks before Escape closes it, keeps the typed reason on Cancel, and closes on Discard", () => {
+  it("asks before Escape closes it, keeps the typed reason on Keep editing, and closes on Discard", () => {
     const closed = mount({ fields: reasonField, submit: { label: "Revoke", onSubmit: () => undefined } });
     type(dialog().querySelector("input") as HTMLInputElement, "Left the company");
     escape();
     expect(asking()?.textContent).toContain("common.unsavedTitle");
     expect(closed).not.toHaveBeenCalled();
-    answerWith("common.cancel");
+    answerWith("common.keepEditing");
     expect(asking()).toBeNull();
     expect(closed).not.toHaveBeenCalled();
     expect((dialog().querySelector("input") as HTMLInputElement).value).toBe("Left the company");

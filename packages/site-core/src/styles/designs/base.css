@@ -694,6 +694,93 @@
   [data-slot="site-scroll-frame"][data-size="md"][data-s-site-scroll-frame] {
     @apply max-h-80;
   }
+  [data-slot="site-video-player-button"][data-slot][data-s-site-video-player-button] {
+    @apply relative z-1 flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-(--site-radius-full) border-0 bg-transparent p-0 text-(--site-player-ink) outline-none transition-colors duration-(--site-duration-fast) ease-(--site-ease);
+  }
+  [data-slot="site-video-player-cover-disc"][data-slot][data-s-site-video-player-cover-disc] {
+    @apply flex size-21 items-center justify-center rounded-(--site-radius-full) bg-(--site-player-cover) text-(--site-player-on-main) shadow-[var(--site-player-cover-shadow)];
+  }
+  [data-slot="site-video-player-cover"][data-slot][data-s-site-video-player-cover] {
+    @apply absolute inset-0 flex size-full cursor-pointer items-center justify-center border-0 bg-(--site-player-veil) p-0 outline-none;
+  }
+  [data-slot="site-video-player-dock"][data-slot][data-s-site-video-player-dock] {
+    @apply flex min-w-0 items-center gap-2 px-4 py-1;
+  }
+  [data-slot="site-video-player-frame"][data-slot][data-s-site-video-player-frame] {
+    @apply flex w-full min-w-0 flex-col overflow-hidden rounded-(--site-radius-2xl) bg-(--site-player-dock) font-(family-name:--site-font-sans) text-(--site-player-ink) shadow-[var(--site-player-shadow)];
+  }
+  [data-slot="site-video-player-frame"][data-fullscreen="true"][data-s-site-video-player-frame] {
+    @apply h-full rounded-none shadow-none;
+  }
+  [data-slot="site-video-player-gauge-row"][data-slot][data-s-site-video-player-gauge-row] {
+    @apply flex min-w-0 flex-1 items-center gap-3 px-1;
+  }
+  [data-slot="site-video-player-gauge"][data-slot][data-s-site-video-player-gauge] {
+    @apply relative -my-2.5 block h-11 w-full min-w-0 cursor-pointer touch-none rounded-(--site-radius-sm) outline-none select-none;
+  }
+  [data-slot="site-video-player-gauge"][data-known="false"][data-s-site-video-player-gauge] {
+    @apply cursor-default;
+  }
+  [data-slot="site-video-player-glyph"][data-slot][data-s-site-video-player-glyph] {
+    @apply block shrink-0;
+  }
+  [data-slot="site-video-player-group"][data-slot][data-s-site-video-player-group] {
+    @apply flex shrink-0 items-center;
+  }
+  [data-slot="site-video-player-group"][data-place="lead"][data-s-site-video-player-group] {
+    @apply min-w-0 gap-1;
+  }
+  [data-slot="site-video-player-group"][data-place="end"][data-s-site-video-player-group] {
+    @apply justify-end gap-1;
+  }
+  [data-slot="site-video-player-knob"][data-slot][data-s-site-video-player-knob] {
+    @apply absolute top-1/2 size-4 -translate-1/2 rounded-(--site-radius-full) bg-(--site-player-knob) shadow-[var(--site-player-knob-shadow)];
+  }
+  [data-slot="site-video-player-main"][data-slot][data-s-site-video-player-main] {
+    @apply relative z-1 flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-(--site-radius-full) border-0 bg-transparent p-0 text-(--site-player-on-main) outline-none;
+  }
+  [data-slot="site-video-player-percent"][data-slot][data-s-site-video-player-percent] {
+    @apply min-w-11 shrink-0 text-right text-(length:--site-player-fs-time) font-(--site-fw-bold) tabular-nums;
+  }
+  [data-slot="site-video-player-played"][data-slot][data-s-site-video-player-played] {
+    @apply absolute inset-y-0 left-0 rounded-(--site-radius-full) bg-(--site-player-played);
+  }
+  [data-slot="site-video-player-scrub"][data-slot][data-s-site-video-player-scrub] {
+    @apply relative block min-w-0 flex-1;
+  }
+  [data-slot="site-video-player-seen"][data-slot][data-s-site-video-player-seen] {
+    @apply absolute inset-y-0 left-0 rounded-(--site-radius-full) bg-(--site-player-seen);
+  }
+  [data-slot="site-video-player-stage"][data-slot][data-s-site-video-player-stage] {
+    @apply relative aspect-video min-h-50 w-full min-w-0 overflow-hidden bg-(--site-player-stage);
+  }
+  [data-slot="site-video-player-stage"][data-fullscreen="true"][data-s-site-video-player-stage] {
+    @apply aspect-auto min-h-0 flex-1;
+  }
+  [data-slot="site-video-player"][data-slot][data-s-site-video-player] {
+    @apply @container/player relative w-full min-w-0;
+  }
+  [data-slot="site-video-player"][data-fullscreen="true"][data-s-site-video-player] {
+    @apply flex h-full flex-col bg-(--site-player-stage);
+  }
+  [data-slot="site-video-player-time"][data-slot][data-s-site-video-player-time] {
+    @apply ml-2 min-w-0 truncate text-(length:--site-player-fs-time) font-(--site-fw-caption) tabular-nums;
+  }
+  [data-slot="site-video-player-tip"][data-slot][data-s-site-video-player-tip] {
+    @apply pointer-events-none absolute bottom-full left-[clamp(12%,var(--video-player-tip-at),88%)] z-1 -translate-x-1/2 rounded-(--site-radius-sm) bg-(--site-player-tip) px-3 py-1.5 text-(length:--site-player-fs-tip) leading-(--site-lh-caption) font-(--site-fw-caption) whitespace-nowrap text-(--site-player-on-tip) shadow-[var(--site-player-tip-shadow)] transition-opacity duration-(--site-duration-fast) ease-(--site-ease);
+  }
+  [data-slot="site-video-player-tip"][data-shown="true"][data-s-site-video-player-tip] {
+    @apply opacity-100;
+  }
+  [data-slot="site-video-player-tip"][data-shown="false"][data-s-site-video-player-tip] {
+    @apply opacity-0;
+  }
+  [data-slot="site-video-player-total"][data-slot][data-s-site-video-player-total] {
+    @apply text-(--site-player-ink-muted);
+  }
+  [data-slot="site-video-player-track"][data-slot][data-s-site-video-player-track] {
+    @apply absolute inset-x-0 top-1/2 h-1.5 -translate-y-1/2 rounded-(--site-radius-full) bg-(--site-player-track);
+  }
   [data-slot="site-checkbox-badge"][data-slot][data-s-site-checkbox-badge] {
     @apply mr-1 text-(length:--site-fs-label) leading-(--site-lh-label) font-(--site-fw-strong) tracking-(--site-tracking-label) not-italic text-(--site-accent-text);
   }
@@ -2699,6 +2786,63 @@
   }
   :where([data-slot="site-scroll-frame"])[data-s-site-scroll-frame] {
     @apply focus-visible:shadow-[var(--site-focus-ring)];
+  }
+  :where([data-slot="site-video-player-button"])[data-s-site-video-player-button] {
+    @apply hover:enabled:bg-(--site-player-hover) focus-visible:shadow-[var(--site-player-focus-ring)] disabled:cursor-default disabled:text-(--site-player-ink-disabled);
+  }
+  :where([data-slot="site-video-player-button"][data-mark="step"])[data-s-site-video-player-button] {
+    @apply [&_svg]:size-7;
+  }
+  :where([data-slot="site-video-player-button"][data-mark="icon"])[data-s-site-video-player-button] {
+    @apply [&_svg]:size-5.5;
+  }
+  :where([data-slot="site-video-player-cover-disc"])[data-s-site-video-player-cover-disc] {
+    @apply @max-page-narrow/player:size-16 [&_svg]:size-[46%];
+  }
+  :where([data-slot="site-video-player-cover"])[data-s-site-video-player-cover] {
+    @apply focus-visible:shadow-[var(--site-player-focus-ring-inset)];
+  }
+  :where([data-slot="site-video-player-dock"])[data-s-site-video-player-dock] {
+    @apply @max-page-narrow/player:flex-wrap @max-page-narrow/player:gap-x-1 @max-page-narrow/player:gap-y-0 @max-page-narrow/player:px-3 @max-page-narrow/player:pt-2.5 @max-page-narrow/player:pb-1;
+  }
+  :where([data-slot="site-video-player-frame"])[data-s-site-video-player-frame] {
+    @apply @max-page-narrow/player:rounded-(--site-radius-xl);
+  }
+  :where([data-slot="site-video-player-frame"][data-fullscreen="true"])[data-s-site-video-player-frame] {
+    @apply @max-page-narrow/player:rounded-none;
+  }
+  :where([data-slot="site-video-player-gauge-row"])[data-s-site-video-player-gauge-row] {
+    @apply @max-page-narrow/player:order-first @max-page-narrow/player:basis-full @max-page-narrow/player:gap-2.5 @max-page-narrow/player:px-1.5;
+  }
+  :where([data-slot="site-video-player-gauge"])[data-s-site-video-player-gauge] {
+    @apply focus-visible:shadow-[var(--site-player-focus-ring)];
+  }
+  :where([data-slot="site-video-player-group"][data-place="lead"])[data-s-site-video-player-group] {
+    @apply @max-page-narrow/player:flex-1 @max-page-narrow/player:gap-0.5;
+  }
+  :where([data-slot="site-video-player-group"][data-place="end"])[data-s-site-video-player-group] {
+    @apply @max-page-narrow/player:gap-0;
+  }
+  :where([data-slot="site-video-player-knob"])[data-s-site-video-player-knob] {
+    @apply @max-page-narrow/player:size-3.75;
+  }
+  :where([data-slot="site-video-player-main"])[data-s-site-video-player-main] {
+    @apply before:absolute before:inset-1 before:rounded-(--site-radius-full) before:bg-(--site-player-main) focus-visible:shadow-[var(--site-player-focus-ring)] [&_svg]:relative [&_svg]:size-4.5;
+  }
+  :where([data-slot="site-video-player-percent"])[data-s-site-video-player-percent] {
+    @apply @max-page-narrow/player:min-w-9.5 @max-page-narrow/player:text-(length:--site-player-fs-time-narrow);
+  }
+  :where([data-slot="site-video-player-stage"])[data-s-site-video-player-stage] {
+    @apply [&>div]:absolute [&>div]:inset-0 [&>video]:absolute [&>video]:inset-0 [&>video]:size-full [&>video]:object-contain [&>iframe]:absolute [&>iframe]:inset-0 [&_iframe]:size-full [&_iframe]:border-0;
+  }
+  :where([data-slot="site-video-player-time"])[data-s-site-video-player-time] {
+    @apply @max-page-narrow/player:ml-1.5 @max-page-narrow/player:text-(length:--site-player-fs-time-narrow);
+  }
+  :where([data-slot="site-video-player-tip"])[data-s-site-video-player-tip] {
+    @apply @max-page-narrow/player:left-[clamp(26%,var(--video-player-tip-at),74%)] @max-page-narrow/player:text-(length:--site-player-fs-tip-narrow);
+  }
+  :where([data-slot="site-video-player-track"])[data-s-site-video-player-track] {
+    @apply @max-page-narrow/player:h-1.25;
   }
   :where([data-slot="site-radio-card"])[data-s-site-radio-card] {
     @apply focus-visible:shadow-[var(--site-focus-ring)] disabled:cursor-not-allowed disabled:opacity-(--site-dim);

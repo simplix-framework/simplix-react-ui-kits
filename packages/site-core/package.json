@@ -110,6 +110,7 @@
     "design:check": "simplix-design-css --root . --out src/styles/designs/base.css --check"
   },
   "dependencies": {
+    "@vimeo/player": "catalog:",
     "simplix-react": "catalog:"
   },
   "peerDependencies": {

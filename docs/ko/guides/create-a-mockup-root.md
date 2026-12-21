@@ -22,7 +22,7 @@ node ../simplix-react-ui-kits/tools/mockup/bin/simplix-mockup.mjs init-mockup \
   --mockup-version link:../../simplix-react-ui-kits/tools/mockup
 ```
 
-`link:` 경로는 루트를 기준으로 한 상대 경로입니다. 생성기는 `package.json`, `mockup.config.json`, `tsconfig.json`, `.storybook/`, `src/index.css`, `tokens/tokens.css`와 `fixtures/`, `screens/`, `locales/` 디렉터리를 만듭니다. 이미 있는 파일은 덮어쓰지 않습니다.
+`link:` 경로는 루트를 기준으로 한 상대 경로입니다. 생성기는 `package.json`, `mockup.config.json`, `tsconfig.json`, `.storybook/`, `src/index.css`, `tokens/tokens.css`와 `fixtures/`, `screens/`, `locales/` 디렉터리를 만듭니다. 이미 있는 파일은 덮어쓰지 않습니다. `--workspace`를 지정하지 않으면 `package.json`에 프레임워크 프로젝트가 사용하는 pnpm 버전(`packageManager`)을 지정하고, esbuild의 설치 스크립트 실행을 허용합니다(`pnpm.onlyBuiltDependencies`).
 
 ### 2. 설치와 실행
 

@@ -15,9 +15,9 @@ catalog:
   react-router-dom: 7.13.1
   msw: ^2.12.12
   zod: ^4.3.6
-  '@simplix-react/headless': 0.3.19
-  simplix-react: 0.3.19
-  simplix-react-ext: 0.3.19
+  '@simplix-react/headless': 0.3.20
+  simplix-react: 0.3.20
+  simplix-react-ext: 0.3.20
   '@fontsource/noto-sans-jp': ^5.2.9
   '@fontsource/noto-sans-kr': ^5.2.9
   '@tanstack/react-query': ^5.90.21
@@ -27,6 +27,8 @@ catalog:
   '@types/react-dom': ^19.2.3
   jsdom: ^29.0.0
   lucide-react: ^1.34.0
+  # The Vimeo player SDK a site video player drives an embedded Vimeo video with.
+  '@vimeo/player': ^2.30.4
   # Parse a record value's Markdown document (`block: "markdown"`, CommonMark with GFM tables)
   # into a syntax tree the kit draws with its own elements.
   mdast-util-from-markdown: 2.1.0

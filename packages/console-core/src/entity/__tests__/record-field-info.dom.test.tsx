@@ -53,7 +53,9 @@ const withUnits = { kind: "number", key: "span", label: "Span", value: 3, units,
 const cards = { kind: "radio", key: "mode", label: "Mode", value: "a", cards: true, options: [{ value: "a", label: "A" }, { value: "b", label: "B" }], info: { text: "x" } } as const satisfies Field;
 const rowKind = { kind: "row", key: "grid", label: "Grid", columns: [{ key: "c", label: "C", kind: "text" }], info: { text: "x" } } as unknown as Field;
 const part = { kind: "part", key: "free", label: "Free", value: 0, render: () => createElement("span", null, "body"), info: { text: "x" } } as unknown as Field;
-const ignored = { kind: "text", key: "name", label: "Name", value: "", info: { text: "x" } } as const satisfies Field;
+const text = { kind: "text", key: "link", label: "Link", value: "", info: { text: "x" } } as const satisfies Field;
+const suggested = { kind: "text", key: "city", label: "City", value: "", suggestions: ["Seoul"], info: { text: "x" } } as const satisfies Field;
+const ignored = { kind: "number", key: "name", label: "Name", value: 1, min: 0, max: 9, info: { text: "x" } } as const satisfies Field;
 const gridKinds: Field[] = [
   { kind: "number", key: "n", label: "N", value: 1, min: 0, max: 9 },
   { kind: "text", key: "t", label: "T", value: "" },
@@ -161,6 +163,8 @@ describe("a field with info in a grid section", () => {
     ["a card field", cards],
     ["a row field", rowKind],
     ["a part field", part],
+    ["a text field", text],
+    ["a text field with suggestions", suggested],
   ])("puts the button on the label line of %s", (_name, field) => {
     mount([{ key: "s", fields: [field] }]);
     expect(labelLineOf(field.key).querySelector('[data-part="console-field-info"]')).not.toBeNull();

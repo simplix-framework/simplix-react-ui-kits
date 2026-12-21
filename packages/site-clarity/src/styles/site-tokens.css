@@ -148,6 +148,36 @@
   --site-slider-thumb-line: var(--site-accent);
   --site-slider-thumb-hover: var(--site-accent-soft);
 
+  /* The course video player (SiteVideoPlayer): its own dark ground in every scheme (the dark band's
+     surface, which a product sets to its own dark), the gauge's three parts, the knob, the light play
+     disc, the tip over the gauge and the type of its clock. */
+  --site-player-dock: var(--site-dark-surface);
+  --site-player-stage: #0d0f12;
+  --site-player-ink: #ffffff;
+  --site-player-ink-muted: #b3babf;
+  --site-player-ink-disabled: #656d73;
+  --site-player-hover: rgb(255 255 255 / 8%);
+  --site-player-track: rgb(255 255 255 / 18%);
+  --site-player-seen: rgb(255 255 255 / 46%);
+  --site-player-played: #ffffff;
+  --site-player-knob: #ffffff;
+  --site-player-knob-shadow: 0 0 0 5px rgb(255 255 255 / 16%), 0 2px 6px rgb(0 0 0 / 50%);
+  --site-player-main: #ffffff;
+  --site-player-on-main: #15181b;
+  --site-player-veil: rgb(0 0 0 / 28%);
+  --site-player-cover: rgb(255 255 255 / 96%);
+  --site-player-cover-shadow: 0 8px 28px rgb(0 0 0 / 40%);
+  --site-player-tip: #ffffff;
+  --site-player-on-tip: #15181b;
+  --site-player-tip-shadow: 0 6px 18px rgb(0 0 0 / 28%);
+  --site-player-shadow: 0 14px 40px rgb(0 0 0 / 24%);
+  --site-player-focus-ring: 0 0 0 2px var(--site-player-dock), 0 0 0 4px var(--site-player-ink);
+  --site-player-focus-ring-inset: inset 0 0 0 3px var(--site-player-ink);
+  --site-player-fs-time: 15px;
+  --site-player-fs-time-narrow: 14px;
+  --site-player-fs-tip: 14px;
+  --site-player-fs-tip-narrow: 13px;
+
   /* The dark band's own values (a hero and the bar over it). */
   --site-dark-canvas: var(--sidebar);
   --site-dark-surface: var(--sidebar);
@@ -239,4 +269,6 @@
 /* A soft shadow does not show on a dark ground. */
 .dark {
   --site-reason-tip-shadow: 0 4px 16px rgb(0 0 0 / 45%);
+  /* The player's dark frame on a dark page: a hairline ring keeps its edge. */
+  --site-player-shadow: 0 0 0 1px rgb(255 255 255 / 14%), 0 14px 40px rgb(0 0 0 / 24%);
 }

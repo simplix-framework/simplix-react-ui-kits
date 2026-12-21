@@ -22,7 +22,7 @@ node ../simplix-react-ui-kits/tools/mockup/bin/simplix-mockup.mjs init-mockup \
   --mockup-version link:../../simplix-react-ui-kits/tools/mockup
 ```
 
-A `link:` path is relative to the root. The generator writes `package.json`, `mockup.config.json`, `tsconfig.json`, `.storybook/`, `src/index.css`, `tokens/tokens.css` and the `fixtures/`, `screens/` and `locales/` directories. It never overwrites a file that exists.
+A `link:` path is relative to the root. The generator writes `package.json`, `mockup.config.json`, `tsconfig.json`, `.storybook/`, `src/index.css`, `tokens/tokens.css` and the `fixtures/`, `screens/` and `locales/` directories. It never overwrites a file that exists. Without `--workspace`, the `package.json` names the pnpm the framework's projects run (`packageManager`) and allows esbuild's install script (`pnpm.onlyBuiltDependencies`).
 
 ### 2. Install and start
 

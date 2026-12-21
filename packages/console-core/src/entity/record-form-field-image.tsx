@@ -1,10 +1,10 @@
 import { useEffect, useRef, useState } from "react";
 import { DownloadIcon, EyeIcon, RotateCwIcon, XIcon } from "lucide-react";
 import { useTranslation } from "@simplix-react/i18n/react";
-import { FieldWrapper, Stack, formatBytes, saveBlob, type AttachmentRecord } from "@simplix-react/ui";
+import { ConfirmDialog, FieldWrapper, Stack, formatBytes, saveBlob, type AttachmentRecord } from "@simplix-react/ui";
 import { slotAttributes } from "@simplix-react/ui/design";
 
-import { AttachmentThumbnail } from "../attachment/attachment-thumbnail";
+import { AttachmentThumbnail, PictureThumbnail } from "../attachment/attachment-thumbnail";
 import { AttachmentViewerDialog, fetchAttachmentBlob } from "../attachment/attachment-viewer";
 import { PACKAGE_NAMESPACE } from "./locales";
 import type { Common, FieldOf } from "./record-form-field-parts";
@@ -27,9 +27,9 @@ function factsOf(name: string | undefined, record: Pick<AttachmentRecord, "mimeT
  * it is picked or dropped and the field's value is its id, so the form's request names the picture
  * and never carries it. The stored picture is drawn small with its name and facts where the field
  * uploaded it itself, opened large in place and saved from its row. An upload on its way can be
- * stopped, and one that failed stays as a row to send again. Taking the picture away clears the id
- * and leaves the stored file, which a saved record may still show; a file nothing else may keep is
- * the `file` kind's, whose removal deletes it.
+ * stopped, and one that failed stays as a row to send again. Taking away the picture the saved
+ * record named when the form opened only clears the id, and the save removes it; a picture uploaded
+ * in this edit is deleted at once, after a confirmation.
  */
 export function ImageField({ field, common, value, onChange }: { readonly field: FieldOf<"image">; readonly common: Common; readonly value: string; readonly onChange: (next: string) => void }) {
   const { t } = useTranslation(PACKAGE_NAMESPACE + "/features");
@@ -41,7 +41,15 @@ export function ImageField({ field, common, value, onChange }: { readonly field:
   const [refused, setRefused] = useState<string | null>(null);
   // What the upload answered, for the picture the field uploaded itself; a picture the record brought is known by its id alone.
   const [stored, setStored] = useState<AttachmentRecord | null>(null);
+  // The picked file of the picture the field uploaded itself, drawn from the reader's own copy: the
+  // server makes a picture's thumbnail only once the record's save puts it in use.
+  const [local, setLocal] = useState<{ readonly attachmentId: string; readonly url: string } | null>(null);
+  useEffect(() => () => {
+    if (local) URL.revokeObjectURL(local.url);
+  }, [local]);
   const [viewing, setViewing] = useState(false);
+  const [confirming, setConfirming] = useState(false);
+  const [deleting, setDeleting] = useState(false);
   const api = useRecordFileApi(field.source);
   const owner = entityId ?? `TEMP_${tempEntityId}`;
   // The form holds its save while the picture is on its way: saved now, the record would not name it.
@@ -52,7 +60,7 @@ export function ImageField({ field, common, value, onChange }: { readonly field:
   const upload = (picked: File) => {
     const refusal = imageFileRefusal(picked, field.accept);
     if (refusal) {
-      setRefused(t(`recordForm.image.${refusal}`));
+      setRefused(refusal === "wrongType" && field.accept.typeRefusal ? field.accept.typeRefusal : t(`recordForm.image.${refusal}`));
       return;
     }
     const controller = new AbortController();
@@ -63,6 +71,7 @@ export function ImageField({ field, common, value, onChange }: { readonly field:
       (record) => {
         setUploading(null);
         setStored(record);
+        setLocal({ attachmentId: record.attachmentId ?? "", url: URL.createObjectURL(picked) });
         onChange(record.attachmentId ?? "");
       },
       (reason: unknown) => {
@@ -84,6 +93,28 @@ export function ImageField({ field, common, value, onChange }: { readonly field:
         ...(known.width && known.height ? [{ label: t("recordForm.file.dimension"), value: `${known.width} × ${known.height}` }] : []),
       ]
     : undefined;
+  // The picture the saved record named when the form opened is removed by the save, which commits
+  // the value; one uploaded in this edit (the field's own `stored`) belongs to no saved record and
+  // is deleted now, after a confirmation.
+  const requestRemove = () => {
+    if (known) setConfirming(true);
+    else onChange("");
+  };
+  const remove = async () => {
+    if (!known?.attachmentId) return;
+    setDeleting(true);
+    try {
+      await api.delete(known.attachmentId);
+      setStored(null);
+      setRefused(null);
+      onChange("");
+    } catch (reason: unknown) {
+      setRefused(uploadFailureText(reason, t("recordForm.sealedFile.removeFailed")));
+    } finally {
+      setDeleting(false);
+      setConfirming(false);
+    }
+  };
   const save = () => {
     fetchAttachmentBlob(address).then(
       (blob) => saveBlob(blob, known?.originalName ?? t("recordForm.image.stored")),
@@ -95,10 +126,10 @@ export function ImageField({ field, common, value, onChange }: { readonly field:
     <FieldWrapper {...common} error={common.error ?? refused ?? undefined}>
       <Stack gap="xs">
         {value ? (
-          <FileRow mark={<AttachmentThumbnail address={address} size="xs" />} name={name} caption={known ? factsOf(known.originalName ?? undefined, known) : t("recordForm.image.kind")}>
+          <FileRow mark={local && local.attachmentId === value ? <PictureThumbnail src={local.url} size="xs" /> : <AttachmentThumbnail address={address} size="xs" />} name={name} caption={known ? factsOf(known.originalName ?? undefined, known) : t("recordForm.image.kind")}>
             <FileAction buttonRef={viewOpener} name={t("recordForm.file.preview")} icon={<EyeIcon />} onClick={() => setViewing(true)} />
             <FileAction name={t("recordForm.file.download")} icon={<DownloadIcon />} onClick={save} />
-            <FileAction name={t("recordForm.image.remove")} icon={<XIcon />} disabled={disabled} onClick={() => onChange("")} />
+            <FileAction name={t("recordForm.image.remove")} icon={<XIcon />} disabled={disabled} onClick={requestRemove} />
           </FileRow>
         ) : null}
         {uploading ? (
@@ -136,6 +167,18 @@ export function ImageField({ field, common, value, onChange }: { readonly field:
         }}
       />
       {value ? <AttachmentViewerDialog open={viewing} onClose={() => setViewing(false)} title={name} read={() => fetchAttachmentBlob(address)} downloadName={known?.originalName ?? undefined} allowDownload returnFocusTo={viewOpener} facts={viewFacts} /> : null}
+      <ConfirmDialog
+        open={confirming}
+        onOpenChange={(open) => {
+          if (!open && !deleting) setConfirming(false);
+        }}
+        title={t("recordForm.sealedFile.removeTitle")}
+        confirmLabel={t("recordForm.sealedFile.removeConfirm")}
+        destructive
+        onConfirm={() => void remove()}
+        isPending={deleting}
+        pendingLabel={t("recordForm.sealedFile.removing")}
+      />
     </FieldWrapper>
   );
 }

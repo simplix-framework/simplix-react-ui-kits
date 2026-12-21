@@ -99,7 +99,6 @@
       "view": "View the original",
       "remove": "Delete {{name}}",
       "removeTitle": "Delete the file",
-      "removeMessage": "This file is deleted right away. Cancelling the form does not bring it back.",
       "removeConfirm": "Delete",
       "removing": "Deleting…",
       "listFailed": "The files could not be read.",
