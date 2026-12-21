@@ -5,7 +5,6 @@ import { sliderValueAt } from "../form/slider";
 import { createVideoSource, type SiteVideoSource, type VideoSourceAdapter } from "./video-source";
 import {
   siteVideoPlayerButtonStyle,
-  siteVideoPlayerControlsStyle,
   siteVideoPlayerCoverDiscStyle,
   siteVideoPlayerCoverStyle,
   siteVideoPlayerDockStyle,
@@ -128,9 +127,10 @@ const sourceKey = (source: SiteVideoSource) => JSON.stringify(source);
 
 /**
  * A course video player: an uploaded file, a YouTube video or a Vimeo video under one dock drawn
- * below the video (nothing is drawn over a service's player). The dock holds one gauge (the part
- * watched, the position and the rest), the watched share at its end, the clock, 10 seconds back,
- * play and pause, 10 seconds forward, sound and full screen.
+ * below the video (nothing is drawn over a service's player). The dock is one row: play and pause,
+ * 10 seconds back, 10 seconds forward, the clock, one gauge (the part watched, the position and the
+ * rest) with the watched share at its end, sound and full screen. A narrow player wraps it into a thin
+ * gauge row under the video and a button row below it.
  *
  * While `restricted`, a viewer moves (by the gauge, the buttons, the arrow keys or the service's
  * own controls where they show) no further than the furthest point watched in real time: a move
@@ -400,6 +400,26 @@ export function SiteVideoPlayer(props: SiteVideoPlayerProps) {
           ) : null}
         </div>
         <div {...slotAttributes(siteVideoPlayerDockStyle, {})}>
+          <div {...slotAttributes(siteVideoPlayerGroupStyle, { place: "lead" })}>
+            <button {...slotAttributes(siteVideoPlayerMainStyle, {})} type="button" aria-label={view.playing ? labels.pause : labels.play} onClick={toggle}>
+              {view.playing ? <PauseGlyph /> : <PlayGlyph />}
+            </button>
+            <button {...slotAttributes(siteVideoPlayerButtonStyle, { mark: "step" })} type="button" aria-label={labels.back10} onClick={() => seekTo(view.position - STEP_SECONDS)}>
+              <StepGlyph forward={false} />
+            </button>
+            <button
+              {...slotAttributes(siteVideoPlayerButtonStyle, { mark: "step" })}
+              type="button"
+              aria-label={labels.forward10}
+              disabled={atWatchedEdge}
+              onClick={() => seekTo(view.position + STEP_SECONDS)}
+            >
+              <StepGlyph forward />
+            </button>
+            <span {...slotAttributes(siteVideoPlayerTimeStyle, {})}>
+              {clockText(shown)} <span {...slotAttributes(siteVideoPlayerTotalStyle, {})}>/ {clockText(known ? view.duration : 0)}</span>
+            </span>
+          </div>
           <div {...slotAttributes(siteVideoPlayerGaugeRowStyle, {})}>
             <span {...slotAttributes(siteVideoPlayerScrubStyle, {})} style={tipAt}>
               <span
@@ -430,42 +450,20 @@ export function SiteVideoPlayer(props: SiteVideoPlayerProps) {
             </span>
             {percent !== null ? <span {...slotAttributes(siteVideoPlayerPercentStyle, {})}>{percent}</span> : null}
           </div>
-          <div {...slotAttributes(siteVideoPlayerControlsStyle, {})}>
-            <span {...slotAttributes(siteVideoPlayerTimeStyle, {})}>
-              {clockText(shown)} <span {...slotAttributes(siteVideoPlayerTotalStyle, {})}>/ {clockText(known ? view.duration : 0)}</span>
-            </span>
-            <div {...slotAttributes(siteVideoPlayerGroupStyle, { place: "play" })}>
-              <button {...slotAttributes(siteVideoPlayerButtonStyle, { mark: "step" })} type="button" aria-label={labels.back10} onClick={() => seekTo(view.position - STEP_SECONDS)}>
-                <StepGlyph forward={false} />
-              </button>
-              <button {...slotAttributes(siteVideoPlayerMainStyle, {})} type="button" aria-label={view.playing ? labels.pause : labels.play} onClick={toggle}>
-                {view.playing ? <PauseGlyph /> : <PlayGlyph />}
-              </button>
+          <div {...slotAttributes(siteVideoPlayerGroupStyle, { place: "end" })}>
+            <button {...slotAttributes(siteVideoPlayerButtonStyle, { mark: "icon" })} type="button" aria-label={muted ? labels.unmute : labels.mute} onClick={toggleMuted}>
+              <SoundGlyph muted={muted} />
+            </button>
+            {canFullscreen ? (
               <button
-                {...slotAttributes(siteVideoPlayerButtonStyle, { mark: "step" })}
+                {...slotAttributes(siteVideoPlayerButtonStyle, { mark: "icon" })}
                 type="button"
-                aria-label={labels.forward10}
-                disabled={atWatchedEdge}
-                onClick={() => seekTo(view.position + STEP_SECONDS)}
+                aria-label={fullscreen ? labels.exitFullscreen : labels.fullscreen}
+                onClick={toggleFullscreen}
               >
-                <StepGlyph forward />
+                <FullscreenGlyph exit={fullscreen} />
               </button>
-            </div>
-            <div {...slotAttributes(siteVideoPlayerGroupStyle, { place: "end" })}>
-              <button {...slotAttributes(siteVideoPlayerButtonStyle, { mark: "icon" })} type="button" aria-label={muted ? labels.unmute : labels.mute} onClick={toggleMuted}>
-                <SoundGlyph muted={muted} />
-              </button>
-              {canFullscreen ? (
-                <button
-                  {...slotAttributes(siteVideoPlayerButtonStyle, { mark: "icon" })}
-                  type="button"
-                  aria-label={fullscreen ? labels.exitFullscreen : labels.fullscreen}
-                  onClick={toggleFullscreen}
-                >
-                  <FullscreenGlyph exit={fullscreen} />
-                </button>
-              ) : null}
-            </div>
+            ) : null}
           </div>
         </div>
       </div>

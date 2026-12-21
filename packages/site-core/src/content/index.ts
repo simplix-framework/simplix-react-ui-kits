@@ -37,7 +37,6 @@ export type {
 export * as videoWatchRule from "./watch-rule";
 export {
   siteVideoPlayerButtonStyle,
-  siteVideoPlayerControlsStyle,
   siteVideoPlayerCoverDiscStyle,
   siteVideoPlayerCoverStyle,
   siteVideoPlayerDockStyle,

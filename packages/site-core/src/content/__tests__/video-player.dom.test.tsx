@@ -4,7 +4,7 @@ import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vite
 
 import type { VideoSourceAdapter, VideoSourceEvent } from "../video-source";
 import { SiteVideoPlayer, type SiteVideoPlayerProps } from "../video-player";
-import { siteVideoPlayerGaugeStyle } from "../video-player.style";
+import { siteVideoPlayerDockStyle, siteVideoPlayerGaugeRowStyle, siteVideoPlayerGaugeStyle, siteVideoPlayerGroupStyle } from "../video-player.style";
 
 /**
  * The course video player over a fake source: the one gauge, the number at its end, the moves held
@@ -371,10 +371,52 @@ describe("the course video player", () => {
 
   it("takesPressesOnALineAtLeast44pxTall", () => {
     // The gauge element itself is 44px tall (size 11) at every width, so its own box is the touch zone
-    // a measurement reads; negative margins keep the row at the mock-up's height.
-    expect(siteVideoPlayerGaugeStyle.base.split(" ")).toContain("h-11");
-    expect(siteVideoPlayerGaugeStyle.base).not.toMatch(/@max-page-narrow\/player:h-(?!11)/);
+    // a measurement reads; margins of 10px take it to the 24px row of the mock-up, reaching above and
+    // below the thin gauge row on a narrow player.
+    const classes = siteVideoPlayerGaugeStyle.base.split(" ");
+    expect(classes).toContain("h-11");
+    expect(classes).toContain("-my-2.5");
+    expect(siteVideoPlayerGaugeStyle.base).not.toMatch(/@max-page-narrow\/player:(-?my-|h-)/);
     expect(siteVideoPlayerGaugeStyle.base).not.toContain("before:h-11");
+  });
+
+  it("ordersTheDockAsOneRow: play, the 10-second buttons, the clock, the gauge, the share, sound and full screen", () => {
+    const enabled = Object.getOwnPropertyDescriptor(document, "fullscreenEnabled");
+    Object.defineProperty(document, "fullscreenEnabled", { value: true, configurable: true });
+    try {
+      opened(186, 60);
+      const dock = slot("site-video-player-dock") as HTMLElement;
+      const parts = [...dock.querySelectorAll<HTMLElement>("button, [role=slider], [data-slot='site-video-player-time'], [data-slot='site-video-player-percent']")].map(
+        (part) => part.getAttribute("aria-label") ?? part.dataset.slot,
+      );
+      expect(parts).toEqual(["Play", "Back 10 seconds", "Forward 10 seconds", "site-video-player-time", "Position", "site-video-player-percent", "Mute", "Full screen"]);
+      // The dock's children are the three blocks of the row, the gauge's in the middle.
+      expect([...dock.children].map((child) => (child as HTMLElement).dataset.slot)).toEqual([
+        "site-video-player-group",
+        "site-video-player-gauge-row",
+        "site-video-player-group",
+      ]);
+    } finally {
+      if (enabled) Object.defineProperty(document, "fullscreenEnabled", enabled);
+      else delete (document as { fullscreenEnabled?: unknown }).fullscreenEnabled;
+    }
+  });
+
+  it("keepsOneRowAboveTheNarrowTierAndTwoBelow", () => {
+    const narrow = (classes: string) => classes.split(" ").filter((name) => name.startsWith("@max-page-narrow/player:")).map((name) => name.slice("@max-page-narrow/player:".length));
+    const dock = siteVideoPlayerDockStyle.base.split(" ");
+    // One row: a flex row that does not wrap, its height the 44px buttons and 4px above and below.
+    expect(dock).toEqual(expect.arrayContaining(["flex", "items-center", "py-1"]));
+    expect(dock).not.toContain("flex-col");
+    expect(dock).not.toContain("flex-wrap");
+    // The gauge row takes the free width in the one row.
+    expect(siteVideoPlayerGaugeRowStyle.base.split(" ")).toContain("flex-1");
+    // Below the tier the dock wraps, and the gauge row goes first over the whole width.
+    expect(narrow(siteVideoPlayerDockStyle.base)).toEqual(expect.arrayContaining(["flex-wrap", "gap-y-0"]));
+    expect(narrow(siteVideoPlayerGaugeRowStyle.base)).toEqual(expect.arrayContaining(["order-first", "basis-full"]));
+    // The play group then takes the rest of the button row, so sound and full screen stand at its end.
+    expect(narrow(siteVideoPlayerGroupStyle.variants.place.lead)).toContain("flex-1");
+    expect(siteVideoPlayerGroupStyle.variants.place.end.split(" ")).toContain("justify-end");
   });
 
   it("aMoveDuringAStallIsNotCredited", () => {

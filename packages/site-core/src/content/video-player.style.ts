@@ -67,18 +67,24 @@ export const siteVideoPlayerCoverDiscStyle = defineSlotStyle({
   defaultVariants: {},
 });
 
-/** The dock under the video: the gauge row over the button row. */
+/**
+ * The dock under the video, one row (the mock-up's 52px): play, 10 seconds back and forward and the
+ * clock, the gauge with the share at its end taking the free width, then sound and full screen. Below
+ * the narrow page tier it wraps into two tight rows (78px): the gauge row first, directly under the
+ * video, then the buttons.
+ */
 export const siteVideoPlayerDockStyle = defineSlotStyle({
   slot: "site-video-player-dock",
-  base: "flex flex-col gap-1.5 px-6 pt-2.5 pb-4 @max-page-narrow/player:px-3.5 @max-page-narrow/player:pt-2 @max-page-narrow/player:pb-3",
+  base: "flex min-w-0 items-center gap-2 px-3 py-1 @max-page-narrow/player:flex-wrap @max-page-narrow/player:gap-x-1 @max-page-narrow/player:gap-y-0 @max-page-narrow/player:px-2 @max-page-narrow/player:pt-2.5 @max-page-narrow/player:pb-0",
   variants: {},
   defaultVariants: {},
 });
 
-/** The gauge and the number at its end. */
+/** The gauge and the number at its end; below the narrow tier, the whole first row. */
 export const siteVideoPlayerGaugeRowStyle = defineSlotStyle({
   slot: "site-video-player-gauge-row",
-  base: "flex min-w-0 items-center gap-3.5 @max-page-narrow/player:gap-2.5",
+  base:
+    "flex min-w-0 flex-1 items-center gap-3 px-1 @max-page-narrow/player:order-first @max-page-narrow/player:basis-full @max-page-narrow/player:gap-2.5 @max-page-narrow/player:px-1.5",
   variants: {},
   defaultVariants: {},
 });
@@ -93,14 +99,15 @@ export const siteVideoPlayerScrubStyle = defineSlotStyle({
 
 /**
  * The one gauge: the line that takes a press, a drag and the keyboard, 44px tall itself so its own
- * box is the touch zone, with negative margins that keep the row at the mock-up's height (30px, 32px
- * on a narrow page). While the length is not known
- * it moves nothing by a press.
+ * box is the touch zone, with negative margins that keep its row at 24px: inside the one row it spans
+ * the row's height, and below the narrow tier its box reaches 10px above and below the thin gauge row
+ * (the dock's top padding above, the button row below, whose buttons stay on top of it). While the
+ * length is not known it moves nothing by a press.
  */
 export const siteVideoPlayerGaugeStyle = defineSlotStyle({
   slot: "site-video-player-gauge",
   base:
-    "relative -my-1.75 block h-11 w-full min-w-0 cursor-pointer touch-none rounded-(--site-radius-sm) outline-none select-none focus-visible:shadow-[var(--site-player-focus-ring)] @max-page-narrow/player:-my-1.5",
+    "relative -my-2.5 block h-11 w-full min-w-0 cursor-pointer touch-none rounded-(--site-radius-sm) outline-none select-none focus-visible:shadow-[var(--site-player-focus-ring)]",
   variants: {
     known: {
       true: "",
@@ -169,19 +176,11 @@ export const siteVideoPlayerPercentStyle = defineSlotStyle({
   defaultVariants: {},
 });
 
-/** The button row: the clock at the start, the play group in the middle, sound and full screen at the end. */
-export const siteVideoPlayerControlsStyle = defineSlotStyle({
-  slot: "site-video-player-controls",
-  base: "grid min-w-0 grid-cols-[1fr_auto_1fr] items-center",
-  variants: {},
-  defaultVariants: {},
-});
-
 /** The position and the length (`0:38 / 2:00`). */
 export const siteVideoPlayerTimeStyle = defineSlotStyle({
   slot: "site-video-player-time",
   base:
-    "min-w-0 text-(length:--site-player-fs-time) font-(--site-fw-caption) whitespace-nowrap tabular-nums @max-page-narrow/player:text-(length:--site-player-fs-time-narrow)",
+    "ml-2 min-w-0 truncate text-(length:--site-player-fs-time) font-(--site-fw-caption) tabular-nums @max-page-narrow/player:ml-1.5 @max-page-narrow/player:text-(length:--site-player-fs-time-narrow)",
   variants: {},
   defaultVariants: {},
 });
@@ -194,41 +193,45 @@ export const siteVideoPlayerTotalStyle = defineSlotStyle({
   defaultVariants: {},
 });
 
-/** A group of the button row: `play` in the middle, `end` at the end. */
+/**
+ * A group of the dock's buttons: `lead` holds play, the 10-second buttons and the clock at the start,
+ * `end` sound and full screen. Below the narrow tier `lead` takes the free width of the button row.
+ */
 export const siteVideoPlayerGroupStyle = defineSlotStyle({
   slot: "site-video-player-group",
-  base: "flex items-center",
+  base: "flex shrink-0 items-center",
   variants: {
     place: {
-      play: "justify-center gap-2.5 @max-page-narrow/player:gap-1.5",
+      lead: "min-w-0 gap-1 @max-page-narrow/player:flex-1 @max-page-narrow/player:gap-0.5",
       end: "justify-end gap-1 @max-page-narrow/player:gap-0",
     },
   },
-  defaultVariants: { place: "play" },
+  defaultVariants: { place: "lead" },
 });
 
 /**
  * A round button of the dock: `step` holds a 10-second mark, `icon` a smaller mark; a button that
- * cannot move (forward at the watched edge) turns grey.
+ * cannot move (forward at the watched edge) turns grey. It stands over the gauge's touch box where the
+ * two meet below the narrow tier.
  */
 export const siteVideoPlayerButtonStyle = defineSlotStyle({
   slot: "site-video-player-button",
   base:
-    "flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-(--site-radius-full) border-0 bg-transparent p-0 text-(--site-player-ink) outline-none transition-colors duration-(--site-duration-fast) ease-(--site-ease) hover:enabled:bg-(--site-player-hover) focus-visible:shadow-[var(--site-player-focus-ring)] disabled:cursor-default disabled:text-(--site-player-ink-disabled)",
+    "relative z-1 flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-(--site-radius-full) border-0 bg-transparent p-0 text-(--site-player-ink) outline-none transition-colors duration-(--site-duration-fast) ease-(--site-ease) hover:enabled:bg-(--site-player-hover) focus-visible:shadow-[var(--site-player-focus-ring)] disabled:cursor-default disabled:text-(--site-player-ink-disabled)",
   variants: {
     mark: {
-      step: "[&_svg]:size-7.5",
-      icon: "[&_svg]:size-5.75",
+      step: "[&_svg]:size-7",
+      icon: "[&_svg]:size-5.5",
     },
   },
   defaultVariants: { mark: "icon" },
 });
 
-/** The play and pause button, a light disc between the 10-second buttons. */
+/** The play and pause button, a light disc at the start of the dock, as large as the other buttons. */
 export const siteVideoPlayerMainStyle = defineSlotStyle({
   slot: "site-video-player-main",
   base:
-    "flex size-13 shrink-0 cursor-pointer items-center justify-center rounded-(--site-radius-full) border-0 bg-(--site-player-main) p-0 text-(--site-player-on-main) outline-none focus-visible:shadow-[var(--site-player-focus-ring)] @max-page-narrow/player:size-13.5 [&_svg]:size-1/2",
+    "relative z-1 flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-(--site-radius-full) border-0 bg-(--site-player-main) p-0 text-(--site-player-on-main) outline-none focus-visible:shadow-[var(--site-player-focus-ring)] [&_svg]:size-5",
   variants: {},
   defaultVariants: {},
 });
