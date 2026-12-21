@@ -4,7 +4,7 @@ import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vite
 
 import type { VideoSourceAdapter, VideoSourceEvent } from "../video-source";
 import { SiteVideoPlayer, type SiteVideoPlayerProps } from "../video-player";
-import { siteVideoPlayerDockStyle, siteVideoPlayerGaugeRowStyle, siteVideoPlayerGaugeStyle, siteVideoPlayerGroupStyle } from "../video-player.style";
+import { siteVideoPlayerButtonStyle, siteVideoPlayerDockStyle, siteVideoPlayerGaugeRowStyle, siteVideoPlayerGaugeStyle, siteVideoPlayerGroupStyle, siteVideoPlayerMainStyle } from "../video-player.style";
 
 /**
  * The course video player over a fake source: the one gauge, the number at its end, the moves held
@@ -417,6 +417,18 @@ describe("the course video player", () => {
     // The play group then takes the rest of the button row, so sound and full screen stand at its end.
     expect(narrow(siteVideoPlayerGroupStyle.variants.place.lead)).toContain("flex-1");
     expect(siteVideoPlayerGroupStyle.variants.place.end.split(" ")).toContain("justify-end");
+  });
+
+  it("keepsEveryShapeInsideTheDock: padding as wide as the frame's corner radius, and the play disc smaller than its touch target", () => {
+    const narrow = (classes: string) => classes.split(" ").filter((name) => name.startsWith("@max-page-narrow/player:")).map((name) => name.slice("@max-page-narrow/player:".length));
+    // 16px sides beside the 16px corners, 12px beside the narrow frame's 12px corners, and a bottom pad under the button row.
+    expect(siteVideoPlayerDockStyle.base.split(" ")).toContain("px-4");
+    expect(narrow(siteVideoPlayerDockStyle.base)).toEqual(expect.arrayContaining(["px-3", "pt-2.5", "pb-1"]));
+    // The play button takes presses on 44px and draws a 36px disc in its middle.
+    const main = siteVideoPlayerMainStyle.base.split(" ");
+    expect(main).toEqual(expect.arrayContaining(["size-11", "bg-transparent", "before:absolute", "before:inset-1", "before:bg-(--site-player-main)", "z-1"]));
+    // Every other button keeps its 44px target and stands over the gauge's touch box where they meet.
+    expect(siteVideoPlayerButtonStyle.base.split(" ")).toEqual(expect.arrayContaining(["size-11", "z-1", "relative"]));
   });
 
   it("aMoveDuringAStallIsNotCredited", () => {

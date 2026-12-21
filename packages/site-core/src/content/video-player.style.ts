@@ -70,12 +70,13 @@ export const siteVideoPlayerCoverDiscStyle = defineSlotStyle({
 /**
  * The dock under the video, one row (the mock-up's 52px): play, 10 seconds back and forward and the
  * clock, the gauge with the share at its end taking the free width, then sound and full screen. Below
- * the narrow page tier it wraps into two tight rows (78px): the gauge row first, directly under the
- * video, then the buttons.
+ * the narrow page tier it wraps into two tight rows (82px): the gauge row first, directly under the
+ * video, then the buttons. Its side padding is the frame's corner radius (16px, 12px when narrow), so
+ * no visible shape reaches the rounded corners.
  */
 export const siteVideoPlayerDockStyle = defineSlotStyle({
   slot: "site-video-player-dock",
-  base: "flex min-w-0 items-center gap-2 px-3 py-1 @max-page-narrow/player:flex-wrap @max-page-narrow/player:gap-x-1 @max-page-narrow/player:gap-y-0 @max-page-narrow/player:px-2 @max-page-narrow/player:pt-2.5 @max-page-narrow/player:pb-0",
+  base: "flex min-w-0 items-center gap-2 px-4 py-1 @max-page-narrow/player:flex-wrap @max-page-narrow/player:gap-x-1 @max-page-narrow/player:gap-y-0 @max-page-narrow/player:px-3 @max-page-narrow/player:pt-2.5 @max-page-narrow/player:pb-1",
   variants: {},
   defaultVariants: {},
 });
@@ -227,11 +228,14 @@ export const siteVideoPlayerButtonStyle = defineSlotStyle({
   defaultVariants: { mark: "icon" },
 });
 
-/** The play and pause button, a light disc at the start of the dock, as large as the other buttons. */
+/**
+ * The play and pause button at the start of the dock: a 44px touch target like the other buttons,
+ * drawn as a 36px light disc centred in it, so the disc keeps clear of the dock's edges.
+ */
 export const siteVideoPlayerMainStyle = defineSlotStyle({
   slot: "site-video-player-main",
   base:
-    "relative z-1 flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-(--site-radius-full) border-0 bg-(--site-player-main) p-0 text-(--site-player-on-main) outline-none focus-visible:shadow-[var(--site-player-focus-ring)] [&_svg]:size-5",
+    "relative z-1 flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-(--site-radius-full) border-0 bg-transparent p-0 text-(--site-player-on-main) outline-none before:absolute before:inset-1 before:rounded-(--site-radius-full) before:bg-(--site-player-main) focus-visible:shadow-[var(--site-player-focus-ring)] [&_svg]:relative [&_svg]:size-4.5",
   variants: {},
   defaultVariants: {},
 });
