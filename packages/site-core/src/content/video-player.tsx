@@ -66,6 +66,13 @@ export interface SiteVideoPlayerProps {
   readonly watchedSeconds?: number;
   /** Second the player starts at; never past watchedSeconds while restricted. */
   readonly startSeconds?: number;
+  /**
+   * The share of the length the server already stores as watched, 0 to 100. A share needs the
+   * length, so it is applied once the length is known: the watched part becomes the further of it
+   * and `watchedSeconds`, and a player given no start (neither `startSeconds` nor a YouTube link's
+   * own) then moves to the watched point, or stays at the beginning when that is the end.
+   */
+  readonly storedPercent?: number;
   /** false for a completed course: free seeking, no rate lock, no percent. */
   readonly restricted: boolean;
   readonly autoPlay?: boolean;
@@ -96,9 +103,14 @@ interface PlayerView {
   playing: boolean;
 }
 
-/** The second a player opens at: the asked one (a YouTube link's own start otherwise), never past the watched part while restricted. */
+/** The start a player was asked for: `startSeconds`, otherwise a YouTube link's own; undefined for none. */
+function askedStart(props: SiteVideoPlayerProps): number | undefined {
+  return props.startSeconds ?? (props.source.kind === "youtube" ? props.source.start : undefined);
+}
+
+/** The second a player opens at: the asked one, never past the watched part while restricted. */
 function openingSecond(props: SiteVideoPlayerProps): number {
-  const asked = props.startSeconds ?? (props.source.kind === "youtube" ? props.source.start : undefined) ?? 0;
+  const asked = askedStart(props) ?? 0;
   const from = asked > 0 ? asked : 0;
   const watched = props.watchedSeconds ?? 0;
   return props.restricted && from > watched ? watched : from;
@@ -202,16 +214,33 @@ export function SiteVideoPlayer(props: SiteVideoPlayerProps) {
     const credit = (position: number, now: number) => {
       watch.current = playing.current ? advance(watch.current, position, now) : rebase(watch.current, position, now);
     };
+    // The stored share is counted once the length is known, and a player asked for no start moves
+    // to the watched point then. Answers the position the player stands at afterwards.
+    let shareApplied = opening.storedPercent === undefined;
+    const applyShare = (position: number, now: number) => {
+      const duration = adapter.duration();
+      if (shareApplied || !durationKnown(duration)) return position;
+      shareApplied = true;
+      const share = (Math.min(100, Math.max(0, opening.storedPercent ?? 0)) * duration) / 100;
+      if (share > watch.current.watched) watch.current = { ...watch.current, watched: share };
+      if (askedStart(opening) !== undefined || reachedEnd(watch.current, duration)) return position;
+      const to = watch.current.watched;
+      if (to <= position) return position;
+      adapter.seek(to);
+      watch.current = rebase(watch.current, to, now);
+      return to;
+    };
     const settle = () => {
-      const position = adapter.position();
+      const position = applyShare(adapter.position(), Date.now());
       credit(position, Date.now());
       return position;
     };
     const offs = [
       adapter.on("time", () => {
         const now = Date.now();
-        let position = adapter.position();
-        credit(position, now);
+        const at = adapter.position();
+        let position = applyShare(at, now);
+        if (position === at) credit(position, now);
         if (latest.current.restricted) {
           // A jump the service's own controls made past the watched part goes back to its edge.
           const to = allowedSeek(watch.current, position);
@@ -226,7 +255,7 @@ export function SiteVideoPlayer(props: SiteVideoPlayerProps) {
       }),
       adapter.on("play", () => {
         // The pause before it is no time watched: counting starts again where the video stands.
-        const position = adapter.position();
+        const position = applyShare(adapter.position(), Date.now());
         watch.current = rebase(watch.current, position, Date.now());
         playing.current = true;
         publish(position);

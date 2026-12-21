@@ -269,6 +269,45 @@ describe("the course video player", () => {
     expect(source.seek).toHaveBeenCalledWith(40);
   });
 
+  it("raisesWhatWasWatchedToTheStoredShareOnceTheLengthIsKnown", () => {
+    const onProgress = vi.fn();
+    draw({ watchedSeconds: 30, storedPercent: 40, onProgress });
+    expect(source.seek).not.toHaveBeenCalled();
+    source.length = 200;
+    source.emit("time");
+    // 40% of 200 seconds is further than the 30 seconds counted: the player opens there.
+    expect(source.seek).toHaveBeenLastCalledWith(80);
+    expect(onProgress).toHaveBeenLastCalledWith(expect.objectContaining({ watchedSeconds: 80, positionSeconds: 80, percent: 40 }));
+    pressGauge(0.5);
+    expect(source.seek).toHaveBeenLastCalledWith(80);
+  });
+
+  it("keepsTheFurtherOfTheCountedSecondsAndTheStoredShare", () => {
+    draw({ watchedSeconds: 125, storedPercent: 40 });
+    source.length = 200;
+    source.emit("time");
+    expect(source.seek).toHaveBeenLastCalledWith(125);
+    expect(slot("site-video-player-percent")?.textContent).toBe("62%");
+  });
+
+  it("opensAtTheBeginningWhenTheStoredShareReachesTheEnd", () => {
+    draw({ storedPercent: 100 });
+    source.length = 200;
+    source.emit("time");
+    expect(source.seek).not.toHaveBeenCalled();
+    expect(slot("site-video-player-percent")?.textContent).toBe("100%");
+  });
+
+  it("opensAtTheAskedSecondWithAStoredShare", () => {
+    draw({ watchedSeconds: 50, startSeconds: 30, storedPercent: 40 });
+    expect(source.seek).toHaveBeenLastCalledWith(30);
+    source.length = 200;
+    source.emit("time");
+    // The stored share is counted, the asked start stands.
+    expect(source.seek).toHaveBeenCalledTimes(1);
+    expect(slot("site-video-player-percent")?.textContent).toBe("40%");
+  });
+
   it("tellsAnErrorWithWhetherItWasPlaying", () => {
     const onError = vi.fn();
     opened(100, 50, { onError });
