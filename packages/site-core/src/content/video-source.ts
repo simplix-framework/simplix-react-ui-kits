@@ -7,8 +7,12 @@ import type VimeoPlayer from "@vimeo/player";
  * the player draws one control dock for all three.
  */
 
-/** The events a source reports: the position moved, it started or stopped, it ended, its rate changed, it failed. */
-export type VideoSourceEvent = "time" | "play" | "pause" | "ended" | "rate" | "error";
+/**
+ * The events a source reports: the position moved, it started or stopped, it ended, its rate changed,
+ * it failed, or `rebase`: the position was moved or the video stalled, so the time until the next
+ * report is no time watched and counting starts again where the video stands.
+ */
+export type VideoSourceEvent = "time" | "play" | "pause" | "ended" | "rate" | "error" | "rebase";
 
 /** One playing video, whatever plays it. */
 export interface VideoSourceAdapter {
@@ -83,6 +87,9 @@ export function fileSource(src: string): VideoSourceAdapter {
     ["ended", "ended"],
     ["ratechange", "rate"],
     ["error", "error"],
+    // A stall plays nothing however long it lasts, and a move is no playback.
+    ["waiting", "rebase"],
+    ["seeking", "rebase"],
   ];
   const handlers = forwarded.map(([name, event]) => [name, () => events.emit(event)] as const);
   // The browser's own menu would offer to save the file.
@@ -363,34 +370,45 @@ export function youtubeSource(videoId: string, load: YouTubeLoader = loadYouTube
 /** The part of a Vimeo SDK player the source uses. */
 export type VimeoPlayerLike = Pick<VimeoPlayer, "on" | "getDuration" | "play" | "pause" | "setCurrentTime" | "setMuted" | "setPlaybackRate" | "destroy">;
 
-/** A Vimeo video by its id, or an unlisted one by its address with its hash. */
-export type VimeoVideo = { id: number } | { url: `https://player.vimeo.com/video/${string}` };
+/**
+ * What builds a Vimeo player on the frame the source made: the SDK on a page, a stand-in in a test.
+ * It answers the player once it is ready, and rejects when it never gets ready.
+ */
+export type VimeoFactory = (frame: HTMLIFrameElement) => Promise<VimeoPlayerLike>;
 
-/** The options a Vimeo player is built with: the video and the SDK's own controls turned off. */
-export type VimeoPlayerOptions = VimeoVideo & {
-  controls: false;
-  keyboard: false;
-  playsinline: true;
-  pip: false;
-  speed: false;
-};
-
-/** What builds a Vimeo player inside an element: the SDK on a page, a stand-in in a test. */
-export type VimeoFactory = (element: HTMLElement, options: VimeoPlayerOptions) => Promise<VimeoPlayerLike>;
-
-/** Builds a player with `@vimeo/player`, loaded the first time a Vimeo video opens. */
-export const createVimeoPlayer: VimeoFactory = async (element, options) => {
+/**
+ * Builds a player with `@vimeo/player`, loaded the first time a Vimeo video opens, on a frame the
+ * source already made: given a frame, the SDK asks Vimeo's oEmbed address for nothing, so a page
+ * whose `connect-src` names no Vimeo host still plays it. A player that never gets ready rejects.
+ */
+export const createVimeoPlayer: VimeoFactory = async (frame) => {
   const { default: Player } = await import("@vimeo/player");
-  return new Player(element, options);
+  const player = new Player(frame);
+  await player.ready();
+  return player;
 };
+
+/**
+ * The address of a Vimeo video's player with Vimeo's controls, keyboard, picture-in-picture and speed
+ * menu turned off, with the `hash` of an unlisted video.
+ */
+export function vimeoPlayerAddress(videoId: string, hash?: string): string {
+  const address = new URL(`https://player.vimeo.com/video/${encodeURIComponent(videoId)}`);
+  if (hash) address.searchParams.set("h", hash);
+  for (const [name, value] of [["controls", "0"], ["keyboard", "0"], ["playsinline", "1"], ["pip", "0"], ["speed", "0"]]) {
+    address.searchParams.set(name, value);
+  }
+  return address.toString();
+}
 
 // A call the SDK refuses (a start the browser blocks) changes nothing the player draws: the SDK's
 // own events report what did happen.
 const refusedChangesNothing = () => undefined;
 
 /**
- * A Vimeo video with Vimeo's controls, keyboard, picture-in-picture and speed menu turned off. An
- * unlisted video is opened by its address with `hash`. Vimeo honours `controls: false` only for a
+ * A Vimeo video with Vimeo's controls, keyboard, picture-in-picture and speed menu turned off, in a
+ * frame the source makes itself ({@link vimeoPlayerAddress}). An unlisted video is opened with its
+ * `hash`. A player that never gets ready reports `error`. Vimeo honours `controls: false` only for a
  * video whose owner's plan allows it; elsewhere its own bar shows, and a move made there is held to
  * what was watched by the player as any other.
  */
@@ -412,12 +430,16 @@ export function vimeoSource(videoId: string, hash?: string, create: VimeoFactory
 
   return {
     load(element) {
-      holder = element.ownerDocument.createElement("div");
-      element.append(holder);
-      const video: VimeoVideo = hash
-        ? { url: `https://player.vimeo.com/video/${videoId}?h=${hash}` }
-        : { id: Number(videoId) };
-      create(holder, { ...video, controls: false, keyboard: false, playsinline: true, pip: false, speed: false }).then(
+      const frame = element.ownerDocument.createElement("iframe");
+      frame.src = vimeoPlayerAddress(videoId, hash);
+      frame.setAttribute("allow", "autoplay; fullscreen");
+      frame.setAttribute("frameborder", "0");
+      frame.style.width = "100%";
+      frame.style.height = "100%";
+      frame.style.border = "0";
+      element.append(frame);
+      holder = frame;
+      create(frame).then(
         (built) => {
           if (gone) {
             built.destroy().catch(refusedChangesNothing);
@@ -428,8 +450,10 @@ export function vimeoSource(videoId: string, hash?: string, create: VimeoFactory
             read(data);
             events.emit("time");
           });
+          // A move made in Vimeo's frame is no playback: counting starts again where it landed.
           built.on("seeked", (data) => {
             read(data);
+            events.emit("rebase");
             events.emit("time");
           });
           built.on("play", () => events.emit("play"));

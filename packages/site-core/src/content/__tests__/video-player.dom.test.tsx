@@ -370,10 +370,24 @@ describe("the course video player", () => {
   });
 
   it("takesPressesOnALineAtLeast44pxTall", () => {
-    // The gauge keeps the mock-up's height; an invisible zone of 44px (size 11) takes the presses.
-    expect(siteVideoPlayerGaugeStyle.base).toContain("before:absolute");
-    expect(siteVideoPlayerGaugeStyle.base).toContain("before:h-11");
-    expect(siteVideoPlayerGaugeStyle.base).toContain("before:content-['']");
+    // The gauge element itself is 44px tall (size 11) at every width, so its own box is the touch zone
+    // a measurement reads; negative margins keep the row at the mock-up's height.
+    expect(siteVideoPlayerGaugeStyle.base.split(" ")).toContain("h-11");
+    expect(siteVideoPlayerGaugeStyle.base).not.toMatch(/@max-page-narrow\/player:h-(?!11)/);
+    expect(siteVideoPlayerGaugeStyle.base).not.toContain("before:h-11");
+  });
+
+  it("aMoveDuringAStallIsNotCredited", () => {
+    const onProgress = vi.fn();
+    opened(100, 100, { onProgress });
+    source.emit("play");
+    // The element stalls for 20 seconds, and the position is moved by 20 seconds meanwhile.
+    act(() => vi.advanceTimersByTime(20_000));
+    source.at = 120;
+    source.emit("rebase");
+    source.emit("time");
+    expect(source.seek).toHaveBeenLastCalledWith(100);
+    expect(onProgress).toHaveBeenLastCalledWith(expect.objectContaining({ watchedSeconds: 100 }));
   });
 
   it("announcesTheTipOutsideTheSlider", () => {

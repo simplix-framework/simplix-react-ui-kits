@@ -92,14 +92,15 @@ export const siteVideoPlayerScrubStyle = defineSlotStyle({
 });
 
 /**
- * The one gauge: the line that takes a press, a drag and the keyboard, drawn at the mock-up's height
- * with an invisible zone 44px tall around it that takes presses too. While the length is not known
+ * The one gauge: the line that takes a press, a drag and the keyboard, 44px tall itself so its own
+ * box is the touch zone, with negative margins that keep the row at the mock-up's height (30px, 32px
+ * on a narrow page). While the length is not known
  * it moves nothing by a press.
  */
 export const siteVideoPlayerGaugeStyle = defineSlotStyle({
   slot: "site-video-player-gauge",
   base:
-    "relative block h-7.5 w-full min-w-0 cursor-pointer touch-none rounded-(--site-radius-sm) outline-none select-none before:absolute before:inset-x-0 before:top-1/2 before:h-11 before:-translate-y-1/2 before:content-[''] focus-visible:shadow-[var(--site-player-focus-ring)] @max-page-narrow/player:h-8",
+    "relative -my-1.75 block h-11 w-full min-w-0 cursor-pointer touch-none rounded-(--site-radius-sm) outline-none select-none focus-visible:shadow-[var(--site-player-focus-ring)] @max-page-narrow/player:-my-1.5",
   variants: {
     known: {
       true: "",

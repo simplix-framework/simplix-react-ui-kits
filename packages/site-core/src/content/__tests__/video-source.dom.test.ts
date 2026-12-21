@@ -1,8 +1,20 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { fileSource, loadYouTubeApi, vimeoSource, youtubeSource, type VideoSourceAdapter, type VideoSourceEvent, type VimeoPlayerLike, type VimeoPlayerOptions, type YouTubeApi, type YouTubePlayerLike, type YouTubePlayerOptions } from "../video-source";
+import { createVimeoPlayer, fileSource, loadYouTubeApi, vimeoSource, youtubeSource, type VideoSourceAdapter, type VideoSourceEvent, type VimeoPlayerLike, type YouTubeApi, type YouTubePlayerLike, type YouTubePlayerOptions } from "../video-source";
 
 /** The three sources the player drives: an uploaded file, a YouTube video and a Vimeo video. */
+
+const vimeoSdk = vi.hoisted(() => ({ ready: () => Promise.resolve(), made: [] as unknown[] }));
+vi.mock("@vimeo/player", () => ({
+  default: class {
+    constructor(readonly element: unknown) {
+      vimeoSdk.made.push(element);
+    }
+    ready() {
+      return vimeoSdk.ready();
+    }
+  },
+}));
 
 const counted = (adapter: VideoSourceAdapter, events: readonly VideoSourceEvent[]) => {
   const seen: VideoSourceEvent[] = [];
@@ -41,10 +53,11 @@ describe("an uploaded file", () => {
   it("reports the element's events under the player's names", () => {
     const adapter = fileSource("/videos/course.mp4");
     adapter.load(host);
-    const seen = counted(adapter, ["time", "play", "pause", "ended", "rate", "error"]);
+    const seen = counted(adapter, ["time", "play", "pause", "ended", "rate", "error", "rebase"]);
     const video = host.querySelector("video") as HTMLVideoElement;
-    for (const name of ["timeupdate", "durationchange", "play", "pause", "ended", "ratechange", "error"]) video.dispatchEvent(new Event(name));
-    expect(seen).toEqual(["time", "time", "play", "pause", "ended", "rate", "error"]);
+    for (const name of ["timeupdate", "durationchange", "play", "pause", "ended", "ratechange", "error", "waiting", "seeking"]) video.dispatchEvent(new Event(name));
+    // A stall and a move start the count again where the element stands: no time passes across them.
+    expect(seen).toEqual(["time", "time", "play", "pause", "ended", "rate", "error", "rebase", "rebase"]);
     expect(Number.isNaN(adapter.duration())).toBe(true);
     adapter.seek(12);
     expect(adapter.position()).toBe(12);
@@ -272,17 +285,47 @@ class FakeVimeoPlayer implements VimeoPlayerLike {
 }
 
 describe("a Vimeo video", () => {
-  it("is built without Vimeo's controls and keyboard, by its id or its unlisted address", async () => {
-    const made: VimeoPlayerOptions[] = [];
-    const create = (_element: HTMLElement, options: VimeoPlayerOptions) => {
-      made.push(options);
+  it("builds the player's frame itself, without Vimeo's controls and keyboard, by its id or its unlisted address", async () => {
+    const frames: HTMLIFrameElement[] = [];
+    const create = (frame: HTMLIFrameElement) => {
+      frames.push(frame);
       return Promise.resolve(new FakeVimeoPlayer());
     };
     vimeoSource("76979871", undefined, create).load(host);
     vimeoSource("76979871", "8272103f6e", create).load(host);
     await settle();
-    expect(made[0]).toEqual({ id: 76979871, controls: false, keyboard: false, playsinline: true, pip: false, speed: false });
-    expect(made[1]).toEqual({ url: "https://player.vimeo.com/video/76979871?h=8272103f6e", controls: false, keyboard: false, playsinline: true, pip: false, speed: false });
+    // The SDK is handed the frame, so it asks no oEmbed address of vimeo.com (which a page's connect-src refuses).
+    const sources = frames.map((frame) => new URL(frame.src));
+    expect(sources.map((url) => url.origin + url.pathname)).toEqual([
+      "https://player.vimeo.com/video/76979871",
+      "https://player.vimeo.com/video/76979871",
+    ]);
+    expect(sources[0].searchParams.get("h")).toBeNull();
+    expect(sources[1].searchParams.get("h")).toBe("8272103f6e");
+    for (const url of sources) {
+      for (const [name, value] of [["controls", "0"], ["keyboard", "0"], ["playsinline", "1"], ["pip", "0"], ["speed", "0"]]) {
+        expect(url.searchParams.get(name)).toBe(value);
+      }
+    }
+    expect(frames.every((frame) => host.contains(frame))).toBe(true);
+  });
+
+  it("hands the SDK the frame and answers the player once it is ready, or the refusal of ready", async () => {
+    const frame = document.createElement("iframe");
+    vimeoSdk.made = [];
+    vimeoSdk.ready = () => Promise.resolve();
+    await expect(createVimeoPlayer(frame)).resolves.toBeDefined();
+    expect(vimeoSdk.made).toEqual([frame]);
+    vimeoSdk.ready = () => Promise.reject(new Error("TypeError: Failed to fetch"));
+    await expect(createVimeoPlayer(frame)).rejects.toThrow("Failed to fetch");
+  });
+
+  it("reports an error when the player never gets ready", async () => {
+    const adapter = vimeoSource("76979871", undefined, () => Promise.reject(new Error("ready rejected")));
+    const seen = counted(adapter, ["error"]);
+    adapter.load(host);
+    await settle();
+    expect(seen).toEqual(["error"]);
   });
 
   it("reads the length as soon as the player is built", async () => {
@@ -302,7 +345,7 @@ describe("a Vimeo video", () => {
     const adapter = vimeoSource("76979871", undefined, () => Promise.resolve(player));
     adapter.load(host);
     adapter.seek(20);
-    const seen = counted(adapter, ["time", "play", "pause", "ended", "rate", "error"]);
+    const seen = counted(adapter, ["time", "play", "pause", "ended", "rate", "error", "rebase"]);
     await settle();
     expect(player.calls).toEqual(["seek 20"]);
     expect(Number.isNaN(adapter.duration())).toBe(true);
@@ -317,7 +360,8 @@ describe("a Vimeo video", () => {
     player.fire("playbackratechange", { playbackRate: 2 });
     expect(adapter.rate()).toBe(2);
     player.fire("error");
-    expect(seen).toEqual(["time", "time", "play", "pause", "ended", "rate", "error"]);
+    // A move made in Vimeo's frame starts the count again where it landed, then reports the position.
+    expect(seen).toEqual(["time", "rebase", "time", "play", "pause", "ended", "rate", "error"]);
     expect(adapter.position()).toBe(120);
     adapter.setRate(1);
     adapter.setMuted(true);

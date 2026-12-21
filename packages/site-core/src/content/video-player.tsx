@@ -271,6 +271,10 @@ export function SiteVideoPlayer(props: SiteVideoPlayerProps) {
         publish(position);
         if (reachedEnd(watch.current, adapter.duration())) latest.current.onEnded?.();
       }),
+      // A move or a stall: the time until the next report is no time watched.
+      adapter.on("rebase", () => {
+        watch.current = rebase(watch.current, adapter.position(), Date.now());
+      }),
       adapter.on("rate", () => {
         if (latest.current.restricted && adapter.rate() !== 1) adapter.setRate(1);
       }),
