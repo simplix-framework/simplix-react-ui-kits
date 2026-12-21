@@ -54,6 +54,11 @@ export interface RecordFileRule {
   readonly mimeTypes: readonly string[];
   /** The file name endings taken, where the media type alone does not tell. */
   readonly extensions?: readonly string[];
+  /**
+   * The sentence a picked file of another type or ending is refused with, in place of the field's
+   * own wording: for a field that takes one kind of file, in the words its server refuses with.
+   */
+  readonly typeRefusal?: string;
 }
 
 /**

@@ -98,7 +98,7 @@ export function FileField({ field, common, value, onChange }: { readonly field: 
       languages={language.languages}
       selectedLanguage={language.selectedLanguage}
       onLanguageChange={language.onLanguageChange}
-      config={{ maxAttachments: 1, deleteOnSave: true, maxFileSize: field.accept.maxFileSize, allowedMimeTypes: [...field.accept.mimeTypes], ...(field.accept.extensions ? { allowedExtensions: [...field.accept.extensions] } : {}) }}
+      config={{ maxAttachments: 1, deleteOnSave: true, maxFileSize: field.accept.maxFileSize, allowedMimeTypes: [...field.accept.mimeTypes], ...(field.accept.extensions ? { allowedExtensions: [...field.accept.extensions] } : {}), ...(field.accept.typeRefusal ? { typeRefusalMessage: field.accept.typeRefusal } : {}) }}
       onChange={change}
       onUploadingChange={setUploading}
     />
