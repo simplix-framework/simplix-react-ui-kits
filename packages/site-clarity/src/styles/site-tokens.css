@@ -148,9 +148,10 @@
   --site-slider-thumb-line: var(--site-accent);
   --site-slider-thumb-hover: var(--site-accent-soft);
 
-  /* The course video player (SiteVideoPlayer): its own dark ground in every scheme, the gauge's three
-     parts, the knob, the light play disc, the tip over the gauge and the type of its clock. */
-  --site-player-dock: #1c1c1c;
+  /* The course video player (SiteVideoPlayer): its own dark ground in every scheme (the dark band's
+     surface, which a product sets to its own dark), the gauge's three parts, the knob, the light play
+     disc, the tip over the gauge and the type of its clock. */
+  --site-player-dock: var(--site-dark-surface);
   --site-player-stage: #0d0f12;
   --site-player-ink: #ffffff;
   --site-player-ink-muted: #b3babf;

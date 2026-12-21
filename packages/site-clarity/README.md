@@ -158,7 +158,7 @@ Every label is a prop: the kit ships no strings, and the product passes its own 
 | `--site-slider-thumb` | the thumb's ground | `var(--site-surface)` |
 | `--site-slider-thumb-line` | the thumb's ring | `var(--site-accent)` |
 | `--site-slider-thumb-hover` | the thumb's ground under the pointer | `var(--site-accent-soft)` |
-| `--site-player-dock` | the course video player's frame and dock, the same in every scheme | `#1c1c1c` |
+| `--site-player-dock` | the course video player's frame and dock, the same in every scheme; a product names its own dark here | `var(--site-dark-surface)` |
 | `--site-player-stage` | the ground behind the video | `#0d0f12` |
 | `--site-player-ink` | the dock's marks and words | `#ffffff` |
 | `--site-player-ink-muted` | the length after the position | `#b3babf` |

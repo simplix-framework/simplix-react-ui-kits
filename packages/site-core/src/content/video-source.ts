@@ -148,6 +148,10 @@ export interface YouTubePlayerLike {
   getDuration(): number;
   getPlaybackRate(): number;
   setPlaybackRate(rate: number): void;
+  /** The address of the video the frame holds now (`…watch?v=<id>`). */
+  getVideoUrl(): string;
+  /** The id of the video the frame holds now; the API answers it without documenting it. */
+  getVideoData?(): { video_id?: string };
   destroy(): void;
 }
 
@@ -188,12 +192,13 @@ interface YouTubeWindow {
 let youtubeApi: Promise<YouTubeApi> | undefined;
 
 /**
- * Loads the IFrame API once per page: the first call adds its script, and every call answers the
- * same promise, settled when the API calls `onYouTubeIframeAPIReady`. A script that cannot be
+ * Loads the IFrame API once per page: an API the page already holds is answered at once; otherwise
+ * the first call adds its script, and every call answers the same promise, settled when the API calls `onYouTubeIframeAPIReady`. A script that cannot be
  * loaded rejects it, and the next player to open adds the script again.
  */
 export function loadYouTubeApi(): Promise<YouTubeApi> {
   const page = window as unknown as YouTubeWindow;
+  if (page.YT?.Player) return Promise.resolve(page.YT as YouTubeApi);
   if (youtubeApi) return youtubeApi;
   youtubeApi = new Promise<YouTubeApi>((resolve, reject) => {
     const earlier = page.onYouTubeIframeAPIReady;
@@ -214,10 +219,21 @@ export function loadYouTubeApi(): Promise<YouTubeApi> {
   return youtubeApi;
 }
 
+/** The id of the video a YouTube frame holds now, from its video data or else its address. */
+function heldVideoId(player: YouTubePlayerLike): string | undefined {
+  const fromData = player.getVideoData?.().video_id;
+  if (fromData) return fromData;
+  return /[?&]v=([^&#]+)/.exec(player.getVideoUrl())?.[1];
+}
+
 /**
  * A YouTube video with YouTube's controls, keyboard, full screen button and related videos turned
  * off, reporting its position every {@link YOUTUBE_TIME_INTERVAL_MS}. Nothing may be drawn over a
  * YouTube player, so the player's dock stands below it.
+ *
+ * The position and the length are read only while the frame holds `videoId`: once it holds another
+ * video (one the frame moved to by itself), the source pauses it, reports `error` once and reports
+ * nothing more, keeping the last position and length of its own video.
  */
 export function youtubeSource(videoId: string, load: YouTubeLoader = loadYouTubeApi): VideoSourceAdapter {
   const events = listeners();
@@ -227,6 +243,26 @@ export function youtubeSource(videoId: string, load: YouTubeLoader = loadYouTube
   let gone = false;
   let ticker: ReturnType<typeof setInterval> | undefined;
   let holder: HTMLElement | undefined;
+  let strayed = false;
+  let ownAt = 0;
+  let ownLength = Number.NaN;
+
+  /** Whether the frame still holds its own video; the first time it does not, stops and says so. */
+  const holdsOwn = (built: YouTubePlayerLike) => {
+    if (strayed) return false;
+    const held = heldVideoId(built);
+    if (held !== undefined && held !== videoId) {
+      strayed = true;
+      if (ticker !== undefined) clearInterval(ticker);
+      built.pauseVideo();
+      events.emit("error");
+      return false;
+    }
+    ownAt = built.getCurrentTime();
+    const length = built.getDuration();
+    if (length > 0) ownLength = length;
+    return true;
+  };
 
   const onReady = (built: YouTubePlayerLike) => {
     if (gone) return;
@@ -235,9 +271,11 @@ export function youtubeSource(videoId: string, load: YouTubeLoader = loadYouTube
     else if (asked.muted === false) built.unMute();
     if (asked.seek !== undefined) built.seekTo(asked.seek, true);
     if (asked.playing === true) built.playVideo();
-    ticker = setInterval(() => events.emit("time"), YOUTUBE_TIME_INTERVAL_MS);
+    ticker = setInterval(() => {
+      if (holdsOwn(built)) events.emit("time");
+    }, YOUTUBE_TIME_INTERVAL_MS);
   };
-  const live = () => (ready && !gone ? player : undefined);
+  const live = () => (ready && !gone && !strayed ? player : undefined);
 
   return {
     load(element) {
@@ -255,12 +293,17 @@ export function youtubeSource(videoId: string, load: YouTubeLoader = loadYouTube
             events: {
               onReady: () => onReady(built),
               onStateChange: ({ data }) => {
+                if (!holdsOwn(built)) return;
                 if (data === 1) events.emit("play");
                 else if (data === 2) events.emit("pause");
                 else if (data === 0) events.emit("ended");
               },
-              onPlaybackRateChange: () => events.emit("rate"),
-              onError: () => events.emit("error"),
+              onPlaybackRateChange: () => {
+                if (holdsOwn(built)) events.emit("rate");
+              },
+              onError: () => {
+                if (!strayed) events.emit("error");
+              },
             },
           });
           player = built;
@@ -291,9 +334,15 @@ export function youtubeSource(videoId: string, load: YouTubeLoader = loadYouTube
       else if (muted) current.mute();
       else current.unMute();
     },
-    position: () => live()?.getCurrentTime() ?? asked.seek ?? 0,
+    position() {
+      const current = live();
+      if (current) return current.getCurrentTime();
+      return strayed ? ownAt : (asked.seek ?? 0);
+    },
     duration() {
-      const length = live()?.getDuration() ?? 0;
+      const current = live();
+      if (!current) return strayed ? ownLength : Number.NaN;
+      const length = current.getDuration();
       return length > 0 ? length : Number.NaN;
     },
     rate: () => live()?.getPlaybackRate() ?? 1,
@@ -312,7 +361,7 @@ export function youtubeSource(videoId: string, load: YouTubeLoader = loadYouTube
 }
 
 /** The part of a Vimeo SDK player the source uses. */
-export type VimeoPlayerLike = Pick<VimeoPlayer, "on" | "play" | "pause" | "setCurrentTime" | "setMuted" | "setPlaybackRate" | "destroy">;
+export type VimeoPlayerLike = Pick<VimeoPlayer, "on" | "getDuration" | "play" | "pause" | "setCurrentTime" | "setMuted" | "setPlaybackRate" | "destroy">;
 
 /** A Vimeo video by its id, or an unlisted one by its address with its hash. */
 export type VimeoVideo = { id: number } | { url: `https://player.vimeo.com/video/${string}` };
@@ -394,6 +443,12 @@ export function vimeoSource(videoId: string, hash?: string, create: VimeoFactory
             events.emit("rate");
           });
           built.on("error", () => events.emit("error"));
+          // The length is known before the first play, so a returning viewer's share shows at once.
+          built.getDuration().then((seconds) => {
+            if (gone || !(seconds > 0)) return;
+            length = seconds;
+            events.emit("time");
+          }, refusedChangesNothing);
           if (asked.muted !== undefined) built.setMuted(asked.muted).catch(refusedChangesNothing);
           if (asked.seek !== undefined) built.setCurrentTime(asked.seek).catch(refusedChangesNothing);
           if (asked.playing === true) built.play().catch(refusedChangesNothing);

@@ -4,6 +4,7 @@ import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vite
 
 import type { VideoSourceAdapter, VideoSourceEvent } from "../video-source";
 import { SiteVideoPlayer, type SiteVideoPlayerProps } from "../video-player";
+import { siteVideoPlayerGaugeStyle } from "../video-player.style";
 
 /**
  * The course video player over a fake source: the one gauge, the number at its end, the moves held
@@ -154,7 +155,7 @@ describe("the course video player", () => {
     opened(186, 60);
     const percent = slot("site-video-player-percent");
     expect(percent?.textContent).toBe("31%");
-    expect(percent?.previousElementSibling).toBe(gauge());
+    expect(percent?.previousElementSibling?.contains(gauge())).toBe(true);
     expect(host?.textContent).not.toContain("진도");
   });
 
@@ -289,6 +290,93 @@ describe("the course video player", () => {
     press("Mute");
     expect(source.setMuted).toHaveBeenLastCalledWith(true);
     expect(button("Unmute")).not.toBeNull();
+  });
+
+  it("aJumpMadeWhilePausedIsNotCredited", () => {
+    const onProgress = vi.fn();
+    const onSeekBlocked = vi.fn();
+    opened(100, 100, { onProgress, onSeekBlocked });
+    source.emit("play");
+    source.emit("pause");
+    act(() => vi.advanceTimersByTime(60_000));
+    source.at = 160;
+    source.emit("time");
+    expect(source.seek).toHaveBeenLastCalledWith(100);
+    expect(onSeekBlocked).toHaveBeenCalledTimes(1);
+    expect(onProgress).toHaveBeenLastCalledWith(expect.objectContaining({ watchedSeconds: 100, positionSeconds: 100 }));
+  });
+
+  it("endedAfterAJumpWhilePausedIsNotCounted", () => {
+    const onEnded = vi.fn();
+    opened(590, 590, { onEnded });
+    source.emit("play");
+    source.emit("pause");
+    act(() => vi.advanceTimersByTime(60_000));
+    source.at = 600;
+    source.emit("time");
+    source.at = 600;
+    source.emit("ended");
+    expect(onEnded).not.toHaveBeenCalled();
+  });
+
+  it("aJumpBeforePlayIsHeldBack", () => {
+    const onProgress = vi.fn();
+    opened(100, 100, { onProgress });
+    act(() => vi.advanceTimersByTime(60_000));
+    source.at = 160;
+    source.emit("play");
+    source.tick(160.25, 0.25);
+    expect(source.seek).toHaveBeenLastCalledWith(100);
+    expect(onProgress).toHaveBeenLastCalledWith(expect.objectContaining({ watchedSeconds: 100 }));
+  });
+
+  it("takesPressesOnALineAtLeast44pxTall", () => {
+    // The gauge keeps the mock-up's height; an invisible zone of 44px (size 11) takes the presses.
+    expect(siteVideoPlayerGaugeStyle.base).toContain("before:absolute");
+    expect(siteVideoPlayerGaugeStyle.base).toContain("before:h-11");
+    expect(siteVideoPlayerGaugeStyle.base).toContain("before:content-['']");
+  });
+
+  it("announcesTheTipOutsideTheSlider", () => {
+    opened(100, 50);
+    const tip = slot("site-video-player-tip");
+    expect(tip?.getAttribute("role")).toBe("status");
+    expect(gauge().contains(tip)).toBe(false);
+  });
+
+  it("clearsTheTipWhenTheVideoChanges", () => {
+    opened(100, 50);
+    key("End");
+    expect(slot("site-video-player-tip")?.textContent).toBe("Only the watched part");
+    source = new FakeSource();
+    sources.next = source;
+    const all: SiteVideoPlayerProps = { source: { kind: "file", src: "/videos/other.mp4" }, restricted: true, labels };
+    act(() => root?.render(createElement(SiteVideoPlayer, all)));
+    expect(slot("site-video-player-tip")?.textContent).toBe("");
+  });
+
+  it("keepsARefusedFullScreenQuiet", async () => {
+    const enabled = Object.getOwnPropertyDescriptor(document, "fullscreenEnabled");
+    Object.defineProperty(document, "fullscreenEnabled", { value: true, configurable: true });
+    // A plain function: a mock function would settle the promise it returns itself. A rejection
+    // left unhandled fails the run.
+    let requests = 0;
+    const request = () => {
+      requests += 1;
+      return Promise.reject(new Error("refused"));
+    };
+    (HTMLElement.prototype as { requestFullscreen?: unknown }).requestFullscreen = request;
+    try {
+      opened(100, 50);
+      vi.useRealTimers();
+      press("Full screen");
+      await act(async () => new Promise((resolve) => setTimeout(resolve, 20)));
+      expect(requests).toBe(1);
+    } finally {
+      delete (HTMLElement.prototype as { requestFullscreen?: unknown }).requestFullscreen;
+      if (enabled) Object.defineProperty(document, "fullscreenEnabled", enabled);
+      else delete (document as { fullscreenEnabled?: unknown }).fullscreenEnabled;
+    }
   });
 
   it("drawsTheCentrePlayOverTheFileOnly", () => {

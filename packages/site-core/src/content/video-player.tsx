@@ -18,6 +18,7 @@ import {
   siteVideoPlayerMainStyle,
   siteVideoPlayerPercentStyle,
   siteVideoPlayerPlayedStyle,
+  siteVideoPlayerScrubStyle,
   siteVideoPlayerSeenStyle,
   siteVideoPlayerStageStyle,
   siteVideoPlayerStyle,
@@ -196,16 +197,21 @@ export function SiteVideoPlayer(props: SiteVideoPlayerProps) {
     setView({ position: start, duration: Number.NaN, watched: watch.current.watched, playing: false });
     if (opening.autoPlay) adapter.play();
 
+    // Only time that passed while the video played counts: a report while it stands still (a
+    // service's own scrubber moved during a pause) only becomes the new starting point.
+    const credit = (position: number, now: number) => {
+      watch.current = playing.current ? advance(watch.current, position, now) : rebase(watch.current, position, now);
+    };
     const settle = () => {
       const position = adapter.position();
-      watch.current = advance(watch.current, position, Date.now());
+      credit(position, Date.now());
       return position;
     };
     const offs = [
       adapter.on("time", () => {
         const now = Date.now();
         let position = adapter.position();
-        watch.current = advance(watch.current, position, now);
+        credit(position, now);
         if (latest.current.restricted) {
           // A jump the service's own controls made past the watched part goes back to its edge.
           const to = allowedSeek(watch.current, position);
@@ -219,8 +225,11 @@ export function SiteVideoPlayer(props: SiteVideoPlayerProps) {
         publish(position);
       }),
       adapter.on("play", () => {
+        // The pause before it is no time watched: counting starts again where the video stands.
+        const position = adapter.position();
+        watch.current = rebase(watch.current, position, Date.now());
         playing.current = true;
-        publish(adapter.position());
+        publish(position);
       }),
       adapter.on("pause", () => {
         const position = settle();
@@ -249,6 +258,7 @@ export function SiteVideoPlayer(props: SiteVideoPlayerProps) {
       adapter.destroy();
       player.current = null;
       clearTimeout(tipTimer.current);
+      setTip(false);
     };
     // The player is opened again only for another video; every other prop is read when it is used.
   }, [key]);
@@ -336,9 +346,11 @@ export function SiteVideoPlayer(props: SiteVideoPlayerProps) {
     setMuted(next);
     player.current?.setMuted(next);
   };
+  // A refused request (no full screen allowed in a frame) changes nothing: `fullscreenchange`
+  // alone says what the page shows.
   const toggleFullscreen = () => {
-    if (fullscreen) void document.exitFullscreen();
-    else void root.current?.requestFullscreen();
+    const asked = fullscreen ? document.exitFullscreen() : root.current?.requestFullscreen();
+    asked?.catch(() => undefined);
   };
 
   const tipAt = { "--video-player-tip-at": shareOf(view.watched, view.duration) } as CSSProperties;
@@ -356,27 +368,28 @@ export function SiteVideoPlayer(props: SiteVideoPlayerProps) {
         </div>
         <div {...slotAttributes(siteVideoPlayerDockStyle, {})}>
           <div {...slotAttributes(siteVideoPlayerGaugeRowStyle, {})}>
-            <span
-              {...slotAttributes(siteVideoPlayerGaugeStyle, { known })}
-              role="slider"
-              tabIndex={0}
-              aria-label={labels.position}
-              aria-valuemin={0}
-              aria-valuemax={known ? Math.floor(view.duration) : 0}
-              aria-valuenow={Math.floor(Number.isFinite(shown) ? shown : 0)}
-              aria-valuetext={clock}
-              aria-orientation="horizontal"
-              style={tipAt}
-              onPointerDown={onPointerDown}
-              onPointerMove={onPointerMove}
-              onPointerUp={onPointerUp}
-              onPointerCancel={onPointerCancel}
-              onKeyDown={onKeyDown}
-            >
-              <span {...slotAttributes(siteVideoPlayerTrackStyle, {})} ref={track}>
-                <span {...slotAttributes(siteVideoPlayerSeenStyle, {})} style={{ width: seenWidth }} />
-                <span {...slotAttributes(siteVideoPlayerPlayedStyle, {})} style={{ width: playedWidth }} />
-                <span {...slotAttributes(siteVideoPlayerKnobStyle, {})} style={{ left: playedWidth }} />
+            <span {...slotAttributes(siteVideoPlayerScrubStyle, {})} style={tipAt}>
+              <span
+                {...slotAttributes(siteVideoPlayerGaugeStyle, { known })}
+                role="slider"
+                tabIndex={0}
+                aria-label={labels.position}
+                aria-valuemin={0}
+                aria-valuemax={known ? Math.floor(view.duration) : 0}
+                aria-valuenow={Math.floor(Number.isFinite(shown) ? shown : 0)}
+                aria-valuetext={clock}
+                aria-orientation="horizontal"
+                onPointerDown={onPointerDown}
+                onPointerMove={onPointerMove}
+                onPointerUp={onPointerUp}
+                onPointerCancel={onPointerCancel}
+                onKeyDown={onKeyDown}
+              >
+                <span {...slotAttributes(siteVideoPlayerTrackStyle, {})} ref={track}>
+                  <span {...slotAttributes(siteVideoPlayerSeenStyle, {})} style={{ width: seenWidth }} />
+                  <span {...slotAttributes(siteVideoPlayerPlayedStyle, {})} style={{ width: playedWidth }} />
+                  <span {...slotAttributes(siteVideoPlayerKnobStyle, {})} style={{ left: playedWidth }} />
+                </span>
               </span>
               <span {...slotAttributes(siteVideoPlayerTipStyle, { shown: tip })} role="status">
                 {tip ? labels.seekBlocked : ""}

@@ -60,7 +60,9 @@ class FakeYouTubePlayer implements YouTubePlayerLike {
   at = 0;
   length = 0;
   speed = 1;
+  playing = "M7lc1UVf-VE";
   readonly calls: string[] = [];
+  getVideoData?: () => { video_id: string } = () => ({ video_id: this.playing });
   constructor(
     readonly element: HTMLElement,
     readonly options: YouTubePlayerOptions,
@@ -91,6 +93,9 @@ class FakeYouTubePlayer implements YouTubePlayerLike {
   }
   getPlaybackRate() {
     return this.speed;
+  }
+  getVideoUrl() {
+    return `https://www.youtube.com/watch?t=3&v=${this.playing}`;
   }
   setPlaybackRate(rate: number) {
     this.calls.push(`rate ${String(rate)}`);
@@ -165,7 +170,57 @@ describe("a YouTube video", () => {
     expect(seen).toEqual(["error"]);
   });
 
+  it("stops and fails when the frame plays another video than its own", async () => {
+    vi.useFakeTimers();
+    const adapter = youtubeSource("M7lc1UVf-VE", () => Promise.resolve(youtubeApi));
+    adapter.load(host);
+    const seen = counted(adapter, ["time", "play", "ended", "error"]);
+    await vi.advanceTimersByTimeAsync(0);
+    const player = FakeYouTubePlayer.made[0] as FakeYouTubePlayer;
+    player.options.events.onReady();
+    player.at = 40;
+    player.length = 120;
+    vi.advanceTimersByTime(250);
+    expect(seen).toEqual(["time"]);
+    player.playing = "otherVideo1";
+    player.at = 3;
+    player.length = 600;
+    vi.advanceTimersByTime(250);
+    expect(seen).toEqual(["time", "error"]);
+    expect(player.calls).toContain("pause");
+    expect(adapter.position()).toBe(40);
+    expect(adapter.duration()).toBe(120);
+    vi.advanceTimersByTime(1000);
+    player.options.events.onStateChange({ data: 1 });
+    player.options.events.onStateChange({ data: 0 });
+    expect(seen).toEqual(["time", "error"]);
+  });
+
+  it("reads the video from its address where the frame gives no video data", async () => {
+    vi.useFakeTimers();
+    const adapter = youtubeSource("M7lc1UVf-VE", () => Promise.resolve(youtubeApi));
+    adapter.load(host);
+    const seen = counted(adapter, ["time", "ended", "error"]);
+    await vi.advanceTimersByTimeAsync(0);
+    const player = FakeYouTubePlayer.made[0] as FakeYouTubePlayer;
+    player.getVideoData = undefined;
+    player.options.events.onReady();
+    vi.advanceTimersByTime(250);
+    player.playing = "otherVideo1";
+    player.options.events.onStateChange({ data: 0 });
+    expect(seen).toEqual(["time", "error"]);
+  });
+
+  it("answers an API the page already loaded at once", async () => {
+    const before = document.querySelectorAll("script").length;
+    const api = { Player: FakeYouTubePlayer };
+    (window as unknown as { YT: YouTubeApi }).YT = api;
+    await expect(loadYouTubeApi()).resolves.toBe(api);
+    expect(document.querySelectorAll("script")).toHaveLength(before);
+  });
+
   it("loads the IFrame API script once", async () => {
+    delete (window as unknown as { YT?: YouTubeApi }).YT;
     const first = loadYouTubeApi();
     const second = loadYouTubeApi();
     expect(document.querySelectorAll('script[src="https://www.youtube.com/iframe_api"]')).toHaveLength(1);
@@ -178,6 +233,7 @@ describe("a YouTube video", () => {
 });
 
 class FakeVimeoPlayer implements VimeoPlayerLike {
+  length = 0;
   readonly calls: string[] = [];
   readonly listeners = new Map<string, (data: Record<string, number>) => void>();
   readonly on: VimeoPlayerLike["on"] = (event, listener) => {
@@ -193,6 +249,9 @@ class FakeVimeoPlayer implements VimeoPlayerLike {
   pause() {
     this.calls.push("pause");
     return Promise.resolve();
+  }
+  getDuration() {
+    return Promise.resolve(this.length);
   }
   setCurrentTime(seconds: number) {
     this.calls.push(`seek ${String(seconds)}`);
@@ -224,6 +283,18 @@ describe("a Vimeo video", () => {
     await settle();
     expect(made[0]).toEqual({ id: 76979871, controls: false, keyboard: false, playsinline: true, pip: false, speed: false });
     expect(made[1]).toEqual({ url: "https://player.vimeo.com/video/76979871?h=8272103f6e", controls: false, keyboard: false, playsinline: true, pip: false, speed: false });
+  });
+
+  it("reads the length as soon as the player is built", async () => {
+    const player = new FakeVimeoPlayer();
+    player.length = 300;
+    const adapter = vimeoSource("76979871", undefined, () => Promise.resolve(player));
+    const seen = counted(adapter, ["time"]);
+    adapter.load(host);
+    await settle();
+    await settle();
+    expect(adapter.duration()).toBe(300);
+    expect(seen).toEqual(["time"]);
   });
 
   it("reports the position, the length, the rate and the states from the SDK's events", async () => {

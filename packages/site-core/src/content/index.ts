@@ -51,6 +51,7 @@ export {
   siteVideoPlayerMainStyle,
   siteVideoPlayerPercentStyle,
   siteVideoPlayerPlayedStyle,
+  siteVideoPlayerScrubStyle,
   siteVideoPlayerSeenStyle,
   siteVideoPlayerStageStyle,
   siteVideoPlayerStyle,
