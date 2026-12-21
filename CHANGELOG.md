@@ -17,6 +17,7 @@ version and date, then opens a fresh `Unreleased` section for the following deve
 
 ### Changed
 
+- The `file` record form field holds a `RecordFormFile` in the form (new export): the file's id and, while the reader changed it and the form is not saved, the file's description per language (`descriptionI18n`). The declared `value` stays the stored file's id. The description dialog opens on the language the form edits in and offers the languages the form edits, as a multilingual text field does; saving it calls no description request, and the form's save sends the description with the file, so a form left unsaved drops it and counts as changed while it holds one.
 - The `file` and `sealedFile` record form fields no longer delete a stored file when it is removed: the file the saved record named is only dropped from the field's value, without a confirmation, and the save removes it. A file uploaded in the current edit is still deleted at once (the `sealedFile` kind keeps its confirmation for it). The `image` field follows the same rule: removing the picture the saved record named only clears the value, and removing a picture uploaded in the current edit deletes it at once after a confirmation. The `recordForm.sealedFile.removeMessage` text is removed from the `features` locales.
 
 ### Fixed

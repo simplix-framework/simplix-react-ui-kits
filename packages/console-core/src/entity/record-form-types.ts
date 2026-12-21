@@ -220,7 +220,8 @@ export type RecordFormField =
    */
   /**
    * One file kept with the record through its attachment endpoints (the PDF of a document): it is
-   * uploaded when picked, and the value is the file's id, `""` for none.
+   * uploaded when picked. `value` is the id of the file the record holds, `""` for none; the form
+   * holds a `RecordFormFile`, the file's id with the description the reader changed, and sends it.
    */
   | ({ readonly kind: "file"; readonly value?: string; readonly source: RecordFileSource; readonly accept: RecordFileRule } & FieldCommon)
   /**

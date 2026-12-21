@@ -40,6 +40,7 @@ import {
   VerdictField,
 } from "./record-form-field-parts";
 import { FileField } from "./record-form-field-file";
+import type { RecordFormFile } from "./record-form-file";
 import { ImageField } from "./record-form-field-image";
 import { numberDigits, UnitNumberField } from "./record-form-field-units";
 import { SealedFileField } from "./record-form-field-sealed-file";
@@ -245,7 +246,7 @@ function FieldBody({ field, value, onChange, error, liveError, warning, errorsSh
     case "attachment":
       return <AttachmentField field={field} common={common} value={(value as readonly FieldEvidence[]) ?? []} onChange={onChange} />;
     case "file":
-      return <FileField field={field} common={common} value={(value as string) ?? ""} onChange={onChange} />;
+      return <FileField field={field} common={common} value={(value as RecordFormFile | undefined) ?? { fileId: "" }} onChange={onChange} />;
     case "image":
       return <ImageField field={field} common={common} value={(value as string) ?? ""} onChange={onChange} />;
     case "sealedFile":

@@ -6,7 +6,7 @@ import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { RecordForm, type RecordFormProps } from "../record-form";
 
 // The attachment endpoints are replaced by one fake the tests read the calls of.
-const api = vi.hoisted(() => ({ upload: vi.fn(), list: vi.fn(), delete: vi.fn() }));
+const api = vi.hoisted(() => ({ upload: vi.fn(), list: vi.fn(), delete: vi.fn(), updateDescription: vi.fn() }));
 vi.mock("../use-record-file-api", () => ({ useRecordFileApi: () => api as FileFieldApi }));
 
 let root: Root | undefined;
@@ -67,7 +67,81 @@ describe("fileFieldDefersStoredRemoval", () => {
     expect(document.querySelector('[role="alertdialog"], [role="dialog"]')).toBeNull();
     expect(form.textContent).not.toContain("id-card.pdf");
     await submit(form);
-    expect(sent.mock.calls[0]?.[0]).toMatchObject({ fileId: "" });
+    expect(sent.mock.calls[0]?.[0]).toMatchObject({ fileId: { fileId: "" } });
+  });
+});
+
+describe("fileFieldHoldsDescription", () => {
+  async function describe(form: HTMLElement, text: string) {
+    const edit = buttons(form).find((b) => /edit/i.test(b.getAttribute("aria-label") ?? ""));
+    expect(edit, buttons(form).map((b) => b.getAttribute("aria-label")).join("|")).toBeDefined();
+    await act(async () => {
+      edit?.click();
+      await Promise.resolve();
+    });
+    const dialog = document.querySelector<HTMLElement>('[role="dialog"]');
+    const box = dialog?.querySelector<HTMLInputElement>("input");
+    expect(box).not.toBeNull();
+    await act(async () => {
+      const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")?.set;
+      setter?.call(box, text);
+      box?.dispatchEvent(new Event("input", { bubbles: true }));
+      await Promise.resolve();
+    });
+    const save = [...(dialog?.querySelectorAll<HTMLButtonElement>("button") ?? [])].find((b) => /save/i.test(b.textContent ?? ""));
+    await act(async () => {
+      save?.click();
+      await Promise.resolve();
+    });
+    return box;
+  }
+
+  it("sends the description with the file at the form's save and calls no description request", async () => {
+    api.list.mockResolvedValue([stored]);
+    const sent = vi.fn();
+    const form = await mount({ key: "fileId", kind: "file", label: "File", value: "f1", source, accept }, sent);
+    await vi.waitFor(() => expect(form.textContent).toContain("id-card.pdf"));
+
+    await describe(form, "signed copy");
+    await submit(form);
+
+    expect(api.updateDescription).not.toHaveBeenCalled();
+    const value = sent.mock.calls[0]?.[0].fileId as { fileId: string; descriptionI18n?: Record<string, string> };
+    expect(value.fileId).toBe("f1");
+    expect(Object.values(value.descriptionI18n ?? {})).toEqual(["signed copy"]);
+  });
+
+  it("sends the file alone while its description is the one the server holds", async () => {
+    api.list.mockResolvedValue([{ ...stored, descriptionI18n: { en: "kept" } }]);
+    const sent = vi.fn();
+    const form = await mount({ key: "fileId", kind: "file", label: "File", value: "f1", source, accept }, sent);
+    await vi.waitFor(() => expect(form.textContent).toContain("id-card.pdf"));
+
+    await submit(form);
+
+    expect(sent.mock.calls[0]?.[0]).toEqual(expect.objectContaining({ fileId: { fileId: "f1" } }));
+  });
+
+  it("holds the description of a file uploaded in this edit the same way", async () => {
+    api.list.mockResolvedValue([]);
+    api.upload.mockResolvedValue({ attachmentId: "n1", originalName: "new.pdf", mimeType: "application/pdf", fileSize: 10 });
+    const sent = vi.fn();
+    const form = await mount({ key: "fileId", kind: "file", label: "File", value: "", source: { ...source, entityId: undefined }, accept }, sent);
+    const input = form.querySelector<HTMLInputElement>('input[type="file"]');
+    Object.defineProperty(input, "files", { configurable: true, value: [new File(["x"], "new.pdf", { type: "application/pdf" })] });
+    await act(async () => {
+      input?.dispatchEvent(new Event("change", { bubbles: true }));
+      await new Promise((r) => setTimeout(r, 50));
+    });
+    await vi.waitFor(() => expect(form.textContent).toContain("new.pdf"));
+
+    await describe(form, "fresh");
+    await submit(form);
+
+    expect(api.updateDescription).not.toHaveBeenCalled();
+    const value = sent.mock.calls[0]?.[0].fileId as { fileId: string; descriptionI18n?: Record<string, string> };
+    expect(value.fileId).toBe("n1");
+    expect(Object.values(value.descriptionI18n ?? {})).toEqual(["fresh"]);
   });
 });
 

@@ -35,6 +35,17 @@ export interface RecordFileSource {
   readonly directDownload?: boolean;
 }
 
+/**
+ * What a `file` field holds in the form: the id of the file it keeps (`""` for none) and, while the
+ * reader changed the file's description and the form is not saved, that description per language.
+ * The save sends both, and the server stores the description on the file with the record; a form
+ * left unsaved drops it.
+ */
+export interface RecordFormFile {
+  readonly fileId: string;
+  readonly descriptionI18n?: Readonly<Record<string, string>>;
+}
+
 /** What a form's file may be. */
 export interface RecordFileRule {
   /** The largest file taken, in bytes. */

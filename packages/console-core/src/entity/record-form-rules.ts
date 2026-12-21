@@ -11,6 +11,7 @@ import type {
   SignatureValue,
   VerdictValue,
 } from "./record-form-types";
+import type { RecordFormFile } from "./record-form-file";
 import { isPlace, type RecordPlace } from "./record-place";
 
 /** Why a field refuses the value it holds. */
@@ -70,6 +71,8 @@ export function initialFieldValue(field: RecordFormField): unknown {
       return field.value ?? ({ choice: null, detail: "" } satisfies ChoiceDetailValue);
     case "part":
       return field.value ?? null;
+    case "file":
+      return { fileId: field.value ?? "" } satisfies RecordFormFile;
     case "repeat": {
       if (field.rows) return field.rows.map((row) => ({ ...row }));
       return Array.from({ length: Math.max(0, field.initialRows) }, () => emptyRow(field.columns));
@@ -121,6 +124,8 @@ export function validateField(field: RecordFormField, value: unknown): FieldErro
       return null;
     case "check":
       return required && (value === null || value === undefined) ? "required" : null;
+    case "file":
+      return required && blank((value as RecordFormFile | undefined)?.fileId) ? "required" : null;
     case "place":
       // Zero and zero is how a record without a place stores its coordinates.
       return required && !isPlace(value as RecordPlace | null | undefined) ? "required" : null;
