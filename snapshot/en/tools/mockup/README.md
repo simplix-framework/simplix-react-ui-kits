@@ -94,7 +94,7 @@ cd <mockup-root> && pnpm install
 pnpm storybook
 ```
 
-The root depends on the UI kit and on this package (`workspace:*` by default; `--ui-kit-version` and `--mockup-version` name a `link:` path or a published version), and its scripts run `simplix-mockup`. Its library versions are the ones the framework checkout's lockfile resolves, which `check-versions` keeps them equal to; with `--workspace`, a library that workspace's catalog pins is a `catalog:` dependency instead. With `--framework-version`, the root depends on the published `@simplix-react/*` packages instead of rendering a checkout.
+The root depends on the UI kit and on this package (`workspace:*` by default; `--ui-kit-version` and `--mockup-version` name a `link:` path or a published version), and its scripts run `simplix-mockup`. Its library versions are the ones the framework checkout's lockfile resolves, which `check-versions` keeps them equal to; with `--workspace`, a library that workspace's catalog pins is a `catalog:` dependency instead. Without `--workspace`, it names the pnpm the framework's projects run (`packageManager`) and allows esbuild's install script (`pnpm.onlyBuiltDependencies`). With `--framework-version`, the root depends on the published `@simplix-react/*` packages instead of rendering a checkout.
 
 `mockup.config.json` names the framework checkout (`framework`), the UI kit (`uiKit`), the design (`design`) and the directories that hold the root's designs (`designDirs`), the locales and the default detail presentation. The preset reads it, so the root's `.storybook/main.ts` only names the preset:
 
