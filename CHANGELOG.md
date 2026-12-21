@@ -21,6 +21,7 @@ version and date, then opens a fresh `Unreleased` section for the following deve
 
 ### Fixed
 
+- `init-mockup` writes a root outside a workspace with `packageManager` (`pnpm@10.12.4`, as a project the simplix-react CLI creates) and `pnpm.onlyBuiltDependencies: ["esbuild"]`, so `pnpm install` no longer fails with `ERR_PNPM_IGNORED_BUILDS` on a machine whose pnpm refuses an unapproved install script.
 - `SiteVideoPlayer` opens a YouTube video given a start (`startSeconds`, a link's `start` or a stored share) paused, as a file and a Vimeo video open: a move made before the video first plays cues it at that point (`cueVideoById`) instead of seeking, which the IFrame API answers by starting the video. `YouTubePlayerLike` takes `cueVideoById`.
 - `ConsolePageHeader` on a phone draws the 8px between the title row and the description from the `console-page-header-description` slot (variant `phone=true`) instead of a class on the element, so each design kit draws it and the design check passes.
 

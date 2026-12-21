@@ -22,6 +22,9 @@ import { frameworkPin, frameworkVersions } from "../lib/framework-versions.mjs";
 import { PACKAGE_ROOT } from "../lib/package-root.mjs";
 import { frameworkOf } from "../lib/mockup-root.mjs";
 
+/** The pnpm a project the framework's CLI creates names (its root package.json template). */
+const PACKAGE_MANAGER = "pnpm@10.12.4";
+
 const argv = process.argv.slice(2);
 const args = parseArgs(argv);
 if (!args.root || !args.name || !args["ui-kit"]) {
@@ -162,6 +165,13 @@ if (existsSync(manifestPath)) {
       ...pick(wanted.devDependencies),
     },
   };
+  // A root outside a workspace is a project of its own: it names the pnpm the framework's projects
+  // run, as a project the framework's CLI creates does, and lets esbuild (Vite's and Storybook's)
+  // run its install script, which a pnpm left to the machine's version refuses to install.
+  if (!args.workspace) {
+    manifest.packageManager = PACKAGE_MANAGER;
+    manifest.pnpm = { onlyBuiltDependencies: ["esbuild"] };
+  }
   writeFileSync(manifestPath, JSON.stringify(manifest, null, 2) + "\n");
   created.push("package.json");
 }
