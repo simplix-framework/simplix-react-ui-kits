@@ -44,8 +44,6 @@ export type { AggregateOp, StatusCountsOptions, StatusTilesInput } from "./statu
 export { RecordValueView } from "./record-value";
 export { isPlace, type RecordPlace } from "./record-place";
 export { treeLabels, type RecordTreeChoice } from "./record-tree-choice";
-export { indexScopes, localBrowseRows, orderedScopeNames, scopePath, toggledValues, withinScope, type RecordBrowse, type RecordBrowseRequest, type RecordBrowseRow, type RecordBrowseRows } from "./record-browse";
-export { RecordBrowseDialog, type RecordBrowseDialogProps } from "./record-browse-dialog";
 export { METER_WARN_SHARE, RecordMeter, meterShare, meterTone } from "./record-meter";
 export { moneyMeter } from "./money-meter";
 export type { MoneyMeterContract } from "./money-meter";

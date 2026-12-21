@@ -1,5 +1,4 @@
 import { i18nBaseValue } from "@simplix-react/i18n";
-import type { RecordBrowse } from "./record-browse";
 import type { EntityFacet, EntitySearch, LanguageSelectorPlacement, StatusTone } from "@simplix-react/ui";
 
 import type { RecordBadge, RecordValue } from "./record-value";
@@ -223,8 +222,6 @@ export interface ContractOverrides {
   readonly tones?: Readonly<Record<string, Readonly<Record<string, StatusTone>>>>;
   /** Field → the search a form's reference picker reads. A reference without one is edited as text. */
   readonly searches?: Readonly<Record<string, EntitySearch>>;
-  /** Field → the browse dialog beside a reference picker (`RecordBrowse`): the records listed by a tree. */
-  readonly browses?: Readonly<Record<string, RecordBrowse | undefined>>;
   /** Field → the facet a list filter over a reference reads (`createEntityFacet`, called with the list's filters). */
   readonly facets?: Readonly<Record<string, EntityFacet>>;
 }

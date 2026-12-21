@@ -234,31 +234,5 @@
     "goToPage": "Go to page",
     "close": "Close",
     "unregistered": "The console has no view for this kind of record, so it cannot be shown here."
-  },
-  "recordBrowse": {
-    "open": "Browse",
-    "all": "All",
-    "scope": "Scope",
-    "within": "{{scope}} (including below)",
-    "rowsOf": "List of {{scope}}",
-    "search": "Search by name",
-    "loading": "Loading",
-    "empty": "Nothing matches",
-    "emptyIn": "Nothing in {{scope}} matches “{{query}}”",
-    "outside": "Found {{count, number}} in all",
-    "showAll": "Show all",
-    "more": "Show more",
-    "narrow": "There are more results. Narrow them by name or scope",
-    "moreScopes": "{{first}} +{{count, number}}",
-    "picked": "{{count, number}} chosen",
-    "pickedOfLimit": "{{count, number}}/{{limit, number}} chosen",
-    "limitReached": "No more can be chosen",
-    "unpick": "Remove {{name}}",
-    "cancel": "Cancel",
-    "confirm": "Choose",
-    "back": "Back to the list",
-    "chooseScope": "Choose {{scope}}",
-    "expand": "Expand {{scope}}",
-    "collapse": "Collapse {{scope}}"
   }
 }
