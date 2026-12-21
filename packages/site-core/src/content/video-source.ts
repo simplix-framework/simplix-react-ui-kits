@@ -432,7 +432,9 @@ export function vimeoSource(videoId: string, hash?: string, create: VimeoFactory
     load(element) {
       const frame = element.ownerDocument.createElement("iframe");
       frame.src = vimeoPlayerAddress(videoId, hash);
-      frame.setAttribute("allow", "autoplay; fullscreen");
+      // `encrypted-media` lets a protected video start in this frame: without it the SDK answers the
+      // frame's `drminitfailed` by adding it and reloading the frame, which forgets the player's events.
+      frame.setAttribute("allow", "autoplay; fullscreen; encrypted-media");
       frame.setAttribute("frameborder", "0");
       frame.style.width = "100%";
       frame.style.height = "100%";

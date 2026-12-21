@@ -310,6 +310,21 @@ describe("a Vimeo video", () => {
     expect(frames.every((frame) => host.contains(frame))).toBe(true);
   });
 
+  it("allows the frame what a protected video needs, so the SDK never reloads it and drops the player's listeners", async () => {
+    const frames: HTMLIFrameElement[] = [];
+    vimeoSource("76979871", undefined, (frame) => {
+      frames.push(frame);
+      return Promise.resolve(new FakeVimeoPlayer());
+    }).load(host);
+    await settle();
+    // @vimeo/player 2.30.4 answers a frame's `drminitfailed` by adding `encrypted-media` to an `allow`
+    // that lacks it and setting `forcereload=drm` on its address: the frame loads again and forgets
+    // every event the player had asked it for.
+    const allowed = (frames[0].getAttribute("allow") ?? "").split(";").map((token) => token.trim());
+    expect(allowed).toEqual(["autoplay", "fullscreen", "encrypted-media"]);
+    expect(frames[0].src).toMatch(/^https:\/\/player\.vimeo\.com\/video\/\d+/);
+  });
+
   it("hands the SDK the frame and answers the player once it is ready, or the refusal of ready", async () => {
     const frame = document.createElement("iframe");
     vimeoSdk.made = [];
