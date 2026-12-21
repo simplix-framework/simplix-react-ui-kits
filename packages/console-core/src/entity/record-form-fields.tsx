@@ -294,10 +294,10 @@ function FieldBody({ field, value, onChange, error, liveError, warning, errorsSh
     default: {
       const offer = "offer" in field ? field.offer : undefined;
       const suggestions = "suggestions" in field ? offeredSuggestions(field.suggestions) : [];
-      if (suggestions.length > 0) return <SuggestedTextField common={common} email={field.kind === "email"} value={(value as string) ?? ""} onChange={onChange} placeholder={field.placeholder} suggestions={suggestions} bound={bound} />;
+      if (suggestions.length > 0) return <SuggestedTextField common={labelled} email={field.kind === "email"} value={(value as string) ?? ""} onChange={onChange} placeholder={field.placeholder} suggestions={suggestions} bound={bound} />;
       return (
         <FormFields.TextField
-          {...common}
+          {...labelled}
           type={field.kind === "email" ? "email" : "text"}
           value={(value as string) ?? ""}
           onChange={onChange}
