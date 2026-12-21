@@ -1,22 +1,12 @@
 # Console Records and Search
 
-How a record's detail names and orders what it draws, how a reference field chooses a record from a tree, and how the one console search finds a record or a screen.
+How a record's detail names and orders what it draws, and how the one console search finds a record or a screen.
 
 ## Record detail
 
 `RecordDetail` draws its notices above the body, under the head, with or without tabs: a notice explains the fields beneath it, so it is read first. A head figure takes its name from the field it draws: `contract.headFigures(fields, row)` returns `{ key, label, value }` for each contract field, with the label the list's column and the page's tile use, so one value has one name in every language and a screen writes no catalogue key for it. A figure that is not a field of the record (a share over two fields, a meter) is written as a `RecordHeadFigure` with its own label. A section is named for what it adds to the head, not for the field it holds: a section called "Value" holding a field "Value", or "Cost" under a head figure "Cost", draws the same value twice.
 
 A tab may hold several sub-collections of one subject instead of one: `lists` takes them, each with its key, its name, its list and its own verbs, and draws one at a time under the tab's sections, chosen on a segmented control that names each with its count. The tab's figure is then the sum of their counts unless the tab gives its own `count` (the requests that wait) or `null` for none, and `defaultList` names the list chosen first. A record whose collections would outgrow one strip of tabs keeps its strip short this way: a person's terms and signatures under one tab, their permits and documents under another.
-
-## Choosing a record from a tree
-
-A reference field whose records sort under a tree (the staff of an organization) takes `browse` beside its `search`: the field keeps its typing search and gains a button that opens `RecordBrowseDialog`. The dialog lists the records of the node chosen on the tree, the nodes under it included, and searches by text within that node. While the node holds nothing the text matches, it says how many rows match over every node and offers to look there; it never widens the search by itself. A row names its nodes with those under the chosen node first and the rest counted, every name in its tooltip, and can carry a detail, a note and why it cannot be chosen.
-
-- **One or several**: `reference` confirms one row; `referenceMulti` checks rows and confirms them together, capped by `limit`, the choice shown as chips in the footer.
-- **Where it opens**: on the node `initialScope` names for the values the field holds (the picked person's department), else on the whole tree.
-- **The rows**: `useRows` answers a request of node and text with rows, a loading flag and, where the server pages, `hasMore` and `onMore`; `localBrowseRows` answers it from a list held whole (candidates the server judged at once).
-- **On a phone** the tree is a step of its own: the rows pane opens with a button naming the chosen node, which leads back to the tree.
-- **A generated form** hands it through `useRecordContract`'s `browses` (field → `RecordBrowse`), as it hands `searches`.
 
 ## Console search
 
