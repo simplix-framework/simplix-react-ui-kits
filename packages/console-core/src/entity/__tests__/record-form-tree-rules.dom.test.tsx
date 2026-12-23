@@ -72,7 +72,7 @@ describe("a record form tree field with node data", () => {
     await press(byRole("combobox", "To") ?? document.querySelector('[role="combobox"]')!);
     expect(document.querySelector('[data-testid="icon-org"]')).not.toBeNull();
     expect(byRole("checkbox", "Org")).toBeUndefined();
-    await press(button("Org")!);
+    // The tree's only root starts open, so its items are drawn without a press on it.
     expect((byRole("checkbox", "Ben") as HTMLButtonElement).disabled).toBe(true);
     expect(byRole("checkbox", "Ben")?.closest('[data-slot="field-tree-row"]')?.getAttribute("title")).toBe("No channel");
     expect(document.body.textContent).not.toContain("No channel");
@@ -90,6 +90,9 @@ describe("a record form tree field with node data", () => {
   it("a tree folder opens on its name and an item is picked", async () => {
     await draw([{ key: "s", title: "S", fields: [{ key: "host", kind: "tree", label: "Host", value: "", nodes: staff() }] }]);
     await press(document.querySelector('[role="combobox"]')!);
+    // The tree's only root starts open: a press on its name closes it, and the next one opens it again.
+    await press(button("Org")!);
+    expect(button("Ann")).toBeUndefined();
     await press(button("Org")!);
     await press(button("Ann")!);
     expect(document.querySelector('[data-record-field="host"]')?.textContent).toContain("Ann");
