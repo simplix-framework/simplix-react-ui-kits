@@ -1,10 +1,13 @@
 import { defineSlotStyle } from "@simplix-react/ui/design";
 
-/** The row a record with a progress history stands in: the record, and its history beside it while it is wide. */
+/**
+ * The row a record with a progress history stands in: the record, and its history beside it while it is
+ * wide. It grows, since a dialog that keeps its height gives its content no height to take a share of.
+ */
 export const historyLayoutStyle = defineSlotStyle({
   slot: "console-history-layout",
   as: "part",
-  base: "flex h-full min-h-0 min-w-0 w-full",
+  base: "flex h-full min-h-0 min-w-0 w-full grow",
   variants: {},
   defaultVariants: {},
 });

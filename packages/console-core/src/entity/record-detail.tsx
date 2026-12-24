@@ -1,4 +1,4 @@
-import { useContext, useId, useState, type ReactNode } from "react";
+import { useContext, useId, useRef, useState, type ReactNode } from "react";
 import { useTranslation } from "@simplix-react/i18n/react";
 import {
   CrudDetail,
@@ -23,6 +23,7 @@ import { PACKAGE_NAMESPACE as LAYOUT_NAMESPACE } from "../layout/locales";
 import { PeekTitleContext } from "../layout/peek-body";
 import { RecordPaneContext, useUnreadRead } from "../layout/record-pane";
 import { UnreadableRecord } from "../layout/unreadable-record";
+import { useSteadyDialogHeight } from "../layout/use-steady-dialog-height";
 import { READ_FAILED_NOTICE_KEY, raisedRecordNotices, RecordNote, RecordNoticeMenu, RecordNotices, RecordVerbButton, RecordVerbs, standingNoticeKeys, verbAsBarAction } from "./record-blocks";
 import { PermissionMatrix } from "./permission-matrix";
 import {
@@ -269,6 +270,8 @@ export function RecordDetail({
   const inlineHistory = history && !aside.wide ? ({ history: { nodes: history.nodes }, historyTitle: history.title } as const) : undefined;
   const tabs = inlineHistory && declaredTabs && declaredTabs.length > 0 ? declaredTabs.map((tab, index) => (index === 0 ? { ...tab, ...inlineHistory } : tab)) : declaredTabs;
   const [openTab, setOpenTab] = useState(defaultTab ?? tabs?.[0]?.key ?? "");
+  const tabsRef = useRef<HTMLDivElement>(null);
+  useSteadyDialogHeight(tabsRef, !unread && tabs !== undefined && tabs.length > 1);
   const crud = useCrudPresentation();
   const presentationSwitch = crud?.presentationSwitch;
   // A drawer and a dialog put an overlay over the page header, and its control for put-away cards
@@ -288,7 +291,7 @@ export function RecordDetail({
       <RecordTabBody content={only} count={tabCountOf(only)} label={only.label} />
     </Stack>
   ) : tabs && tabs.length > 0 ? (
-    <Tabs value={openTab} onValueChange={setOpenTab}>
+    <Tabs ref={tabsRef} value={openTab} onValueChange={setOpenTab}>
       {/* The strip wraps onto a second line rather than hiding tabs behind a scroll arrow. */}
       <Flex align="center" justify="between" gap="sm" wrap>
         <TabsList variant="underline" className="h-auto flex-wrap">

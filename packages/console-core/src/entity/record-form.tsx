@@ -6,6 +6,7 @@ import { partAttributes, slotAttributes } from "@simplix-react/ui/design";
 import { CheckIcon, ChevronsDownUpIcon, ChevronsUpDownIcon } from "lucide-react";
 
 import { CountedTab } from "../layout/page-tabs";
+import { useSteadyDialogHeight } from "../layout/use-steady-dialog-height";
 import { RecordNote, RecordNotices, RecordVerbButton, RefusalNotice, verbAsBarAction, verbAsBarStandard, type RecordNotice, type RecordVerb } from "./record-blocks";
 import { FormErrorSummary } from "./form-error-summary";
 import { RecordFormBusyContext } from "./record-form-busy";
@@ -685,6 +686,8 @@ export function RecordForm({ title, titleHidden = false, sections, notices, note
   const tabbed = !stepped && tabs !== undefined && tabs.length > 1 ? tabs : undefined;
   const tabOfField = tabbed ? fieldTabs(sections, tabbed) : {};
   const [openTab, setOpenTab] = useState(() => (tabbed ? ((openAt ? tabOfField[openAt] : undefined) ?? tabbed[0]!.key) : ""));
+  const tabsRef = useRef<HTMLDivElement>(null);
+  useSteadyDialogHeight(tabsRef, tabbed !== undefined);
   /** Opens the tab a field stands on, before the focus moves to it. */
   const toTabOf = (key: string | undefined) => {
     const tab = key === undefined ? undefined : tabOfField[key];
@@ -903,7 +906,7 @@ export function RecordForm({ title, titleHidden = false, sections, notices, note
           {reviewing ? <RecordFormReview sections={sections} values={form.values} options={steps} /> : <RecordFormSections sections={drawnSections} form={drawnForm} refusal={refusal} fieldNotices={fieldNotices} markChanges={markChanges} foldAll={foldAll} />}
         </div>
       ) : tabbed ? (
-        <Tabs value={openTab} onValueChange={setOpenTab}>
+        <Tabs ref={tabsRef} value={openTab} onValueChange={setOpenTab}>
           {/* The strip wraps onto a second line rather than hiding tabs behind a scroll arrow, as a record's does. */}
           <TabsList variant="underline" className="h-auto flex-wrap">
             {tabbed.map((tab) => {
