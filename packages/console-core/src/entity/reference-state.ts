@@ -1,11 +1,11 @@
-import { getHttpStatus } from "@simplix-react/api";
+import { recordIsAbsent, recordIsOutOfScope } from "@simplix-react/api";
 import { useQuery } from "@tanstack/react-query";
 
 import { useAllowed, type OperationAccess } from "./allowed";
 
 /**
  * Whether the record a reference names can be opened: it exists and the reader may read it
- * (`live`), it no longer exists (`deleted`), the reader may not read records of its kind
+ * (`live`), the server said it no longer exists (`deleted`), the reader cannot read it
  * (`unavailable`), or the answer is still on its way (`loading`).
  */
 export type ReferenceState = "live" | "deleted" | "unavailable" | "loading";
@@ -15,9 +15,14 @@ export type ReferenceState = "live" | "deleted" | "unavailable" | "loading";
  * narrowed to the ids asked about (`<idField>.in=a,b,c`).
  *
  * <p>The search returns only rows that exist and that the reader may read; a soft-deleted row is
- * not returned. An id asked about and not returned is therefore a record that is gone. A refusal
- * of the whole search (HTTP 403) means the reader may not read that kind at all, so every id of it
- * is unavailable; any other failure decides nothing and the references stay links.
+ * not returned, and neither is one outside the sites or teams the reader looks after. An id asked
+ * about and not returned therefore says only that the reader cannot open it from here. Whether it
+ * is gone is what its own read answers (`read`): 404 is gone, 403 is out of the reader's reach, and
+ * a record that is answered is a live one the search leaves out. With no `read` it is
+ * `unavailable`, never `deleted`: a record in use drawn as deleted sends an approver to reject a
+ * request over it. A refusal of the whole search (HTTP 403) means the reader may not read that kind
+ * at all, so every id of it is unavailable; any other failure decides nothing and the references
+ * stay links.
  */
 export interface ReferenceLookup {
   /**
@@ -25,6 +30,8 @@ export interface ReferenceLookup {
    * threw; a 403 is read as the reader lacking access.
    */
   readonly find: (ids: readonly string[]) => Promise<readonly string[]>;
+  /** Reads one record by its id, asked only for an id `find` did not return. Throws what the request threw. */
+  readonly read?: (id: string) => Promise<unknown>;
   /** What the search requires of the reader; a reader it refuses gets `unavailable` without a request. */
   readonly access?: OperationAccess;
 }
@@ -36,11 +43,13 @@ export interface ReferenceLookup {
  * @param list the kind's list (search) call, which resolves to a page with `content`
  * @param idField the kind's id field, which is both the filter key and the field read back
  * @param access what the list requires of the reader (its generated `list<Entity>Access`)
+ * @param read the kind's generated read by id (`get<Entity>`), which tells a deleted record from one the reader cannot see
  */
 export function lookupFromList<P, Row>(
   list: (params: P) => Promise<{ readonly content?: readonly Row[] | null }>,
   idField: string,
   access?: OperationAccess,
+  read?: (id: string) => Promise<unknown>,
 ): ReferenceLookup {
   return {
     find: async (ids) => {
@@ -53,6 +62,8 @@ export function lookupFromList<P, Row>(
       });
     },
     access,
+    // The generated read takes the request's options after the id, so it is handed the id alone.
+    ...(read ? { read: (id: string) => read(id) } : {}),
   };
 }
 
@@ -77,6 +88,18 @@ export function referenceLookupFor(kind: string): ReferenceLookup | undefined {
 
 /** How many ids one search asks about, so the query string stays well under any URL limit. */
 export const REFERENCE_BATCH_SIZE = 50;
+
+/** What one record's own read says of it; a failure that says neither is thrown on. */
+async function stateByRead(read: NonNullable<ReferenceLookup["read"]>, id: string): Promise<"live" | "deleted" | "unavailable"> {
+  try {
+    await read(id);
+    return "live";
+  } catch (error) {
+    if (recordIsAbsent(error)) return "deleted";
+    if (recordIsOutOfScope(error)) return "unavailable";
+    throw error;
+  }
+}
 
 /** Answers the state of one record, asking the kind's search once for every id asked in the same tick. */
 export type ReferenceStateLoader = (kind: string, id: string) => Promise<Exclude<ReferenceState, "loading">>;
@@ -104,9 +127,12 @@ export function createReferenceStateLoader(
   const ask = async (lookup: ReferenceLookup, waiting: Map<string, Waiter[]>) => {
     try {
       const found = new Set(await lookup.find([...waiting.keys()]));
-      settle(waiting, (id) => (found.has(id) ? "live" : "deleted"));
+      for (const [id, waiters] of waiting) {
+        const answer = found.has(id) ? Promise.resolve("live" as const) : lookup.read ? stateByRead(lookup.read, id) : Promise.resolve("unavailable" as const);
+        for (const waiter of waiters) answer.then(waiter.resolve, waiter.reject);
+      }
     } catch (error) {
-      if (getHttpStatus(error) === 403) {
+      if (recordIsOutOfScope(error)) {
         settle(waiting, () => "unavailable");
         return;
       }

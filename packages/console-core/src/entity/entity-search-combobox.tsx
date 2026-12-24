@@ -43,6 +43,9 @@ interface EntitySearchComboboxProps {
  * says so instead of ending silently — the failure this replaces was a picker that
  * simply had no entry for a row that exists.
  *
+ * <p>A list the reader's account may not read closes the picker and says so under the field, and a
+ * read that failed says so in the open list with a retry: neither reads as "no such record".
+ *
  * <p>Pair it with a {@link createEntitySearch} hook, which keeps the current value's
  * label resolved whether or not that row is in the latest result page. For a bounded
  * catalogue use {@link EntityCombobox} instead — one request, filtered in the browser.
@@ -60,6 +63,8 @@ export function EntitySearchCombobox({ label, value, onChange, picked, search, e
       serverSearch
       onSearch={search.onSearch}
       loading={search.loading}
+      unread={search.unread}
+      onRetry={search.retry}
       error={error}
       placeholder={placeholder}
       description={description}

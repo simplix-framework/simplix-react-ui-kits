@@ -140,6 +140,8 @@ export function filterDef<Row>(filter: RecordFilter<Row>): FilterDef {
       onSearch: filter.facet.onSearch,
       loading: filter.facet.loading,
       selectedOptions: filter.facet.selectedOptions,
+      unread: filter.facet.unread,
+      onRetry: filter.facet.retry,
     };
   }
   if (filter.kind === "choice") {

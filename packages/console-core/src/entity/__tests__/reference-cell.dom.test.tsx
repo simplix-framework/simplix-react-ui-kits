@@ -76,7 +76,7 @@ describe("a list cell that names a person", () => {
 
   it("draws no link, and says why, where the account no longer exists", async () => {
     const find = vi.fn(async () => [] as string[]);
-    registerReferenceLookup("userAccount", { find });
+    registerReferenceLookup("userAccount", { find, read: () => Promise.reject(Object.assign(new Error("Not found"), { status: 404 })) });
     const { host: cell } = await draw(user, { userId: "u1", userName: "Mira Han" });
     await settled(find, cell, () => cell.querySelector("[data-record-gone]") !== null);
     expect(cell.querySelector('[data-variant="link"]')).toBeNull();

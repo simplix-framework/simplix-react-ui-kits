@@ -11,6 +11,7 @@ version and date, then opens a fresh `Unreleased` section for the following deve
 
 ## [0.1.10] - Unreleased
 
+- `lookupFromList` takes `read`, the kind's own read by id: a reference the search does not return is told as deleted only when that read says so.
 ### Changed
 
 - A refused save is told once. Where the server names fields of the form, the summary over the footer lists them, each name goes to its field when pressed, and the focus moves to the first of them, its tab and its folded section opened; the notice is drawn for a refusal that marks no field, with what the server said of each. A field's message goes as its value changes, one cell of a list at a time, and the badge of the form reads 「고칠 항목 n개」 where it said every required field was filled.
@@ -29,6 +30,8 @@ version and date, then opens a fresh `Unreleased` section for the following deve
 ### Fixed
 
 - The errors of a screen leave the error dialog when its reader opens another route, where they stood over the new screen and read as its own (`useErrorsLeaveWithRoute`, called by the console window and the phone shell).
+- A reference to a record the search did not return is no longer drawn as deleted: it may stand outside the reader's sites. It is unavailable until its own read says it is gone.
+- A combobox and a filter whose list the account may not read, or whose read failed, say so, where both read 「검색 결과가 없습니다」.
 - The code cells of a form take the full-width digits a Japanese input method types.
 - A console window no longer freezes when it passes under 768px while a record or a form is open. The room under the last card (`useScrollEndRoom`) judged the overflow with the room it had decided itself in it, and the spacer was taken out of the tree and put back, which the hook's own observer reported: with content that gives way to the room and a panel rising 4px into place, the two answers followed each other without leaving a frame to paint. The overflow is now judged as it is without the room, once in a frame, and an overflow of 8px or less is none; the spacer stays in the tree. `useScrollEndRoom(region, spacer)` takes the spacer's ref.
 - An open form or record whose record is not there, is out of the reader's range or could not be read is drawn in the pane it was opened in, with the page's title, the reason, 「다시 시도」 for a read that failed, and the way back. A form that returns only `QueryFallback` used to leave a dialog with no title, no close button and one grey line, with the error dialog over it: `CrudPage` now draws it (dialog, side pane, drawer, page and phone), keeps the title and the close button while the record is read, and the error dialog leaves such a read alone. `RecordDetail` draws no section title and no action for a record it never read, and a screen that answers `null` for an open record says so in the same way.

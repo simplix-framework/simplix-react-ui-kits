@@ -1,9 +1,9 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import { createReferenceStateLoader, REFERENCE_BATCH_SIZE, type ReferenceLookup } from "../reference-state";
 
 /** A loader whose batches flush when the test says so, over lookups that record what they were asked. */
-function harness(lookups: Record<string, (ids: readonly string[]) => Promise<readonly string[]>>) {
+function harness(lookups: Record<string, (ids: readonly string[]) => Promise<readonly string[]>>, read?: ReferenceLookup["read"]) {
   const asked: Record<string, string[][]> = {};
   let flush: () => void = () => undefined;
   const load = createReferenceStateLoader(
@@ -15,6 +15,7 @@ function harness(lookups: Record<string, (ids: readonly string[]) => Promise<rea
           (asked[kind] ??= []).push([...ids]);
           return find(ids);
         },
+        read,
       };
       return lookup;
     },
@@ -26,6 +27,7 @@ function harness(lookups: Record<string, (ids: readonly string[]) => Promise<rea
 }
 
 const refused = Object.assign(new Error("Forbidden"), { status: 403 });
+const absent = Object.assign(new Error("Not found"), { status: 404 });
 const broken = Object.assign(new Error("Internal"), { status: 500 });
 
 describe("the reference state loader", () => {
@@ -33,16 +35,34 @@ describe("the reference state loader", () => {
     const h = harness({ userAccount: async () => ["u1"], team: async () => ["t1"] });
     const answers = Promise.all([h.load("userAccount", "u1"), h.load("userAccount", "u2"), h.load("userAccount", "u1"), h.load("team", "t1")]);
     h.flush();
-    expect(await answers).toEqual(["live", "deleted", "live", "live"]);
+    expect(await answers).toEqual(["live", "unavailable", "live", "live"]);
     expect(h.asked.userAccount).toEqual([["u1", "u2"]]);
     expect(h.asked.team).toEqual([["t1"]]);
   });
 
-  it("reads an id the search did not return as deleted", async () => {
-    const h = harness({ userAccount: async () => [] });
-    const answer = h.load("userAccount", "gone");
+  it("asks the record itself about an id the search did not return, and calls it deleted on a 404 alone", async () => {
+    const answers: Record<string, unknown> = { gone: absent, hidden: refused };
+    const read = vi.fn((id: string) => (answers[id] ? Promise.reject(answers[id]) : Promise.resolve({ id })));
+    const h = harness({ visitType: async () => ["listed"] }, read);
+    const states = Promise.all(["listed", "gone", "hidden", "narrowed"].map((id) => h.load("visitType", id)));
     h.flush();
-    expect(await answer).toBe("deleted");
+    expect(await states).toEqual(["live", "deleted", "unavailable", "live"]);
+    expect(read.mock.calls.map(([id]) => id)).toEqual(["gone", "hidden", "narrowed"]);
+  });
+
+  it("decides nothing about a record whose own read failed, and leaves the others their answer", async () => {
+    const h = harness({ visitType: async () => ["listed"] }, () => Promise.reject(broken));
+    const [listed, lost] = [h.load("visitType", "listed"), h.load("visitType", "lost")];
+    h.flush();
+    expect(await listed).toBe("live");
+    await expect(lost).rejects.toBe(broken);
+  });
+
+  it("never calls an id deleted that only the search left out", async () => {
+    const h = harness({ userAccount: async () => [] });
+    const answer = h.load("userAccount", "left-out");
+    h.flush();
+    expect(await answer).toBe("unavailable");
   });
 
   it("reads a refused search as every id of the kind unavailable", async () => {
@@ -98,5 +118,13 @@ describe("a lookup built from a list call", () => {
     }, "userId");
     expect(await lookup.find(["u1", "u2"])).toEqual(["u1"]);
     expect(seen).toEqual([{ "userId.in": "u1,u2", page: 0, size: 2 }]);
+    expect(lookup.read).toBeUndefined();
+  });
+
+  it("hands the kind's read the id alone", async () => {
+    const { lookupFromList } = await import("../reference-state");
+    const read = vi.fn(async (..._asked: unknown[]) => ({}));
+    await lookupFromList(async () => ({ content: [] }), "userId", undefined, read).read?.("u1");
+    expect(read.mock.calls).toEqual([["u1"]]);
   });
 });
