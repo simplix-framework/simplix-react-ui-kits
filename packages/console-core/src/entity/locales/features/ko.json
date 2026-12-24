@@ -188,6 +188,7 @@
     "deleted": "{{entity, josa(을/를)}} 삭제했습니다",
     "view": "보기",
     "readFailed": "이 항목을 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.",
+    "retry": "다시 시도",
     "addChild": "하위 {{entity}} 추가",
     "reorder": "순서 변경",
     "move": "이동"

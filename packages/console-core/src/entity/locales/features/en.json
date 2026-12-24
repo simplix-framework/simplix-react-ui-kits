@@ -195,6 +195,7 @@
     "deleted": "{{entity}} deleted",
     "view": "View",
     "readFailed": "This record could not be read. Try again in a moment.",
+    "retry": "Try again",
     "addChild": "Add {{entity}} under this",
     "reorder": "Change order",
     "move": "Move"

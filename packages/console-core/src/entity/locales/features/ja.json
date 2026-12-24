@@ -188,6 +188,7 @@
     "deleted": "{{entity}}を削除しました",
     "view": "表示",
     "readFailed": "この項目を読み込めませんでした。しばらくしてからもう一度お試しください。",
+    "retry": "再試行",
     "addChild": "下位の{{entity}}を追加",
     "reorder": "順序を変更",
     "move": "移動"

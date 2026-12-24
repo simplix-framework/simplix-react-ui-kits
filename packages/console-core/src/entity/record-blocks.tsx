@@ -1,4 +1,6 @@
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { QueryClientContext } from "@tanstack/react-query";
+import { useTranslation } from "@simplix-react/i18n/react";
 import { AlertBanner, Button, Flex, Stack, type ActionBarAction, type ActionBarStandard, type StatusTone, Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@simplix-react/ui";
 import { CircleAlertIcon, CircleCheckIcon, InfoIcon, TriangleAlertIcon } from "lucide-react";
 import { partAttributes, slotAttributes } from "@simplix-react/ui/design";
@@ -6,6 +8,7 @@ import { partAttributes, slotAttributes } from "@simplix-react/ui/design";
 import { NoticeCard } from "../notice/notice-card";
 import { NoticeMenu } from "../notice/notice-menu";
 import type { DismissibleNoticeKind } from "../notice/notice-kind";
+import { PACKAGE_NAMESPACE } from "./locales";
 import { recordNoteIconStyle, recordNoteStyle, verbBlockedStyle, verbReasonIconStyle, verbReasonStyle } from "./record-blocks.style";
 
 /** A message inside a panel, a form or a dialog: it stays as long as what it explains is on screen. */
@@ -50,6 +53,37 @@ const NOTICE_ICON = { info: InfoIcon, warning: TriangleAlertIcon, danger: Circle
  */
 export function raisedRecordNotices(notices: readonly RecordNotice[] | undefined): RecordNotice[] {
   return (notices ?? []).filter((notice) => notice.when !== false);
+}
+
+/** The key of the notice a record draws when its read failed, as the generated detail writes it. */
+export const READ_FAILED_NOTICE_KEY = "read-failed";
+
+/**
+ * The retry a failed-read notice offers when its screen gave it none: every read on screen that
+ * failed is read again.
+ *
+ * <p><b>A failure nobody can act on sends the reader to reload the page.</b> A record says that
+ * its read failed in a notice; the way to read again belongs beside that sentence, and the kit
+ * gives it so that every record has it, the ones laid down before this existed included. What
+ * failed with the record (its list behind it, a count) failed for the same reason more often than
+ * not, so one press asks for all of it again. Outside a query client there is nothing to ask, and
+ * the notice only says so.
+ */
+function useReadRetry(): RecordNotice["action"] {
+  const client = useContext(QueryClientContext);
+  const { t } = useTranslation(PACKAGE_NAMESPACE + "/features");
+  return useMemo(
+    () =>
+      client
+        ? {
+            label: t("screen.retry"),
+            onClick: () => {
+              void client.refetchQueries({ type: "active", predicate: (query) => query.state.status === "error" });
+            },
+          }
+        : undefined,
+    [client, t],
+  );
 }
 
 /** A control in a row of verbs: the panel's reading verbs, a tab's own verbs, a dialog's foot. */
@@ -190,7 +224,9 @@ export function RefusalNotice({ refusal, title, body }: { readonly refusal: obje
  * closable notice card, every other as a banner.
  */
 export function RecordNotices({ notices }: { readonly notices?: readonly RecordNotice[] }) {
-  const raised = raisedRecordNotices(notices);
+  const readRetry = useReadRetry();
+  // A failed read is offered again where it is said; an action the screen gave the notice stands.
+  const raised = raisedRecordNotices(notices).map((notice) => (notice.key === READ_FAILED_NOTICE_KEY && !notice.action && readRetry ? { ...notice, action: readRetry } : notice));
   if (raised.length === 0) return null;
   return (
     <>

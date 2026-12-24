@@ -1,6 +1,7 @@
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 
+import { READ_FAILED_NOTICE_KEY } from "../../src/entity/record-blocks";
 import { render, typecheck, virtualRoot } from "./template-typecheck";
 
 /**
@@ -72,6 +73,12 @@ describe("the generated detail's read", () => {
     const source = render("detail.hbs", context);
     expect(source).toContain("useGetProduct(props.productId, { query: { meta: RECORD_READ_META } })");
     expect(source).toMatch(/notices=\{isError \?/);
+  });
+
+  it("names its failed-read notice by the key the kit offers the retry on", () => {
+    // `RecordNotices` gives the notice keyed `READ_FAILED_NOTICE_KEY` its retry, so the record laid
+    // down here, and every record laid down before, reads again without stating how.
+    expect(render("detail.hbs", context)).toContain(`{ key: "${READ_FAILED_NOTICE_KEY}", tone: "danger" as const, title: words.readFailed }`);
   });
 });
 

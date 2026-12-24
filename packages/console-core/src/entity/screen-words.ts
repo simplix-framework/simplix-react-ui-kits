@@ -56,6 +56,8 @@ export interface ScreenWords {
   readonly deleted: string;
   /** What a detail says when its read failed, so a failure never reads as an empty record. */
   readonly readFailed: string;
+  /** The verb a failed read offers: reading again. */
+  readonly retry: string;
 }
 
 /**
@@ -111,6 +113,7 @@ export function useScreenWords(entity: string, names?: { readonly label?: string
       saved: t("screen.saved", { entity: label }),
       deleted: t("screen.deleted", { entity: label }),
       readFailed: t("screen.readFailed"),
+      retry: t("screen.retry"),
     };
   }, [name, t, given]);
 }
