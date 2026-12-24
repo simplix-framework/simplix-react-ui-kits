@@ -44,12 +44,13 @@ export function ConsoleContentColumn({ children }: ConsoleContentColumnProps) {
   // The region measures itself, so neither shell holds a ref to hand it — and neither has to
   // remember to call the hook above whatever early return its own layout needs.
   const content = useRef<HTMLElement>(null);
-  const room = useScrollEndRoom(content);
+  const spacer = useRef<HTMLDivElement>(null);
+  const room = useScrollEndRoom(content, spacer);
   // A phone has no status strip to keep clear of: where nothing scrolls the screen ends at the foot
   // of the window, and the spacer with the gap before it left a 28px band under a record's footer
-  // (user request of 2026-12-17). Dropping it cannot start an overflow, so the measure stays put.
+  // (user request of 2026-12-17). It is hidden and not taken out of the tree: an element that comes
+  // and goes is a change of the content the room is judged by, and the judgement answered itself.
   const phone = useConsoleOnAPhone();
-  const spacer = !(phone && room === RESTING_ROOM);
 
   return (
     // The scroll owner is a `<main>` rather than a `div`, and `Stack` renders a `div` and takes no
@@ -70,7 +71,7 @@ export function ConsoleContentColumn({ children }: ConsoleContentColumnProps) {
         {/* The permissions every gated control depends on: a failed read is told above the screen it empties. */}
         <SelfAccessNotice />
         {children}
-        {spacer ? <div aria-hidden className={`${room} shrink-0 pointer-events-none`} /> : null}
+        <div ref={spacer} aria-hidden hidden={phone && room === RESTING_ROOM} className={`${room} shrink-0 pointer-events-none`} />
       </Stack>
     </main>
   );
