@@ -96,8 +96,8 @@ export interface ConsoleTopBarNotifications {
   readonly tabs?: NotificationsTabs;
   /** The tab the list opens on until the reader picks one; absent, the messages lead. */
   readonly openOn?: NotificationsTab;
-  /** How many messages are unread, counted on the messages' tab. */
-  readonly unread?: number;
+  /** How many messages are unread, counted on the messages' tab; `null` while the count was not read. */
+  readonly unread?: number | null;
   /** The press at the foot of the messages that opens every message received. */
   readonly showAll?: NotificationsPress;
 }

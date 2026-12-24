@@ -467,15 +467,15 @@ function RepeatField({ field, common, checked, errorsShown, refused, value, onCh
         </Stack>
         {field.ordered ? (
           <>
-            <Button type="button" size="icon-sm" variant="ghost" disabled={Boolean(common.disabled) || index === 0} aria-label={t("recordForm.moveRowUp", { row: index + 1 })} onClick={() => change(movedRow(value, index, -1))}>
+            <Button type="button" size="icon-sm" variant="ghost" disabled={Boolean(common.disabled) || index === 0} aria-label={field.rowName ? t("recordForm.moveNamedRowUp", { name: field.rowName, row: index + 1 }) : t("recordForm.moveRowUp", { row: index + 1 })} onClick={() => change(movedRow(value, index, -1))}>
               <ArrowUpIcon />
             </Button>
-            <Button type="button" size="icon-sm" variant="ghost" disabled={Boolean(common.disabled) || index === value.length - 1} aria-label={t("recordForm.moveRowDown", { row: index + 1 })} onClick={() => change(movedRow(value, index, 1))}>
+            <Button type="button" size="icon-sm" variant="ghost" disabled={Boolean(common.disabled) || index === value.length - 1} aria-label={field.rowName ? t("recordForm.moveNamedRowDown", { name: field.rowName, row: index + 1 }) : t("recordForm.moveRowDown", { row: index + 1 })} onClick={() => change(movedRow(value, index, 1))}>
               <ArrowDownIcon />
             </Button>
           </>
         ) : null}
-        <Button type="button" size="icon-sm" variant="ghost" disabled={common.disabled} aria-label={t("recordForm.removeRow", { row: index + 1 })} data-repeat-remove="" onClick={() => change(value.filter((_, i) => i !== index), { row: Math.min(index, value.length - 2), remove: true })}>
+        <Button type="button" size="icon-sm" variant="ghost" disabled={common.disabled} aria-label={field.rowName ? t("recordForm.removeNamedRow", { name: field.rowName, row: index + 1 }) : t("recordForm.removeRow", { row: index + 1 })} data-repeat-remove="" onClick={() => change(value.filter((_, i) => i !== index), { row: Math.min(index, value.length - 2), remove: true })}>
           <Trash2Icon />
         </Button>
       </Flex>
@@ -492,7 +492,7 @@ function RepeatField({ field, common, checked, errorsShown, refused, value, onCh
         <Flex>
           <Button type="button" size="sm" variant="outline" disabled={Boolean(common.disabled) || full} data-repeat-add="" onClick={add}>
             <PlusIcon />
-            {t("recordForm.addRow")}
+            {field.rowName ? t("recordForm.addNamedRow", { name: field.rowName }) : t("recordForm.addRow")}
           </Button>
         </Flex>
         <Text as="p" size="caption" tone="muted" role="status" className="empty:hidden">

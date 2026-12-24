@@ -412,9 +412,10 @@ export type RecordFormField =
    * of the same row, so a cell is drawn, and asked for, only on the rows where that column holds one
    * of the values (an approver on the rows whose role is a named person). `ordered` says the order of
    * the rows is part of the answer (the steps of a sequence): each row then has controls that move
-   * it up and down.
+   * it up and down. `rowName` is what one row is called, a noun as it stands inside a sentence
+   * (`step`): the buttons then say 「단계 추가」 and "Add step" where they say 「행 추가」 and "Add row".
    */
-  | ({ readonly kind: "repeat"; readonly columns: readonly RecordFormField[]; readonly rows?: readonly Record<string, unknown>[]; readonly initialRows: number; readonly maxRows?: number; readonly ordered?: boolean } & FieldCommon)
+  | ({ readonly kind: "repeat"; readonly columns: readonly RecordFormField[]; readonly rows?: readonly Record<string, unknown>[]; readonly initialRows: number; readonly maxRows?: number; readonly ordered?: boolean; readonly rowName?: string } & FieldCommon)
   /** An icon picked from the icon catalogue; the value is the icon's name, `""` for none. */
   | ({ readonly kind: "icon"; readonly value?: string } & FieldCommon)
   /**

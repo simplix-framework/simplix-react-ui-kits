@@ -13,6 +13,8 @@ version and date, then opens a fresh `Unreleased` section for the following deve
 
 ### Added
 
+- The `repeat` field of `RecordForm` takes `rowName`, the noun one row is called by (`step`): its buttons then say 「단계 추가」, "Add step" and 「ステップを追加」, and the ones that remove and move a row name it the same way. Without it they say row, as before.
+- `ConsoleNotificationsList` and `ConsoleTopBarNotifications` take `null` as `unread`, for a count that was not read: the messages' tab then writes no count, where it wrote 0 beside the line that says the messages could not be read.
 - `ActionDialog` takes `guardInput`: `false` lets a dialog whose input only confirms its decision (a name typed out before a removal) close without asking about unsaved input.
 - A field of a record's section takes `verb` (`RecordField.verb`), the one act over that value alone, drawn beside it: the original of a masked value is asked for and answered where the value stands, where the act stood at the head of the record.
 - A list in a record's tab takes `rowRecord`, the record each row stands for (`kind`, `id`, `name`): a press on the row opens that record's peek, where every press opened a window that repeated the row and the record was a second press away. The row's first text carries the way there for a keyboard and a screen reader, named by the record and what it is (the link value's new `opens`). A row that names no record, or a kind with no registered peek or not the reader's to read, keeps its window.

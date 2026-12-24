@@ -136,8 +136,8 @@ export interface ConsoleNotificationsListProps {
    * message stands.
    */
   readonly openOn?: NotificationsTab;
-  /** How many messages are unread, counted on the messages' tab. */
-  readonly unread?: number;
+  /** How many messages are unread, counted on the messages' tab; `null` while the count was not read, where the tab writes none. */
+  readonly unread?: number | null;
   /** The press at the foot of the messages that opens every message received (「받은 알림 전체 보기」). */
   readonly showAll?: NotificationsPress;
 }
@@ -296,7 +296,7 @@ export function ConsoleNotificationsList({ title, empty, waiting, waitingUnread,
   // Until the reader picks a tab, the list opens on the messages, or on the waiting work (what was not
   // read of it included) while no message stands; read on every draw, so messages that arrive after the panel opened lead.
   // Messages that are counted and were not read lead too: they are there, and the tab says why they are not.
-  const countedUnread = messagesUnread !== undefined && unread > 0;
+  const countedUnread = messagesUnread !== undefined && unread !== null && unread > 0;
   const [picked, setTab] = useState<NotificationsTab | null>(null);
   const tab: NotificationsTab = picked ?? openOn ?? (messages.length === 0 && !countedUnread && (areas.length > 0 || waitingUnread) ? "waiting" : "messages");
   const titled = Boolean(title);
@@ -323,7 +323,7 @@ export function ConsoleNotificationsList({ title, empty, waiting, waitingUnread,
       <div className="flex flex-col">
         {head}
         <div role="tablist" aria-label={tabs.label} className="flex" {...slotAttributes(notificationsTabsStyle, {})}>
-          <NotificationsTabButton tab="messages" chosen={tab === "messages"} label={tabs.messages} count={unread} icon={<InboxIcon aria-hidden />} onChoose={setTab} />
+          <NotificationsTabButton tab="messages" chosen={tab === "messages"} label={tabs.messages} count={unread ?? undefined} icon={<InboxIcon aria-hidden />} onChoose={setTab} />
           <NotificationsTabButton tab="waiting" chosen={tab === "waiting"} label={tabs.waiting} count={waitingUnread ? undefined : waitingTotal} icon={<ClipboardListIcon aria-hidden />} onChoose={setTab} />
         </div>
         <div role="tabpanel" aria-label={tab === "messages" ? tabs.messages : tabs.waiting} className="flex flex-col">

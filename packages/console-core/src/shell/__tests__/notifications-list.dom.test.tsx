@@ -168,6 +168,13 @@ describe("ConsoleNotificationsList", () => {
     expect(drawn.querySelector('[role="tabpanel"]')?.textContent).toBe("Loading");
   });
 
+  it("writes no count on the messages' tab while the count itself was not read, where it would say that none came", () => {
+    const drawn = draw({ tabs, unread: null, waitingUnread: { text: "Could not count" }, messagesUnread: { text: "Could not load" }, messages: [] });
+    expect([...drawn.querySelectorAll('[role="tab"]')].map((tab) => tab.textContent)).toEqual(["Received", "To do"]);
+    act(() => (drawn.querySelector('[role="tab"]') as HTMLButtonElement).click());
+    expect(drawn.querySelector('[role="tabpanel"]')?.textContent).toBe("Could not load");
+  });
+
   it("opens on the tab a press named, until the reader picks one", () => {
     const drawn = draw({ tabs, openOn: "waiting", unread: 1, waiting: [area([["Desk", 2]])], messages: [approved] });
     expect(drawn.querySelector('[role="tab"][aria-selected="true"]')?.textContent).toBe("To do2");
