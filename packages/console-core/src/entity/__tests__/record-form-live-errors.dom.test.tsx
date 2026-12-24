@@ -7,8 +7,8 @@ import { RecordForm, type RecordFormProps } from "../record-form";
 
 /**
  * The screen's own check (`fieldErrors`) is shown on its field as the values stand and holds the
- * submit while one stands; a `number` field with `outOfRange: "refuse"` keeps a value outside its
- * bounds and says why at once. A form using neither shows errors after a submit attempt only.
+ * submit while one stands; a `number` field keeps a value outside its bounds and says why at once,
+ * with one bound or both, unless it asks for `clamp`. Every other error waits for a submit attempt.
  */
 
 let root: Root | undefined;
@@ -43,6 +43,7 @@ afterEach(() => {
 
 const keep = { kind: "number", key: "keep", label: "Keep", value: 12, min: 1, max: 36, unit: "months", outOfRange: "refuse" } as const;
 const plainKeep = { kind: "number", key: "keep", label: "Keep", value: 12, min: 1, max: 36, unit: "months" } as const;
+const clampKeep = { ...plainKeep, outOfRange: "clamp" } as const;
 const name = { kind: "text", key: "name", label: "Name", value: "", required: true } as const;
 const fieldErrors: NonNullable<RecordFormProps["fieldErrors"]> = (values) => ({
   keep: Number(values.keep) < 10 && values.keep !== null ? "Shorter than the send log" : undefined,
@@ -155,14 +156,91 @@ describe("outOfRange refuse", () => {
   });
 });
 
-describe("a form using none of these options", () => {
-  it("clamps a number and shows nothing before a submit", () => {
+describe("a number field that names no outOfRange", () => {
+  it("keeps 40 in a 1~36 box, through the blur too, and says the limit at once", () => {
     mount({}, plainKeep);
+    type(amount(), "40");
+    act(() => amount().blur());
+    expect(amount().value).toBe("40");
+    expect(fieldOf("keep").querySelector('[role="alert"]')?.textContent).toContain("recordForm.errors.outOfRange");
+    expect(amount().getAttribute("aria-invalid")).toBe("true");
+  });
+
+  it("keeps 0 under a minimum when focus leaves, where the box used to raise it", () => {
+    mount({}, plainKeep);
+    type(amount(), "0");
+    act(() => {
+      amount().focus();
+      amount().blur();
+    });
+    expect(amount().value).toBe("0");
+    expect(fieldOf("keep").textContent).toContain("recordForm.errors.outOfRange");
+  });
+
+  it("holds the submit while the value stands outside the bounds, and saves once it is inside", async () => {
+    mount({}, plainKeep);
+    type(nameInput(), "Ada");
+    type(amount(), "40");
+    await press(submitButton());
+    expect(onSubmit).not.toHaveBeenCalled();
+    type(amount(), "36");
+    expect(fieldOf("keep").querySelector('[role="alert"]')).toBeNull();
+    await press(submitButton());
+    expect(onSubmit).toHaveBeenCalledTimes(1);
+    expect(onSubmit.mock.calls[0]?.[0]).toMatchObject({ keep: 36 });
+  });
+
+  it("names the one bound a field has, with its unit and without", () => {
+    mount({}, { kind: "number", key: "keep", label: "Keep", value: 12, min: 10, unit: "minutes" });
+    type(amount(), "5");
+    expect(amount().value).toBe("5");
+    expect(fieldOf("keep").querySelector('[role="alert"]')?.textContent).toBe("recordForm.errors.belowMin");
+    act(() => root?.unmount());
+    host?.remove();
+    mount({}, { kind: "number", key: "keep", label: "Keep", value: 12, max: 99 });
+    type(amount(), "100");
+    expect(amount().value).toBe("100");
+    expect(fieldOf("keep").querySelector('[role="alert"]')?.textContent).toBe("recordForm.errors.aboveMaxPlain");
+  });
+
+  it("holds its spinner to the bounds, since a press is no typed value", async () => {
+    mount({}, { ...plainKeep, value: 36 });
+    await press(fieldOf("keep").querySelector('button[aria-label="common.increase"]'));
+    expect(amount().value).toBe("36");
+    expect(fieldOf("keep").querySelector('[role="alert"]')).toBeNull();
+  });
+
+  it("does not refuse a value the reader cannot change", async () => {
+    mount({}, { ...plainKeep, value: 40, disabled: true });
+    expect(fieldOf("keep").querySelector('[role="alert"]')).toBeNull();
+    type(nameInput(), "Ada");
+    await press(submitButton());
+    expect(onSubmit).toHaveBeenCalledTimes(1);
+  });
+
+  it("says the limit inside a repeat row and holds the submit there too", async () => {
+    const rows = { kind: "repeat", key: "rows", label: "Rows", initialRows: 1, columns: [{ kind: "number", key: "count", label: "Count", value: 3, min: 1, max: 9 }] } as const;
+    mount({}, rows);
+    const cell = fieldOf("rows").querySelector('input[type="number"]') as HTMLInputElement;
+    type(nameInput(), "Ada");
+    type(cell, "12");
+    expect(cell.value).toBe("12");
+    expect(fieldOf("rows").querySelector('[role="alert"]')?.textContent).toContain("recordForm.errors.outOfRangePlain");
+    await press(submitButton());
+    expect(onSubmit).not.toHaveBeenCalled();
+  });
+});
+
+describe("a number field that asks for clamp", () => {
+  it("brings the value back inside the bounds and says nothing", () => {
+    mount({}, clampKeep);
     type(amount(), "40");
     expect(amount().value).toBe("36");
     expect(host?.querySelector('[role="alert"]')).toBeNull();
   });
+});
 
+describe("a form using none of these options", () => {
   it("shows a required field's error only after a submit attempt", async () => {
     mount({}, plainKeep);
     expect(host?.querySelector('[role="alert"]')).toBeNull();

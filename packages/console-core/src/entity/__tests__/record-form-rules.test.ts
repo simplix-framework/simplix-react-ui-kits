@@ -1,7 +1,10 @@
 import { describe, expect, it } from "vitest";
 import type { EntitySearch } from "@simplix-react/ui";
 
-import { emptyRow, fieldShown, formFieldErrors, initialFieldValue, isRangeOutOfOrder, movedRow, offeredSuggestions, partRefusals, requiredProgress, sectionFieldsDrawn, validateField } from "../record-form-rules";
+import { emptyRow, fieldShown, formFieldErrors, initialFieldValue, isRangeOutOfOrder, movedRow, offeredSuggestions, outsideBounds, partRefusals, refusesRange, requiredProgress, sectionFieldsDrawn, validateField } from "../record-form-rules";
+import en from "../locales/features/en.json";
+import ja from "../locales/features/ja.json";
+import ko from "../locales/features/ko.json";
 import type { RecordFormField } from "../record-form-types";
 
 const base = { key: "k", label: "L", required: true } as const;
@@ -237,5 +240,67 @@ describe("sectionFieldsDrawn", () => {
 
   it("draws no field the values hide, whatever the order names", () => {
     expect(keys({ fields, order: () => ["line", "country"] }, { country: "" })).toEqual(["country", "postal", "region"]);
+  });
+});
+
+describe("a number field's bounds", () => {
+  const amount = (extra: Partial<Extract<RecordFormField, { kind: "number" }>> = {}): RecordFormField => ({ kind: "number", key: "n", label: "N", ...extra });
+  const units = amount({ units: { key: "unit", value: "DAY", options: [{ value: "DAY", label: "days", min: 1, max: 1095 }, { value: "MONTH", label: "months", min: 1, max: 36 }] } });
+
+  it("refuses by default with both bounds or one, and not without a bound or when it asks for clamp", () => {
+    expect(refusesRange(amount({ min: 1, max: 500 }), {})).toBe(true);
+    expect(refusesRange(amount({ min: 1 }), {})).toBe(true);
+    expect(refusesRange(amount({ max: 500 }), {})).toBe(true);
+    expect(refusesRange(amount({ min: 1, max: 500, outOfRange: "refuse" }), {})).toBe(true);
+    expect(refusesRange(amount(), {})).toBe(false);
+    expect(refusesRange(amount({ min: 1, max: 500, outOfRange: "clamp" }), {})).toBe(false);
+    expect(refusesRange({ kind: "text", key: "t", label: "T" }, {})).toBe(false);
+  });
+
+  it("is outside below the minimum and above the maximum, and inside on a bound", () => {
+    const field = amount({ min: 1, max: 500 });
+    expect(outsideBounds(field, 0, {})).toBe(true);
+    expect(outsideBounds(field, 501, {})).toBe(true);
+    expect(outsideBounds(field, 1, {})).toBe(false);
+    expect(outsideBounds(field, 500, {})).toBe(false);
+    expect(outsideBounds(amount({ min: 10 }), 9, {})).toBe(true);
+    expect(outsideBounds(amount({ min: 10 }), 9_999_999, {})).toBe(false);
+    expect(outsideBounds(amount({ max: 99 }), 100, {})).toBe(true);
+    expect(outsideBounds(amount({ max: 99 }), -5, {})).toBe(false);
+  });
+
+  it("leaves an empty box, a clamping box and a box the reader cannot change", () => {
+    expect(outsideBounds(amount({ min: 1, max: 500 }), null, {})).toBe(false);
+    expect(outsideBounds(amount({ min: 1, max: 500 }), Number.NaN, {})).toBe(false);
+    expect(outsideBounds(amount({ min: 1, max: 500, outOfRange: "clamp" }), 501, {})).toBe(false);
+    expect(outsideBounds(amount({ min: 1, max: 500, disabled: true }), 501, {})).toBe(false);
+    expect(outsideBounds(amount({ min: 1, max: 500, disabled: "Locked by the plan" }), 501, {})).toBe(false);
+  });
+
+  it("judges by the bounds of the unit chosen beside it", () => {
+    expect(outsideBounds(units, 40, { unit: "MONTH" })).toBe(true);
+    expect(outsideBounds(units, 40, { unit: "DAY" })).toBe(false);
+  });
+
+  it("reports the field in formFieldErrors, and a repeat row that holds one as incomplete", () => {
+    const sections = [{ key: "s", fields: [amount({ min: 1, max: 500 })] }];
+    expect(formFieldErrors(sections, { n: 501 })).toEqual({ n: "outOfRange" });
+    expect(formFieldErrors(sections, { n: 500 })).toEqual({});
+    const repeat: RecordFormField = { kind: "repeat", key: "rows", label: "Rows", initialRows: 0, columns: [amount({ key: "count", min: 1, max: 9 })] };
+    expect(validateField(repeat, [{ count: 12 }])).toBe("rowIncomplete");
+    expect(validateField(repeat, [{ count: 9 }])).toBeNull();
+  });
+
+  it.each([
+    ["en", en],
+    ["ko", ko],
+    ["ja", ja],
+  ] as const)("%s says each limit with its bounds, and with the unit where one is named", (_language, catalog) => {
+    const errors = catalog.recordForm.errors;
+    for (const key of ["outOfRange", "outOfRangePlain"] as const) expect(errors[key]).toMatch(/\{\{min\}\}.*\{\{max\}\}/);
+    for (const key of ["belowMin", "belowMinPlain"] as const) expect(errors[key]).toContain("{{min}}");
+    for (const key of ["aboveMax", "aboveMaxPlain"] as const) expect(errors[key]).toContain("{{max}}");
+    for (const key of ["outOfRange", "belowMin", "aboveMax"] as const) expect(errors[key]).toContain("{{unit}}");
+    for (const key of ["outOfRangePlain", "belowMinPlain", "aboveMaxPlain"] as const) expect(errors[key]).not.toContain("{{unit}}");
   });
 });

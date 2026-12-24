@@ -50,7 +50,11 @@
       "evidenceMissing": "必須の証跡をすべて添付してください",
       "rowIncomplete": "すべての行の必須項目を入力してください",
       "outOfRange": "{{min}}~{{max}}{{unit}}の範囲で入力してください",
-      "outOfRangePlain": "{{min}}~{{max}}の範囲で入力してください"
+      "outOfRangePlain": "{{min}}~{{max}}の範囲で入力してください",
+      "belowMin": "{{min}}{{unit}}以上で入力してください",
+      "belowMinPlain": "{{min}}以上で入力してください",
+      "aboveMax": "{{max}}{{unit}}以下で入力してください",
+      "aboveMaxPlain": "{{max}}以下で入力してください"
     },
     "noEvidence": "添付ファイルはありません",
     "dropHint": "添付ファイルはありません。ここにドロップするか、ファイルを選択します",

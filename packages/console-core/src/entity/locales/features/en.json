@@ -54,7 +54,11 @@
       "evidenceMissing": "Attach every required item",
       "rowIncomplete": "Fill in the required fields of every row",
       "outOfRange": "Enter a value from {{min}} to {{max}} {{unit}}",
-      "outOfRangePlain": "Enter a value from {{min}} to {{max}}"
+      "outOfRangePlain": "Enter a value from {{min}} to {{max}}",
+      "belowMin": "Enter {{min}} {{unit}} or more",
+      "belowMinPlain": "Enter {{min}} or more",
+      "aboveMax": "Enter {{max}} {{unit}} or less",
+      "aboveMaxPlain": "Enter {{max}} or less"
     },
     "noEvidence": "No file attached",
     "dropHint": "No files attached. Drop files here or choose a file",

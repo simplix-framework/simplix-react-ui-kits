@@ -172,7 +172,7 @@ export function validateField(field: RecordFormField, value: unknown): FieldErro
       const rows = (value ?? []) as readonly Record<string, unknown>[];
       if (required && rows.length === 0) return "required";
       // A cell its row does not draw is not asked for.
-      return rows.some((row) => field.columns.some((column) => fieldShown(column, row) && validateField(column, row[column.key]) !== null)) ? "rowIncomplete" : null;
+      return rows.some((row) => field.columns.some((column) => fieldShown(column, row) && (validateField(column, row[column.key]) !== null || outsideBounds(column, row[column.key], row)))) ? "rowIncomplete" : null;
     }
     default:
       return required && blank(value) ? "required" : null;
@@ -191,7 +191,7 @@ export function formFieldErrors(sections: readonly RecordFormSection[], values: 
   for (const section of sections)
     for (const field of section.fields) {
       if (!fieldShown(field, values)) continue;
-      const code = validateField(field, values[field.key]) ?? (outsideBounds(field, values) ? "outOfRange" : null);
+      const code = validateField(field, values[field.key]) ?? (outsideBounds(field, values[field.key], values) ? "outOfRange" : null);
       if (code) errors[field.key] = code;
     }
   return errors;
@@ -355,20 +355,33 @@ export function numberBounds(
   return chosen ? { min: chosen.min, max: chosen.max, unit: chosen.label } : { min: field.min, max: field.max, unit: field.unit };
 }
 
-/** Whether a number field refuses a value outside its bounds: it asks for `refuse` and has both bounds, those of the chosen unit when it offers units. */
+/**
+ * Whether a number field refuses a value outside its bounds, keeping what was typed: every number
+ * field with a bound does, unless it asks for `clamp`. The bounds are those of the chosen unit when
+ * it offers units.
+ *
+ * @param field the field
+ * @param values the form's values, which hold a chosen unit
+ */
 export function refusesRange(field: RecordFormField, values: Readonly<Record<string, unknown>>): boolean {
-  if (field.kind !== "number" || field.outOfRange !== "refuse") return false;
+  if (field.kind !== "number" || field.outOfRange === "clamp") return false;
   const { min, max } = numberBounds(field, values);
-  return min !== undefined && max !== undefined;
+  return min !== undefined || max !== undefined;
 }
 
-/** Whether a field that refuses an out-of-range value holds a number outside its bounds; an empty box is left to `required`. */
-function outsideBounds(field: RecordFormField, values: Readonly<Record<string, unknown>>): boolean {
-  if (field.kind !== "number" || !refusesRange(field, values)) return false;
-  const value = values[field.key];
+/**
+ * Whether a number field holds a value outside the bounds it refuses by. An empty box is left to
+ * `required`, and a field the reader cannot change is not refused for a value they did not type.
+ *
+ * @param field the field
+ * @param value the value it holds
+ * @param values the values beside it (the form's, or a repeat row's), which hold a chosen unit
+ */
+export function outsideBounds(field: RecordFormField, value: unknown, values: Readonly<Record<string, unknown>>): boolean {
+  if (field.kind !== "number" || field.disabled || !refusesRange(field, values)) return false;
   if (typeof value !== "number" || Number.isNaN(value)) return false;
   const { min, max } = numberBounds(field, values);
-  return value < (min as number) || value > (max as number);
+  return (min !== undefined && value < min) || (max !== undefined && value > max);
 }
 
 /** What a field explains of itself for the values as they stand; a function `info` reads them. An info with neither a text nor a check says nothing, so it is none. */

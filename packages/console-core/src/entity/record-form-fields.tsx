@@ -10,7 +10,7 @@ import { choiceFieldStyle, fullRowFieldStyle, repeatRowStyle, tickFieldStyle } f
 import { RecordPreviousValue } from "./record-form-changes";
 import { recordFieldMarkStyle } from "./record-form-changes.style";
 import { ChoiceCardsField } from "./record-form-field-choice-cards";
-import { emptyRow, fieldDescription, fieldShown, infoOf, movedRow, numberBounds, offeredSuggestions, partRefusals, refusesRange, validateField, type FieldErrorCode } from "./record-form-rules";
+import { emptyRow, fieldDescription, fieldShown, infoOf, movedRow, numberBounds, offeredSuggestions, outsideBounds, partRefusals, refusesRange, validateField, type FieldErrorCode } from "./record-form-rules";
 import type {
   CheckPairValue,
   ChoiceDetailValue,
@@ -42,7 +42,7 @@ import {
 import { FileField } from "./record-form-field-file";
 import type { RecordFormFile } from "./record-form-file";
 import { ImageField } from "./record-form-field-image";
-import { numberDigits, UnitNumberField } from "./record-form-field-units";
+import { UnitNumberField } from "./record-form-field-units";
 import { SealedFileField } from "./record-form-field-sealed-file";
 import { choicePrompt, encodeInstant, formatLocalDate, pad, parseTime } from "./record-form-field-values";
 import type { RecordPlace } from "./record-place";
@@ -108,8 +108,8 @@ export function RecordFieldView(props: RecordFieldViewProps) {
 }
 
 /**
- * The sentence a field's error code says. A value outside the bounds names them, with the unit
- * where there is one.
+ * The sentence a field's error code says. A value outside the bounds names them, both where the
+ * field has both and the one it has otherwise, with the unit where there is one.
  *
  * @param t the form's translate function
  * @param field the field
@@ -119,7 +119,8 @@ export function RecordFieldView(props: RecordFieldViewProps) {
 export function fieldErrorText(t: TranslateFunction, field: RecordFormField, values: Readonly<Record<string, unknown>> | undefined, code: FieldErrorCode): string {
   if (code === "outOfRange" && field.kind === "number") {
     const { min, max, unit } = numberBounds(field, values ?? {});
-    return unit ? t("recordForm.errors.outOfRange", { min: min ?? "", max: max ?? "", unit }) : t("recordForm.errors.outOfRangePlain", { min: min ?? "", max: max ?? "" });
+    const sentence = min !== undefined && max !== undefined ? "outOfRange" : min !== undefined ? "belowMin" : "aboveMax";
+    return unit ? t(`recordForm.errors.${sentence}`, { min: min ?? "", max: max ?? "", unit }) : t(`recordForm.errors.${sentence}Plain`, { min: min ?? "", max: max ?? "" });
   }
   return t(`recordForm.errors.${code}`);
 }
@@ -127,7 +128,9 @@ export function fieldErrorText(t: TranslateFunction, field: RecordFormField, val
 function FieldBody({ field, value, onChange, error, liveError, warning, errorsShown, serverError, values, refusedPaths, onUnitChange, controlId, describedBy, previous, tracksPrevious }: RecordFieldViewProps) {
   const { t } = useTranslation(PACKAGE_NAMESPACE + "/features");
   const previousId = useId();
-  const message = liveError ?? (error ? fieldErrorText(t, field, values, error) : serverError);
+  // A number says its own limit wherever it is drawn (a form, a repeat row, a sheet cell), so a value kept outside the bounds is never left without a word.
+  const code = error ?? (outsideBounds(field, value, values ?? {}) ? "outOfRange" : undefined);
+  const message = liveError ?? (code ? fieldErrorText(t, field, values, code) : serverError);
   const disabled = Boolean(field.disabled);
   // The framework spreads `inputProps` after its own attributes, so a key it does not set is left out, not undefined.
   const described = [describedBy, previous ? previousId : undefined].filter(Boolean).join(" ");
@@ -139,11 +142,12 @@ function FieldBody({ field, value, onChange, error, liveError, warning, errorsSh
   switch (field.kind) {
     case "number": {
       if (field.units && onUnitChange) return <UnitNumberField field={{ ...field, units: field.units }} common={labelled} value={(value as number | null) ?? null} unit={String(values?.[field.units.key] ?? field.units.value)} onChange={onChange} onUnitChange={onUnitChange} controlId={controlId} describedBy={describedBy} previous={previous} />;
-      // A box that refuses a value outside its bounds gets none of them: the framework's input clamps whatever reaches it, and keeps the width its bounds measure.
-      const refuse = refusesRange(field, values ?? {});
+      // A box that refuses a value outside its bounds keeps what was typed (`keep`): the framework's input then holds only its spinner to the bounds, and the limit is said by `message` above, in the kit's words and with the unit.
+      // A box the reader cannot change takes no typing and is not refused, so it is not asked to keep anything.
+      const refuse = !disabled && refusesRange(field, values ?? {});
       // The framework's wrapper puts the input in a row of its own only while it is given a prefix: a
       // field that may show its previous value always gives one, so the input never changes parent.
-      return <FormFields.NumberField {...common} value={(value as number | null) ?? null} onChange={onChange} suffix={field.unit} min={refuse ? undefined : field.min} max={refuse ? undefined : field.max} digits={refuse ? numberDigits([{ min: field.min, max: field.max }]) : undefined} placeholder={field.placeholder} prefixControl={tracksPrevious || previous ? <RecordPreviousValue id={previousId} previous={previous} /> : undefined} inputProps={controlId || described ? bound : undefined} />;
+      return <FormFields.NumberField {...common} value={(value as number | null) ?? null} onChange={onChange} suffix={field.unit} min={field.min} max={field.max} outOfRange={refuse ? "keep" : "clamp"} placeholder={field.placeholder} prefixControl={tracksPrevious || previous ? <RecordPreviousValue id={previousId} previous={previous} /> : undefined} inputProps={controlId || described ? bound : undefined} />;
     }
     case "select": {
       // The chosen option's meaning reads under the field; before a choice the field's own hint does.

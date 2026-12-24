@@ -50,7 +50,7 @@ export function UnitNumberField({ field, common, value, unit, onChange, onUnitCh
   const described = [describedBy, previous ? previousId : undefined].filter(Boolean).join(" ") || undefined;
   const { t } = useTranslation(PACKAGE_NAMESPACE + "/features");
   const chosen = { [field.units.key]: unit };
-  // A box that refuses a value outside the unit's bounds is given none of them, since the input clamps what it is given.
+  // A box that refuses a value outside the unit's bounds keeps what was typed; only its spinner is held to them.
   const refuse = refusesRange(field, chosen);
   const { min, max } = numberBounds(field, chosen);
   return (
@@ -67,8 +67,9 @@ export function UnitNumberField({ field, common, value, unit, onChange, onUnitCh
             onChangeCapture={(e) => {
               if ((e.target as HTMLInputElement).value === "") onChange(null);
             }}
-            min={refuse ? undefined : min}
-            max={refuse ? undefined : max}
+            min={min}
+            max={max}
+            outOfRange={refuse ? "keep" : "clamp"}
             placeholder={field.placeholder}
             disabled={common.disabled}
             required={common.required}

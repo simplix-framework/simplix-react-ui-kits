@@ -75,6 +75,12 @@ describe("missingForTransition", () => {
     const range = [text("period", 1, "REQUESTED", ["ISSUER"], { control: { kind: "range", key: "", label: "", granularity: "date" } })];
     expect(missingForTransition(range, { period: { from: "2026-05-02", to: "2026-05-01" } }, "REQUESTED")).toEqual({ period: "rangeOrder" });
   });
+
+  it("holds the transition for a number kept outside its bounds", () => {
+    const amount = [text("count", 1, "REQUESTED", ["ISSUER"], { control: { kind: "number", key: "", label: "", min: 1, max: 9 } })];
+    expect(missingForTransition(amount, { count: 12 }, "REQUESTED")).toEqual({ count: "outOfRange" });
+    expect(missingForTransition(amount, { count: 9 }, "REQUESTED")).toEqual({});
+  });
 });
 
 describe("derivedText", () => {

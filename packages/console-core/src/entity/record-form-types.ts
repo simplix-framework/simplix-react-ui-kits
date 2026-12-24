@@ -267,7 +267,12 @@ export type RecordFormField =
    * in place of the field's, and the screen's `derive` converts the amount when the unit changes.
    */
   | ({ readonly kind: "number"; readonly value?: number | null; readonly unit?: string; readonly min?: number; readonly max?: number; readonly units?: RecordFieldUnits;
-      /** `refuse`: a value outside the bounds stays as typed and is refused with a message at once; needs both bounds, else `clamp`. Default `clamp`. */
+      /**
+       * What becomes of a typed value outside `min` and `max`. `refuse` (the default): it stays as
+       * typed, the field says the limit at once and the form is not saved while it stands; one
+       * bound is enough. `clamp`: it is brought back inside the bounds without a word, which suits
+       * only a box that has nowhere to say what is wrong.
+       */
       readonly outOfRange?: "clamp" | "refuse";
     } & FieldCommon)
   /**

@@ -11,6 +11,10 @@ version and date, then opens a fresh `Unreleased` section for the following deve
 
 ## [0.1.10] - Unreleased
 
+### Changed
+
+- A `number` field of `RecordForm` keeps a typed value outside its bounds and says the limit at once, where it changed the value without a word (501 became 500, 0 became 1 when focus left) and the reader believed the typed value was saved. `outOfRange` now defaults to `refuse` and one bound is enough: the field says 「1~500분 범위로 입력해 주세요」, or 「10분 이상으로 입력해 주세요」 and 「100% 이하로 입력해 주세요」 for a field with one bound (`recordForm.errors.belowMin`, `belowMinPlain`, `aboveMax`, `aboveMaxPlain`; en, ko, ja), and the form is not saved while the value stands. The field says it wherever it is drawn (a form, a repeat row, a form sheet cell), a repeat row that holds such a value is incomplete and a form sheet's transition is held by it; the spinner buttons still stop at the bounds, and a field the reader cannot change is not refused for its stored value. `outOfRange: "clamp"` brings the old behaviour back, which the score sheet's score box keeps. Needs `@simplix-react/ui` with `NumberField`'s `outOfRange`.
+
 ### Fixed
 
 - `SiteVideoPlayer` draws the play cover of a paused file over the video, where the video covered it: a source appended its element (the `<video>`, the YouTube holder, the Vimeo frame) at the end of the stage, after the cover React had drawn first, so on opening and on a source change the video was painted on top and a press on the middle of the video reached nothing. Every source now puts its element first in the stage, under whatever the player draws there.
