@@ -87,7 +87,7 @@ export interface ConsoleProvidersProps {
 /** What {@link refreshOnLocaleChange} reads again and listens on. */
 export interface LocaleRefreshTargets {
   readonly i18nAdapter: { onLocaleChange(handler: (locale: string) => void): () => void };
-  readonly queryClient: Pick<QueryClient, "invalidateQueries">;
+  readonly queryClient: Pick<QueryClient, "invalidateQueries" | "getQueryCache">;
   readonly auth: { isAuthenticated(): boolean; getAccessToken(): string | null };
   readonly accessPolicy: { update(authData: unknown): Promise<void> };
 }
@@ -97,12 +97,24 @@ export interface LocaleRefreshTargets {
  * answers the server wrote in the language just left, and, while someone is signed in, the access
  * policy's own read of them, which carries their role and position names.
  *
+ * A read that has not answered once is read again when it ends. An invalidation joins such a read
+ * instead of repeating it, so the names of a page opened just before the change (the account's own
+ * language applied at its start) stayed in the language left. It is never cancelled: a caller that
+ * joined it, a route's guard among them, would be rejected with the cancellation.
+ *
  * @param targets the locale adapter listened on and what is read again
  * @returns the function that stops listening
  */
 export function refreshOnLocaleChange({ i18nAdapter, queryClient, auth, accessPolicy }: LocaleRefreshTargets): () => void {
   return i18nAdapter.onLocaleChange(() => {
+    const unanswered = queryClient.getQueryCache().findAll({ fetchStatus: "fetching" }).filter((query) => query.state.data === undefined);
     void queryClient.invalidateQueries();
+    for (const query of unanswered) {
+      void query.fetch().then(
+        () => queryClient.invalidateQueries({ queryKey: query.queryKey, exact: true }),
+        () => {},
+      );
+    }
     if (auth.isAuthenticated()) void accessPolicy.update(auth.getAccessToken());
   });
 }

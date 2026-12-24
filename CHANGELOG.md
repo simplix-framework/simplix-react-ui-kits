@@ -62,6 +62,7 @@ version and date, then opens a fresh `Unreleased` section for the following deve
 
 ### Fixed
 
+- A change of the interface language reads again, once it has answered, what was still being read for the first time: a page opened just before the change kept its names in the language left.
 - A record's tab over several lists no longer counts a list that could not be read as 0: the tab and the control show no
   figure until the list has answered, and `count: undefined` on a `RecordTabList` says that the screen does not know it.
 - The search window claims that no record matches only where every source answered: beside a source that failed the record may be in the one that did not. The line of a failed source is a press that asks that source again, and the window stays open (`FederatedSearchGroup.retry`).
