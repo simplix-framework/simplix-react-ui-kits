@@ -108,19 +108,26 @@ describe("RecordList presentation", () => {
   });
 });
 
-/** Runs a render with a browser storage in place, as the reader's browser has. */
+/** Puts a browser storage in place, as the reader's browser has it: a property of the page's global, which is its window. */
+const openBrowser = (storage: ReturnType<typeof memoryPresentationStorage>) => Object.assign(globalThis, { localStorage: storage, window: { localStorage: storage } });
+
+function closeBrowser() {
+  Reflect.deleteProperty(globalThis, "window");
+  Reflect.deleteProperty(globalThis, "localStorage");
+}
+
+/** Runs a render in that browser. */
 function withBrowserStorage<T>(initial: Record<string, string>, render: () => T): T {
-  const storage = memoryPresentationStorage(initial);
-  Object.assign(globalThis, { window: { localStorage: storage } });
+  openBrowser(memoryPresentationStorage(initial));
   try {
     return render();
   } finally {
-    Reflect.deleteProperty(globalThis, "window");
+    closeBrowser();
   }
 }
 
 describe("RecordList view switch", () => {
-  afterEach(() => Reflect.deleteProperty(globalThis, "window"));
+  afterEach(closeBrowser);
 
   // The server render never draws the switch itself (it appears after the first effect), so what the
   // list decided is read from the one visible consequence: the saved view replaces the presentation.
@@ -134,7 +141,7 @@ describe("RecordList view switch", () => {
   it("opens in the reader's saved view over the presentation, where the switch is offered", () => {
     const storage = memoryPresentationStorage();
     writeRememberedView(storage, "voices", "list");
-    Object.assign(globalThis, { window: { localStorage: storage } });
+    openBrowser(storage);
     const out = html({ presentation: "cards", viewToggle: true, viewKey: "voices" });
     expect(out).toContain("<table");
     expect(out).not.toContain('data-testid="list-card-grid"');
