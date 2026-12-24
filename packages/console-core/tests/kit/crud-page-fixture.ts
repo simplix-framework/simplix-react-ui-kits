@@ -55,7 +55,7 @@ export interface ProductDetailProps {
 export interface ProductFormProps {
   readonly productId?: string;
   readonly onClose?: () => void;
-  readonly onSuccess?: (createdId?: string) => void;
+  readonly onSuccess?: () => void;
   readonly onCancel?: () => void;
 }
 export declare function useProductList(params?: Readonly<Record<string, unknown>>, address?: ListAddress, scope?: string): { readonly rows: readonly ProductRow[]; readonly filters: CrudListFilters; readonly requestParams: Readonly<Record<string, unknown>> };

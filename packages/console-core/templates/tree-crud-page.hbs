@@ -236,8 +236,7 @@ export function {{EntityPascal}}CrudPage({ search, onNavigate }: {{EntityPascal}
         )}
 {{#if hasCreate}}
         // Keyed by the parent, so a form opened under another row starts from that row.
-        // A created record opens as the record it became; a create that answered with no id returns to the tree.
-        renderNew={(nav) => <{{EntityPascal}}Form key={parentId ?? "root"} parentId={parentId} onClose={nav.closePanel} onSuccess={(createdId?: string) => (createdId ? nav.showDetail(createdId) : nav.showList())} onCancel={nav.showList} />}
+        renderNew={(nav) => <{{EntityPascal}}Form key={parentId ?? "root"} parentId={parentId} onClose={nav.closePanel} onSuccess={nav.showList} onCancel={nav.showList} />}
 {{/if}}
 {{#if hasUpdate}}
         renderEdit={(id, nav) => (

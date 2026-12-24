@@ -54,7 +54,7 @@ const memberWidgets = join(virtualRoot, "modules", "other", "src", "widgets", "i
 
 const domainStub = `
 export interface ProductDetail { readonly productId: string; readonly name?: string; readonly status?: string; readonly kind?: string }
-export declare function useGetProduct(id: string, options?: unknown): { readonly data?: ProductDetail; readonly isLoading: boolean; readonly isError: boolean; readonly refetch: () => Promise<unknown> };
+export declare function useGetProduct(id: string, options?: unknown): { readonly data?: ProductDetail; readonly isLoading: boolean; readonly isError: boolean };
 export interface ProductListRow { readonly productId: string; readonly name?: string }
 export declare function useListProduct(params?: unknown, options?: unknown): { data: unknown; isLoading: boolean; error: unknown };
 `;
