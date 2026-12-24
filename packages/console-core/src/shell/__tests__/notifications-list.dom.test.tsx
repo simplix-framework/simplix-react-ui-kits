@@ -107,6 +107,29 @@ describe("ConsoleNotificationsList", () => {
     expect(drawn.textContent).toContain("No messages");
   });
 
+  it("says that the waiting work was not read where it would say that nothing waits, and offers to read again", () => {
+    const retry = vi.fn();
+    const drawn = draw({ tabs, waiting: [area([["Desk", 0]])], waitingUnread: { text: "Could not load", retry: { label: "Try again", onClick: retry } }, messages: [] });
+    const chosen = drawn.querySelector('[role="tab"][aria-selected="true"]');
+    expect(chosen?.textContent).toBe("To do");
+    expect(drawn.textContent).toContain("Could not load");
+    expect(drawn.textContent).not.toContain("Nothing to do");
+    act(() => ([...drawn.querySelectorAll("button")].find((one) => one.textContent === "Try again") as HTMLButtonElement).click());
+    expect(retry).toHaveBeenCalledTimes(1);
+  });
+
+  it("writes no total over the part of the waiting work that was read, and draws that part", () => {
+    const drawn = draw({ tabs, waiting: [area([["Desk", 2]])], waitingUnread: { text: "Loading" }, messages: [] });
+    expect(drawn.querySelector('[role="tab"][aria-selected="true"]')?.textContent).toBe("To do");
+    expect(drawn.querySelector('[role="tabpanel"]')?.textContent).toBe("LoadingDesk2");
+    expect(drawn.querySelector('[role="status"] button')).toBeNull();
+  });
+
+  it("says it in the one list too", () => {
+    const drawn = draw({ waiting: [], waitingUnread: { text: "Could not load" }, messages: [] });
+    expect(drawn.textContent).toBe("Could not load");
+  });
+
   it("puts the settling press at the end of the first day's heading, and opens them all from the foot", () => {
     const settle = vi.fn();
     const showAll = vi.fn();

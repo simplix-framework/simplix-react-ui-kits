@@ -1,5 +1,5 @@
 import { useMemo, type ReactNode } from "react";
-import { ChipFilter, CrudTree, EmptyState, useFilterBarState, type RowActionDef } from "@simplix-react/ui";
+import { ChipFilter, CrudTree, EmptyState, QueryFallback, useFilterBarState, type RowActionDef } from "@simplix-react/ui";
 
 import { toRowAction, type RecordAction, type RecordColumn } from "./record-list";
 import { RecordValueView } from "./record-value";
@@ -41,6 +41,12 @@ export interface RecordTreeProps<Row> {
   readonly leading?: ReactNode;
   /** Whether the rows are still being read: the table says so instead of drawing an empty tree. */
   readonly isLoading?: boolean;
+  /**
+   * Set while the read of the rows failed. With no row read, the tree's place says that they could not
+   * be loaded and offers to read again (`onRetry`, usually the query's `refetch`): an empty tree would
+   * say that there are none. Rows of an earlier answer stay drawn.
+   */
+  readonly failure?: { readonly onRetry: () => void };
   /** What a tree with no row says, once the read has answered. */
   readonly empty?: { readonly title: string; readonly description?: string };
 }
@@ -76,6 +82,7 @@ export function RecordTree<Row>({
   features = {},
   leading,
   isLoading,
+  failure,
   empty,
 }: RecordTreeProps<Row>) {
   const on = (feature: keyof RecordTreeFeatures) => features[feature] !== false;
@@ -98,6 +105,15 @@ export function RecordTree<Row>({
         options={chips.options.map(({ value, label }) => ({ value, label }))}
       />
     ) : null;
+
+  if (failure && rows.length === 0 && !isLoading)
+    return (
+      <CrudTree>
+        <CrudTree.TableCard fill>
+          <QueryFallback isLoading={false} isError onRetry={failure.onRetry} />
+        </CrudTree.TableCard>
+      </CrudTree>
+    );
 
   return (
     <CrudTree>

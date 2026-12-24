@@ -30,7 +30,7 @@ import { ConsoleAreaSwitch, type ConsoleArea } from "./area-switch";
 import { ConsoleBarSearch } from "./command-palette";
 import { CountedIconButton } from "./counted-icon-button";
 import { PACKAGE_NAMESPACE } from "./locales";
-import { ConsoleNotificationsList, type NotificationArea, type NotificationMessage, type NotificationsPress, type NotificationsTabs } from "./notifications-list";
+import { ConsoleNotificationsList, type NotificationArea, type NotificationMessage, type NotificationsPress, type NotificationsTabs, type NotificationsUnread } from "./notifications-list";
 import {
   previewAccountCaretStyle,
   previewAccountNameStyle,
@@ -81,6 +81,11 @@ export interface ConsoleTopBarNotifications {
   readonly onOpenChange: ((open: boolean) => void) | typeof UNBUILT;
   /** The work that waits on the reader, by the area of the menu it stands in. */
   readonly waiting?: readonly NotificationArea[];
+  /**
+   * Set while the counts of the waiting work are not all read: what the list says of it and the way to
+   * read again. The bell's badge then marks its count as a part (「3+」, 「?」 for none).
+   */
+  readonly waitingUnread?: NotificationsUnread;
   /** The messages addressed to the reader, newest first. */
   readonly messages?: readonly NotificationMessage[];
   /** The press that settles every message at once; absent where none is unread. */
@@ -363,7 +368,7 @@ function NotificationsButton({
     <Popover open={open} onOpenChange={onOpenChange}>
       <PopoverTrigger asChild>
         <span>
-          <CountedIconButton count={notifications.count ?? 0} label={notifications.label} onClick={() => onOpenChange(!open)}>
+          <CountedIconButton count={notifications.count ?? 0} partial={notifications.waitingUnread !== undefined} label={notifications.label} onClick={() => onOpenChange(!open)}>
             <BellIcon />
           </CountedIconButton>
         </span>
@@ -375,6 +380,7 @@ function NotificationsButton({
           title={notifications.label}
           empty={notifications.empty}
           waiting={notifications.waiting}
+          waitingUnread={notifications.waitingUnread}
           messages={notifications.messages}
           settleAll={notifications.settleAll}
           tabs={notifications.tabs}

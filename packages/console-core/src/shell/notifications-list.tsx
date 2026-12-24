@@ -24,6 +24,7 @@ import {
   notificationsTabsStyle,
   notificationsTitleStyle,
   notificationsUnreadStyle,
+  notificationsUnreadWorkStyle,
 } from "./notifications-list.style";
 
 /** The colour a notification's kind mark is drawn in. */
@@ -76,6 +77,14 @@ export interface NotificationsPress {
   readonly onClick: () => void;
 }
 
+/** What the list says while the work that waits was not read, or not all of it. */
+export interface NotificationsUnread {
+  /** The sentence (「처리할 일을 불러오지 못했습니다.」). */
+  readonly text: string;
+  /** Reads again (「다시 시도」); absent while the read is still on its way. */
+  readonly retry?: NotificationsPress;
+}
+
 /** The two tabs of the list: the messages received and the work that waits. */
 export interface NotificationsTabs {
   /** What the tab strip chooses, for a screen reader. */
@@ -98,6 +107,11 @@ export interface ConsoleNotificationsListProps {
   readonly empty: string;
   /** The work that waits, by area; a destination nothing waits at is not drawn, nor an area left with none. */
   readonly waiting?: readonly NotificationArea[];
+  /**
+   * Set while the waiting work was not read, or not all of it: said over the rows that were read, in
+   * the place of `waitingEmpty` where there are none, and the tab then writes no count.
+   */
+  readonly waitingUnread?: NotificationsUnread;
   /** The messages addressed to the reader, newest first. */
   readonly messages?: readonly NotificationMessage[];
   /** The press that settles every message at once (「모두 읽음」); absent where none is unread. */
@@ -134,6 +148,20 @@ function shownCount(count: number): string {
 /** The areas with something waiting, each with only the destinations that hold it. */
 export function waitingAreas(waiting: readonly NotificationArea[] | undefined): NotificationArea[] {
   return (waiting ?? []).map((area) => ({ ...area, rows: area.rows.filter((row) => row.count > 0) })).filter((area) => area.rows.length > 0);
+}
+
+/** What the list says of waiting work it did not read, with the press that reads it again. */
+function WaitingUnread({ unread }: { readonly unread: NotificationsUnread }) {
+  return (
+    <div role="status" className="flex items-center justify-between" {...slotAttributes(notificationsUnreadWorkStyle, {})}>
+      <span className="min-w-0">{unread.text}</span>
+      {unread.retry ? (
+        <Button type="button" size="xs" variant="outline" onClick={unread.retry.onClick}>
+          {unread.retry.label}
+        </Button>
+      ) : null}
+    </div>
+  );
 }
 
 /** What the list says where nothing stands, under a struck bell. */
@@ -232,12 +260,12 @@ export function NotificationMessageRows({ messages, settleAll }: { readonly mess
 type NotificationsTab = "messages" | "waiting";
 
 /** One tab of the strip: its mark, its name and its count. */
-function NotificationsTabButton({ tab, chosen, label, count, icon, onChoose }: { readonly tab: NotificationsTab; readonly chosen: boolean; readonly label: string; readonly count: number; readonly icon: ReactNode; readonly onChoose: (tab: NotificationsTab) => void }) {
+function NotificationsTabButton({ tab, chosen, label, count, icon, onChoose }: { readonly tab: NotificationsTab; readonly chosen: boolean; readonly label: string; readonly count?: number; readonly icon: ReactNode; readonly onChoose: (tab: NotificationsTab) => void }) {
   return (
     <button type="button" role="tab" aria-selected={chosen} tabIndex={chosen ? 0 : -1} className="flex flex-1 items-center justify-center" onClick={() => onChoose(tab)} {...slotAttributes(notificationsTabStyle, { chosen })}>
       {icon}
       {label}
-      <span {...slotAttributes(notificationsTabCountStyle, { chosen })}>{shownCount(count)}</span>
+      {count === undefined ? null : <span {...slotAttributes(notificationsTabCountStyle, { chosen })}>{shownCount(count)}</span>}
     </button>
   );
 }
@@ -250,12 +278,12 @@ function NotificationsTabButton({ tab, chosen, label, count, icon, onChoose }: {
  * the waiting work is a row per destination with its count, leading there. Without tabs the waiting
  * work stands over the messages in one list, and the settling press in the head.
  */
-export function ConsoleNotificationsList({ title, empty, waiting, messages = [], settleAll, tabs, unread = 0, showAll }: ConsoleNotificationsListProps) {
+export function ConsoleNotificationsList({ title, empty, waiting, waitingUnread, messages = [], settleAll, tabs, unread = 0, showAll }: ConsoleNotificationsListProps) {
   const areas = waitingAreas(waiting);
-  // Until the reader picks a tab, the list opens on the messages, or on the waiting work while no
-  // message stands; read on every draw, so messages that arrive after the panel opened lead.
+  // Until the reader picks a tab, the list opens on the messages, or on the waiting work (what was not
+  // read of it included) while no message stands; read on every draw, so messages that arrive after the panel opened lead.
   const [picked, setTab] = useState<NotificationsTab | null>(null);
-  const tab: NotificationsTab = picked ?? (messages.length === 0 && areas.length > 0 ? "waiting" : "messages");
+  const tab: NotificationsTab = picked ?? (messages.length === 0 && (areas.length > 0 || waitingUnread) ? "waiting" : "messages");
   const titled = Boolean(title);
   const headPress = tabs ? undefined : settleAll;
   const head =
@@ -281,7 +309,7 @@ export function ConsoleNotificationsList({ title, empty, waiting, messages = [],
         {head}
         <div role="tablist" aria-label={tabs.label} className="flex" {...slotAttributes(notificationsTabsStyle, {})}>
           <NotificationsTabButton tab="messages" chosen={tab === "messages"} label={tabs.messages} count={unread} icon={<InboxIcon aria-hidden />} onChoose={setTab} />
-          <NotificationsTabButton tab="waiting" chosen={tab === "waiting"} label={tabs.waiting} count={waitingTotal} icon={<ClipboardListIcon aria-hidden />} onChoose={setTab} />
+          <NotificationsTabButton tab="waiting" chosen={tab === "waiting"} label={tabs.waiting} count={waitingUnread ? undefined : waitingTotal} icon={<ClipboardListIcon aria-hidden />} onChoose={setTab} />
         </div>
         <div role="tabpanel" aria-label={tab === "messages" ? tabs.messages : tabs.waiting} className="flex flex-col">
           {tab === "messages" ? (
@@ -302,8 +330,9 @@ export function ConsoleNotificationsList({ title, empty, waiting, messages = [],
                 </div>
               ) : null}
             </>
-          ) : areas.length > 0 ? (
+          ) : areas.length > 0 || waitingUnread ? (
             <div className="flex flex-col overflow-y-auto" {...slotAttributes(notificationsListStyle, {})}>
+              {waitingUnread ? <WaitingUnread unread={waitingUnread} /> : null}
               <WaitingRows areas={areas} />
             </div>
           ) : (
@@ -314,7 +343,7 @@ export function ConsoleNotificationsList({ title, empty, waiting, messages = [],
     );
   }
 
-  if (areas.length === 0 && messages.length === 0)
+  if (areas.length === 0 && messages.length === 0 && !waitingUnread)
     return (
       <div className="flex flex-col">
         {head}
@@ -325,6 +354,7 @@ export function ConsoleNotificationsList({ title, empty, waiting, messages = [],
     <div className="flex flex-col">
       {head}
       <div className="flex flex-col overflow-y-auto" {...slotAttributes(notificationsListStyle, {})}>
+        {waitingUnread ? <WaitingUnread unread={waitingUnread} /> : null}
         <WaitingRows areas={areas} />
         {areas.length > 0 && messages.length > 0 ? <div aria-hidden {...slotAttributes(notificationsRuleStyle, {})} /> : null}
         <NotificationMessageRows messages={messages} />

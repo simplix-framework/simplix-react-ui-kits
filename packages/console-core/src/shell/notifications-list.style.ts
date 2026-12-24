@@ -202,6 +202,14 @@ export const notificationsEmptyStyle = defineSlotStyle({
   defaultVariants: {},
 });
 
+/** The line over the waiting work that says it was not read, with its press at the end. */
+export const notificationsUnreadWorkStyle = defineSlotStyle({
+  slot: "console-notifications-unread-work",
+  base: "gap-3 rounded-md bg-muted px-3 py-2.5 text-sm text-foreground",
+  variants: {},
+  defaultVariants: {},
+});
+
 /** The dialog's name after the bell. */
 export const notificationsDialogTitleStyle = defineSlotStyle({
   slot: "console-notifications-dialog-title",

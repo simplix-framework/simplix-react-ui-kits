@@ -54,10 +54,10 @@ export {
 } from "./federated-search";
 export { RECENT_LIMIT, parseRecents, useConsoleRecents, withRecent, type ConsoleRecent, type ConsoleRecents } from "./palette-recents";
 export { useConsoleSearch, type ConsoleSearch, type ConsoleSearchDestination, type ConsoleSearchOptions } from "./console-search";
-export { CountedIconButton, type CountedIconButtonProps } from "./counted-icon-button";
+export { countBadgeText, CountedIconButton, type CountedIconButtonProps } from "./counted-icon-button";
 export { ConsoleWindow, ConsoleWindowBody, type ConsoleWindowBodyProps, type ConsoleWindowProps } from "./console-window";
 export { ConsoleCallStack, type ConsoleCall, type ConsoleCallStackProps } from "./call-stack";
-export { ConsoleNotificationsList, ConsoleNotificationsSettleAll, NotificationMessageRows, type ConsoleNotificationsListProps, type NotificationArea, type NotificationAreaRow, type NotificationMessage, type NotificationsPress, type NotificationsTabs, type NotificationTone } from "./notifications-list";
+export { ConsoleNotificationsList, ConsoleNotificationsSettleAll, NotificationMessageRows, type ConsoleNotificationsListProps, type NotificationArea, type NotificationAreaRow, type NotificationMessage, type NotificationsPress, type NotificationsTabs, type NotificationsUnread, type NotificationTone } from "./notifications-list";
 export { ConsoleNotificationsDialog, type ConsoleNotificationsDialogProps, type NotificationsChoice } from "./notifications-dialog";
 export {
   ConsoleStatusStrip,
