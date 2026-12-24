@@ -31,7 +31,8 @@ export type SiteActionState =
       /** The action cannot run now; it is drawn as a disabled button, never as a link. */
       readonly disabled: boolean;
       /**
-       * Why it cannot run now. The action shows it in a tooltip on a hover, the focus and a press.
+       * Why it cannot run now. The action shows it in a tooltip on a hover, the focus and a press,
+       * unless `onRefusedSelect` answers the press.
        * Where the page draws a line that says so, the part describes the action by that line
        * (`describedBy`); otherwise the action draws the reason for a screen reader as well and is
        * described by it.
@@ -48,6 +49,14 @@ export interface SiteActionBase {
   readonly href?: string;
   /** Runs on a press; on a link it runs before the link's own navigation. */
   readonly onSelect?: (event: MouseEvent<HTMLElement>) => void;
+  /**
+   * Runs on a press of the action while it cannot run (`disabled`), in the place of the tooltip with
+   * its reason: for a page that already says the reason on a line of its own (`describedBy`) and
+   * answers the press by leading the reader to what is left. No tooltip opens then, by a press, a
+   * hover or the focus; the action stays refused and described as before. Enter and Space press it as
+   * a pointer does. An action that waits (`pending`) does not run it.
+   */
+  readonly onRefusedSelect?: (event: MouseEvent<HTMLElement>) => void;
   readonly tone?: SiteActionTone;
   /** A glyph before the label. */
   readonly icon?: ReactNode;
@@ -128,12 +137,13 @@ export function useRefusal(disabled: boolean, reason: SiteReason | undefined, de
  * since a press that runs nothing is the moment a reader asks why and a touch screen has no hover.
  * It stays pressable and focusable for that, refused through `aria-disabled`: the press runs
  * nothing and submits no form. A pressed reason stays up for three seconds or until the next press.
+ * With `onRefusedSelect` the page answers the press itself and no tooltip opens.
  *
  * <p>A button that turns disabled while it holds the focus (pressed, and now waiting for its answer)
  * keeps the focus: it is refused through `aria-disabled` and drawn disabled until the focus leaves,
  * because a natively disabled button drops the focus to the document and the reader loses their place.
  */
-export function SiteAction({ id, label, href, onSelect, tone, disabled: refused = false, reason: refusedFor, pending, icon, pressed, name, describedBy, size, block, submit = false, narrow, elementId, field }: SiteActionProps) {
+export function SiteAction({ id, label, href, onSelect, onRefusedSelect, tone, disabled: refused = false, reason: refusedFor, pending, icon, pressed, name, describedBy, size, block, submit = false, narrow, elementId, field }: SiteActionProps) {
   const marks = slotAttributes(siteActionStyle, { tone, size, block, pad: actionPad(tone, size), narrow });
   // A pending action is refused for as long as it waits, and its wait is the reason it says. It is
   // marked busy, which the design draws in the action's own tone rather than the disabled grey.
@@ -147,7 +157,9 @@ export function SiteAction({ id, label, href, onSelect, tone, disabled: refused 
   const holding = disabled && button.current !== null && button.current.ownerDocument.activeElement === button.current;
   // A refusal (not a wait) keeps the button pressable and focusable, refused through
   // `aria-disabled`: a press that runs nothing opens the reason instead, as a hover and the focus do.
-  const explains = refused && !waiting;
+  const holds = refused && !waiting;
+  // A page that answers the press itself says the reason too, and a tooltip would cover its line.
+  const explains = holds && onRefusedSelect === undefined;
   const tip = useReasonTip();
   const content = (
     <>
@@ -173,17 +185,18 @@ export function SiteAction({ id, label, href, onSelect, tone, disabled: refused 
         name={submit ? field?.name : undefined}
         value={submit ? field?.value : undefined}
         disabled={waiting && !holding}
-        aria-disabled={holding || explains ? true : undefined}
+        aria-disabled={holding || holds ? true : undefined}
         aria-busy={waiting || undefined}
         aria-pressed={pressed}
         aria-label={name}
         aria-labelledby={waiting && name === undefined ? `${waitId}-label` : undefined}
         aria-describedby={refusal.describedBy}
         onClick={
-          explains
+          holds
             ? (event) => {
                 event.preventDefault();
-                tip.press();
+                if (onRefusedSelect) onRefusedSelect(event);
+                else tip.press();
               }
             : holding
               ? (event) => event.preventDefault()

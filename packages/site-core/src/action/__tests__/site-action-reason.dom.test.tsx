@@ -80,3 +80,37 @@ describe("a refused action's reason", () => {
     expect(tip()).toBeNull();
   });
 });
+
+describe("a refused action whose press the page answers", () => {
+  const refused = (over: object = {}) => {
+    const onSelect = vi.fn();
+    const onRefusedSelect = vi.fn();
+    const onSubmit = vi.fn((event: Event) => event.preventDefault());
+    draw(createElement("form", { onSubmit }, createElement(SiteAction, { id: "sign", label: "Sign", submit: true, disabled: true, reason: "Read the document first", describedBy: "left", onSelect, onRefusedSelect, ...over })));
+    return { onSelect, onRefusedSelect, onSubmit };
+  };
+
+  it("hands the press over, opens no tooltip by a press, a hover or the focus, and stays refused and described", async () => {
+    const { onSelect, onRefusedSelect, onSubmit } = refused();
+    await act(async () => button().focus());
+    await act(async () => void button().dispatchEvent(new MouseEvent("mouseover", { bubbles: true })));
+    expect(tip()).toBeNull();
+    // A browser presses a button that is not natively disabled on Enter and on Space, as a click.
+    expect(button().disabled).toBe(false);
+    await act(async () => button().click());
+    expect([onRefusedSelect, onSelect, onSubmit].map((one) => one.mock.calls.length)).toEqual([1, 0, 0]);
+    expect(tip()).toBeNull();
+    expect([button().getAttribute("aria-disabled"), button().getAttribute("aria-describedby")]).toEqual(["true", "left"]);
+  });
+
+  it("is not asked while the action waits or once it can run", async () => {
+    const waiting = refused({ pending: "Sending" });
+    await act(async () => button().click());
+    expect(waiting.onRefusedSelect).not.toHaveBeenCalled();
+    act(() => root?.unmount());
+    host?.remove();
+    const open = refused({ disabled: false });
+    await act(async () => button().click());
+    expect([open.onRefusedSelect, open.onSelect].map((one) => one.mock.calls.length)).toEqual([0, 1]);
+  });
+});
