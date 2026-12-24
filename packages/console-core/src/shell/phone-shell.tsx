@@ -86,6 +86,7 @@ export interface ConsolePhoneBarProps {
   /**
    * Controls folded behind a 「⋮」 at the very end of the bar, which opens them as a column below
    * it: the ones a phone wants within reach but not on the bar all the time (a chime, the search).
+   * Each is drawn as a row, its icon with its `aria-label` beside it.
    */
   readonly more?: ReactNode;
   /** What the 「⋮」 is called for a screen reader. */

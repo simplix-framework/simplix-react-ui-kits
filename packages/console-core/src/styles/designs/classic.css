@@ -2075,16 +2075,16 @@
     @apply ml-auto;
   }
   [data-slot="console-phone-bar-more-items"][data-slot][data-s-console-phone-bar-more-items] {
-    @apply flex flex-col items-center gap-1 pb-1;
+    @apply flex w-full flex-col gap-1 pb-1;
   }
   [data-slot="console-phone-bar-more"][data-slot][data-s-console-phone-bar-more] {
-    @apply absolute right-0 top-0 z-30 flex w-11 flex-col items-center overflow-hidden rounded-md bg-[var(--surface-2)] transition-[max-height,box-shadow] duration-[var(--dur-base)] ease-[var(--ease)];
+    @apply absolute right-0 top-0 z-30 flex flex-col items-end overflow-hidden rounded-md bg-[var(--surface-2)] transition-[max-height,box-shadow] duration-[var(--dur-base)] ease-[var(--ease)];
   }
   [data-slot="console-phone-bar-more"][data-open="true"][data-s-console-phone-bar-more] {
-    @apply max-h-80 shadow-lg;
+    @apply max-h-[calc(100dvh-1rem)] w-max min-w-44 max-w-[calc(100vw-1rem)] overflow-y-auto shadow-lg;
   }
   [data-slot="console-phone-bar-more"][data-open="false"][data-s-console-phone-bar-more] {
-    @apply max-h-11;
+    @apply max-h-11 w-11;
   }
   [data-slot="console-phone-menu-sheet-title-row"][data-slot][data-s-console-phone-menu-sheet-title-row] {
     @apply min-h-11 gap-2 pr-12;
@@ -3159,6 +3159,15 @@
   :where([data-slot="console-area-tab"][data-current="false"])[data-s-console-area-tab] {
     @apply hover:text-foreground;
   }
+  :where([data-slot="console-call-card-action"])[data-s-console-call-card-action] {
+    @apply max-md:pt-2 max-md:[&_button]:!h-11 max-md:[&_button]:!w-full;
+  }
+  :where([data-slot="console-call-card-head-end"])[data-s-console-call-card-head-end] {
+    @apply max-md:-my-2.5 max-md:-mr-2.5 max-md:[&_button]:!size-11;
+  }
+  :where([data-slot="console-call-stack-foot"])[data-s-console-call-stack-foot] {
+    @apply max-md:[&_button]:!h-11;
+  }
   :where([data-slot="console-bar-search"])[data-s-console-bar-search] {
     @apply hover:bg-accent focus-visible:outline-none focus-visible:shadow-[var(--focus-halo)] max-[1281px]:w-8 max-[1281px]:justify-center max-[1281px]:pl-0 max-[1281px]:pr-0 max-[1281px]:[&>kbd]:!hidden max-[1281px]:[&>span]:!hidden max-[1441px]:w-50;
   }
@@ -3241,7 +3250,7 @@
     @apply [[data-part=console-phone-screen-body]_&]:mx-0 [[data-part=console-phone-screen-body]_&]:mt-0;
   }
   :where([data-slot="console-phone-bar-more-items"])[data-s-console-phone-bar-more-items] {
-    @apply [&>*]:shrink-0;
+    @apply [&>*]:shrink-0 [&_:is(button,a)[aria-label]]:!h-auto [&_:is(button,a)[aria-label]]:!min-h-11 [&_:is(button,a)[aria-label]]:!w-full [&_:is(button,a)[aria-label]]:!justify-start [&_:is(button,a)[aria-label]]:!gap-3 [&_:is(button,a)[aria-label]]:!px-3.5 [&_:is(button,a)[aria-label]]:!whitespace-normal [&_:is(button,a)[aria-label]]:text-left [&_:is(button,a)[aria-label]]:text-sm [&_:is(button,a)[aria-label]_svg]:!size-5 [&_:is(button,a)[aria-label]]:after:content-[attr(aria-label)];
   }
   :where([data-slot="console-phone-tab"])[data-s-console-phone-tab] {
     @apply focus-visible:outline-none focus-visible:shadow-[var(--focus-halo)];

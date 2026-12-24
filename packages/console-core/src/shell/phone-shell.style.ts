@@ -25,8 +25,8 @@ export const phoneBarMenuStyle = defineSlotStyle({
  */
 export const phoneBarMoreStyle = defineSlotStyle({
   slot: "console-phone-bar-more",
-  base: "absolute right-0 top-0 z-30 flex w-11 flex-col items-center overflow-hidden rounded-md bg-[var(--surface-2)] transition-[max-height,box-shadow] duration-[var(--dur-base)] ease-[var(--ease)]",
-  variants: { open: { true: "max-h-80 shadow-lg", false: "max-h-11" } },
+  base: "absolute right-0 top-0 z-30 flex flex-col items-end overflow-hidden rounded-md bg-[var(--surface-2)] transition-[max-height,box-shadow] duration-[var(--dur-base)] ease-[var(--ease)]",
+  variants: { open: { true: "max-h-[calc(100dvh-1rem)] w-max min-w-44 max-w-[calc(100vw-1rem)] overflow-y-auto shadow-lg", false: "max-h-11 w-11" } },
   defaultVariants: { open: false },
 });
 
@@ -39,10 +39,14 @@ export const phoneBarMoreToggleStyle = defineSlotStyle({
   defaultVariants: {},
 });
 
-/** The controls the column holds, one under another below the 「⋮」. */
+/**
+ * The controls the column holds, one under another below the 「⋮」: each a row a finger lands on, its icon
+ * and the name it has for a screen reader beside it, since an icon alone is a guess on a touch screen,
+ * which has no hover to name it. A control that draws words of its own carries no such name and keeps them.
+ */
 export const phoneBarMoreItemsStyle = defineSlotStyle({
   slot: "console-phone-bar-more-items",
-  base: "flex flex-col items-center gap-1 pb-1 [&>*]:shrink-0",
+  base: "flex w-full flex-col gap-1 pb-1 [&>*]:shrink-0 [&_:is(button,a)[aria-label]]:!h-auto [&_:is(button,a)[aria-label]]:!min-h-11 [&_:is(button,a)[aria-label]]:!w-full [&_:is(button,a)[aria-label]]:!justify-start [&_:is(button,a)[aria-label]]:!gap-3 [&_:is(button,a)[aria-label]]:!px-3.5 [&_:is(button,a)[aria-label]]:!whitespace-normal [&_:is(button,a)[aria-label]]:text-left [&_:is(button,a)[aria-label]]:text-sm [&_:is(button,a)[aria-label]_svg]:!size-5 [&_:is(button,a)[aria-label]]:after:content-[attr(aria-label)]",
   variants: {},
   defaultVariants: {},
 });

@@ -58,10 +58,14 @@ export const callCardHeadStyle = defineSlotStyle({
   defaultVariants: { tone: "warning" },
 });
 
-/** The end of the head line: the count and the control that puts the card away. */
+/**
+ * The end of the head line: the count and the control that puts the card away. On a phone each control
+ * is a finger wide, drawn into the card's own padding so that the head grows by no line, and stands
+ * at the other end of the card from the press that answers.
+ */
 export const callCardHeadEndStyle = defineSlotStyle({
   slot: "console-call-card-head-end",
-  base: "ml-auto gap-1",
+  base: "ml-auto gap-1 max-md:-my-2.5 max-md:-mr-2.5 max-md:[&_button]:!size-11",
   variants: {},
   defaultVariants: {},
 });
@@ -90,10 +94,10 @@ export const callCardStatusStyle = defineSlotStyle({
   defaultVariants: {},
 });
 
-/** The row of the press that answers the call. */
+/** The row of the press that answers the call: across the card and a finger high on a phone, where a guard presses it on the way. */
 export const callCardActionStyle = defineSlotStyle({
   slot: "console-call-card-action",
-  base: "pt-1",
+  base: "pt-1 max-md:pt-2 max-md:[&_button]:!h-11 max-md:[&_button]:!w-full",
   variants: {},
   defaultVariants: {},
 });
@@ -101,7 +105,7 @@ export const callCardActionStyle = defineSlotStyle({
 /** The line under the cards: something about the calls themselves, with one press. */
 export const callStackFootStyle = defineSlotStyle({
   slot: "console-call-stack-foot",
-  base: "pointer-events-auto shrink-0 gap-2 rounded-lg border bg-popover px-3 py-2 text-xs text-popover-foreground shadow-lg",
+  base: "pointer-events-auto shrink-0 gap-2 rounded-lg border bg-popover px-3 py-2 text-xs text-popover-foreground shadow-lg max-md:[&_button]:!h-11",
   variants: {},
   defaultVariants: {},
 });
