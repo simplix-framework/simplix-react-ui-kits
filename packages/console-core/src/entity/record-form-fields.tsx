@@ -195,7 +195,7 @@ function FieldBody({ field, value, onChange, error, liveError, warning, errorsSh
         />
       );
     case "date":
-      return <FormFields.DateField {...common} value={(value as string) || null} onChange={(next) => onChange(formatLocalDate(next ?? undefined) ?? "")} placeholder={field.placeholder} />;
+      return <FormFields.DateField {...common} value={(value as string) || null} onChange={(next) => onChange(formatLocalDate(next ?? undefined) ?? "")} dayState={field.dayState} placeholder={field.placeholder} />;
     case "switch":
       return <FormFields.SwitchField {...common} value={Boolean(value)} onChange={onChange} />;
     case "i18nText":
@@ -207,7 +207,7 @@ function FieldBody({ field, value, onChange, error, liveError, warning, errorsSh
     case "richText":
       return <FormFields.PlateEditorField {...common} value={(value as string) ?? ""} onChange={onChange} variant={field.tools ?? "basic"} defaultHeight={field.height ?? 240} placeholder={field.placeholder} />;
     case "datetime":
-      return <FormFields.DateTimeField {...common} value={(value as string) || null} onChange={(next) => onChange(encodeInstant(next))} displayZone={field.zone} placeholder={field.placeholder} />;
+      return <FormFields.DateTimeField {...common} value={(value as string) || null} onChange={(next) => onChange(encodeInstant(next))} displayZone={field.zone} dayState={field.dayState} placeholder={field.placeholder} />;
     case "time": {
       // A clearable time always gives the framework's wrapper its trailing control, which draws the
       // button only while there is a time: the picker keeps its place when the first value appears.

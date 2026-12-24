@@ -12,6 +12,7 @@ version and date, then opens a fresh `Unreleased` section for the following deve
 ## [0.1.10] - Unreleased
 
 ### Added
+- The `date`, `datetime` and `range` fields of `RecordForm` and `SiteDateControl` take `dayState`, which closes days and marks them, each with its reason (`RecordDayState`), as the framework's calendar does.
 - `ConsoleNotificationsList` and `ConsoleTopBarNotifications` take `waitingUnread` (`text`, `retry`): work that waits and could not be counted is told over the rows that were read, its tab writes no count, and the badge of the bell marks a part as a part (「3+」, 「?」 where nothing was read; `countBadgeText`), where an unread count was drawn as nothing to do.
 - `RecordTree` takes `failure` (`onRetry`): a tree whose rows could not be read says so in its place with 「다시 시도」, where it said there were none.
 - `lookupFromList` takes `read`, the kind's own read by id: a reference the search does not return is told as deleted only when that read says so.

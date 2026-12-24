@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import type { EntitySearch, LanguageSelectorPlacement } from "@simplix-react/ui";
+import type { CalendarDayState, EntitySearch, LanguageSelectorPlacement } from "@simplix-react/ui";
 
 import type { EvidenceItem } from "../attachment";
 import type { RecordVerb } from "./record-blocks";
@@ -197,6 +197,12 @@ export interface ChoiceDetailValue {
   readonly detail?: string;
 }
 
+/**
+ * What a date field says of one day (at its local midnight): closed with a reason (a holiday, a day the
+ * place does not work), marked with one, or nothing. The server still judges the date that is sent.
+ */
+export type RecordDayState = (date: Date) => CalendarDayState | undefined;
+
 /** A `range` field's value: a from-to period, both ends as strings of the field's granularity. */
 export interface RangeValue {
   readonly from?: string;
@@ -305,7 +311,8 @@ export type RecordFormField =
    * (「영업1팀 3명」). `limit`: the most values chosen at once, counted under the tree as `n / limit`.
    */
   | ({ readonly kind: "treeMulti"; readonly value?: readonly string[]; readonly nodes: readonly RecordTreeChoice[]; readonly loading?: boolean; readonly reveal?: string; readonly cascade?: boolean; readonly limit?: number; readonly countUnit?: string } & FieldCommon)
-  | ({ readonly kind: "date"; readonly value?: string } & FieldCommon)
+  /** `dayState` closes days and marks them, each with its reason, as the framework calendar's `dayState` does. */
+  | ({ readonly kind: "date"; readonly value?: string; readonly dayState?: RecordDayState } & FieldCommon)
   /** A place picked on a map: its coordinates. A required one asks for a place other than zero and zero. */
   | ({ readonly kind: "place"; readonly value?: RecordPlace | null } & FieldCommon)
   /**
@@ -315,13 +322,13 @@ export type RecordFormField =
   | ({ readonly kind: "otp"; readonly value?: string; readonly length: number; readonly invalid?: string } & FieldCommon)
   | ({ readonly kind: "switch"; readonly value?: boolean } & FieldCommon)
   /** An absolute instant entered in the record's own time zone (an IANA id). */
-  | ({ readonly kind: "datetime"; readonly value?: string; readonly zone: string } & FieldCommon)
+  | ({ readonly kind: "datetime"; readonly value?: string; readonly zone: string; readonly dayState?: RecordDayState } & FieldCommon)
   /** A wall-clock time 「HH:mm」; `clearable` lets it return to unset. */
   | ({ readonly kind: "time"; readonly value?: string | null; readonly clearable?: boolean } & FieldCommon)
   /** A month 「yyyy-MM」. */
   | ({ readonly kind: "month"; readonly value?: string } & FieldCommon)
   /** A period whose start must come before its end. */
-  | ({ readonly kind: "range"; readonly value?: RangeValue; readonly granularity: "date" | "datetime"; readonly zone?: string } & FieldCommon)
+  | ({ readonly kind: "range"; readonly value?: RangeValue; readonly granularity: "date" | "datetime"; readonly zone?: string; readonly dayState?: RecordDayState } & FieldCommon)
   /** A yes or no question that starts unanswered. */
   | ({ readonly kind: "check"; readonly value?: boolean | null } & FieldCommon)
   /**

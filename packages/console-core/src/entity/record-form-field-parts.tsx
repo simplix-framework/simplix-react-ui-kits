@@ -158,13 +158,14 @@ export function RangeField({ field, common, value, onChange }: { readonly field:
         {...common}
         value={{ from: parseLocalDate(value.from), to: parseLocalDate(value.to) }}
         onChange={(range) => onChange({ from: formatLocalDate(range.from), to: formatLocalDate(range.to) })}
+        dayState={field.dayState}
       />
     );
   return (
     <FieldWrapper {...common}>
       <Grid columns={2} gap="sm">
-        <FormFields.DateTimeField label={t("recordForm.from")} disabled={common.disabled} value={value.from || null} displayZone={field.zone} onChange={(next) => onChange({ ...value, from: encodeInstant(next) })} />
-        <FormFields.DateTimeField label={t("recordForm.to")} disabled={common.disabled} value={value.to || null} displayZone={field.zone} onChange={(next) => onChange({ ...value, to: encodeInstant(next) })} />
+        <FormFields.DateTimeField label={t("recordForm.from")} disabled={common.disabled} value={value.from || null} displayZone={field.zone} dayState={field.dayState} onChange={(next) => onChange({ ...value, from: encodeInstant(next) })} />
+        <FormFields.DateTimeField label={t("recordForm.to")} disabled={common.disabled} value={value.to || null} displayZone={field.zone} dayState={field.dayState} onChange={(next) => onChange({ ...value, to: encodeInstant(next) })} />
       </Grid>
     </FieldWrapper>
   );

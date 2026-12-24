@@ -1,5 +1,5 @@
 import { useId, type ReactNode } from "react";
-import { DatePicker, TimePicker, type TimeValue } from "@simplix-react/ui";
+import { type CalendarDayState, DatePicker, TimePicker, type TimeValue } from "@simplix-react/ui";
 import { slotAttributes } from "@simplix-react/ui/design";
 
 import { FormField } from "./fields";
@@ -19,6 +19,12 @@ export interface SiteDateControlProps {
   readonly locale?: string;
   readonly minDate?: Date;
   readonly maxDate?: Date;
+  /**
+   * The days that cannot be picked and the days to mark, each with its reason, asked with the day at
+   * its local midnight. A closed day is dim and takes no press, a marked one carries a dot, and the
+   * reasons stand under the month.
+   */
+  readonly dayState?: (date: Date) => CalendarDayState | undefined;
   /** Draws the way to take the choice back. */
   readonly clearable?: boolean;
   readonly disabled?: boolean;
@@ -28,7 +34,7 @@ export interface SiteDateControlProps {
  * A day chosen from a calendar. The calendar, its keyboard and its focus are the framework date
  * picker's; the kit draws the trigger on the control line.
  */
-export function SiteDateControl({ value, onValueChange, id, placeholder, locale, minDate, maxDate, clearable, disabled }: SiteDateControlProps) {
+export function SiteDateControl({ value, onValueChange, id, placeholder, locale, minDate, maxDate, dayState, clearable, disabled }: SiteDateControlProps) {
   return (
     <div {...slotAttributes(siteDateStyle, {})}>
       <DatePicker
@@ -39,6 +45,7 @@ export function SiteDateControl({ value, onValueChange, id, placeholder, locale,
         locale={locale}
         minDate={minDate}
         maxDate={maxDate}
+        dayState={dayState}
         clearable={clearable}
         disabled={disabled}
       />
