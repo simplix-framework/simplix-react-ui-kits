@@ -43,6 +43,7 @@ version and date, then opens a fresh `Unreleased` section for the following deve
 
 ### Fixed
 
+- A stored picture is saved under the name it was uploaded with, from the field and from the attachment viewer: the name the bytes were answered with is taken where the form holds no facts of the file, and `image.jpg` where there is none. A translated word (「등록된 이미지」) and `attachment` are no file names any more. The application's attachment transport answers with `namedBlobOf(response)`.
 - `RecordDetail` keeps the words and the action a screen gives its `read-failed` notice: the part for a record that was not read stands in the place of a notice with no action of its own alone.
 - The sentence of a record that did not come back (`UnreadableRecord`) joins a Korean particle to the noun in Korean alone: English and Japanese read 「This record를 was not found」 and 「この記録をは見つかりません」.
 - An open form of `CrudPage` keeps the presentation it was opened in when the window crosses 768px (a phone turned, a window narrowed), where it was drawn anew without what was typed. The presentation switch is not drawn while the window's width decides nothing there: in a narrow window, and on a form opened as the page on a phone that was turned since.

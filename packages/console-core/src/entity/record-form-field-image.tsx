@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { DownloadIcon, EyeIcon, RotateCwIcon, XIcon } from "lucide-react";
 import { useTranslation } from "@simplix-react/i18n/react";
-import { ConfirmDialog, FieldWrapper, Stack, formatBytes, saveBlob, type AttachmentRecord } from "@simplix-react/ui";
+import { ConfirmDialog, FieldWrapper, Stack, formatBytes, saveBlob, savedFileName, type AttachmentRecord } from "@simplix-react/ui";
 import { slotAttributes } from "@simplix-react/ui/design";
 
 import { AttachmentThumbnail, PictureThumbnail } from "../attachment/attachment-thumbnail";
@@ -128,7 +128,7 @@ export function ImageField({ field, common, value, onChange }: { readonly field:
   };
   const save = () => {
     fetchAttachmentBlob(address).then(
-      (blob) => saveBlob(blob, known?.originalName ?? t("recordForm.image.stored")),
+      (blob) => saveBlob(blob, savedFileName(blob, known?.originalName)),
       (reason: unknown) => setRefused(uploadFailureText(reason, t("recordForm.file.downloadFailed"), t)),
     );
   };

@@ -129,6 +129,43 @@ describe("the rows of an image field", () => {
     expect(action(form, "upload")).toBeNull();
   });
 
+  describe("the name a stored picture is saved under, where the form holds no facts of it", () => {
+    const saved: string[] = [];
+    const pressDownloads = async (picture: Blob) => {
+      saved.length = 0;
+      const press = vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(function (this: HTMLAnchorElement) {
+        saved.push(this.download);
+      });
+      configureAttachmentTransport({ fetchBlob: async () => picture });
+      const form = await mount("f1");
+      await act(async () => {
+        action(form, "download")?.click();
+        await Promise.resolve();
+      });
+      await act(async () => {
+        action(form, "preview")?.click();
+        await Promise.resolve();
+      });
+      const download = await vi.waitFor(() => {
+        const button = [...document.querySelectorAll<HTMLButtonElement>('[role="dialog"] button')].find((one) => one.textContent === "viewer.download");
+        if (!button) throw new Error("the viewer offers no download yet");
+        return button;
+      });
+      await act(async () => download.click());
+      press.mockRestore();
+      configureAttachmentTransport({ fetchBlob });
+      return saved;
+    };
+
+    it("is the one the server answered the bytes with, from the row and from the viewer", async () => {
+      expect(await pressDownloads(new File(["picture"], "photo.jpg", { type: "image/jpeg" }))).toEqual(["photo.jpg", "photo.jpg"]);
+    });
+
+    it("is of its type and no word of the screen where the answer names none", async () => {
+      expect(await pressDownloads(new Blob(["picture"], { type: "image/jpeg" }))).toEqual(["image.jpg", "image.jpg"]);
+    });
+  });
+
   it("keeps a failed upload as a row, sends it again from there, and then draws the stored picture with its facts", async () => {
     let attempts = 0;
     const upload = vi.fn(async () => {

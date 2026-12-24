@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type RefObject } from "react";
 import { useTranslation } from "@simplix-react/i18n/react";
-import { ActionBar, Button, Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle, Flex, Text, getAttachmentTransport, useDialogMaximized } from "@simplix-react/ui";
+import { ActionBar, Button, Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle, Flex, Text, getAttachmentTransport, saveBlob, savedFileName, useDialogMaximized } from "@simplix-react/ui";
 
 import { partAttributes, slotAttributes } from "@simplix-react/ui/design";
 
@@ -41,7 +41,10 @@ export interface AttachmentViewerDialogProps {
   readonly title: string;
   /** Reads the file; the dialog chooses how to draw it from the type of what comes back. */
   readonly read: () => Promise<Blob>;
-  /** The name the file is saved under. */
+  /**
+   * The name the file is saved under. Without it the file keeps the name its bytes were answered with
+   * (`namedBlobOf` of the framework), and one that has none is named by its kind and type (`image.jpg`).
+   */
   readonly downloadName?: string;
   /**
    * Whether the reader may save the file from here. Off, the save link is not drawn and a PDF is
@@ -85,7 +88,7 @@ export function AttachmentViewerDialog({ open, onClose, returnFocusTo, ...body }
 function ViewerBody({ open, onClose, title, read, downloadName, allowDownload, facts }: Omit<AttachmentViewerDialogProps, "returnFocusTo">) {
   const { t } = useTranslation(PACKAGE_NAMESPACE + "/features");
   const maximized = useDialogMaximized();
-  const [shown, setShown] = useState<{ readonly url: string; readonly type: string } | "loading" | "failed">("loading");
+  const [shown, setShown] = useState<{ readonly url: string; readonly type: string; readonly blob: Blob } | "loading" | "failed">("loading");
   const reader = useRef(read);
   reader.current = read;
 
@@ -98,7 +101,7 @@ function ViewerBody({ open, onClose, title, read, downloadName, allowDownload, f
       (blob) => {
         if (cancelled) return;
         url = URL.createObjectURL(blob);
-        setShown({ url, type: blob.type });
+        setShown({ url, type: blob.type, blob });
       },
       () => {
         if (!cancelled) setShown("failed");
@@ -144,12 +147,7 @@ function ViewerBody({ open, onClose, title, read, downloadName, allowDownload, f
                   {
                     key: "download",
                     label: t("viewer.download"),
-                    onClick: () => {
-                      const link = document.createElement("a");
-                      link.href = file.url;
-                      link.download = downloadName ?? "attachment";
-                      link.click();
-                    },
+                    onClick: () => saveBlob(file.blob, savedFileName(file.blob, downloadName)),
                   },
                 ]
               : []
