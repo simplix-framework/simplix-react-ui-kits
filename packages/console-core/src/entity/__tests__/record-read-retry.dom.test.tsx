@@ -85,6 +85,22 @@ describe("the failed-read notice of a record", () => {
     expect(read).toHaveBeenCalledTimes(1);
   });
 
+  it("offers nothing while the only failed read is of a record that is not there or out of range", async () => {
+    for (const status of [404, 403]) {
+      const read = vi.fn(async () => {
+        throw Object.assign(new Error("refused"), { status });
+      });
+      await draw(createElement(Record, { read }), new QueryClient());
+      await settle();
+      // The notice stands, and nothing is offered: a second read answers the same.
+      expect(noticeText()).toContain(READ_FAILED.title);
+      expect(buttons()).toHaveLength(0);
+      expect(read).toHaveBeenCalledTimes(1);
+      act(() => root?.unmount());
+      host?.remove();
+    }
+  });
+
   it("offers nothing where no query client is in reach, and nothing on any other notice", async () => {
     await draw(createElement(RecordDetail, { title: "Product", notices: [READ_FAILED], sections: [] }));
     expect(noticeText()).toContain(READ_FAILED.title);

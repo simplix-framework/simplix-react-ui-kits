@@ -21,16 +21,21 @@ afterEach(() => {
 
 const WORDS = { readFailed: "This record could not be read.", retry: "Try again" };
 
+/** An error as the HTTP client hands it back: its status is what the three answers are told apart by. */
+const answered = (status: number) => Object.assign(new Error("refused"), { status });
+
 async function draw(props: Partial<RecordReadFailureProps>) {
   host = document.createElement("div");
   document.body.append(host);
   root = createRoot(host);
   await act(async () => {
-    root?.render(createElement(UIProvider, { children: createElement(RecordReadFailure, { title: "Edit product", words: WORDS, ...props }) }));
+    root?.render(createElement(UIProvider, { children: createElement(RecordReadFailure, { title: "Edit product", record: "Product", error: new TypeError("offline"), ...props }) }));
     await Promise.resolve();
   });
 }
 
+// With no translation adapter the kit's words are their keys.
+const RETRY = "unreadable.retry";
 const button = (name: string) => [...(host?.querySelectorAll("button") ?? [])].find((one) => one.textContent?.trim() === name);
 
 describe("readFailureNotice", () => {
@@ -42,12 +47,12 @@ describe("readFailureNotice", () => {
 });
 
 describe("a pane whose record could not be read", () => {
-  it("keeps its title, says the failure and reads again when asked", async () => {
+  it("says the failure in the record's place and reads again when asked", async () => {
     const onRetry = vi.fn();
     await draw({ onRetry });
-    expect(host?.querySelector("h4")?.textContent).toBe("Edit product");
-    expect(host?.textContent).toContain(WORDS.readFailed);
-    const retry = button("Try again");
+    // The answer stands where the record's name would: the sentence names the record itself.
+    expect(host?.querySelector('[data-slot="empty-state"]')?.textContent).toContain("unreadable.failedTitle");
+    const retry = button(RETRY);
     expect(retry).toBeTruthy();
     act(() => retry?.click());
     expect(onRetry).toHaveBeenCalledTimes(1);
@@ -56,15 +61,21 @@ describe("a pane whose record could not be read", () => {
   it("can be closed, so the reader is not left in a pane with nothing to press", async () => {
     const onClose = vi.fn();
     await draw({ onClose, onRetry: () => {} });
-    const closes = [...(host?.querySelectorAll("button") ?? [])].filter((one) => one !== button("Try again"));
+    const closes = [...(host?.querySelectorAll("button") ?? [])].filter((one) => one !== button(RETRY));
     expect(closes.length).toBeGreaterThan(0);
     act(() => closes[0]?.click());
     expect(onClose).toHaveBeenCalled();
   });
 
-  it("offers no retry of its own where it was handed no read and no query client is in reach", async () => {
-    await draw({});
-    expect(host?.textContent).toContain(WORDS.readFailed);
-    expect(button("Try again")).toBeUndefined();
+  it("says that a record is not there, or out of the reader's range, and offers no retry for either", async () => {
+    await draw({ error: answered(404), onRetry: () => {} });
+    expect(host?.textContent).toContain("unreadable.absentTitle");
+    expect(button(RETRY)).toBeUndefined();
+
+    act(() => root?.unmount());
+    host?.remove();
+    await draw({ error: answered(403), onRetry: () => {} });
+    expect(host?.textContent).toContain("unreadable.deniedTitle");
+    expect(button(RETRY)).toBeUndefined();
   });
 });

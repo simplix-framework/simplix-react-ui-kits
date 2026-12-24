@@ -7,6 +7,7 @@
     "absentTitle": "This {{record}} was not found",
     "absentBody": "Nothing is stored at that address. It was deleted, or the address is wrong. Pick another from the list.",
     "failedTitle": "This {{record}} could not be read",
-    "failedBody": "The server did not answer. Try again shortly, and tell a system administrator if it keeps happening."
+    "failedBody": "The server did not answer. Try again shortly, and tell a system administrator if it keeps happening.",
+    "retry": "Try again"
   }
 }

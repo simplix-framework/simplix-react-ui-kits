@@ -1,5 +1,5 @@
 import { useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { QueryClientContext } from "@tanstack/react-query";
+import { QueryClientContext, type Query } from "@tanstack/react-query";
 import { useTranslation } from "@simplix-react/i18n/react";
 import { AlertBanner, Button, Flex, Stack, type ActionBarAction, type ActionBarStandard, type StatusTone, Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@simplix-react/ui";
 import { CircleAlertIcon, CircleCheckIcon, InfoIcon, TriangleAlertIcon } from "lucide-react";
@@ -8,6 +8,7 @@ import { partAttributes, slotAttributes } from "@simplix-react/ui/design";
 import { NoticeCard } from "../notice/notice-card";
 import { NoticeMenu } from "../notice/notice-menu";
 import type { DismissibleNoticeKind } from "../notice/notice-kind";
+import { recordIsAbsent, recordIsOutOfScope } from "../api";
 import { PACKAGE_NAMESPACE } from "./locales";
 import { recordNoteIconStyle, recordNoteStyle, verbBlockedStyle, verbReasonIconStyle, verbReasonStyle } from "./record-blocks.style";
 
@@ -58,6 +59,11 @@ export function raisedRecordNotices(notices: readonly RecordNotice[] | undefined
 /** The key of the notice a record draws when its read failed, as the generated detail writes it. */
 export const READ_FAILED_NOTICE_KEY = "read-failed";
 
+/** A read that failed for a reason a second read can change: not a record that is absent or out of the reader's range. */
+function readCanBeRetried(query: Query): boolean {
+  return query.state.status === "error" && !recordIsAbsent(query.state.error) && !recordIsOutOfScope(query.state.error);
+}
+
 /**
  * The retry a failed-read notice offers when its screen gave it none: every read on screen that
  * failed is read again.
@@ -66,23 +72,30 @@ export const READ_FAILED_NOTICE_KEY = "read-failed";
  * its read failed in a notice; the way to read again belongs beside that sentence, and the kit
  * gives it so that every record has it, the ones laid down before this existed included. What
  * failed with the record (its list behind it, a count) failed for the same reason more often than
- * not, so one press asks for all of it again. Outside a query client there is nothing to ask, and
- * the notice only says so.
+ * not, so one press asks for all of it again.
+ *
+ * <p><b>Nothing is offered where asking again changes nothing.</b> A record that is not there
+ * (404) and one outside the reader's range (403) answer the same a second time, so the retry is
+ * drawn only while a read on screen failed another way, and it reads only those again. Outside a
+ * query client there is nothing to ask, and the notice only says so.
  */
 function useReadRetry(): RecordNotice["action"] {
   const client = useContext(QueryClientContext);
   const { t } = useTranslation(PACKAGE_NAMESPACE + "/features");
+  // Read as it is drawn: the notice stands only while its record's read is failed, and the screen
+  // draws again when that read changes, so the answer is the cache's at that moment.
+  const retryable = client ? client.getQueryCache().findAll({ type: "active", predicate: readCanBeRetried }).length > 0 : false;
   return useMemo(
     () =>
-      client
+      client && retryable
         ? {
             label: t("screen.retry"),
             onClick: () => {
-              void client.refetchQueries({ type: "active", predicate: (query) => query.state.status === "error" });
+              void client.refetchQueries({ type: "active", predicate: readCanBeRetried });
             },
           }
         : undefined,
-    [client, t],
+    [client, retryable, t],
   );
 }
 
