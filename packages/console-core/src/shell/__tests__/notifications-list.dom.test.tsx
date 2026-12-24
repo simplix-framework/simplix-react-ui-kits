@@ -130,6 +130,44 @@ describe("ConsoleNotificationsList", () => {
     expect(drawn.textContent).toBe("Could not load");
   });
 
+  const approved = { key: "n1", title: "Visit approved", unread: true, onOpen: () => undefined };
+
+  it("says that the messages are being read where it would say that none came, on a tab that counts them", () => {
+    const drawn = draw({ tabs, unread: 34, waiting: [area([["Desk", 2]])], messagesUnread: { text: "Loading" }, messages: [] });
+    // They are counted, so they lead: the list opened on the other tab would hide that they are not there yet.
+    expect(drawn.querySelector('[role="tab"][aria-selected="true"]')?.textContent).toBe("Received34");
+    expect(drawn.querySelector('[role="tabpanel"]')?.textContent).toBe("Loading");
+    expect(drawn.querySelector('[role="status"] button')).toBeNull();
+  });
+
+  it("says that the messages were not read, offers to read again, and settles nothing the reader did not see", () => {
+    const retry = vi.fn();
+    const failed = { messagesUnread: { text: "Could not load", retry: { label: "Try again", onClick: retry } }, settleAll: { label: "Mark all read", onClick: () => undefined }, messages: [] };
+    const drawn = draw({ tabs, unread: 2, ...failed });
+    expect(drawn.querySelector('[role="tabpanel"]')?.textContent).toBe("Could not load" + "Try again");
+    act(() => (drawn.querySelector('[role="status"] button') as HTMLButtonElement).click());
+    expect(retry).toHaveBeenCalledTimes(1);
+    act(() => root?.unmount());
+    host?.remove();
+    expect(draw(failed).textContent).toBe("Could not load" + "Try again");
+  });
+
+  it("keeps the messages that stand under the line that says they were not read again", () => {
+    const drawn = draw({ tabs, unread: 1, messagesUnread: { text: "Could not load" }, messages: [approved] });
+    expect(drawn.querySelector('[role="tabpanel"]')?.textContent).toBe("Could not load" + "Visit approved");
+    act(() => root?.unmount());
+    host?.remove();
+    const inOneList = draw({ waiting: [area([["Desk", 2]])], messagesUnread: { text: "Could not load" }, messages: [approved] });
+    expect(inOneList.textContent).toBe("Desk2" + "Could not load" + "Visit approved");
+  });
+
+  it("opens on the waiting work while messages nobody counted are not read", () => {
+    const drawn = draw({ tabs, unread: 0, waiting: [area([["Desk", 2]])], messagesUnread: { text: "Loading" }, messages: [] });
+    expect(drawn.querySelector('[role="tab"][aria-selected="true"]')?.textContent).toContain("To do");
+    act(() => (drawn.querySelector('[role="tab"]') as HTMLButtonElement).click());
+    expect(drawn.querySelector('[role="tabpanel"]')?.textContent).toBe("Loading");
+  });
+
   it("puts the settling press at the end of the first day's heading, and opens them all from the foot", () => {
     const settle = vi.fn();
     const showAll = vi.fn();

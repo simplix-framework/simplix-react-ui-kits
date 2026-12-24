@@ -13,6 +13,7 @@ version and date, then opens a fresh `Unreleased` section for the following deve
 
 ### Added
 
+- `ConsoleNotificationsList` and `ConsoleTopBarNotifications` take `messagesUnread` (`text`, `retry`), the twin of `waitingUnread`: messages still being read, or that could not be read, are told so under a tab that counts them, where the list said that none came.
 - The `date`, `datetime` and `range` fields of `RecordForm` and `SiteDateControl` take `dayState`, which closes days and marks them, each with its reason (`RecordDayState`), as the framework's calendar does.
 - `ConsoleNotificationsList` and `ConsoleTopBarNotifications` take `waitingUnread` (`text`, `retry`): work that waits and could not be counted is told over the rows that were read, its tab writes no count, and the badge of the bell marks a part as a part (「3+」, 「?」 where nothing was read; `countBadgeText`), where an unread count was drawn as nothing to do.
 - `RecordTree` takes `failure` (`onRetry`): a tree whose rows could not be read says so in its place with 「다시 시도」, where it said there were none.

@@ -88,6 +88,8 @@ export interface ConsoleTopBarNotifications {
   readonly waitingUnread?: NotificationsUnread;
   /** The messages addressed to the reader, newest first. */
   readonly messages?: readonly NotificationMessage[];
+  /** Set while the messages were not read: what the list says in the place of `messagesEmpty`, and the way to read again. */
+  readonly messagesUnread?: NotificationsUnread;
   /** The press that settles every message at once; absent where none is unread. */
   readonly settleAll?: { readonly label: string; readonly onClick: () => void };
   /** Splits the list into the messages and the waiting work, one tab each. */
@@ -382,6 +384,7 @@ function NotificationsButton({
           waiting={notifications.waiting}
           waitingUnread={notifications.waitingUnread}
           messages={notifications.messages}
+          messagesUnread={notifications.messagesUnread}
           settleAll={notifications.settleAll}
           tabs={notifications.tabs}
           unread={notifications.unread}

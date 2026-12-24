@@ -77,7 +77,7 @@ export interface NotificationsPress {
   readonly onClick: () => void;
 }
 
-/** What the list says while the work that waits was not read, or not all of it. */
+/** What the list says while what it draws was not read, or not all of it. */
 export interface NotificationsUnread {
   /** The sentence (「처리할 일을 불러오지 못했습니다.」). */
   readonly text: string;
@@ -114,6 +114,12 @@ export interface ConsoleNotificationsListProps {
   readonly waitingUnread?: NotificationsUnread;
   /** The messages addressed to the reader, newest first. */
   readonly messages?: readonly NotificationMessage[];
+  /**
+   * Set while the messages were not read, or not again: said over the messages that stand, in the
+   * place of `messagesEmpty` (`empty` without tabs) where there are none. The tab keeps its count,
+   * which is a read of its own.
+   */
+  readonly messagesUnread?: NotificationsUnread;
   /** The press that settles every message at once (「모두 읽음」); absent where none is unread. */
   readonly settleAll?: NotificationsPress;
   /**
@@ -150,8 +156,8 @@ export function waitingAreas(waiting: readonly NotificationArea[] | undefined): 
   return (waiting ?? []).map((area) => ({ ...area, rows: area.rows.filter((row) => row.count > 0) })).filter((area) => area.rows.length > 0);
 }
 
-/** What the list says of waiting work it did not read, with the press that reads it again. */
-function WaitingUnread({ unread }: { readonly unread: NotificationsUnread }) {
+/** What the list says of work or messages it did not read, with the press that reads them again. */
+function UnreadLine({ unread }: { readonly unread: NotificationsUnread }) {
   return (
     <div role="status" className="flex items-center justify-between" {...slotAttributes(notificationsUnreadWorkStyle, {})}>
       <span className="min-w-0">{unread.text}</span>
@@ -278,14 +284,16 @@ function NotificationsTabButton({ tab, chosen, label, count, icon, onChoose }: {
  * the waiting work is a row per destination with its count, leading there. Without tabs the waiting
  * work stands over the messages in one list, and the settling press in the head.
  */
-export function ConsoleNotificationsList({ title, empty, waiting, waitingUnread, messages = [], settleAll, tabs, unread = 0, showAll }: ConsoleNotificationsListProps) {
+export function ConsoleNotificationsList({ title, empty, waiting, waitingUnread, messages = [], messagesUnread, settleAll, tabs, unread = 0, showAll }: ConsoleNotificationsListProps) {
   const areas = waitingAreas(waiting);
   // Until the reader picks a tab, the list opens on the messages, or on the waiting work (what was not
   // read of it included) while no message stands; read on every draw, so messages that arrive after the panel opened lead.
+  // Messages that are counted and were not read lead too: they are there, and the tab says why they are not.
+  const countedUnread = messagesUnread !== undefined && unread > 0;
   const [picked, setTab] = useState<NotificationsTab | null>(null);
-  const tab: NotificationsTab = picked ?? (messages.length === 0 && (areas.length > 0 || waitingUnread) ? "waiting" : "messages");
+  const tab: NotificationsTab = picked ?? (messages.length === 0 && !countedUnread && (areas.length > 0 || waitingUnread) ? "waiting" : "messages");
   const titled = Boolean(title);
-  const headPress = tabs ? undefined : settleAll;
+  const headPress = tabs || (messages.length === 0 && messagesUnread) ? undefined : settleAll;
   const head =
     title || headPress ? (
       // Without a name (a sheet that names itself) the head is the settling press alone, at the list's end.
@@ -314,9 +322,11 @@ export function ConsoleNotificationsList({ title, empty, waiting, waitingUnread,
         <div role="tabpanel" aria-label={tab === "messages" ? tabs.messages : tabs.waiting} className="flex flex-col">
           {tab === "messages" ? (
             <>
-              {messages.length > 0 ? (
+              {messages.length > 0 || messagesUnread ? (
                 <div className="flex flex-col overflow-y-auto" {...slotAttributes(notificationsListStyle, {})}>
-                  <NotificationMessageRows messages={messages} settleAll={settleAll} />
+                  {messagesUnread ? <UnreadLine unread={messagesUnread} /> : null}
+                  {/* Nothing is settled over messages that were not read: the reader would settle what they never saw. */}
+                  {messages.length > 0 ? <NotificationMessageRows messages={messages} settleAll={settleAll} /> : null}
                 </div>
               ) : (
                 <NotificationsEmpty text={tabs.messagesEmpty} />
@@ -332,7 +342,7 @@ export function ConsoleNotificationsList({ title, empty, waiting, waitingUnread,
             </>
           ) : areas.length > 0 || waitingUnread ? (
             <div className="flex flex-col overflow-y-auto" {...slotAttributes(notificationsListStyle, {})}>
-              {waitingUnread ? <WaitingUnread unread={waitingUnread} /> : null}
+              {waitingUnread ? <UnreadLine unread={waitingUnread} /> : null}
               <WaitingRows areas={areas} />
             </div>
           ) : (
@@ -343,7 +353,7 @@ export function ConsoleNotificationsList({ title, empty, waiting, waitingUnread,
     );
   }
 
-  if (areas.length === 0 && messages.length === 0 && !waitingUnread)
+  if (areas.length === 0 && messages.length === 0 && !waitingUnread && !messagesUnread)
     return (
       <div className="flex flex-col">
         {head}
@@ -354,9 +364,10 @@ export function ConsoleNotificationsList({ title, empty, waiting, waitingUnread,
     <div className="flex flex-col">
       {head}
       <div className="flex flex-col overflow-y-auto" {...slotAttributes(notificationsListStyle, {})}>
-        {waitingUnread ? <WaitingUnread unread={waitingUnread} /> : null}
+        {waitingUnread ? <UnreadLine unread={waitingUnread} /> : null}
         <WaitingRows areas={areas} />
-        {areas.length > 0 && messages.length > 0 ? <div aria-hidden {...slotAttributes(notificationsRuleStyle, {})} /> : null}
+        {areas.length > 0 && (messages.length > 0 || messagesUnread) ? <div aria-hidden {...slotAttributes(notificationsRuleStyle, {})} /> : null}
+        {messagesUnread ? <UnreadLine unread={messagesUnread} /> : null}
         <NotificationMessageRows messages={messages} />
       </div>
     </div>
