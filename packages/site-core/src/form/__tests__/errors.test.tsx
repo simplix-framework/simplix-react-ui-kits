@@ -61,6 +61,12 @@ describe("siteErrorView", () => {
     expect(siteErrorKind(event({ status: 500 }))).toBe("server");
   });
 
+  it("tells a server that broke, and one not reached, by the product's sentence and not by the generic one that came", () => {
+    const broken = Object.assign(new Error("Internal server error"), { status: 500, data: { type: "ERROR", message: "Internal server error" } });
+    expect(siteErrorView([event({ status: 500, message: "Internal server error", raw: broken })], copy)?.description).toBe(copy.fallback);
+    expect(siteErrorView([event({ category: "network", message: "Failed to fetch" })], copy)?.description).toBe(copy.fallback);
+  });
+
   it("falls back to the product's sentence for a failure without one, and offers to close them all when more wait", () => {
     const view = siteErrorView([event({}), event({ message: "Second" })], copy);
     expect(view?.description).toBe(copy.fallback);

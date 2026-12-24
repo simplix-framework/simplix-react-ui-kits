@@ -208,7 +208,7 @@ export function AccessDeniedPage({ permission }: AccessDeniedPageProps = {}) {
   const actionLabel = permission ? t(`error.permissionAction.${permission.action}`) : "";
   const description = permission
     ? `${t("error.accessDeniedNeeds", { permission: `${groupName(permission.subject)} · ${actionLabel}` })} ${t("error.accessDeniedAskAdmin")}`
-    : `${t("error.accessDeniedDescription")} ${t("error.accessDeniedAskAdmin")}`;
+    : t("error.accessDeniedDescription");
 
   return (
     <ErrorPageLayout

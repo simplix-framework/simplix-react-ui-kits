@@ -1,6 +1,6 @@
 {
   "error": {
-    "accessDeniedAskAdmin": "Ask a system administrator",
+    "accessDeniedAskAdmin": "Ask a system administrator for it.",
     "accessDeniedDescription": "This account holds no permission for this screen. Ask a system administrator if you need one.",
     "accessDeniedNeeds": "Permission needed: {{permission}}.",
     "accessDeniedShort": "Not permitted",
@@ -10,9 +10,9 @@
     "clientErrorShort": "Request error",
     "close": "Close",
     "detail": {
-      "server": "Try again in a moment. Tell a system administrator if it keeps happening.",
+      "server": "The server had a problem, so whether your request went through could not be confirmed. Try again in a moment. Tell a system administrator if it keeps happening.",
       "client": "The server did not accept the request. Check what was sent and try again.",
-      "network": "The connection to the server was lost. Check the network and try again.",
+      "network": "The server could not be reached, so whether your request went through could not be confirmed. Check the network and try again.",
       "auth": "This account holds no permission for this action. Ask a system administrator if you need one.",
       "validation": "A value was not accepted. Check what you entered and try again.",
       "unknown": "Something went wrong. Try again in a moment."
@@ -31,7 +31,7 @@
     "serverErrorDescription": "Try again in a moment. Tell a system administrator if it keeps happening.",
     "serverErrorShort": "Server error",
     "serverErrorTitle": "The server could not handle the request",
-    "serviceUnavailable": "The server could not be reached.",
+    "serviceUnavailable": "The server could not be reached. Try again in a moment.",
     "serviceUnavailableDescription": "The server is not answering. Try again in a moment.",
     "serviceUnavailableShort": "Not reachable",
     "serviceUnavailableTitle": "The server could not be reached",

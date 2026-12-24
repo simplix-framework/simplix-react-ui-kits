@@ -1,3 +1,4 @@
+import { isServerBreakdown } from "@simplix-react/api";
 import { dismissAllErrors, dismissError, useErrorStore } from "@simplix-react/ui";
 import { slotAttributes } from "@simplix-react/ui/design";
 
@@ -28,7 +29,9 @@ export interface SiteErrorsCopy {
   readonly unavailable: string;
   /**
    * What is said when the failure carries no sentence of its own: one sentence, or the sentence for
-   * the failure (a product that words each error code the server sends).
+   * the failure (a product that words each error code the server sends). A server that broke (a 5xx
+   * that names no refusal) and a server not reached count as such, since what they say names no rule:
+   * say that the request may not have gone through, and to try again shortly.
    */
   readonly fallback: string | ((event: SiteErrorEvent) => string);
   /** Closes the failure shown. */
@@ -59,15 +62,17 @@ function fieldReason(field: NonNullable<SiteErrorEvent["validationErrors"]>[numb
 /**
  * What the dialog says about the first waiting failure, or undefined when none waits: titled by its
  * kind, the server's own sentence (which names the rule that refused the request, so it leads), then
- * each field's reason. A server not answering is told calmly, without the bare status it sent.
+ * each field's reason. A server not answering is told calmly, without the bare status it sent, and
+ * a server that broke or was not reached by the product's `fallback`, without its generic sentence.
  */
 export function siteErrorView(errors: readonly SiteErrorEvent[], copy: SiteErrorsCopy): SiteErrorView | undefined {
   const current = errors[0];
   if (current === undefined) return undefined;
   const kind = siteErrorKind(current);
+  const stated = current.category === "network" || isServerBreakdown(current.raw ?? current) ? undefined : current.message;
   return {
     title: copy.titles[kind],
-    description: kind === "gateway" ? copy.unavailable : current.message || (typeof copy.fallback === "function" ? copy.fallback(current) : copy.fallback),
+    description: kind === "gateway" ? copy.unavailable : stated || (typeof copy.fallback === "function" ? copy.fallback(current) : copy.fallback),
     fields: kind === "gateway" ? [] : (current.validationErrors ?? []).map(fieldReason),
     ...(errors.length > 1 ? { closeAll: copy.closeAll(errors.length) } : {}),
   };

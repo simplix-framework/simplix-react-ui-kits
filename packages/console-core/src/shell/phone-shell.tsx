@@ -19,6 +19,7 @@ import {
 } from "@simplix-react/ui";
 import { partAttributes, slotAttributes } from "@simplix-react/ui/design";
 
+import { useErrorsLeaveWithRoute } from "../error/errors-of-route";
 import { ConsoleWindow } from "./console-window";
 import { PACKAGE_NAMESPACE } from "./locales";
 import { consoleWindowBodyStyle } from "./console-window.style";
@@ -282,6 +283,7 @@ export function ConsolePhoneShell({
   children,
   overlay,
 }: ConsolePhoneShellProps) {
+  useErrorsLeaveWithRoute();
   const { t } = useTranslation(PACKAGE_NAMESPACE + "/chrome");
 
   return (

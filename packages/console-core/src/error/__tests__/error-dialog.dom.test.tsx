@@ -56,6 +56,24 @@ describe("the error dialog's detail", () => {
     expect(dialogText()).not.toContain("Also full");
   });
 
+  it("words a server that broke itself, and keeps the sentence of one that names its refusal", () => {
+    mount();
+    const generic = "An internal server error occurred";
+    fail({ category: "server", status: 500, message: generic, raw: { status: 500, message: generic, errorDetail: null } });
+    expect(dialogText()).not.toContain(generic);
+    expect(dialogText()).toContain("error.detail.server");
+    act(() => dismissAllErrors());
+    fail({ category: "server", status: 500, message: "The mail server refused it", raw: { status: 500, message: "The mail server refused it", errorDetail: { key: "error.mail.refused" } } });
+    expect(dialogText()).toContain("The mail server refused it");
+  });
+
+  it("words a server out of reach itself, never in the browser's English", () => {
+    mount();
+    fail({ category: "network", message: "Failed to fetch", raw: new TypeError("Failed to fetch") });
+    expect(dialogText()).not.toContain("Failed to fetch");
+    expect(dialogText()).toContain("error.detail.network");
+  });
+
   it("does not ask the product about a gateway failure", () => {
     const detail = vi.fn(() => "never drawn");
     mount(detail);

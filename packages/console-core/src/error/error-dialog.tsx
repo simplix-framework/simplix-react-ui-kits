@@ -14,7 +14,7 @@ import {
   Stack,
   Text,
 } from "@simplix-react/ui";
-import type { ErrorCategory, ServerErrorEvent } from "@simplix-react/api";
+import { isServerBreakdown, type ErrorCategory, type ServerErrorEvent } from "@simplix-react/api";
 import type { ReactNode } from "react";
 import {
   useErrorStore,
@@ -58,11 +58,18 @@ const gatewayConfig = {
  * The sentence under the dialog's title: the server's own message, else the text of the error code,
  * else a sentence for the kind of failure, so the band under the title is never drawn empty.
  *
+ * <p>A server that broke (a 5xx that names no refusal) and a server out of reach are worded by the
+ * kind alone. What the first says is one generic sentence for every breakdown, and the second's
+ * is the browser's own, in English: neither tells the reader what became of their work or what
+ * to do next.
+ *
  * @param message the server's message, which names the rule that rejected the request
  * @param generic the text of the error code, or `""` where there is none
  * @param fallback the sentence for the kind of failure
+ * @param unstated whether the failure states no rule: the server broke or was not reached
  */
-export function errorReason(message: string | undefined, generic: string, fallback: string): string {
+export function errorReason(message: string | undefined, generic: string, fallback: string, unstated = false): string {
+  if (unstated) return fallback;
   const stated = message?.trim();
   if (stated) return stated;
   return generic.trim() || fallback;
@@ -101,7 +108,7 @@ export function ErrorDialog({ detail }: ErrorDialogProps) {
   // own message, which says no more than that validation failed. Those lines are the only thing
   // that tells somebody what to change, so they lead when they are there.
   const fieldReasons = isGateway ? undefined : current.validationErrors;
-  const reason = isGateway ? t("error.serviceUnavailable") : errorReason(current.message, generic, t(`error.detail.${config.kind}`));
+  const reason = isGateway ? t("error.serviceUnavailable") : errorReason(current.message, generic, t(`error.detail.${config.kind}`), current.category === "network" || isServerBreakdown(current.raw ?? current));
   const stated = isGateway ? undefined : detail?.(current);
 
   return (

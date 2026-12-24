@@ -17,6 +17,12 @@ describe("errorReason", () => {
   });
 });
 
+describe("a failure that names no rule", () => {
+  it("is worded by its kind, over what the server or the browser said", () => {
+    expect(errorReason("An internal server error occurred", "code text", "kind text", true)).toBe("kind text");
+  });
+});
+
 describe("the sentence for each kind of failure", () => {
   const kinds = ["server", "client", "network", "auth", "validation", "unknown"] as const;
 

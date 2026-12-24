@@ -1,7 +1,7 @@
 {
   "error": {
-    "accessDeniedAskAdmin": "システム管理者に依頼します",
-    "accessDeniedDescription": "このアカウントにはこの画面の権限がありません。必要な場合はシステム管理者に依頼します。",
+    "accessDeniedAskAdmin": "システム管理者に権限を依頼してください。",
+    "accessDeniedDescription": "このアカウントにはこの画面の権限がありません。必要な場合はシステム管理者に権限を依頼してください。",
     "accessDeniedNeeds": "必要な権限は {{permission}} です。",
     "accessDeniedShort": "権限不足",
     "accessDeniedTitle": "この画面を表示する権限がありません",
@@ -10,9 +10,9 @@
     "clientErrorShort": "要求エラー",
     "close": "閉じる",
     "detail": {
-      "server": "しばらくしてからもう一度お試しください。続く場合はシステム管理者に連絡してください。",
+      "server": "サーバーに問題が発生し、操作が完了したか確認できませんでした。しばらくしてからもう一度お試しください。続く場合はシステム管理者に連絡してください。",
       "client": "サーバーがリクエストを受け付けませんでした。送信した内容を確認して、もう一度お試しください。",
-      "network": "サーバーとの接続が切れました。ネットワークを確認して、もう一度お試しください。",
+      "network": "サーバーに接続できず、操作が完了したか確認できませんでした。ネットワークを確認して、もう一度お試しください。",
       "auth": "このアカウントにはこの操作の権限がありません。必要な場合はシステム管理者に依頼してください。",
       "validation": "入力した値が受け付けられませんでした。入力内容を確認して、もう一度お試しください。",
       "unknown": "問題が発生しました。しばらくしてからもう一度お試しください。"
@@ -28,11 +28,11 @@
     "screenErrorTitle": "この画面が正しく動作していません",
     "screenLoadDescription": "新しいバージョンが配布されたか、接続が切れました。再試行すると画面を読み込み直します。",
     "screenLoadTitle": "この画面を読み込めませんでした",
-    "serverErrorDescription": "しばらくしてから再試行します。繰り返す場合はシステム管理者に連絡します。",
+    "serverErrorDescription": "しばらくしてからもう一度お試しください。続く場合はシステム管理者に連絡してください。",
     "serverErrorShort": "サーバーエラー",
     "serverErrorTitle": "サーバーが要求を処理できませんでした",
-    "serviceUnavailable": "サーバーに接続できませんでした。",
-    "serviceUnavailableDescription": "サーバーが応答しません。しばらくしてから再試行します。",
+    "serviceUnavailable": "サーバーに接続できませんでした。しばらくしてからもう一度お試しください。",
+    "serviceUnavailableDescription": "サーバーが応答しません。しばらくしてからもう一度お試しください。",
     "serviceUnavailableShort": "接続失敗",
     "serviceUnavailableTitle": "サーバーに接続できませんでした",
     "signIn": "ログイン",

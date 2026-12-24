@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { Flex } from "@simplix-react/ui";
 import { partAttributes } from "@simplix-react/ui/design";
 
+import { useErrorsLeaveWithRoute } from "../error/errors-of-route";
 import { consoleWindowBodyStyle, consoleWindowStyle } from "./console-window.style";
 
 /** Props for {@link ConsoleWindow}. */
@@ -22,8 +23,11 @@ export interface ConsoleWindowProps {
  * than three. Nothing about the window differs between a console with a menu column, one without,
  * and one on a phone — written out per shell it was the same two classes three times, and the
  * next shell would have written them a fourth.
+ *
+ * <p>The errors of a route leave the error dialog with it ({@link useErrorsLeaveWithRoute}).
  */
 export function ConsoleWindow({ children }: ConsoleWindowProps) {
+  useErrorsLeaveWithRoute();
   return (
     <Flex direction="column" gap="none" className="h-dvh" {...partAttributes(consoleWindowStyle, {})}>
       {children}
