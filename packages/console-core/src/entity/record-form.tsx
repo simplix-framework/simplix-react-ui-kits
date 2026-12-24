@@ -539,6 +539,15 @@ export interface RecordFormProps {
    */
   readonly onSubmit?: (values: Readonly<Record<string, unknown>>) => void | Promise<unknown>;
   /**
+   * A second way to finish the form, for one that ends in two ways (「저장만」 beside 「초청하고 상신」):
+   * drawn plain, directly before the submit. It passes the checks the submit passes and is held when
+   * the submit is, then calls its own `onSubmit` in the place of the form's; a rejection is told as the
+   * submit's is. While either runs both are held, and the kit's saving word stands on this one when it
+   * is the one pressed (`runningLabel` is the submit's). Enter stays the submit's. In a footer too
+   * narrow for the group it goes into the 「⋯」 menu. A stepped form draws it on its review alone.
+   */
+  readonly submitAlso?: { readonly label: string; readonly onSubmit: (values: Readonly<Record<string, unknown>>) => void | Promise<unknown> };
+  /**
    * Closes the form the reader opened (a new record, an edit). A form that takes it was opened, so
    * its first field takes the focus when it is first drawn, unless `openAt` names another; a form
    * that stands as a page's own body (a settings page) takes none and leaves the focus alone.
@@ -641,7 +650,7 @@ export interface RecordFormProps {
  * fields, the messages that explain them, and the finishing verbs. Required fields left empty are
  * marked when the reader tries to finish, and nothing is sent until they are filled.
  */
-export function RecordForm({ title, titleHidden = false, sections, notices, note, submitLabel, runningLabel, onSubmit, onCancel, actions = [], remove, children, fieldNotices, derive, onValuesChange, written, steps, tabs, openAt, markChanges, fieldErrors, foldAll, footer = "inline", submitWhen = "always", submitDisabled }: RecordFormProps) {
+export function RecordForm({ title, titleHidden = false, sections, notices, note, submitLabel, runningLabel, onSubmit, submitAlso, onCancel, actions = [], remove, children, fieldNotices, derive, onValuesChange, written, steps, tabs, openAt, markChanges, fieldErrors, foldAll, footer = "inline", submitWhen = "always", submitDisabled }: RecordFormProps) {
   const { t: tUi } = useTranslation("simplix/ui");
   const { t } = useTranslation(PACKAGE_NAMESPACE + "/features");
   const form = useRecordFormValues(sections, derive, written, fieldErrors);
@@ -655,7 +664,9 @@ export function RecordForm({ title, titleHidden = false, sections, notices, note
   }, [form.values]);
   // What the last submit was refused for, without what the reader has changed since.
   const { refusal, refuse, clear: clearRefusal } = useSubmitRefusal(form.values);
-  const [pending, setPending] = useState(false);
+  // Which of the form's two ways to finish is on its way, or neither.
+  const [running, setRunning] = useState<"submit" | "also">();
+  const pending = running !== undefined;
   // The fields still at work on a value the save needs (a file being uploaded): the save waits for them.
   const [busyKeys, setBusyKeys] = useState<readonly string[]>([]);
   const reportBusy = useCallback((key: string, busy: boolean) => {
@@ -750,10 +761,9 @@ export function RecordForm({ title, titleHidden = false, sections, notices, note
   const fieldKeys = sections.flatMap((section) => section.fields.map((field) => field.key));
   const fieldLabels = fieldLabelsOf(sections);
   const owners = unitOwners(sections);
-  const submit = (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    // The button is disabled meanwhile; the Enter key reaches here all the same.
-    if (uploading) return;
+  const finish = (way: "submit" | "also") => {
+    // The buttons are disabled meanwhile; the Enter key reaches here all the same.
+    if (uploading || pending) return;
     if (stepped && !reviewing) {
       // Next: the step's own required fields first, then the screen's own check of the step.
       const own = form.missing.filter((key) => activeKeys.includes(key));
@@ -786,9 +796,9 @@ export function RecordForm({ title, titleHidden = false, sections, notices, note
     clearRefusal();
     form.attempt();
     const values = form.values;
-    const sent = onSubmit?.(values);
+    const sent = (way === "also" ? submitAlso?.onSubmit : onSubmit)?.(values);
     if (!sent || typeof (sent as Promise<unknown>).then !== "function") return;
-    setPending(true);
+    setRunning(way);
     (sent as Promise<unknown>)
       .catch((error: unknown) => {
         const refused = refusalOf(error, fieldKeys, fieldLabels, owners, t);
@@ -799,7 +809,11 @@ export function RecordForm({ title, titleHidden = false, sections, notices, note
         const first = fieldKeys.find((key) => refused.fields[key] !== undefined);
         if (first !== undefined) reveal(first);
       })
-      .finally(() => setPending(false));
+      .finally(() => setRunning(undefined));
+  };
+  const submit = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    finish("submit");
   };
   // The form checks its own values and says why in the field and the summary, in the reader's
   // language; the browser's constraint bubble would stop the submit first, in its own.
@@ -875,9 +889,14 @@ export function RecordForm({ title, titleHidden = false, sections, notices, note
                 : actions.map(verbAsBarAction)),
             ]}
             remove={remove && (!stepped || reviewing) ? verbAsBarStandard(remove) : undefined}
+            confirmAlso={
+              submitAlso && (!stepped || reviewing)
+                ? { label: submitAlso.label, onClick: () => finish("also"), disabled: held, loading: running === "also", loadingText: t("recordForm.saving") }
+                : undefined
+            }
             confirm={
               !stepped || reviewing
-                ? { label: submitLabel, type: "submit", disabled: held, loading: pending, loadingText: runningLabel ?? t("recordForm.saving") }
+                ? { label: submitLabel, type: "submit", disabled: held, loading: running === "submit", loadingText: runningLabel ?? t("recordForm.saving") }
                 : undefined
             }
             exit={onCancel ? { label: tUi("common.cancel"), onClick: leave } : undefined}
