@@ -223,7 +223,7 @@ export function CrudPage({
     shown === "page" ? (
       // An open record keeps a height a form can be filled in at, in a window as low as a phone's on
       // its side; the page scrolls to the rest, as it does beside the list (`ListDetail`).
-      nav.view === "list" ? listed : <div className="flex min-h-[18rem] flex-1 flex-col">{record}</div>
+      nav.view === "list" ? listed : <div className="flex min-h-72 flex-1 flex-col">{record}</div>
     ) : (
       <ListDetail
         variant={shown}
