@@ -1,6 +1,7 @@
 import { createContext, useContext, useEffect, useRef, type ReactNode } from "react";
-import { ListDetail, type CrudListFilters, type CrudNavigateOptions, useCrudNavigation, useCrudPageState, useMediaQuery, useUIDefaults } from "@simplix-react/ui";
+import { ListDetail, QueryFallbackPaneProvider, type CrudListFilters, type CrudNavigateOptions, useCrudNavigation, useCrudPageState, useMediaQuery, useUIDefaults } from "@simplix-react/ui";
 
+import { RecordPaneContext } from "../layout/record-pane";
 import { PHONE_WINDOW } from "../layout/window-size";
 
 import type { TileFilters } from "../layout";
@@ -12,6 +13,7 @@ import { useDetailWidthLimits, type DetailWidth } from "./detail-width";
 import type { DetailWidthSetting } from "./detail-width-memory";
 import { listFillClasses } from "./crud-page-fill";
 import { searchToType } from "./crud-page-search";
+import { RecordPaneFallback, UndrawnPanel } from "./record-pane-fallback";
 import type { ConsoleSearch, PageNoticeSpec, PageSpec } from "./types";
 
 /**
@@ -139,6 +141,11 @@ export interface CrudPageProps {
  * <p>A page never opens a pane it has nothing to draw in: with no `renderNew`, `?mode=new` opens
  * the list, and with no `renderEdit`, `?id=…&mode=edit` opens the record; the address is replaced
  * to match, so Back does not return to it.
+ *
+ * <p>And never one with nothing to read or press: a form that has no record to draw (still being
+ * read, not there, out of the reader's range, or a read that failed) returns `QueryFallback`, which
+ * the page draws in a frame with its title, the reason and the way back ({@link RecordPaneFallback}).
+ * A record or an edit form answered with `null` is drawn the same way.
  */
 export function CrudPage({
   spec,
@@ -190,13 +197,18 @@ export function CrudPage({
     // No switch on a phone: the record is always the page there, so a switch would offer choices
     // that change nothing and show one of them as chosen while the page is what is drawn.
     <CrudPresentationContext.Provider value={{ presentation: shown, close: handed.closePanel, presentationSwitch: onAPhone ? undefined : presentationSwitch }}>
+    {/* A form that returns only its loading or missing state is drawn in a frame with the page's title and a way back. */}
+    <RecordPaneContext.Provider value={{ title: spec.title, recordId: nav.selectedId, close: handed.closePanel }}>
+    <QueryFallbackPaneProvider value={RecordPaneFallback}>
     <ListDetail.ViewSwitch
       state={state}
       fade={fade}
-      renderDetail={(id) => renderDetail(id, handed)}
+      renderDetail={(id) => renderDetail(id, handed) ?? <UndrawnPanel />}
       renderNew={renderNew ? () => renderNew(handed) : undefined}
-      renderEdit={renderEdit ? (id) => renderEdit(id, handed) : undefined}
+      renderEdit={renderEdit ? (id) => renderEdit(id, handed) ?? <UndrawnPanel /> : undefined}
     />
+    </QueryFallbackPaneProvider>
+    </RecordPaneContext.Provider>
     </CrudPresentationContext.Provider>
   );
 

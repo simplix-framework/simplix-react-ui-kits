@@ -1,6 +1,8 @@
 import { DialogContent } from "@simplix-react/ui";
 import type { ComponentProps } from "react";
 
+import { OverRecordPane } from "./record-pane";
+
 /**
  * A dialog panel that cannot grow past the window.
  *
@@ -34,10 +36,12 @@ export function BoundedDialogContent({
   ...props
 }: ComponentProps<typeof DialogContent> & { width?: DialogWidth }) {
   return (
-    <DialogContent
-      className={`max-h-[calc(100dvh-2rem)] ${width ? WIDTH_CLASS[width] : ""} ${className ?? ""}`}
-      {...props}
-    />
+    <OverRecordPane>
+      <DialogContent
+        className={`max-h-[calc(100dvh-2rem)] ${width ? WIDTH_CLASS[width] : ""} ${className ?? ""}`}
+        {...props}
+      />
+    </OverRecordPane>
   );
 }
 

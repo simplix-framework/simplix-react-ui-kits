@@ -2,6 +2,7 @@ import { classifyError } from "@simplix-react/api";
 import { MutationCache, QueryCache, QueryClient } from "@tanstack/react-query";
 
 import { dispatchError } from "../error";
+import { isToldInPane } from "../layout/record-pane";
 
 /**
  * Whether a failure is the session ending rather than a request going wrong.
@@ -83,6 +84,9 @@ export function createConsoleQueryClient({ answered }: ConsoleQueryClientOptions
     onError: (error, query) => {
       if (answered?.(error)) return;
       if (query.meta?.suppressErrorDialog) return;
+
+      // A pane that waits for this record says itself that it is gone or could not be read.
+      if (isToldInPane(query.queryKey)) return;
 
       // A read that lands as the session expires is the expiry, not a broken screen. Left to the
       // generic path it raises a modal over the sign-in page — which traps the accessibility tree

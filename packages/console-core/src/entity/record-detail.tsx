@@ -1,4 +1,5 @@
 import { useContext, useId, useState, type ReactNode } from "react";
+import { useTranslation } from "@simplix-react/i18n/react";
 import {
   CrudDetail,
   DetailFieldWrapper,
@@ -18,8 +19,11 @@ import { partAttributes, slotAttributes } from "@simplix-react/ui/design";
 import { CopyableDetailField } from "../clipboard/copyable-detail-field";
 import { InitialsAvatar } from "../identity/initials-avatar";
 import { CountedTab } from "../layout/page-tabs";
+import { PACKAGE_NAMESPACE as LAYOUT_NAMESPACE } from "../layout/locales";
 import { PeekTitleContext } from "../layout/peek-body";
-import { RecordNote, RecordNoticeMenu, RecordNotices, RecordVerbButton, RecordVerbs, standingNoticeKeys, verbAsBarAction } from "./record-blocks";
+import { RecordPaneContext, useUnreadRead } from "../layout/record-pane";
+import { UnreadableRecord } from "../layout/unreadable-record";
+import { READ_FAILED_NOTICE_KEY, raisedRecordNotices, RecordNote, RecordNoticeMenu, RecordNotices, RecordVerbButton, RecordVerbs, standingNoticeKeys, verbAsBarAction } from "./record-blocks";
 import { PermissionMatrix } from "./permission-matrix";
 import {
   recordBodyStyle,
@@ -217,6 +221,10 @@ function withHeadControls(head: ReactNode, noticeKeys: readonly string[], presen
  *
  * <p>The detail part of {@link CrudPage}. A screen declares what each tab holds and which actions
  * the record offers; how a panel reads is the kit's.
+ *
+ * <p>A record whose read failed (a notice keyed `read-failed`) and left nothing to draw is its title,
+ * the reason (not there, out of the reader's range, or not read, with the retry) and the way back,
+ * with no section and no action. One that holds an earlier answer keeps it under the notice.
  */
 export function RecordDetail({
   title,
@@ -246,6 +254,10 @@ export function RecordDetail({
 }: RecordDetailProps) {
   // The record's own stamps are drawn in the zone its fields are.
   const zone = useScreenTimeZone();
+  const { t: tTiles } = useTranslation(LAYOUT_NAMESPACE + "/tiles");
+  // A record that was never read has nothing under its sections: it says why instead of listing their titles.
+  const unreadRead = useUnreadRead(useContext(RecordPaneContext)?.recordId);
+  const unread = raisedRecordNotices(notices).some((notice) => notice.key === READ_FAILED_NOTICE_KEY) ? unreadRead : undefined;
   // Read over another screen, the record can stand in a dialog titled by its very name: the head
   // then draws what the title does not say (the status, the figures) and not the name again. A
   // dialog titled by other words, or by none, leaves the name where it is.
@@ -308,6 +320,16 @@ export function RecordDetail({
       <RecordTabBody content={{ sections, note, ...inlineHistory }} />
     </Stack>
   );
+
+  if (unread) {
+    return (
+      <CrudDetail header={namedByDialog ? undefined : <Heading level={4}>{title}</Heading>} onClose={onClose} footer={<CrudDetail.DefaultActions {...(onBack ? { onBack } : { onClose })} />}>
+        <div role="alert">
+          <UnreadableRecord record={tTiles("unreadable.record")} error={unread.error} size="sm" onRetry={unread.retry} />
+        </div>
+      </CrudDetail>
+    );
+  }
 
   const detail = (
     <CrudDetail
