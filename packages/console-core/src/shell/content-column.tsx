@@ -5,6 +5,7 @@ import { RESTING_ROOM, useScrollEndRoom } from "../layout";
 import { ConsolePageHeader } from "./page-header";
 import { SelfAccessNotice } from "./self-access-notice";
 import { useConsoleOnAPhone } from "./phone-window";
+import { CONSOLE_CONTENT_ID } from "./skip-to-content";
 import { contentColumnBodyStyle, contentColumnStyle } from "./content-column.style";
 import { partAttributes, slotAttributes } from "@simplix-react/ui/design";
 
@@ -59,6 +60,7 @@ export function ConsoleContentColumn({ children }: ConsoleContentColumnProps) {
     // what it exists to hold.
     <main
       ref={content}
+      id={CONSOLE_CONTENT_ID}
       className="flex flex-col flex-1 min-h-0 overflow-auto [scrollbar-gutter:stable]"
       {...slotAttributes(contentColumnStyle, {})}
     >

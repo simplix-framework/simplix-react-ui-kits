@@ -4,6 +4,7 @@ import { partAttributes } from "@simplix-react/ui/design";
 
 import { useErrorsLeaveWithRoute } from "../error/errors-of-route";
 import { consoleWindowBodyStyle, consoleWindowStyle } from "./console-window.style";
+import { SkipToContent } from "./skip-to-content";
 
 /** Props for {@link ConsoleWindow}. */
 export interface ConsoleWindowProps {
@@ -24,12 +25,14 @@ export interface ConsoleWindowProps {
  * and one on a phone — written out per shell it was the same two classes three times, and the
  * next shell would have written them a fourth.
  *
- * <p>The errors of a route leave the error dialog with it ({@link useErrorsLeaveWithRoute}).
+ * <p>The errors of a route leave the error dialog with it ({@link useErrorsLeaveWithRoute}), and
+ * the first Tab of the window offers the way past the chrome ({@link SkipToContent}).
  */
 export function ConsoleWindow({ children }: ConsoleWindowProps) {
   useErrorsLeaveWithRoute();
   return (
     <Flex direction="column" gap="none" className="h-dvh" {...partAttributes(consoleWindowStyle, {})}>
+      <SkipToContent />
       {children}
     </Flex>
   );

@@ -13,6 +13,7 @@ version and date, then opens a fresh `Unreleased` section for the following deve
 
 ### Added
 
+- The console shell begins with a link past its chrome (`SkipToContent`, 「Skip to content」 in English, Korean and Japanese): the first Tab of a page shows it, and a press puts the focus at the head of the screen, where a keyboard reader went through every entry of the menu before. The screen's region carries the id `console-content` (`CONSOLE_CONTENT_ID`).
 - The `tree` and `treeMulti` fields of `RecordForm` take `unread` and `onRetry` (`RecordTreeRead`): a tree that could not be read is told so in the field's open list with the way to read again, and an account that may not read it finds the field closed with the reason.
 - `ConsoleNotificationsDialog` takes `messagesUnread` as the list does: a page that was not read says so with the way to read again, and the foot then writes no range and offers no pages. `ConsoleNotificationsList` and `ConsoleTopBarNotifications` take `openOn`, the tab the list opens on until the reader picks one, for a press that leads to the waiting work.
 - `ConsoleNotificationsList` and `ConsoleTopBarNotifications` take `messagesUnread` (`text`, `retry`), the twin of `waitingUnread`: messages still being read, or that could not be read, are told so under a tab that counts them, where the list said that none came.

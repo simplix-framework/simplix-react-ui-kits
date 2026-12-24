@@ -1883,7 +1883,7 @@
     @apply gap-x-6 gap-y-2.5 text-sm;
   }
   [data-slot="console-content-column"][data-slot][data-s-console-content-column] {
-    @apply px-8 pt-6 transition-[padding] duration-[var(--dur-slow)] ease-[var(--ease)];
+    @apply px-8 pt-6 outline-none transition-[padding] duration-[var(--dur-slow)] ease-[var(--ease)];
   }
   [data-slot="console-display-settings-choices"][data-slot][data-s-console-display-settings-choices] {
     @apply gap-1;
