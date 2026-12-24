@@ -44,10 +44,31 @@ export const recordValueIconStyle = defineSlotStyle({
  * A reference drawn with its open button (`ConsoleProduct.references: "open"`): the name in body text,
  * ellipsized in a narrow column, and after it the peek trigger as a 24px ghost square whose 14px glyph
  * sits in the muted ink and darkens on hover. Its outer box gives the line 20px, as a value's line is.
+ *
+ * <p>Where a finger presses, in a field or a head of a record, the button takes the name and the room
+ * over and under the line as its own (44px for a line that stands alone; `--reference-reach` is what it
+ * takes on each side), so the reference stays one control. The press must not scale it: a scaled button
+ * is what its own edge is measured from, and the finger would lift off beside it. A list leaves the name
+ * to its row.
  */
 export const recordReferenceStyle = defineSlotStyle({
   slot: "console-record-reference",
-  base: "inline-flex min-w-0 max-w-full items-center gap-1 [&>button]:!-my-0.5 [&>button]:size-6 [&>button]:text-muted-foreground [&>button:hover]:text-foreground [&>button_svg]:!size-3.5",
+  base:
+    "inline-flex min-w-0 max-w-full items-center gap-1 [&>button]:!-my-0.5 [&>button]:size-6 [&>button]:text-muted-foreground [&>button:hover]:text-foreground [&>button_svg]:!size-3.5 " +
+    "pointer-coarse:in-[[data-slot=field-detail-value],[data-slot=console-record-head-figure-value]]:relative pointer-coarse:in-[[data-slot=field-detail-value],[data-slot=console-record-head-figure-value]]:[&>button]:static pointer-coarse:in-[[data-slot=field-detail-value],[data-slot=console-record-head-figure-value]]:[&>button]:!scale-none " +
+    "pointer-coarse:in-[[data-slot=field-detail-value],[data-slot=console-record-head-figure-value]]:[&>button]:after:absolute pointer-coarse:in-[[data-slot=field-detail-value],[data-slot=console-record-head-figure-value]]:[&>button]:after:inset-x-0 pointer-coarse:in-[[data-slot=field-detail-value],[data-slot=console-record-head-figure-value]]:[&>button]:after:inset-y-[calc(var(--reference-reach,0.75rem)*-1)] pointer-coarse:in-[[data-slot=field-detail-value],[data-slot=console-record-head-figure-value]]:[&>button]:after:content-['']",
+  variants: {},
+  defaultVariants: {},
+});
+
+/**
+ * Several values of one field, one a line. References under one another are 32px apart at the least
+ * where a finger presses, and each takes its own line alone, so none opens its neighbour.
+ */
+export const recordLinesStyle = defineSlotStyle({
+  slot: "console-record-lines",
+  as: "part",
+  base: "pointer-coarse:[--reference-reach:0.375rem] pointer-coarse:[&>*:has([data-slot=console-record-reference])]:min-h-8 pointer-coarse:[&>*:has([data-slot=console-record-reference])]:items-center",
   variants: {},
   defaultVariants: {},
 });

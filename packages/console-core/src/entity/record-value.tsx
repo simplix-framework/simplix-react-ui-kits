@@ -21,7 +21,7 @@ import { RecordExcerpt } from "./record-excerpt";
 import { useReferenceState } from "./reference-state";
 import { RecordMeter, type RecordMeterValue } from "./record-meter";
 import { recordFigureStyle } from "./record-excerpt.style";
-import { recordBadgeHueStyle, recordCodeDisplayStyle, recordIconTileStyle, recordMarkStyle, recordProseBlockStyle, recordReferenceStyle, recordValueIconStyle } from "./record-value.style";
+import { recordBadgeHueStyle, recordCodeDisplayStyle, recordIconTileStyle, recordLinesStyle, recordMarkStyle, recordProseBlockStyle, recordReferenceStyle, recordValueIconStyle } from "./record-value.style";
 import { PACKAGE_NAMESPACE } from "./locales";
 import { useOverflows } from "./use-overflows";
 import type { FigureSign } from "./record-figure";
@@ -185,6 +185,11 @@ export type RecordValue =
       readonly link: string;
       readonly onClick?: () => void;
       readonly href?: string;
+      /**
+       * What the press opens, where the link's own text does not say it (a row led by its date): the
+       * control is named by it for a screen reader. Absent, the control is named by the text.
+       */
+      readonly opens?: string;
       readonly badge?: RecordBadge;
       /** Draws the person the name names beside it, tinted by this seed (their id). */
       readonly avatar?: string;
@@ -308,7 +313,7 @@ export function RecordValueView({ value, label }: { readonly value: RecordValue;
   if ("lines" in value) {
     if (value.lines.length === 0) return <EmptyValue />;
     return (
-      <Flex direction="column" gap="xs" minSize>
+      <Flex direction="column" gap="xs" minSize {...partAttributes(recordLinesStyle, {})}>
         {value.lines.map((line, index) => (
           // The lines of a value keep their order, so the position names each.
           <Flex key={index} minSize>
@@ -407,8 +412,8 @@ export function RecordValueView({ value, label }: { readonly value: RecordValue;
       value.link
     );
     if (!value.onClick && !value.href) return <>{name}</>;
-    if (value.onClick && value.href === undefined) return <PeekableReference text={value.link} name={name} onPeek={value.onClick} />;
-    return <ReferenceLink name={name} onClick={value.onClick} href={value.href} />;
+    if (value.onClick && value.href === undefined) return <PeekableReference text={value.link} name={name} opens={value.opens} onPeek={value.onClick} />;
+    return <ReferenceLink name={name} label={linkLabel(value.link, value.opens)} onClick={value.onClick} href={value.href} />;
   }
   if ("text" in value && value.block === "prose") return <ProseBlock text={value.text} label={label} />;
   if ("text" in value && value.block === "markdown") return <MarkdownBlock text={value.text} label={label} />;
@@ -506,8 +511,14 @@ function FoldedBadges({ badges }: { readonly badges: readonly RecordBadge[] }): 
   );
 }
 
+/** The name a link takes beside its text: the text first, since a reader who speaks to the page says what they see. */
+function linkLabel(text: string, opens: string | undefined): string | undefined {
+  if (opens === undefined || opens === "" || opens === text) return undefined;
+  return opens.startsWith(text) ? opens : `${text}, ${opens}`;
+}
+
 /** A reference's name drawn as a link that opens its record; the press does not reach the row beneath it. */
-function ReferenceLink({ name, onClick, href }: { readonly name: ReactNode; readonly onClick?: () => void; readonly href?: string }): ReactNode {
+function ReferenceLink({ name, label, onClick, href }: { readonly name: ReactNode; readonly label?: string; readonly onClick?: () => void; readonly href?: string }): ReactNode {
   const press = (event: MouseEvent) => {
     event.stopPropagation();
     if (onClick) {
@@ -522,7 +533,7 @@ function ReferenceLink({ name, onClick, href }: { readonly name: ReactNode; read
   const router = useRouter();
   const address = href !== undefined && router?.buildHref && isAppRoute(href) ? router.buildHref(href) : href;
   return (
-    <Button variant="link" size="link" asChild={href !== undefined} onClick={press}>
+    <Button variant="link" size="link" asChild={href !== undefined} aria-label={label} onClick={press}>
       {address !== undefined ? (
         <a href={address} {...(elsewhere ? { target: "_blank", rel: "noreferrer" } : {})}>
           {name}
@@ -537,16 +548,17 @@ function ReferenceLink({ name, onClick, href }: { readonly name: ReactNode; read
 /**
  * A reference that opens its record's peek, drawn as the product chose (`ConsoleProduct.references`):
  * the linked name, or the name in body text followed by the detail panel's peek trigger, named
- * 「<name> open」. The name is no control of its own then, so a press on it reaches the row.
+ * 「<name> open」. The name is no control of its own then, so a press on it reaches the row. In a
+ * record's field a finger opens it by the name too, which the button then covers (`recordReferenceStyle`).
  */
-function PeekableReference({ text, name, onPeek }: { readonly text: string; readonly name: ReactNode; readonly onPeek: () => void }): ReactNode {
+function PeekableReference({ text, name, opens, onPeek }: { readonly text: string; readonly name: ReactNode; readonly opens?: string; readonly onPeek: () => void }): ReactNode {
   const look = useConsoleReferences();
   const { t } = useTranslation(`${PACKAGE_NAMESPACE}/features`);
-  if (look !== "open") return <ReferenceLink name={name} onClick={onPeek} />;
+  if (look !== "open") return <ReferenceLink name={name} label={linkLabel(text, opens)} onClick={onPeek} />;
   return (
     <span {...slotAttributes(recordReferenceStyle, {})}>
       {typeof name === "string" ? <span className={TEXT_FITS}>{name}</span> : name}
-      <PeekTriggerButton label={t("recordValue.openReference")} target={text} onClick={onPeek} />
+      <PeekTriggerButton label={t("recordValue.openReference")} target={opens || text} onClick={onPeek} />
     </span>
   );
 }

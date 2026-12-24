@@ -195,6 +195,7 @@ describe("sealedFileDefersStoredRemoval", () => {
 
 describe("imageFieldOnlyClearsValue", () => {
   it("clears a stored image's value on the trash button and sends no delete request and shows no confirmation", async () => {
+    api.list.mockResolvedValue([]);
     const sent = vi.fn();
     const form = await mount({ key: "imageId", kind: "image", label: "Picture", value: "f1", source, accept: { maxFileSize: 1000, mimeTypes: ["image/png"] } }, sent);
     await act(async () => {

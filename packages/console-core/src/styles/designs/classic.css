@@ -2301,6 +2301,9 @@
   :where([data-part="console-record-list-toolbar"])[data-part][data-p-console-record-list-toolbar] {
     @apply px-3 py-2.5;
   }
+  :where([data-part="console-record-lines"])[data-part][data-p-console-record-lines] {
+    @apply pointer-coarse:[--reference-reach:0.375rem] pointer-coarse:[&>*:has([data-slot=console-record-reference])]:min-h-8 pointer-coarse:[&>*:has([data-slot=console-record-reference])]:items-center;
+  }
   :where([data-part="console-error-icon"])[data-part][data-p-console-error-icon] {
     @apply rounded-full;
   }
@@ -3037,7 +3040,7 @@
     @apply focus-visible:outline-none focus-visible:shadow-[var(--focus-halo)];
   }
   :where([data-slot="console-record-reference"])[data-s-console-record-reference] {
-    @apply [&>button]:!-my-0.5 [&>button]:size-6 [&>button]:text-muted-foreground [&>button:hover]:text-foreground [&>button_svg]:!size-3.5;
+    @apply [&>button]:!-my-0.5 [&>button]:size-6 [&>button]:text-muted-foreground [&>button:hover]:text-foreground [&>button_svg]:!size-3.5 pointer-coarse:in-[[data-slot=field-detail-value],[data-slot=console-record-head-figure-value]]:relative pointer-coarse:in-[[data-slot=field-detail-value],[data-slot=console-record-head-figure-value]]:[&>button]:static pointer-coarse:in-[[data-slot=field-detail-value],[data-slot=console-record-head-figure-value]]:[&>button]:!scale-none pointer-coarse:in-[[data-slot=field-detail-value],[data-slot=console-record-head-figure-value]]:[&>button]:after:absolute pointer-coarse:in-[[data-slot=field-detail-value],[data-slot=console-record-head-figure-value]]:[&>button]:after:inset-x-0 pointer-coarse:in-[[data-slot=field-detail-value],[data-slot=console-record-head-figure-value]]:[&>button]:after:inset-y-[calc(var(--reference-reach,0.75rem)*-1)] pointer-coarse:in-[[data-slot=field-detail-value],[data-slot=console-record-head-figure-value]]:[&>button]:after:content-[''];
   }
   :where([data-slot="console-record-value-icon"])[data-s-console-record-value-icon] {
     @apply [&_svg]:size-3.5;

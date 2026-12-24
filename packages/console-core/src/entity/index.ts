@@ -60,6 +60,7 @@ export { REFERENCE_BATCH_SIZE, createReferenceStateLoader, lookupFromList, refer
 export type { ReferenceLookup, ReferenceState, ReferenceStateLoader } from "./reference-state";
 export { PERSON_KIND, useReferenceValue } from "./reference-value";
 export { entityPageHref, entityPeek } from "./entity-peek";
+export type { RecordRowTarget } from "./record-row-record";
 export type { EntityPeekSpec } from "./entity-peek";
 export type { ReferenceTarget } from "./reference-value";
 export { RecordDetail, RecordTabBody } from "./record-detail";

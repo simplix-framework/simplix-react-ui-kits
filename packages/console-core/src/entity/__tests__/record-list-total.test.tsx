@@ -50,6 +50,19 @@ describe("RecordList total while its read has not answered", () => {
     }
   }
 
+  it("draws no empty state and an unknown total for given rows whose read has not answered", () => {
+    const drawRows = (rowsLoading: boolean) =>
+      renderToStaticMarkup(
+        createElement(UIProvider, {
+          children: createElement(RecordList<Row>, { rows: [], rowsLoading, columns, rowId: (row) => row.id, empty: { title: "Nothing asked for", description: "Ask for a file." } }),
+        }),
+      );
+    expect(drawRows(true)).not.toContain("Nothing asked for");
+    expect(drawRows(true)).toContain("list.totalCountUnknown");
+    expect(drawRows(false)).toContain("Nothing asked for");
+    expect(drawRows(false)).not.toContain("list.totalCountUnknown");
+  });
+
   it("states a total of zero once the read has answered empty", () => {
     const out = draw(serverList("empty"));
     expect(out).not.toContain("list.totalCountUnknown");

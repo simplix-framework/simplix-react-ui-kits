@@ -5,6 +5,7 @@ import { slotAttributes } from "@simplix-react/ui/design";
 
 import { verbAsBarAction, verbAsBarStandard, type RecordVerb } from "./record-blocks";
 import { BoundedDialogContent } from "../layout/bounded-dialog-content";
+import { usePeekHost } from "../peek";
 import { recordSublistStyle } from "./record-detail.style";
 import {
   actionLabelFor,
@@ -15,6 +16,7 @@ import {
   type RecordColumn,
   type RecordListProps,
 } from "./record-list";
+import { columnsOpeningRecord, rowText, useRowRecord, useRowRecordName, type RecordRowTarget } from "./record-row-record";
 import { PACKAGE_NAMESPACE } from "./locales";
 import { RecordValueView, type RecordValue } from "./record-value";
 
@@ -179,11 +181,23 @@ function RecordRowDialog<Row>({
 
 /**
  * A tab's sub-list in one of its two forms (see {@link sublistKind}). Both open a row in
- * {@link RecordRowDialog}; a screen's own `onRowClick` is the dialog's way on to the row's record.
+ * {@link RecordRowDialog}; a screen's own `onRowClick` is the dialog's way on to the row's record. A
+ * list that names the record its rows stand for (`rowRecord`) opens that record's peek instead, where
+ * the reader may read it.
  */
 export function SubList({ list, count }: { readonly list: RecordListProps<any>; readonly count: number | undefined }) {
   const { t } = useTranslation(PACKAGE_NAMESPACE + "/features");
   const [opened, setOpened] = useState<unknown | null>(null);
+  const peek = usePeekHost();
+  const nameOf = useRowRecordName();
+  const readable = useRowRecord(list.rowRecord, list.list?.data ?? list.rows ?? []);
+  // The peek is titled by the name it is handed, so a record that gives none is told by the row's first text.
+  const recordOf = (row: any): RecordRowTarget | undefined => {
+    const record = readable(row);
+    return record && { ...record, name: record.name || rowText(list.columns, row) };
+  };
+  const openRecord = ({ kind, ...target }: RecordRowTarget) => peek.open({ kind, target });
+  const columns = list.rowRecord ? columnsOpeningRecord(list.columns, recordOf, openRecord, nameOf) : list.columns;
   // A cursor window grows as it is read, so it is the main table from its first page: its shape does
   // not change under the reader when a press brings the row count past the compact limit.
   const decided = list.more ? "full" : sublistKind(list.list?.pagination.total ?? list.rows?.length ?? 0, count);
@@ -203,7 +217,16 @@ export function SubList({ list, count }: { readonly list: RecordListProps<any>; 
   return (
     <div {...slotAttributes(recordSublistStyle, { kind })}>
       <RecordListNestingContext.Provider value={true}>
-        <RecordList {...list} features={features} onRowClick={(row) => setOpened(row)} />
+        <RecordList
+          {...list}
+          columns={columns}
+          features={features}
+          onRowClick={(row) => {
+            const record = recordOf(row);
+            if (record) openRecord(record);
+            else setOpened(row);
+          }}
+        />
       </RecordListNestingContext.Provider>
       <RecordRowDialog
         row={opened}

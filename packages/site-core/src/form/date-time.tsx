@@ -28,13 +28,17 @@ export interface SiteDateControlProps {
   /** Draws the way to take the choice back. */
   readonly clearable?: boolean;
   readonly disabled?: boolean;
+  /** Whether the calendar is open, for a screen that closes it itself (a phone's back) and keeps what `onOpenChange` says; left out, the control holds it. */
+  readonly open?: boolean;
+  /** Called with every opening and closing the reader asks for. */
+  readonly onOpenChange?: (open: boolean) => void;
 }
 
 /**
  * A day chosen from a calendar. The calendar, its keyboard and its focus are the framework date
  * picker's; the kit draws the trigger on the control line.
  */
-export function SiteDateControl({ value, onValueChange, id, placeholder, locale, minDate, maxDate, dayState, clearable, disabled }: SiteDateControlProps) {
+export function SiteDateControl({ value, onValueChange, id, placeholder, locale, minDate, maxDate, dayState, clearable, disabled, open, onOpenChange }: SiteDateControlProps) {
   return (
     <div {...slotAttributes(siteDateStyle, {})}>
       <DatePicker
@@ -48,6 +52,8 @@ export function SiteDateControl({ value, onValueChange, id, placeholder, locale,
         dayState={dayState}
         clearable={clearable}
         disabled={disabled}
+        open={open}
+        onOpenChange={onOpenChange}
       />
     </div>
   );

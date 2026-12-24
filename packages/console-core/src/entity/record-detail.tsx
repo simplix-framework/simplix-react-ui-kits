@@ -1,6 +1,7 @@
 import { useContext, useId, useRef, useState, type ReactNode } from "react";
 import { useTranslation } from "@simplix-react/i18n/react";
 import {
+  ActionBarStackProvider,
   CrudDetail,
   DetailFieldWrapper,
   Flex,
@@ -21,10 +22,11 @@ import { InitialsAvatar } from "../identity/initials-avatar";
 import { CountedTab } from "../layout/page-tabs";
 import { PACKAGE_NAMESPACE as LAYOUT_NAMESPACE } from "../layout/locales";
 import { PeekTitleContext } from "../layout/peek-body";
+import { useLowPhoneWindow } from "../layout/low-phone-window";
 import { RecordPaneContext, useUnreadRead } from "../layout/record-pane";
 import { UnreadableRecord } from "../layout/unreadable-record";
 import { useSteadyDialogHeight } from "../layout/use-steady-dialog-height";
-import { READ_FAILED_NOTICE_KEY, raisedRecordNotices, RecordNote, RecordNoticeMenu, RecordNotices, RecordVerbButton, RecordVerbs, standingNoticeKeys, verbAsBarAction } from "./record-blocks";
+import { READ_FAILED_NOTICE_KEY, raisedRecordNotices, RecordNote, RecordNoticeMenu, RecordNotices, RecordVerbButton, RecordVerbs, standingNoticeKeys, verbAsBarAction, type RecordVerb } from "./record-blocks";
 import { PermissionMatrix } from "./permission-matrix";
 import {
   recordBodyStyle,
@@ -51,7 +53,7 @@ import { ScoreSheet } from "../screen/score-sheet";
 import { useCrudPresentation } from "../page/crud-page";
 import { useScreenTimeZone } from "../datetime/screen-time-zone";
 import { DetailPresentationSwitch, type DetailPresentationSwitchProps } from "../page/detail-presentation-switch";
-import type { RecordDetailProps, RecordSection, RecordTab, RecordTabContent, RecordTabToggle } from "./record-detail-types";
+import type { RecordDetailProps, RecordField, RecordSection, RecordTab, RecordTabContent, RecordTabToggle } from "./record-detail-types";
 import { SubList } from "./record-detail-sublist";
 import { TabLists, tabListCount, tabListsCount } from "./record-tab-lists";
 
@@ -72,6 +74,16 @@ function TabToggle({ toggle }: { readonly toggle: RecordTabToggle }) {
  */
 const WIDE_FIELD = "col-span-full [&>[data-slot=field-detail-value]]:self-stretch";
 
+/** A value with the act over it beside it; the act goes under the value where the row has no room for both. */
+function ValueWithVerb({ field, verb }: { readonly field: RecordField; readonly verb: RecordVerb }) {
+  return (
+    <Flex align="center" gap="xs" wrap minSize>
+      <RecordValueView value={field.value} label={field.label} />
+      <RecordVerbButton verb={verb} />
+    </Flex>
+  );
+}
+
 function Sections({ sections }: { readonly sections?: readonly RecordSection[] }) {
   if (!sections) return null;
   return (
@@ -85,11 +97,11 @@ function Sections({ sections }: { readonly sections?: readonly RecordSection[] }
             // inside it, and the copy control takes that text while the row draws the object.
             field.copy && copyTextOf(field.value) !== undefined ? (
               <CopyableDetailField key={`${index}:${field.label}`} label={field.label} layout="inline" value={copyTextOf(field.value)} className={field.wide ? WIDE_FIELD : undefined}>
-                {typeof field.value === "string" ? undefined : <RecordValueView value={field.value} label={field.label} />}
+                {field.verb ? <ValueWithVerb field={field} verb={field.verb} /> : typeof field.value === "string" ? undefined : <RecordValueView value={field.value} label={field.label} />}
               </CopyableDetailField>
             ) : (
               <DetailFieldWrapper key={`${index}:${field.label}`} label={field.label} layout="inline" className={field.wide ? WIDE_FIELD : undefined}>
-                <RecordValueView value={field.value} label={field.label} />
+                {field.verb ? <ValueWithVerb field={field} verb={field.verb} /> : <RecordValueView value={field.value} label={field.label} />}
               </DetailFieldWrapper>
             ),
           )}
@@ -216,6 +228,11 @@ function withHeadControls(head: ReactNode, noticeKeys: readonly string[], presen
   );
 }
 
+/** The record's foot, on one line whatever the screen around it asks of its bars, or as they are asked to be. */
+function oneLineFoot(foot: ReactNode, oneLine: boolean): ReactNode {
+  return oneLine ? <ActionBarStackProvider stack={false}>{foot}</ActionBarStackProvider> : foot;
+}
+
 /**
  * One record, read: its name, its tabs (each with its own verbs), its sections of labelled values,
  * sub-lists with every list feature, the reading verbs, the audit line and the finishing actions.
@@ -265,6 +282,10 @@ export function RecordDetail({
   // dialog titled by other words, or by none, leaves the name where it is.
   const peekTitle = useContext(PeekTitleContext);
   const namedByDialog = peekTitle !== undefined && peekTitle.trim() !== "" && peekTitle === title;
+  // A phone's foot takes two lines, which a window with little height has no room for: the record's
+  // verbs and its standard group share one there, and what does not fit goes into the bar's menu. A
+  // record read in a dialog keeps the dialog's foot.
+  const low = useLowPhoneWindow() && peekTitle === undefined;
   const aside = useHistoryAside(history !== undefined);
   // Below the width the aside needs, the history is the end of the first tab (or of the sections of a
   // record with no tabs), headed as the sections above it are.
@@ -378,22 +399,25 @@ export function RecordDetail({
         // The open tab's verbs (when drawn in the footer) lead the record's own actions; delete,
         // edit and close are the standard group at the end. A record with no command and a head
         // that closes it draws no footer row.
-        <CrudDetail.DefaultActions
-          {...(onBack ? { onBack } : { onClose })}
-          // A verb to press first (`primary`) stands at the head of the group, the rest keep their order.
-          actions={[...(footerTabVerbs ?? []), ...actions]
-            .map((verb, index) => ({ verb, index }))
-            .sort((a, b) => Number(b.verb.kind === "primary") - Number(a.verb.kind === "primary") || a.index - b.index)
-            .map(({ verb }, index) => verbAsBarAction(verb, index))}
-          onDelete={remove ? () => remove.onClick?.() : undefined}
-          deleteLabel={remove?.label}
-          deleteDisabled={remove ? Boolean(remove.disabled) || remove.pending !== undefined : undefined}
-          deleteDisabledReason={remove?.disabled}
-          onEdit={edit ? () => edit.onClick?.() : undefined}
-          editLabel={edit?.label}
-          editDisabled={edit ? Boolean(edit.disabled) || edit.pending !== undefined : undefined}
-          editDisabledReason={edit?.disabled}
-        />
+        oneLineFoot(
+          <CrudDetail.DefaultActions
+            {...(onBack ? { onBack } : { onClose })}
+            // A verb to press first (`primary`) stands at the head of the group, the rest keep their order.
+            actions={[...(footerTabVerbs ?? []), ...actions]
+              .map((verb, index) => ({ verb, index }))
+              .sort((a, b) => Number(b.verb.kind === "primary") - Number(a.verb.kind === "primary") || a.index - b.index)
+              .map(({ verb }, index) => verbAsBarAction(verb, index))}
+            onDelete={remove ? () => remove.onClick?.() : undefined}
+            deleteLabel={remove?.label}
+            deleteDisabled={remove ? Boolean(remove.disabled) || remove.pending !== undefined : undefined}
+            deleteDisabledReason={remove?.disabled}
+            onEdit={edit ? () => edit.onClick?.() : undefined}
+            editLabel={edit?.label}
+            editDisabled={edit ? Boolean(edit.disabled) || edit.pending !== undefined : undefined}
+            editDisabledReason={edit?.disabled}
+          />,
+          low,
+        )
       }
     >
       <Stack gap="sm" {...partAttributes(recordBodyStyle, {})}>

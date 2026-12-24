@@ -25,6 +25,12 @@ export interface RecordField {
   readonly wide?: boolean;
   /** The value is one the reader carries elsewhere: a control beside it copies it, and a toast says so. */
   readonly copy?: boolean;
+  /**
+   * The one act over this value alone (reading the original of a masked one), drawn beside it by a
+   * {@link RecordDetail}: what the act answers then stands where the reader pressed. An act over the
+   * whole record is one of the detail's `verbs` or `actions`.
+   */
+  readonly verb?: RecordVerb;
 }
 
 /** One section of a {@link RecordDetail}. */

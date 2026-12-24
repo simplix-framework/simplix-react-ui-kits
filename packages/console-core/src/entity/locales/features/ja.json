@@ -193,7 +193,7 @@
     "deleteDescription": "「{{name}}」を削除します。元に戻せません。",
     "cancel": "キャンセル",
     "deleting": "削除しています…",
-    "created": "{{entity}}を作成しました",
+    "created": "{{entity}}を登録しました",
     "saved": "{{entity}}を保存しました",
     "deleted": "{{entity}}を削除しました",
     "view": "表示",

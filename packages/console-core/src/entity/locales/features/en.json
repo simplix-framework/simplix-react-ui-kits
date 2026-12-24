@@ -202,7 +202,7 @@
     "deleteDescription": "Delete “{{name}}”? This cannot be undone.",
     "cancel": "Cancel",
     "deleting": "Deleting…",
-    "created": "{{entity}} created",
+    "created": "{{entity}} registered",
     "saved": "{{entity}} saved",
     "deleted": "{{entity}} deleted",
     "view": "View",

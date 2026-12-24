@@ -16,5 +16,12 @@
  */
 export const PHONE_WINDOW = "(max-width: 767px)";
 
+/**
+ * A phone's window with little height: a phone on its side, or a laptop's window at twice its size
+ * (WCAG 1.4.4). A record's foot takes one line there, since the head and a foot of two left its body
+ * next to nothing.
+ */
+export const LOW_PHONE_WINDOW = `${PHONE_WINDOW} and (max-height: 560px)`;
+
 /** A reader who has asked for less movement. */
 export const REDUCED_MOTION = "(prefers-reduced-motion: reduce)";

@@ -3,7 +3,7 @@ import { createRoot, type Root } from "react-dom/client";
 import { UIProvider } from "@simplix-react/ui";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 
-import { ClientRefusal, RecordForm, refusalTitleKey } from "../record-form";
+import { ClientRefusal, RecordForm, refusalTitleKey, type RecordFormSection } from "../record-form";
 
 /**
  * A refused save is told once. A refusal that marks fields of the form is told by the summary, whose
@@ -43,11 +43,11 @@ const sections = [
   },
 ];
 
-function mount(onSubmit: () => Promise<unknown>) {
+function mount(onSubmit: () => Promise<unknown>, drawn: readonly RecordFormSection[] = sections) {
   host = document.createElement("div");
   document.body.append(host);
   root = createRoot(host);
-  act(() => root?.render(createElement(UIProvider, { children: createElement(RecordForm, { title: "Invite", submitLabel: "Send", sections, onSubmit }) })));
+  act(() => root?.render(createElement(UIProvider, { children: createElement(RecordForm, { title: "Invite", submitLabel: "Send", sections: drawn, onSubmit }) })));
 }
 
 const banner = () => host?.querySelector("[data-record-refusal]") as HTMLElement | null;
@@ -81,6 +81,21 @@ describe("a RecordForm whose save was refused over its fields", () => {
     expect(banner()).toBeNull();
     expect(text().split("formErrors.title").length).toBe(2);
     expect(document.activeElement).toBe(field("code").querySelector("input"));
+  });
+
+  it("tells the only field there is at the field alone, and names one it does not draw", async () => {
+    const only: readonly RecordFormSection[] = [{ key: "s", fields: [{ key: "code", kind: "text", label: "Code", value: "A1" }] }];
+    mount(refused({ field: "code", message: "Taken" }), only);
+    await submit();
+    await frame();
+    expect(text()).not.toContain("formErrors.title");
+    expect(field("code").textContent).toContain("Taken");
+    expect(document.activeElement).toBe(field("code").querySelector("input"));
+    act(() => root?.unmount());
+    host?.remove();
+    mount(refused({ field: "city", message: "Required", label: "City" }), only);
+    await submit();
+    expect(text()).toContain("City: Required");
   });
 
   it("goes to a field whose name is pressed in the summary", async () => {

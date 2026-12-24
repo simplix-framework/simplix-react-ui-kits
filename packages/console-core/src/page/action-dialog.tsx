@@ -3,6 +3,7 @@ import { flushSync } from "react-dom";
 import { useTranslation } from "@simplix-react/i18n/react";
 import { ActionBar, CrudDetail, DetailFieldWrapper, Dialog, DialogFooter, DialogHeader, DialogTitle, Flex, Stack, Stepline, useUnsavedChanges } from "@simplix-react/ui";
 
+import { useActionConfirm } from "../entity/action-confirm";
 import { PACKAGE_NAMESPACE } from "../entity/locales";
 import { RecordNote, RecordNoticeMenu, RecordNotices, RefusalNotice, standingNoticeKeys, verbAsBarAction, type RecordNotice, type RecordVerb } from "../entity/record-blocks";
 import type { RecordSection } from "../entity/record-detail";
@@ -41,6 +42,17 @@ export interface ActionDialogProps {
   readonly leading?: readonly RecordVerb[];
   /** Verbs after the decision in the footer's leading group. */
   readonly trailing?: readonly RecordVerb[];
+  /**
+   * Whether leaving with typed input asks first. `false` where the input only confirms the decision (a
+   * name typed out before a removal): leaving loses nothing, so the dialog closes at once.
+   */
+  readonly guardInput?: boolean;
+  /**
+   * What is asked before the dialog closes over typed input, in place of the words of an unsaved form.
+   * For a dialog over a form: 「저장하지 않은 변경사항이 사라집니다」 leaves open whether the form under it is
+   * lost too. Leaving the page itself keeps the words of the form, since both are lost then.
+   */
+  readonly leaveQuestion?: { readonly title: string; readonly description: string; readonly confirmLabel: string; readonly cancelLabel: string };
   /**
    * The button that finishes the dialog, drawn last: it checks the required fields and hands the
    * entered values over, and the dialog closes when it returns.
@@ -141,6 +153,8 @@ function ActionDialogBody({
   trailing = [],
   submit,
   closeLabel,
+  guardInput = true,
+  leaveQuestion,
   onValuesChange,
   pending,
   setPending,
@@ -162,8 +176,17 @@ function ActionDialogBody({
   // runs, so a decision that moves the address itself (a choice that opens a form on a new address)
   // is not held by it. A refusal brings the guard back, since the typed input is still there.
   const [deciding, setDeciding] = useState(false);
-  const { guardedNavigate, dialog: unsavedDialog } = useUnsavedChanges({ isDirty: valuesChanged(baseline, form.values) && !pending && !deciding });
-  const leave = () => guardedNavigate(() => onOpenChange(false));
+  const dirty = guardInput && valuesChanged(baseline, form.values) && !pending && !deciding;
+  const { guardedNavigate, dialog: unsavedDialog } = useUnsavedChanges({ isDirty: dirty });
+  const leaving = useActionConfirm<true>({
+    title: leaveQuestion?.title ?? "",
+    description: leaveQuestion?.description ?? "",
+    confirmLabel: leaveQuestion?.confirmLabel ?? "",
+    runningLabel: leaveQuestion?.confirmLabel ?? "",
+    cancelLabel: leaveQuestion?.cancelLabel ?? "",
+    onConfirm: () => onOpenChange(false),
+  });
+  const leave = () => (leaveQuestion && dirty ? leaving.request(true) : guardedNavigate(() => onOpenChange(false)));
   useEffect(() => {
     requestClose.current = leave;
     return () => {
@@ -255,6 +278,7 @@ function ActionDialogBody({
         </DialogFooter>
       </BoundedDialogContent>
       {unsavedDialog}
+      {leaveQuestion ? leaving.dialog : null}
     </>
   );
 }

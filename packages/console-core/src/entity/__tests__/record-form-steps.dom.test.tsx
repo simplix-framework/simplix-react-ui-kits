@@ -95,7 +95,7 @@ describe("a stepped RecordForm", () => {
     expect(host?.querySelector('[data-record-field="name"]')?.textContent).toContain("recordForm.errors.required");
   });
 
-  it("holds the reader on a step whose own check refuses, with the field named and marked", async () => {
+  it("holds the reader on a step whose own check refuses, and tells the only field of the step at the field", async () => {
     mount({
       validateStep: (keys) => {
         if (keys.includes("name")) throw new ClientRefusal([{ field: "name", message: "Taken" }]);
@@ -105,7 +105,7 @@ describe("a stepped RecordForm", () => {
     await next();
     expect(current()).toContain("Who");
     expect(host?.querySelector("[data-record-refusal]")).toBeNull();
-    expect(text()).toContain("formErrors.title");
+    expect(text()).not.toContain("formErrors.title");
     expect(host?.querySelector('[data-record-field="name"]')?.textContent).toContain("Taken");
   });
 

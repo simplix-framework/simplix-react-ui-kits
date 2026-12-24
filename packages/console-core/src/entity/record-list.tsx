@@ -79,6 +79,7 @@ const NO_ROWS: readonly never[] = [];
 
 export function RecordList<Row>({
   rows = NO_ROWS,
+  rowsLoading = false,
   list: serverList,
   columns,
   rowId,
@@ -120,7 +121,7 @@ export function RecordList<Row>({
   // A cursor window states no total, so neither the count nor the pager has anything true to say.
   const on = (feature: keyof RecordListFeatures) =>
     more !== undefined && (feature === "count" || feature === "pagination") ? false : features[feature] !== false;
-  const useRows = useMemo<ListHook<Row>>(() => () => ({ data: [...rows], total: rows.length, isLoading: false, error: null }), [rows]);
+  const useRows = useMemo<ListHook<Row>>(() => () => ({ data: [...rows], total: rows.length, isLoading: rowsLoading, error: null }), [rows, rowsLoading]);
   const clientList = useCrudList(useRows, { stateMode: "client", filterMode: "immediate", defaultPageSize: more ? Number.MAX_SAFE_INTEGER : pageSize });
   const list = serverList ?? clientList;
   const [arranging, setArranging] = useState(false);

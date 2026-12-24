@@ -9,6 +9,7 @@ import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 
 import { ConsoleProductProvider, type ConsoleReferenceLook } from "../../identity/console-product";
 import { RecordValueView, type RecordValue } from "../record-value";
+import { recordLinesStyle, recordReferenceStyle } from "../record-value.style";
 
 let root: Root | undefined;
 let host: HTMLElement | undefined;
@@ -100,6 +101,33 @@ describe("a reference drawn with an open button", () => {
     expect(renderToStaticMarkup(inProduct(createElement(RecordValueView, { value })))).toBe(bare);
     expect(renderToStaticMarkup(inProduct(createElement(RecordValueView, { value }), "link"))).toBe(bare);
     expect(bare).toContain('data-variant="link"');
+  });
+});
+
+/**
+ * Where a finger presses, the button covers its name in a record's field and in its head, and a list
+ * leaves the name to its row (F-C-167). The place decides, so no caller states it.
+ */
+describe("a reference under a finger", () => {
+  const finger = recordReferenceStyle.base.split(" ").filter((name) => name.startsWith("pointer-coarse:"));
+
+  it("grows its button over the name in a record's field and head alone", () => {
+    expect(finger.length).toBeGreaterThan(0);
+    for (const name of finger) expect(name).toMatch(/^pointer-coarse:in-\[\[data-slot=field-detail-value\],\[data-slot=console-record-head-figure-value\]\]:/);
+    expect(finger.some((name) => name.endsWith("[&>button]:after:absolute"))).toBe(true);
+  });
+
+  it("stays one control, named once", () => {
+    const { cell } = drawInRow({ link: "Mira Han", onClick: () => undefined }, "open");
+    expect(cell.querySelectorAll("button, a, [tabindex]")).toHaveLength(1);
+  });
+
+  it("gives references under one another a line of their own each, at least 32px high", () => {
+    const { cell } = drawInRow({ lines: [{ link: "1F", onClick: () => undefined }, { link: "2F", onClick: () => undefined }] }, "open");
+    const lines = cell.querySelector('[data-part="console-record-lines"]');
+    expect(lines?.querySelectorAll('[data-slot="console-record-reference"]')).toHaveLength(2);
+    expect(recordLinesStyle.base).toContain(":min-h-8");
+    expect(recordLinesStyle.base).toContain("[--reference-reach:0.375rem]");
   });
 });
 

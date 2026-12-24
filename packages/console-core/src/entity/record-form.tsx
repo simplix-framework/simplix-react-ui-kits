@@ -389,10 +389,14 @@ export function RecordFormSections({
     : undefined;
   const sectionsDrawn = sections.filter((section) => section.fields.some((field) => fieldShown(field, form.values)));
   const firstFoldable = sectionsDrawn.find((section) => section.foldable)?.key;
+  const fieldErrors = shownErrors && Object.keys(shownErrors).length > 0 ? shownErrors : refusal && !refusalStandsAlone(refusal) ? refusal.fields : undefined;
+  // Where one field is all there is, its own message stands right there, and a summary over it would say it twice.
+  const drawnKeys = sectionsDrawn.flatMap((section) => sectionFieldsDrawn(section, form.values).map((field) => field.key));
+  const saysItself = drawnKeys.length === 1 && Object.keys(fieldErrors ?? {}).every((key) => key === drawnKeys[0]);
   return (
     <>
       <FormErrorSummary
-        fieldErrors={shownErrors && Object.keys(shownErrors).length > 0 ? shownErrors : refusal && !refusalStandsAlone(refusal) ? refusal.fields : undefined}
+        fieldErrors={saysItself ? undefined : fieldErrors}
         label={(key) => fieldLabels.get(key) ?? key}
         serverLabels={refusal?.labels}
         onSelect={onReveal ?? form.reveal}

@@ -125,9 +125,13 @@ describe("a decision refused over what was typed", () => {
 describe("a decision with no input", () => {
   it("holds, then closes on success, as one with an input does", async () => {
     let answer: (value: unknown) => void = () => undefined;
-    const closed = mount({ submit: { label: "Reinstate", runningLabel: "Reinstating...", onSubmit: () => new Promise((accept) => (answer = accept)) } });
+    const decide = vi.fn(() => new Promise((accept) => (answer = accept)));
+    const closed = mount({ submit: { label: "Reinstate", runningLabel: "Reinstating...", onSubmit: decide } });
     press(named("Reinstate"));
-    expect(named("Reinstating...").disabled).toBe(true);
+    // The button holds the focus here, so it goes off as `aria-disabled` and keeps the keyboard's place.
+    expect(named("Reinstating...").disabled || named("Reinstating...").getAttribute("aria-disabled") === "true").toBe(true);
+    press(named("Reinstating..."));
+    expect(decide).toHaveBeenCalledTimes(1);
     expect(closed).not.toHaveBeenCalled();
     answer(1);
     await settle();

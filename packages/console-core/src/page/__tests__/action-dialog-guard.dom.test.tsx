@@ -36,15 +36,17 @@ afterEach(() => {
   root = undefined;
   host = undefined;
   asked = undefined;
+  closed = 0;
 });
 
+let closed = 0;
 const kindField = [{ key: "kind", fields: [{ key: "kind", kind: "radio" as const, label: "Kind", required: true, value: "BUILDING", options: [{ value: "BUILDING", label: "Building" }, { value: "ZONE", label: "Zone" }] }] }];
 
 function mount(props: Omit<ActionDialogProps, "open" | "onOpenChange" | "title">) {
   host = document.createElement("div");
   document.body.append(host);
   root = createRoot(host);
-  const dialog = createElement(ActionDialog, { ...props, title: "Add space", open: true, onOpenChange: () => undefined });
+  const dialog = createElement(ActionDialog, { ...props, title: "Add space", open: true, onOpenChange: (open) => void (closed += open ? 0 : 1) });
   act(() => root?.render(createElement(UIProvider, { children: createElement(RouterContext.Provider, { value: router, children: dialog }) })));
 }
 
@@ -58,6 +60,12 @@ describe("a decision that moves the address", () => {
     mount({ fields: kindField, submit: { label: "Add", onSubmit: () => undefined } });
     choose("Zone");
     expect(asked?.enabled).toBe(true);
+  });
+
+  it("holds nothing where the input only confirms the decision", () => {
+    mount({ fields: kindField, guardInput: false, submit: { label: "Add", onSubmit: () => undefined } });
+    choose("Zone");
+    expect(asked?.enabled ?? false).toBe(false);
   });
 
   it("runs its decision with the guard stood down, so the move it makes is not held", () => {
@@ -74,5 +82,31 @@ describe("a decision that moves the address", () => {
     act(() => void named("Add").click());
     await settle();
     expect(asked?.enabled).toBe(true);
+  });
+});
+
+describe("a decision that asks in its own words before it closes over typed input", () => {
+  const leaveQuestion = { title: "Close without adding", description: "The picks of this window are dropped; the form stays.", confirmLabel: "Close", cancelLabel: "Keep picking" };
+  const alert = () => document.body.querySelector('[role="alertdialog"]') as HTMLElement | null;
+  const pressIn = (box: HTMLElement, label: string) => act(() => void [...box.querySelectorAll("button")].find((button) => button.textContent === label)?.click());
+
+  it("closes at once while nothing was typed", () => {
+    mount({ fields: kindField, leaveQuestion, closeLabel: "Leave", submit: { label: "Add", onSubmit: () => undefined } });
+    act(() => void named("Leave").click());
+    expect(alert()).toBeNull();
+    expect(closed).toBe(1);
+  });
+
+  it("asks the question it was given, stays for the one answer and closes for the other", () => {
+    mount({ fields: kindField, leaveQuestion, closeLabel: "Leave", submit: { label: "Add", onSubmit: () => undefined } });
+    choose("Zone");
+    act(() => void named("Leave").click());
+    expect(alert()?.textContent).toContain("The picks of this window are dropped");
+    pressIn(alert()!, "Keep picking");
+    expect(alert()).toBeNull();
+    expect(closed).toBe(0);
+    act(() => void named("Leave").click());
+    pressIn(alert()!, "Close");
+    expect(closed).toBe(1);
   });
 });

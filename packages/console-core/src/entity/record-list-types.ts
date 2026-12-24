@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { type ActionType, type CrudListFilters, type EntityFacet, SearchOperator, type StatusTone, type UseCrudListResult } from "@simplix-react/ui";
 
 import type { CardPlace } from "./record-card";
+import type { RecordRowTarget } from "./record-row-record";
 import type { RecordValue } from "./record-value";
 
 /**
@@ -192,6 +193,11 @@ export interface RecordListProps<Row> {
   /** The rows, filtered, sorted and paged in memory. Ignored when {@link list} is given. */
   readonly rows?: readonly Row[];
   /**
+   * Whether the read behind {@link rows} has not answered yet: the list then draws its loading rows and an
+   * unknown total, where no rows alone would say that there are none.
+   */
+  readonly rowsLoading?: boolean;
+  /**
    * A list the server pages: a `useCrudList` result in `"server"` mode. The search, the filters, the
    * sort and the pager then drive its request instead of the rows in memory, and the count is the
    * server's total.
@@ -203,6 +209,15 @@ export interface RecordListProps<Row> {
   /** The row whose record stands open beside the list. */
   readonly activeRowId?: string | null;
   readonly onRowClick?: (row: Row) => void;
+  /**
+   * The record a row stands for, read by a list inside a record's detail alone: a press on the row
+   * opens that record's peek in place of the window that repeats the row's values, and the row's
+   * first text carries the way there for a keyboard and a screen reader, named by the record. Where
+   * it answers `undefined`, or names a kind the app registered no peek for or the reader may not
+   * read, the row keeps its window. A page's own list ignores it: its rows open their record beside
+   * the list, through {@link onRowClick}.
+   */
+  readonly rowRecord?: (row: Row) => RecordRowTarget | undefined;
   /** The filters the filter bar offers. */
   readonly filters?: readonly RecordFilter<Row>[];
   /** A chip row that narrows by one field. */
