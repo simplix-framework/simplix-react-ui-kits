@@ -3,7 +3,7 @@ import { useI18nEditLanguage } from "@simplix-react/i18n/react";
 import { FormFields, type AttachmentRecord } from "@simplix-react/ui";
 
 import type { Common, FieldOf } from "./record-form-field-parts";
-import { useFieldBusy } from "./record-form-busy";
+import { useFieldBusy, useFieldFailed } from "./record-form-busy";
 import { heldFileId, ownFiles, sameFiles, type RecordFormFile } from "./record-form-file";
 import { useRecordFileApi } from "./use-record-file-api";
 
@@ -33,6 +33,9 @@ export function FileField({ field, common, value, onChange }: { readonly field: 
   const [uploading, setUploading] = useState(false);
   // The form holds its save while a file is on its way: saved now, the record would not name it.
   useFieldBusy(field.key, uploading);
+  // A file that could not be uploaded stays in the field and not in its value.
+  const [failed, setFailed] = useState(0);
+  useFieldFailed(field.key, failed > 0);
   const [files, setFiles] = useState<AttachmentRecord[]>([]);
   // What the record already stores, or null while it is being read. A new record stores nothing.
   const [stored, setStored] = useState<AttachmentRecord[] | null>(entityId || value.fileId ? null : []);
@@ -101,6 +104,7 @@ export function FileField({ field, common, value, onChange }: { readonly field: 
       config={{ maxAttachments: 1, deleteOnSave: true, maxFileSize: field.accept.maxFileSize, allowedMimeTypes: [...field.accept.mimeTypes], ...(field.accept.extensions ? { allowedExtensions: [...field.accept.extensions] } : {}), ...(field.accept.typeRefusal ? { typeRefusalMessage: field.accept.typeRefusal } : {}) }}
       onChange={change}
       onUploadingChange={setUploading}
+      onFailedCountChange={setFailed}
     />
   );
 }

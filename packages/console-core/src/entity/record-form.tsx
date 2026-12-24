@@ -10,7 +10,7 @@ import { useSteadyDialogHeight } from "../layout/use-steady-dialog-height";
 import { useFocusedFieldInSight } from "./use-focused-field-in-sight";
 import { RecordNote, RecordNotices, RecordVerbButton, RefusalNotice, verbAsBarAction, verbAsBarStandard, type RecordNotice, type RecordVerb } from "./record-blocks";
 import { FormErrorSummary } from "./form-error-summary";
-import { RecordFormBusyContext } from "./record-form-busy";
+import { RecordFieldOwnerContext, RecordFormReportContext, type RecordFieldReport } from "./record-form-busy";
 import { PACKAGE_NAMESPACE } from "./locales";
 import { formMoreStyle, formProgressStyle, formStatusCountStyle, formStatusStyle, formStickyStyle } from "./record-form.style";
 import { RecordFieldInfoButton } from "./record-field-info";
@@ -101,11 +101,13 @@ function focusField(key: string | undefined): void {
   if (!key || typeof document === "undefined") return;
   requestAnimationFrame(() => {
     const wrapper = document.querySelector(`[data-record-field="${CSS.escape(key)}"]`);
+    // A file that could not be uploaded is gone to at the control that sends it again, the first of its row.
+    const failed = wrapper?.querySelector<HTMLElement>("[data-status='error'] button:not(:disabled):not([aria-disabled='true'])");
     // A field of several cells is gone into at the cell that is refused.
     const marked = wrapper?.querySelector<HTMLElement>("input[aria-invalid='true'], textarea[aria-invalid='true'], [role='combobox'][aria-invalid='true']");
     // The control that edits the field comes first: a chosen value's remove button sits ahead of it
     // in a multi choice, and focusing that would let the next Enter drop the value.
-    const control = marked ?? FOCUS_ORDER.map((selector) => wrapper?.querySelector<HTMLElement>(selector)).find(Boolean);
+    const control = failed ?? marked ?? FOCUS_ORDER.map((selector) => wrapper?.querySelector<HTMLElement>(selector)).find(Boolean);
     control?.focus();
     wrapper?.scrollIntoView({ block: "center" });
   });
@@ -276,11 +278,28 @@ export function useRecordFormValues(sections: readonly RecordFormSection[], deri
   }, [writtenKey]);
   const [shown, setShown] = useState(false);
   const [attempts, setAttempts] = useState(0);
+  const { t } = useTranslation(PACKAGE_NAMESPACE + "/features");
+  // What the fields say of the files they were given, by who says it (`RecordFormReportContext`).
+  const [reports, setReports] = useState<Readonly<Record<string, RecordFieldReport>>>({});
+  const report = useCallback((source: string, said: RecordFieldReport | undefined) => {
+    setReports((current) => {
+      if (said) return { ...current, [source]: said };
+      return source in current ? Object.fromEntries(Object.entries(current).filter(([one]) => one !== source)) : current;
+    });
+  }, []);
+  const reported = Object.values(reports);
+  const failedKeys = new Set(reported.filter((one) => one.state === "failed").map((one) => one.key));
   const errors = formFieldErrors(sections, values);
   // The screen's messages count for the fields drawn now only: a key no drawn field holds is not the reader's to fix.
   const drawnKeys = [...new Set(sections.flatMap((section) => section.fields.filter((field) => fieldShown(field, values)).map((field) => field.key)))];
   const said = fieldErrors?.(values) ?? {};
-  const liveErrors = Object.fromEntries(drawnKeys.flatMap((key) => (said[key] ? [[key, said[key]]] : []))) as Readonly<Record<string, string>>;
+  // A file that could not be uploaded comes before what the screen says of the value, which holds none because of it.
+  const liveErrors = Object.fromEntries(
+    drawnKeys.flatMap((key) => {
+      const message = failedKeys.has(key) ? t("recordForm.errors.uploadFailed") : said[key];
+      return message ? [[key, message]] : [];
+    }),
+  ) as Readonly<Record<string, string>>;
   const alerts = drawnKeys.filter((key) => liveErrors[key] !== undefined || errors[key] === "outOfRange");
   const missing = drawnKeys.filter((key) => errors[key] !== undefined || liveErrors[key] !== undefined);
   return {
@@ -330,6 +349,14 @@ export function useRecordFormValues(sections: readonly RecordFormSection[], deri
     attempts,
     /** Counts an attempt to finish that goes out to the screen, whose refusal may come back later. */
     attempt: () => setAttempts((count) => count + 1),
+    /** Takes what a field says of a file it was given ({@link RecordFormReportContext}). */
+    report,
+    /** Whether a file is on its way, which the save waits for. */
+    uploading: reported.some((one) => one.state === "busy"),
+    /** The keys of the fields a file stands in that could not be uploaded. */
+    failedKeys: failedKeys as ReadonlySet<string>,
+    /** The keys of the fields whose file is on its way or could not be uploaded: they stay mounted, since what they hold is in no value. */
+    unsettledKeys: [...new Set(reported.map((one) => one.key))] as readonly string[],
   };
 }
 
@@ -394,7 +421,7 @@ export function RecordFormSections({
   const drawnKeys = sectionsDrawn.flatMap((section) => sectionFieldsDrawn(section, form.values).map((field) => field.key));
   const saysItself = drawnKeys.length === 1 && Object.keys(fieldErrors ?? {}).every((key) => key === drawnKeys[0]);
   return (
-    <>
+    <RecordFormReports report={form.report}>
       <FormErrorSummary
         fieldErrors={saysItself ? undefined : fieldErrors}
         label={(key) => fieldLabels.get(key) ?? key}
@@ -481,7 +508,19 @@ export function RecordFormSections({
           </CrudForm.Section>,
         ];
       })}
-    </>
+    </RecordFormReports>
+  );
+}
+
+/**
+ * Takes the reports of the fields under it for one form. A form inside a field of another (a dialog a
+ * part opens) starts its own: its fields report for themselves, to it.
+ */
+function RecordFormReports({ report, children }: { readonly report: RecordFormValues["report"]; readonly children: ReactNode }) {
+  return (
+    <RecordFormReportContext.Provider value={report}>
+      <RecordFieldOwnerContext.Provider value={null}>{children}</RecordFieldOwnerContext.Provider>
+    </RecordFormReportContext.Provider>
   );
 }
 
@@ -671,12 +710,8 @@ export function RecordForm({ title, titleHidden = false, sections, notices, note
   // Which of the form's two ways to finish is on its way, or neither.
   const [running, setRunning] = useState<"submit" | "also">();
   const pending = running !== undefined;
-  // The fields still at work on a value the save needs (a file being uploaded): the save waits for them.
-  const [busyKeys, setBusyKeys] = useState<readonly string[]>([]);
-  const reportBusy = useCallback((key: string, busy: boolean) => {
-    setBusyKeys((current) => (busy ? (current.includes(key) ? current : [...current, key]) : current.filter((one) => one !== key)));
-  }, []);
-  const uploading = busyKeys.length > 0;
+  // A field still at work on a value the save needs (a file being uploaded): the save waits for it.
+  const uploading = form.uploading;
   // A stepped form draws one section at a time and a review after the last; the values live above the
   // steps, so going back finds every answer where it was left.
   const stepped = steps !== undefined;
@@ -701,6 +736,9 @@ export function RecordForm({ title, titleHidden = false, sections, notices, note
   // left and opened again finds every answer where it was left.
   const tabbed = !stepped && tabs !== undefined && tabs.length > 1 ? tabs : undefined;
   const tabOfField = tabbed ? fieldTabs(sections, tabbed) : {};
+  // A tab that is left takes its fields with it, and with them a file that is on its way or could not be
+  // uploaded, which no value names yet: the tab of such a field stays mounted, out of sight.
+  const keptTabs = new Set(form.unsettledKeys.map((key) => tabOfField[key]));
   const [openTab, setOpenTab] = useState(() => (tabbed ? ((openAt ? tabOfField[openAt] : undefined) ?? tabbed[0]!.key) : ""));
   const tabsRef = useRef<HTMLDivElement>(null);
   useSteadyDialogHeight(tabsRef, tabbed !== undefined);
@@ -948,7 +986,7 @@ export function RecordForm({ title, titleHidden = false, sections, notices, note
             })}
           </TabsList>
           {tabbed.map((tab) => (
-            <TabsContent key={tab.key} value={tab.key} padded>
+            <TabsContent key={tab.key} value={tab.key} padded forceMount={keptTabs.has(tab.key) || undefined} hidden={tab.key !== openTab}>
               <Stack gap="sm">
                 <RecordFormSections sections={sections.filter((section) => sectionTab(section, tabbed) === tab.key)} form={form} onReveal={reveal} refusal={refusal} fieldNotices={fieldNotices} markChanges={markChanges} foldAll={foldAll} />
               </Stack>
@@ -964,11 +1002,11 @@ export function RecordForm({ title, titleHidden = false, sections, notices, note
     </CrudForm>
   );
   return (
-    <RecordFormBusyContext.Provider value={reportBusy}>
+    <RecordFormReports report={form.report}>
       {/* The wrapper exists only when asked for, so the panel's height chain is untouched elsewhere. */}
       {footer === "sticky" && !stepped ? <div {...slotAttributes(formStickyStyle, {})}>{formNode}</div> : formNode}
       {dialog}
-    </RecordFormBusyContext.Provider>
+    </RecordFormReports>
   );
 }
 
@@ -1041,7 +1079,7 @@ export function SettingsForm({ sections, notices, note, onSave, markChanges }: S
             size="sm"
             loading={saving}
             loadingText={t("recordForm.saving")}
-            disabled={!changed || saving}
+            disabled={!changed || saving || form.uploading}
             onClick={() => {
               if (form.missing.length > 0) {
                 form.showErrors();

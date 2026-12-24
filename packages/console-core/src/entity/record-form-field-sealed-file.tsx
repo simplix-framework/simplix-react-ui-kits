@@ -8,7 +8,7 @@ import { PACKAGE_NAMESPACE } from "./locales";
 import type { Common, FieldOf } from "./record-form-field-parts";
 import { fileMark, fileTypeNames, heldAfterDelete, imageFileRefusal, offersUpload, pictureByNameAlone, sealedFieldError, sealedHeldId, sealedViewableId } from "./record-form-file";
 import { FileAction, FileDrop, FileRow, FileTile } from "./record-form-file-parts";
-import { useFieldBusy, uploadFailureText } from "./record-form-busy";
+import { useFieldBusy, useFieldFailed, uploadFailureText } from "./record-form-busy";
 import { useRecordFileApi } from "./use-record-file-api";
 import { imageInputStyle } from "./record-form.style";
 
@@ -71,16 +71,18 @@ export function SealedFileField({ field, common, value, onChange }: { readonly f
   }, [api, entityId]);
 
   // What the server refuses after a message of the field's own is the newer word; a failed read
-  // stays, because it alone explains why no upload is offered.
+  // stays, because it alone explains why no upload is offered, and so does the reason a file here could
+  // not be uploaded: what the form says of it is that it did not arrive.
   const refused = common.error;
   useEffect(() => {
-    if (refused && state !== "failed") setMessage("");
+    if (refused && state !== "failed" && !failed) setMessage("");
     // Keyed on the server's refusal alone: a later message of the field's own is not cleared by it.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [refused]);
 
   // The form holds its save while the file is on its way: saved now, the record would not name it.
   useFieldBusy(field.key, uploading !== null);
+  useFieldFailed(field.key, failed !== null);
   // An upload still running when the field goes away is stopped with it.
   useEffect(() => () => uploading?.controller.abort(), [uploading]);
 

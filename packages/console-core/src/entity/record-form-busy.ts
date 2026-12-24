@@ -1,15 +1,37 @@
-import { createContext, useContext, useEffect } from "react";
+import { createContext, useContext, useEffect, useId } from "react";
 
 import { failureSentence } from "./submit-refusal";
 
+/** What stands between a field and its value: a file on its way, or one that could not be uploaded. */
+export interface RecordFieldReport {
+  /** The form's field it stands in: for a cell of a repeated field, that field and not the cell's column. */
+  readonly key: string;
+  readonly state: "busy" | "failed";
+}
+
 /**
- * How a field tells its form that it is still at work on something the save depends on: a file
- * that is being uploaded when it is picked, whose id is the field's value only once the upload has
- * answered. The form holds its save while any field says so, and says why beside the button, since
- * a save sent meanwhile would write the record without the file. A field outside a form has no one
- * to tell and tells no one.
+ * How a field tells its form that its value does not name what the reader gave it. A file is uploaded
+ * when it is picked, and its id is the field's value only once the upload has answered. While it is on
+ * its way the form holds its save and says why beside the button; a file that could not be uploaded is
+ * an error of the field until the reader sent it again or removed it. Either way a save sent meanwhile
+ * would write the record without the file. Each report is told apart by its `source`, since the rows of a
+ * repeated field report under one key. A field outside a form has no one to tell and tells no one.
  */
-export const RecordFormBusyContext = createContext<((key: string, busy: boolean) => void) | null>(null);
+export const RecordFormReportContext = createContext<((source: string, report: RecordFieldReport | undefined) => void) | null>(null);
+
+/** The key of the form's own field the parts under it report for; `null` at the form itself. */
+export const RecordFieldOwnerContext = createContext<string | null>(null);
+
+function useFieldReport(key: string, state: RecordFieldReport["state"], standing: boolean): void {
+  const report = useContext(RecordFormReportContext);
+  const owner = useContext(RecordFieldOwnerContext) ?? key;
+  const source = useId();
+  useEffect(() => {
+    if (!report || !standing) return;
+    report(source, { key: owner, state });
+    return () => report(source, undefined);
+  }, [report, source, owner, state, standing]);
+}
 
 /**
  * Reports that the field is busy, for as long as it is; a field that goes away stops counting.
@@ -18,12 +40,19 @@ export const RecordFormBusyContext = createContext<((key: string, busy: boolean)
  * @param busy - Whether the field is at work now
  */
 export function useFieldBusy(key: string, busy: boolean): void {
-  const report = useContext(RecordFormBusyContext);
-  useEffect(() => {
-    if (!report || !busy) return;
-    report(key, true);
-    return () => report(key, false);
-  }, [report, key, busy]);
+  useFieldReport(key, "busy", busy);
+}
+
+/**
+ * Reports that a file the reader gave the field could not be uploaded, for as long as it stands there.
+ * The form takes it as an error of the field: it is said under the field and in the summary, the save is
+ * held, and a press on the button leads to the field.
+ *
+ * @param key - The key of a field the form draws; a part of a field reports for the field it stands in
+ * @param failed - Whether a file that could not be uploaded stands in the field now
+ */
+export function useFieldFailed(key: string, failed: boolean): void {
+  useFieldReport(key, "failed", failed);
 }
 
 /**

@@ -59,6 +59,7 @@
       "noteRequired": "該当なしの理由を入力してください",
       "detailRequired": "その他の内容を入力してください",
       "evidenceMissing": "必須の証跡をすべて添付してください",
+      "uploadFailed": "アップロードできなかったファイルがあります。再アップロードするか、削除してください。",
       "rowIncomplete": "すべての行の必須項目を入力してください",
       "outOfRange": "{{min}}~{{max}}{{unit}}の範囲で入力してください",
       "outOfRangePlain": "{{min}}~{{max}}の範囲で入力してください",

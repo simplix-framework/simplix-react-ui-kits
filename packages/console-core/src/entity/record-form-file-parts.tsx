@@ -39,11 +39,12 @@ export function FileTile({ hue, children }: { readonly hue: FileHue; readonly ch
  * One file of a file field: its mark, its name over its facts, and its controls. An upload in
  * progress turns a mark beside the name and moves a bar along the row's lower edge, so the row keeps
  * its height; a failed one takes the
- * destructive tone.
+ * destructive tone, and its first control sends the file again (`data-status`, as the framework's row
+ * carries it, by which the form finds it).
  */
 export function FileRow({ state = "stored", mark, name, caption, children }: { readonly state?: "stored" | "uploading" | "failed"; readonly mark: ReactNode; readonly name: string; readonly caption: string; readonly children?: ReactNode }) {
   return (
-    <div {...slotAttributes(fileRowStyle, { state })}>
+    <div data-status={state === "failed" ? "error" : undefined} {...slotAttributes(fileRowStyle, { state })}>
       {mark}
       <div {...slotAttributes(fileRowBodyStyle, {})}>
         <span title={name} {...slotAttributes(fileNameStyle, {})}>

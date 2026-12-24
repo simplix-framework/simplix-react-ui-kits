@@ -65,6 +65,7 @@
       "noteRequired": "Give the reason it does not apply",
       "detailRequired": "Describe the other choice",
       "evidenceMissing": "Attach every required item",
+      "uploadFailed": "A file could not be uploaded. Upload it again or delete it.",
       "rowIncomplete": "Fill in the required fields of every row",
       "outOfRange": "Enter a value from {{min}} to {{max}} {{unit}}",
       "outOfRangePlain": "Enter a value from {{min}} to {{max}}",

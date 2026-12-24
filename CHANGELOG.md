@@ -13,6 +13,7 @@ version and date, then opens a fresh `Unreleased` section for the following deve
 
 ### Added
 
+- `useFieldFailed(key, failed)`, the twin of `useFieldBusy`: a part of a record form that uploads on its own tells the form that a file it was given could not be uploaded, and the form takes it as an error of the field.
 - The `repeat` field of `RecordForm` takes `rowName`, the noun one row is called by (`step`): its buttons then say 「단계 추가」, "Add step" and 「ステップを追加」, and the ones that remove and move a row name it the same way. Without it they say row, as before.
 - `ConsoleNotificationsList` and `ConsoleTopBarNotifications` take `null` as `unread`, for a count that was not read: the messages' tab then writes no count, where it wrote 0 beside the line that says the messages could not be read.
 - `ActionDialog` takes `guardInput`: `false` lets a dialog whose input only confirms its decision (a name typed out before a removal) close without asking about unsaved input.
@@ -63,6 +64,8 @@ version and date, then opens a fresh `Unreleased` section for the following deve
 
 ### Fixed
 
+- A form with a file that could not be uploaded no longer saves without a word and without the file. The `file`, `image` and `sealedFile` fields of `RecordForm`, `SettingsForm` and `ActionDialog` say it as an error of the field, in a row of a `repeat` field too: the head counts it in the place of 「필수 입력 완료」, a press on the save leads to the control that sends the file again, and the save goes out once the file arrived or was removed. An `ActionDialog` and a `SettingsForm` also wait for an upload on its way, as a `RecordForm` does.
+- A tab of a `RecordForm` that is left while a file on it is being uploaded keeps the upload, and one with a file that could not be uploaded keeps its row: the tab's fields went with the tab, and the file with them, without a word.
 - `SiteDateField` names its trigger by the label and the chosen day: the label stood around the control, so a screen reader said the way to clear the day in the place of the day.
 - The waiting work's tab of the bell writes no count while the work is read for the first time (`waiting: null`): it counted 0 beside the words that it was being read.
 - A picked record whose name is longer than the field (`referenceMulti`) goes on over more lines: it ran out of a phone's window with its remove control.

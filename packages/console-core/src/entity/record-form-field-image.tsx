@@ -10,7 +10,7 @@ import { PACKAGE_NAMESPACE } from "./locales";
 import type { Common, FieldOf } from "./record-form-field-parts";
 import { fileMark, fileTypeNames, imageFileRefusal, pictureByNameAlone } from "./record-form-file";
 import { FileAction, FileDrop, FileRow, FileTile } from "./record-form-file-parts";
-import { useFieldBusy, uploadFailureText } from "./record-form-busy";
+import { useFieldBusy, useFieldFailed, uploadFailureText } from "./record-form-busy";
 import { useRecordFileApi } from "./use-record-file-api";
 import { imageInputStyle } from "./record-form.style";
 
@@ -84,6 +84,7 @@ export function ImageField({ field, common, value, onChange }: { readonly field:
   const owner = entityId ?? `TEMP_${tempEntityId}`;
   // The form holds its save while the picture is on its way: saved now, the record would not name it.
   useFieldBusy(field.key, uploading !== null);
+  useFieldFailed(field.key, failed !== null);
   // An upload still running when the field goes away is stopped with it.
   useEffect(() => () => uploading?.controller.abort(), [uploading]);
 
@@ -165,7 +166,8 @@ export function ImageField({ field, common, value, onChange }: { readonly field:
   };
 
   return (
-    <FieldWrapper {...common} error={common.error ?? refused ?? undefined}>
+    // While a picture stands here that could not be uploaded, the reason says more than the form's own word that it did not.
+    <FieldWrapper {...common} error={(failed ? refused : null) ?? common.error ?? refused ?? undefined}>
       <Stack gap="xs">
         {value ? (
           <FileRow mark={local && local.attachmentId === value ? <PictureThumbnail src={local.url} size="xs" /> : <AttachmentThumbnail address={address} size="xs" />} name={name} caption={record ? factsOf(record.originalName ?? undefined, record) : t("recordForm.image.kind")}>

@@ -195,7 +195,9 @@ function ActionDialogBody({
   });
   const { refusal, refuse, clear: clearRefusal } = useSubmitRefusal(form.values);
   const noticeKeys = standingNoticeKeys(notices);
-  const blocked = submit?.disabled ?? (form.missing.length > 0 ? t("recordForm.fillBeforeSubmit", { count: form.missing.length }) : undefined);
+  // A file on its way or one that could not be uploaded is in no value yet, so the decision would go out without it.
+  const unsettled = form.uploading ? t("recordForm.uploadHold") : form.failedKeys.size > 0 ? t("recordForm.errors.uploadFailed") : undefined;
+  const blocked = submit?.disabled ?? unsettled ?? (form.missing.length > 0 ? t("recordForm.fillBeforeSubmit", { count: form.missing.length }) : undefined);
   return (
     <>
       <BoundedDialogContent

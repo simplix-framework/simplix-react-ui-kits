@@ -225,7 +225,7 @@ export function ReferenceMultiField({ field, common, value, onChange }: { readon
           {value.map((id) => (
             // A name longer than the field (the sentence of an exam question on a phone) goes on over more lines: kept on
             // one it ran out of the window with its remove control, and the window scrolled sideways.
-            <Badge key={id} variant="secondary" className="h-auto min-w-0 max-w-full whitespace-normal text-start">
+            <Badge key={id} variant="secondary" className="h-auto min-w-0 max-w-full whitespace-normal">
               <span className="min-w-0 break-words">{names.current.get(id) ?? id}</span>
               {/* A locked list offers no remove control at all, rather than one that does nothing. */}
               {common.disabled ? null : (

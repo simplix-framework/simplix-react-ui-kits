@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useState, type ClipboardEvent, type KeyboardEvent, type ReactNode } from "react";
+import { useContext, useEffect, useId, useRef, useState, type ClipboardEvent, type KeyboardEvent, type ReactNode } from "react";
 import { ArrowDownIcon, ArrowUpIcon, PlusIcon, Trash2Icon, XIcon } from "lucide-react";
 import { useI18nEditLanguage, useTranslation, type TranslateFunction } from "@simplix-react/i18n/react";
 import { Button, FieldWrapper, Flex, FormFields, Grid, Stack, Text, TreeMultiSelectField, TreeSelectField, type LanguageSelectorPlacement } from "@simplix-react/ui";
@@ -7,6 +7,7 @@ import { partAttributes, slotAttributes } from "@simplix-react/ui/design";
 import { PACKAGE_NAMESPACE } from "./locales";
 import { RecordFieldInfoButton } from "./record-field-info";
 import { choiceFieldStyle, fullRowFieldStyle, repeatRowStyle, tickFieldStyle } from "./record-form.style";
+import { RecordFieldOwnerContext } from "./record-form-busy";
 import { RecordPreviousValue } from "./record-form-changes";
 import { recordFieldMarkStyle } from "./record-form-changes.style";
 import { ChoiceCardsField } from "./record-form-field-choice-cards";
@@ -100,9 +101,12 @@ export interface RecordFieldViewProps {
  * <p>A field disabled with a reason draws that reason under itself, in the field's own description.
  */
 export function RecordFieldView(props: RecordFieldViewProps) {
+  const owner = useContext(RecordFieldOwnerContext) ?? props.field.key;
   return (
     <Stack gap="none" data-record-field={props.field.key} {...(props.field.kind === "radio" && props.field.cards ? partAttributes(choiceFieldStyle, {}) : props.field.fullRow ? partAttributes(fullRowFieldStyle, {}) : props.mark ? partAttributes(recordFieldMarkStyle, { mark: props.mark }) : {})}>
-      <FieldBody {...props} />
+      <RecordFieldOwnerContext.Provider value={owner}>
+        <FieldBody {...props} />
+      </RecordFieldOwnerContext.Provider>
     </Stack>
   );
 }

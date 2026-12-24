@@ -59,6 +59,7 @@
       "noteRequired": "해당없음 사유를 입력해 주세요",
       "detailRequired": "기타 내용을 입력해 주세요",
       "evidenceMissing": "필수 증빙을 모두 첨부해 주세요",
+      "uploadFailed": "업로드하지 못한 파일이 있습니다. 재업로드하거나 삭제해 주세요.",
       "rowIncomplete": "모든 행의 필수 항목을 입력해 주세요",
       "outOfRange": "{{min}}~{{max}}{{unit}} 범위로 입력해 주세요",
       "outOfRangePlain": "{{min}}~{{max}} 범위로 입력해 주세요",
