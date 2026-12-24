@@ -290,7 +290,11 @@ export type RecordFormField =
    */
   | ({ readonly kind: "radio"; readonly value?: string; readonly options: readonly RecordOption[]; readonly cards?: boolean } & FieldCommon)
   | ({ readonly kind: "multi"; readonly value?: readonly string[]; readonly options: readonly RecordOption[] } & FieldCommon)
-  /** One choice from a hierarchy, picked on its tree. `disabledValue` is a node that cannot be chosen (a record cannot stand under itself). */
+  /**
+   * One choice from a hierarchy, picked on its tree. `disabledValue` is a node that cannot be chosen
+   * (a record cannot stand under itself). Closed with nothing picked, a `tree` and a `treeMulti`
+   * ask with the form's choice prompt (`recordForm.choosePrompt`) unless the field gives a `placeholder`.
+   */
   | ({ readonly kind: "tree"; readonly value?: string; readonly nodes: readonly RecordTreeChoice[]; readonly loading?: boolean; readonly disabledValue?: string } & FieldCommon)
   /** Several choices from a hierarchy, picked on its tree. `loading` holds the control while the tree is read. */
   /** `reveal` is the value of a node the reader came for: the tree opens with the branches above it open and its row in view. */
@@ -328,7 +332,11 @@ export type RecordFormField =
   | ({ readonly kind: "tick"; readonly value?: boolean } & FieldCommon)
   /** One record picked through a server search; `peek` with `peekKind` draws a preview button. */
   | ({ readonly kind: "reference"; readonly value?: string; readonly search: EntitySearch; readonly peek?: boolean; readonly peekKind?: string } & FieldCommon)
-  /** Several records picked through a server search. */
+  /**
+   * Several records picked through a server search. The list stays open while records are picked,
+   * marks what is picked, and a second press on a marked row takes the record back; Escape, a press
+   * outside and the field's toggle close it.
+   */
   | ({ readonly kind: "referenceMulti"; readonly value?: readonly string[]; readonly search: EntitySearch } & FieldCommon)
   /**
    * Evidence attached through `onAdd`. Each of `evidenceKinds` missing from the value is drawn as
