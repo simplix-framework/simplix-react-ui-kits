@@ -6,16 +6,11 @@ import { slotAttributes } from "@simplix-react/ui/design";
 
 import { PACKAGE_NAMESPACE } from "./locales";
 import type { Common, FieldOf } from "./record-form-field-parts";
-import { fileMark, fileTypeNames, heldAfterDelete, imageFileRefusal, offersUpload, sealedFieldError, sealedHeldId, sealedViewableId } from "./record-form-file";
+import { fileMark, fileTypeNames, heldAfterDelete, imageFileRefusal, offersUpload, pictureByNameAlone, sealedFieldError, sealedHeldId, sealedViewableId } from "./record-form-file";
 import { FileAction, FileDrop, FileRow, FileTile } from "./record-form-file-parts";
 import { useFieldBusy, uploadFailureText } from "./record-form-busy";
 import { useRecordFileApi } from "./use-record-file-api";
 import { imageInputStyle } from "./record-form.style";
-
-/** What an error carries as its sentence, or the sentence given; for a read or a removal, where the server's word is the reason. */
-function sentenceOf(cause: unknown, otherwise: string): string {
-  return cause instanceof Error && cause.message.trim() ? cause.message : otherwise;
-}
 
 /**
  * One file the server encrypts as it stores it and issues no address for (an ID document). The
@@ -64,7 +59,7 @@ export function SealedFileField({ field, common, value, onChange }: { readonly f
       },
       (cause: unknown) => {
         if (cancelled) return;
-        setMessage(sentenceOf(cause, t("recordForm.sealedFile.listFailed")));
+        setMessage(uploadFailureText(cause, t("recordForm.sealedFile.listFailed"), t));
         setState("failed");
       },
     );
@@ -89,10 +84,12 @@ export function SealedFileField({ field, common, value, onChange }: { readonly f
   // An upload still running when the field goes away is stopped with it.
   useEffect(() => () => uploading?.controller.abort(), [uploading]);
 
+  // What the field takes, for a refusal to say again.
+  const limits = { types: fileTypeNames(field.accept.mimeTypes).join(" · "), size: formatBytes(field.accept.maxFileSize) };
   const upload = async (picked: File) => {
     const refusal = imageFileRefusal(picked, field.accept);
     if (refusal) {
-      setMessage(t(`recordForm.sealedFile.${refusal}`));
+      setMessage(t(`recordForm.sealedFile.${refusal}`, limits));
       return;
     }
     const controller = new AbortController();
@@ -100,13 +97,18 @@ export function SealedFileField({ field, common, value, onChange }: { readonly f
     setFailed(null);
     setUploading({ name: picked.name, controller });
     try {
+      if (await pictureByNameAlone(picked)) {
+        setMessage(t("recordForm.file.notPicture", limits));
+        return;
+      }
+      if (controller.signal.aborted) return;
       const record = await api.upload(picked, undefined, controller.signal);
       setRows((current) => [record, ...current]);
       if (record.attachmentId) tell(record.attachmentId);
     } catch (cause) {
       if (!controller.signal.aborted) {
         setFailed(picked);
-        setMessage(uploadFailureText(cause, t("recordForm.sealedFile.uploadFailed")));
+        setMessage(uploadFailureText(cause, t("recordForm.sealedFile.uploadFailed"), t));
       }
     } finally {
       setUploading(null);
@@ -137,7 +139,7 @@ export function SealedFileField({ field, common, value, onChange }: { readonly f
       await api.delete(target.attachmentId);
       drop(target);
     } catch (cause) {
-      setMessage(sentenceOf(cause, t("recordForm.sealedFile.removeFailed")));
+      setMessage(uploadFailureText(cause, t("recordForm.sealedFile.removeFailed"), t));
     } finally {
       setDeleting(false);
       setRemoving(null);
@@ -202,7 +204,7 @@ export function SealedFileField({ field, common, value, onChange }: { readonly f
           </FileRow>
         ) : null}
         {offersUpload(state, rows.length + (uploading ? 1 : 0)) && !failed ? (
-          <FileDrop name={t("recordForm.file.upload")} takes={t("recordForm.file.takes", { types: fileTypeNames(field.accept.mimeTypes).join(" · "), size: formatBytes(field.accept.maxFileSize) })} disabled={disabled} onPick={(picked) => void upload(picked)} onOpen={() => input.current?.click()} />
+          <FileDrop name={t("recordForm.file.upload")} takes={t("recordForm.file.takes", limits)} disabled={disabled} onPick={(picked) => void upload(picked)} onOpen={() => input.current?.click()} />
         ) : null}
       </Stack>
       <input
@@ -223,6 +225,7 @@ export function SealedFileField({ field, common, value, onChange }: { readonly f
           if (!open && !deleting) setRemoving(null);
         }}
         title={t("recordForm.sealedFile.removeTitle")}
+        description={t("recordForm.file.removeNow", { name: removing?.originalName ?? t("recordForm.sealedFile.unnamed") })}
         confirmLabel={t("recordForm.sealedFile.removeConfirm")}
         destructive
         onConfirm={() => void remove()}

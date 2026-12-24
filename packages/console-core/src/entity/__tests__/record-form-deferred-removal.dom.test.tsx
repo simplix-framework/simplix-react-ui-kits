@@ -14,6 +14,8 @@ let host: HTMLElement | undefined;
 const stored: AttachmentRecord = { attachmentId: "f1", originalName: "id-card.pdf", mimeType: "application/pdf", fileSize: 2048 } as AttachmentRecord;
 const source = { basePath: "/api/v1/doc", group: "doc-file", entityId: "d1", tempEntityId: "t1" };
 const accept = { maxFileSize: 10_000, mimeTypes: ["application/pdf"] };
+/** The bytes a PNG starts with: an image field reads them before it sends the file. */
+const PNG = new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
 
 beforeAll(() => {
   vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
@@ -213,7 +215,7 @@ describe("imageFieldDeletesSessionUpload", () => {
     const sent = vi.fn();
     const form = await mount({ key: "imageId", kind: "image", label: "Picture", value: "", source, accept: { maxFileSize: 1000, mimeTypes: ["image/png"] } }, sent);
     const input = form.querySelector<HTMLInputElement>('input[type="file"]');
-    Object.defineProperty(input, "files", { configurable: true, value: [new File(["x"], "new.png", { type: "image/png" })] });
+    Object.defineProperty(input, "files", { configurable: true, value: [new File([PNG], "new.png", { type: "image/png" })] });
     await act(async () => {
       input?.dispatchEvent(new Event("change", { bubbles: true }));
       await Promise.resolve();
@@ -251,7 +253,7 @@ describe("saveHeldWhileUploading", () => {
     await vi.waitFor(() => expect(form.querySelector('input[type="file"]')).not.toBeNull());
     const input = form.querySelector<HTMLInputElement>('input[type="file"]');
     const mime = field.kind === "image" ? "image/png" : "application/pdf";
-    Object.defineProperty(input, "files", { configurable: true, value: [new File(["x"], "a.bin", { type: mime })] });
+    Object.defineProperty(input, "files", { configurable: true, value: [new File([mime === "image/png" ? PNG : "x"], "a.bin", { type: mime })] });
     await act(async () => {
       input?.dispatchEvent(new Event("change", { bubbles: true }));
       await Promise.resolve();

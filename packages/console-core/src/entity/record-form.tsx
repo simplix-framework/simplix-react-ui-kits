@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
-import { getErrorMessage, getValidationErrors } from "@simplix-react/api";
+import { getValidationErrors } from "@simplix-react/api";
 import { useTranslation } from "@simplix-react/i18n/react";
 import { ActionBar, Button, CrudForm, Flex, Heading, Stack, StepIndicator, Tabs, TabsContent, TabsList, Text, useUnsavedChanges } from "@simplix-react/ui";
 import { partAttributes, slotAttributes } from "@simplix-react/ui/design";
@@ -18,6 +18,7 @@ import { formFoldAllStyle } from "./record-form-fold.style";
 import { RecordSettingRow, RecordSettingRows } from "./record-form-setting-row";
 import { RecordFormReview, type RecordFormStepOptions } from "./record-form-steps";
 import { stepFlowStyle } from "./record-form-steps.style";
+import { failureKind, failureSentence, useSubmitRefusal } from "./submit-refusal";
 import { fieldShown, firstMissingRequired, formFieldErrors, infoOf, initialFieldValue, missingRequired, requiredProgress, sectionFieldsDrawn } from "./record-form-rules";
 import type { RecordFieldNotice, RecordFormField, RecordFormSection, RecordMarkTone } from "./record-form-types";
 
@@ -98,9 +99,11 @@ function focusField(key: string | undefined): void {
   if (!key || typeof document === "undefined") return;
   requestAnimationFrame(() => {
     const wrapper = document.querySelector(`[data-record-field="${CSS.escape(key)}"]`);
+    // A field of several cells is gone into at the cell that is refused.
+    const marked = wrapper?.querySelector<HTMLElement>("input[aria-invalid='true'], textarea[aria-invalid='true'], [role='combobox'][aria-invalid='true']");
     // The control that edits the field comes first: a chosen value's remove button sits ahead of it
     // in a multi choice, and focusing that would let the next Enter drop the value.
-    const control = FOCUS_ORDER.map((selector) => wrapper?.querySelector<HTMLElement>(selector)).find(Boolean);
+    const control = marked ?? FOCUS_ORDER.map((selector) => wrapper?.querySelector<HTMLElement>(selector)).find(Boolean);
     control?.focus();
     wrapper?.scrollIntoView({ block: "center" });
   });
@@ -145,7 +148,12 @@ export function isClientRefusal(error: unknown): boolean {
 export interface SubmitRefusal {
   /** Who refused: the page's own check before any request, or the server's answer. */
   readonly source: "client" | "server";
-  /** The server's own sentence, in the reader's language; absent when it named fields instead. */
+  /**
+   * Whether the server refused, or was not reached, or broke ({@link failureKind}); absent for a
+   * refusal. What is said then is that the save could not be confirmed, not that it was refused.
+   */
+  readonly failure?: "unreachable" | "broken";
+  /** The refusal's own sentence, in the reader's language; absent when it marked fields of the form instead. */
   readonly message?: string;
   /** The server's message per refused field, keyed by the form field it belongs to. */
   readonly fields: Readonly<Record<string, string>>;
@@ -153,6 +161,8 @@ export interface SubmitRefusal {
   readonly labels: Readonly<Record<string, string>>;
   /** The server's message per field path as it named it, which a part of the form reads its own cells from. */
   readonly paths: Readonly<Record<string, string>>;
+  /** The form field each path belongs to, by the path. */
+  readonly keys: Readonly<Record<string, string>>;
 }
 
 /**
@@ -190,22 +200,32 @@ export function fieldNamedBy(label: string | undefined, fieldLabels: Readonly<Re
 /**
  * Reads a refused submit. A server field is matched to the form field it belongs to
  * ({@link refusedFieldKey}), and one the form does not draw to the drawn field its label names
- * ({@link fieldNamedBy}).
+ * ({@link fieldNamedBy}). A refusal that marks no drawn field is told by its sentence: what the
+ * server said of each field it named, led by the name it gave that field, else its own sentence.
+ *
+ * @param error what the submit rejected with
+ * @param fieldKeys the keys of the fields the form draws
+ * @param fieldLabels the label of each drawn field, by its key
+ * @param owners the field each unit key belongs to
+ * @param t the translate function of the kit's entity catalog, for a server that was not reached or broke
  */
-export function refusalOf(error: unknown, fieldKeys: readonly string[], fieldLabels?: Readonly<Record<string, string>>, owners?: Readonly<Record<string, string>>): SubmitRefusal {
+export function refusalOf(error: unknown, fieldKeys: readonly string[], fieldLabels?: Readonly<Record<string, string>>, owners?: Readonly<Record<string, string>>, t: (key: string) => string = (key) => key): SubmitRefusal {
   const invalid = getValidationErrors(error) ?? [];
   const fields: Record<string, string> = {};
   const labels: Record<string, string> = {};
   const paths: Record<string, string> = {};
+  const keys: Record<string, string> = {};
   for (const one of invalid) {
     const own = refusedFieldKey(one.field, fieldKeys);
     const key = fieldKeys.includes(own) ? own : (owners?.[own] ?? fieldNamedBy(one.label, fieldLabels) ?? own);
     if (!paths[one.field]) paths[one.field] = one.message;
+    keys[one.field] = key;
     if (!fields[key]) fields[key] = one.message;
     if (one.label && !labels[key]) labels[key] = one.label;
   }
   const drawn = Object.keys(fields).some((key) => fieldKeys.includes(key));
-  return { source: isClientRefusal(error) ? "client" : "server", message: drawn ? undefined : getErrorMessage(error), fields, labels, paths };
+  const named = [...new Set(invalid.map((one) => (one.label && one.label !== one.field ? `${one.label}: ${one.message}` : one.message)).filter((said) => said.length > 0))].join(" ");
+  return { source: isClientRefusal(error) ? "client" : "server", failure: failureKind(error), message: drawn ? undefined : named || failureSentence(error, t), fields, labels, paths, keys };
 }
 
 /** The field key each unit key belongs to. */
@@ -219,13 +239,19 @@ export function fieldLabelsOf(sections: readonly RecordFormSection[]): Record<st
 }
 
 /**
- * The catalog key of the sentence that heads a refused save: the page's own check, the server
- * naming fields to change, or the server refusing the whole with a reason and no field. Only a
- * refusal that marks a field tells the reader to change what is marked.
+ * The catalog key of the sentence that heads the notice of a refused save, for a refusal that marks
+ * no field of the form: the page's own check, the server refusing the whole with a reason, or a
+ * save nobody can say went through. A refusal that marks fields draws no notice: the summary of
+ * the fields to change is the one telling of it.
  */
-export function refusalTitleKey(refusal: SubmitRefusal): "recordForm.refusedCheck" | "recordForm.refused" | "recordForm.refusedWhole" {
-  if (refusal.source === "client") return "recordForm.refusedCheck";
-  return Object.keys(refusal.fields).length > 0 ? "recordForm.refused" : "recordForm.refusedWhole";
+export function refusalTitleKey(refusal: SubmitRefusal): "recordForm.refusedCheck" | "recordForm.refusedWhole" | "recordForm.unconfirmed" {
+  if (refusal.failure !== undefined) return "recordForm.unconfirmed";
+  return refusal.source === "client" ? "recordForm.refusedCheck" : "recordForm.refusedWhole";
+}
+
+/** Whether a refusal is told by a notice, since it marks no field the form draws. */
+export function refusalStandsAlone(refusal: SubmitRefusal): boolean {
+  return refusal.message !== undefined || Object.keys(refusal.fields).length === 0;
 }
 
 /** The fields of a form's sections with their values, shared by {@link RecordForm} and {@link SettingsForm}. */
@@ -327,9 +353,12 @@ export function RecordFormSections({
   fieldNotices,
   markChanges = false,
   foldAll = false,
+  onReveal,
 }: {
   readonly sections: readonly RecordFormSection[];
   readonly form: ReturnType<typeof useRecordFormValues>;
+  /** Takes the reader to a field the summary of errors names; the form's own `reveal` when absent. */
+  readonly onReveal?: (key: string) => void;
   /** Draws the sections without their card, for a surface that is already one: a dialog, a panel. */
   readonly flat?: boolean;
   /** The fields the server refused on the last submit. */
@@ -361,9 +390,11 @@ export function RecordFormSections({
   return (
     <>
       <FormErrorSummary
-        fieldErrors={shownErrors ?? (refusal && Object.keys(refusal.fields).length > 0 ? refusal.fields : undefined)}
+        fieldErrors={shownErrors && Object.keys(shownErrors).length > 0 ? shownErrors : refusal && !refusalStandsAlone(refusal) ? refusal.fields : undefined}
         label={(key) => fieldLabels.get(key) ?? key}
         serverLabels={refusal?.labels}
+        onSelect={onReveal ?? form.reveal}
+        selectable={(key) => fieldLabels.has(key)}
       />
       {/* A section none of whose fields is drawn for the values as they stand is not drawn either. */}
       {sectionsDrawn.flatMap((section) => {
@@ -620,7 +651,8 @@ export function RecordForm({ title, titleHidden = false, sections, notices, note
   useEffect(() => {
     told.current?.(form.values);
   }, [form.values]);
-  const [refusal, setRefusal] = useState<SubmitRefusal | undefined>(undefined);
+  // What the last submit was refused for, without what the reader has changed since.
+  const { refusal, refuse, clear: clearRefusal } = useSubmitRefusal(form.values);
   const [pending, setPending] = useState(false);
   // The fields still at work on a value the save needs (a file being uploaded): the save waits for them.
   const [busyKeys, setBusyKeys] = useState<readonly string[]>([]);
@@ -658,8 +690,13 @@ export function RecordForm({ title, titleHidden = false, sections, notices, note
     const tab = key === undefined ? undefined : tabOfField[key];
     if (tab !== undefined) setOpenTab(tab);
   };
+  /** Takes the reader to a field: its tab opens, then the foldable section around it, and the focus moves. */
+  const reveal = (key: string) => {
+    toTabOf(key);
+    form.reveal(key);
+  };
   const goTo = (index: number) => {
-    setRefusal(undefined);
+    clearRefusal();
     setStep(Math.max(0, Math.min(sections.length, index)));
   };
   // After a step changes the new step starts at its top with its first field ready, as a new page would.
@@ -723,7 +760,10 @@ export function RecordForm({ title, titleHidden = false, sections, notices, note
       try {
         steps.validateStep?.(activeKeys, form.values);
       } catch (error) {
-        setRefusal(refusalOf(error, activeKeys, fieldLabels, owners));
+        const refused = refusalOf(error, activeKeys, fieldLabels, owners, t);
+        refuse(refused, form.values);
+        const first = activeKeys.find((key) => refused.fields[key] !== undefined);
+        if (first !== undefined) reveal(first);
         return;
       }
       goTo(step + 1);
@@ -739,17 +779,21 @@ export function RecordForm({ title, titleHidden = false, sections, notices, note
       form.showErrors();
       return;
     }
-    setRefusal(undefined);
+    clearRefusal();
     form.attempt();
-    const sent = onSubmit?.(form.values);
+    const values = form.values;
+    const sent = onSubmit?.(values);
     if (!sent || typeof (sent as Promise<unknown>).then !== "function") return;
     setPending(true);
     (sent as Promise<unknown>)
       .catch((error: unknown) => {
-        const refused = refusalOf(error, fieldKeys, fieldLabels, owners);
-        setRefusal(refused);
-        // The tab of the first refused field, in drawing order, opens.
-        toTabOf(fieldKeys.find((key) => refused.fields[key] !== undefined));
+        const refused = refusalOf(error, fieldKeys, fieldLabels, owners, t);
+        refuse(refused, values);
+        // The first refused field, in drawing order, takes the reader: it regularly stands below
+        // the fold, on another tab or in a folded section, where its message would not be met. A
+        // refusal that marks no field is read in its notice, which takes the focus itself.
+        const first = fieldKeys.find((key) => refused.fields[key] !== undefined);
+        if (first !== undefined) reveal(first);
       })
       .finally(() => setPending(false));
   };
@@ -781,13 +825,17 @@ export function RecordForm({ title, titleHidden = false, sections, notices, note
                     aria-label={t("recordForm.progress", { total: progress.total, filled: progress.filled })}
                     onClick={() => {
                       const key = firstMissingRequired(sections, form.values);
-                      if (key === undefined) return;
-                      toTabOf(key);
-                      form.reveal(key);
+                      if (key !== undefined) reveal(key);
                     }}
                     {...slotAttributes(formProgressStyle, { done: false })}
                   >
                     {t("recordForm.progressBadge")} <strong>{progress.filled}</strong> / {progress.total}
+                  </button>
+                ) : erring.length > 0 ? (
+                  // Every required field holds something, and something is still refused: 「필수 입력
+                  // 완료」 in green over a field marked in red would say the form is ready.
+                  <button type="button" onClick={() => reveal(erring[0]!)} {...slotAttributes(formProgressStyle, { done: false, alert: true })}>
+                    {t("recordForm.progressFix", { count: erring.length })}
                   </button>
                 ) : (
                   <span {...slotAttributes(formProgressStyle, { done: true })}>
@@ -807,10 +855,7 @@ export function RecordForm({ title, titleHidden = false, sections, notices, note
             leading={statusShown ? (
               <span aria-live="polite" {...slotAttributes(formStatusStyle, { alert: erring.length > 0 ? true : undefined })}>
                 {erring.length > 0 ? (
-                  <Button type="button" variant="link" size="link" onClick={() => {
-                    toTabOf(erring[0]);
-                    form.reveal(erring[0]!);
-                  }} {...partAttributes(formStatusCountStyle, {})}>
+                  <Button type="button" variant="link" size="link" onClick={() => reveal(erring[0]!)} {...partAttributes(formStatusCountStyle, {})}>
                     {t("recordForm.errorCount", { count: erring.length })}
                   </Button>
                 ) : (
@@ -842,7 +887,7 @@ export function RecordForm({ title, titleHidden = false, sections, notices, note
         </Heading>
       )}
       {/* Notices come first: a reason the form cannot go through is read before any field is filled. */}
-      {refusal ? <RefusalNotice refusal={refusal} title={t(refusalTitleKey(refusal))} body={refusal.message} /> : null}
+      {refusal && refusalStandsAlone(refusal) ? <RefusalNotice refusal={refusal} title={t(refusalTitleKey(refusal))} body={refusal.message} /> : null}
       <RecordNotices notices={notices} />
       {stepped ? (
         <div {...partAttributes(stepFlowStyle, {})}>
@@ -878,7 +923,7 @@ export function RecordForm({ title, titleHidden = false, sections, notices, note
           {tabbed.map((tab) => (
             <TabsContent key={tab.key} value={tab.key} padded>
               <Stack gap="sm">
-                <RecordFormSections sections={sections.filter((section) => sectionTab(section, tabbed) === tab.key)} form={form} refusal={refusal} fieldNotices={fieldNotices} markChanges={markChanges} foldAll={foldAll} />
+                <RecordFormSections sections={sections.filter((section) => sectionTab(section, tabbed) === tab.key)} form={form} onReveal={reveal} refusal={refusal} fieldNotices={fieldNotices} markChanges={markChanges} foldAll={foldAll} />
               </Stack>
             </TabsContent>
           ))}

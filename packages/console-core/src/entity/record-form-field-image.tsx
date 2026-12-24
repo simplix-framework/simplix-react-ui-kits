@@ -8,7 +8,7 @@ import { AttachmentThumbnail, PictureThumbnail } from "../attachment/attachment-
 import { AttachmentViewerDialog, fetchAttachmentBlob } from "../attachment/attachment-viewer";
 import { PACKAGE_NAMESPACE } from "./locales";
 import type { Common, FieldOf } from "./record-form-field-parts";
-import { fileMark, fileTypeNames, imageFileRefusal } from "./record-form-file";
+import { fileMark, fileTypeNames, imageFileRefusal, pictureByNameAlone } from "./record-form-file";
 import { FileAction, FileDrop, FileRow, FileTile } from "./record-form-file-parts";
 import { useFieldBusy, uploadFailureText } from "./record-form-busy";
 import { useRecordFileApi } from "./use-record-file-api";
@@ -57,19 +57,30 @@ export function ImageField({ field, common, value, onChange }: { readonly field:
   // An upload still running when the field goes away is stopped with it.
   useEffect(() => () => uploading?.controller.abort(), [uploading]);
 
+  // What the field takes, for a refusal to say again.
+  const limits = { types: fileTypeNames(field.accept.mimeTypes).join(" · "), size: formatBytes(field.accept.maxFileSize) };
   const upload = (picked: File) => {
     const refusal = imageFileRefusal(picked, field.accept);
     if (refusal) {
-      setRefused(refusal === "wrongType" && field.accept.typeRefusal ? field.accept.typeRefusal : t(`recordForm.image.${refusal}`));
+      setRefused(refusal === "wrongType" && field.accept.typeRefusal ? field.accept.typeRefusal : t(`recordForm.image.${refusal}`, limits));
       return;
     }
     const controller = new AbortController();
     setUploading({ file: picked, controller });
     setFailed(null);
     setRefused(null);
-    api.upload(picked, undefined, controller.signal).then(
+    const send = async () => {
+      const byNameAlone = await pictureByNameAlone(picked);
+      if (controller.signal.aborted) throw new DOMException("The upload was stopped.", "AbortError");
+      return byNameAlone ? undefined : api.upload(picked, undefined, controller.signal);
+    };
+    send().then(
       (record) => {
         setUploading(null);
+        if (!record) {
+          setRefused(t("recordForm.file.notPicture", limits));
+          return;
+        }
         setStored(record);
         setLocal({ attachmentId: record.attachmentId ?? "", url: URL.createObjectURL(picked) });
         onChange(record.attachmentId ?? "");
@@ -78,7 +89,7 @@ export function ImageField({ field, common, value, onChange }: { readonly field:
         setUploading(null);
         if (controller.signal.aborted) return;
         setFailed(picked);
-        setRefused(uploadFailureText(reason, t("recordForm.image.uploadFailed")));
+        setRefused(uploadFailureText(reason, t("recordForm.image.uploadFailed"), t));
       },
     );
   };
@@ -109,7 +120,7 @@ export function ImageField({ field, common, value, onChange }: { readonly field:
       setRefused(null);
       onChange("");
     } catch (reason: unknown) {
-      setRefused(uploadFailureText(reason, t("recordForm.sealedFile.removeFailed")));
+      setRefused(uploadFailureText(reason, t("recordForm.sealedFile.removeFailed"), t));
     } finally {
       setDeleting(false);
       setConfirming(false);
@@ -118,7 +129,7 @@ export function ImageField({ field, common, value, onChange }: { readonly field:
   const save = () => {
     fetchAttachmentBlob(address).then(
       (blob) => saveBlob(blob, known?.originalName ?? t("recordForm.image.stored")),
-      (reason: unknown) => setRefused(uploadFailureText(reason, t("recordForm.file.downloadFailed"))),
+      (reason: unknown) => setRefused(uploadFailureText(reason, t("recordForm.file.downloadFailed"), t)),
     );
   };
 
@@ -151,7 +162,7 @@ export function ImageField({ field, common, value, onChange }: { readonly field:
           </FileRow>
         ) : null}
         {!value && !uploading && !failed ? (
-          <FileDrop name={t("recordForm.file.upload")} takes={t("recordForm.file.takes", { types: fileTypeNames(field.accept.mimeTypes).join(" · "), size: formatBytes(field.accept.maxFileSize) })} disabled={disabled} onPick={upload} onOpen={() => input.current?.click()} />
+          <FileDrop name={t("recordForm.file.upload")} takes={t("recordForm.file.takes", limits)} disabled={disabled} onPick={upload} onOpen={() => input.current?.click()} />
         ) : null}
       </Stack>
       <input
@@ -173,6 +184,7 @@ export function ImageField({ field, common, value, onChange }: { readonly field:
           if (!open && !deleting) setConfirming(false);
         }}
         title={t("recordForm.sealedFile.removeTitle")}
+        description={t("recordForm.file.removeNow", { name })}
         confirmLabel={t("recordForm.sealedFile.removeConfirm")}
         destructive
         onConfirm={() => void remove()}

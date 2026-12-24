@@ -16,3 +16,12 @@ export const formErrorFieldsStyle = defineSlotStyle({
   variants: {},
   defaultVariants: {},
 });
+
+/** One refused field's name, pressed to go to the field: the line's own size and red, underlined. */
+export const formErrorFieldStyle = defineSlotStyle({
+  slot: "console-form-error-field",
+  as: "part",
+  base: "whitespace-normal text-start text-xs text-destructive underline underline-offset-2",
+  variants: {},
+  defaultVariants: {},
+});

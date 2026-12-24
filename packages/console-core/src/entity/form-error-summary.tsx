@@ -1,9 +1,10 @@
-import { Text } from "@simplix-react/ui";
+import { Fragment } from "react";
+import { Button, Text } from "@simplix-react/ui";
 import { useTranslation } from "@simplix-react/i18n/react";
 
-import { joinParts } from "../layout/join-parts";
+import { PARTS_SEPARATOR } from "../layout/join-parts";
 import { PACKAGE_NAMESPACE } from "./locales";
-import { formErrorCardStyle, formErrorFieldsStyle } from "./form-error-summary.style";
+import { formErrorCardStyle, formErrorFieldStyle, formErrorFieldsStyle } from "./form-error-summary.style";
 import { partAttributes, slotAttributes } from "@simplix-react/ui/design";
 
 interface FormErrorSummaryProps {
@@ -16,6 +17,14 @@ interface FormErrorSummaryProps {
    * `useCrudFormSubmit`'s `fieldLabels`. Read only where the form has no name of its own.
    */
   serverLabels?: Record<string, string>;
+  /** Takes the reader to a field it names; without it the names are text. */
+  onSelect?: (field: string) => void;
+  /**
+   * Whether the form draws the field, so it can be gone to. A field it does not draw is told with
+   * the server's message beside its name, since no control below carries that message. Every field
+   * is drawn when left out.
+   */
+  selectable?: (field: string) => boolean;
 }
 
 /**
@@ -44,7 +53,7 @@ function isLookupKey(text: string, field: string): boolean {
  * A panel is taller than the screen, so the field that caused a refusal is regularly scrolled out
  * of view when the reader presses save. The count on the save button says something was refused
  * but not what, which leaves the reader scrolling the whole panel looking for a red mark. Naming
- * the fields here turns that search into a read.
+ * the fields here turns that search into a read, and pressing a name goes to its field.
  *
  * <p><b>A form can only name the fields it draws.</b> When the server refuses one it does not — a
  * field it fills in itself, or one added to the DTO since the screen was built — the form's own
@@ -59,6 +68,8 @@ export function FormErrorSummary({
   fieldErrors,
   label,
   serverLabels,
+  onSelect,
+  selectable = () => true,
 }: FormErrorSummaryProps) {
   const { t } = useTranslation(PACKAGE_NAMESPACE + "/features");
 
@@ -70,20 +81,40 @@ export function FormErrorSummary({
     if (!isLookupKey(own, field)) return own;
     return serverLabels?.[field] || fieldErrors?.[field] || field;
   };
+  const wordsOf = (field: string) => {
+    const name = nameOf(field);
+    const message = fieldErrors?.[field];
+    return selectable(field) || !message || message === name ? name : `${name}: ${message}`;
+  };
 
   // Two fields can share one name — a server that labels both `originalApproverId` and
   // `originalApproverName` 「원 결재자」 would have the summary say it twice. The count states how
   // many names are listed rather than how many fields were refused, so the figure and the line
   // under it always agree.
-  const names = [...new Set(fields.map(nameOf))];
+  const listed = new Map<string, string>();
+  for (const field of fields) {
+    const words = wordsOf(field);
+    if (!listed.has(words)) listed.set(words, field);
+  }
 
   return (
     <div {...slotAttributes(formErrorCardStyle, {})}>
       <Text as="p" size="sm" weight="medium" tone="destructive">
-        {t("formErrors.title", { count: names.length })}
+        {t("formErrors.title", { count: listed.size })}
       </Text>
       <Text as="p" size="caption" {...partAttributes(formErrorFieldsStyle, {})}>
-        {joinParts(...names)}
+        {[...listed].map(([words, field], index) => (
+          <Fragment key={field}>
+            {index > 0 ? PARTS_SEPARATOR : null}
+            {onSelect && selectable(field) ? (
+              <Button type="button" variant="link" size="link" onClick={() => onSelect(field)} {...partAttributes(formErrorFieldStyle, {})}>
+                {words}
+              </Button>
+            ) : (
+              words
+            )}
+          </Fragment>
+        ))}
       </Text>
     </div>
   );

@@ -288,6 +288,8 @@ export const formProgressStyle = defineSlotStyle({
       true: "bg-success-soft text-[var(--success-text)]",
       false: "cursor-pointer bg-secondary text-muted-foreground transition-colors duration-[var(--dur-fast)] hover:bg-[var(--surface-3)] focus-visible:outline-2 focus-visible:outline-ring",
     },
+    // Every required field is answered and one is still refused: the summary's red, over the grey.
+    alert: { true: "bg-destructive/10 text-destructive hover:bg-destructive/15" },
   },
   defaultVariants: { done: false },
 });

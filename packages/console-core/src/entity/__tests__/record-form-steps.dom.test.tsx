@@ -95,7 +95,7 @@ describe("a stepped RecordForm", () => {
     expect(host?.querySelector('[data-record-field="name"]')?.textContent).toContain("recordForm.errors.required");
   });
 
-  it("holds the reader on a step whose own check refuses, with the refusal in the banner", async () => {
+  it("holds the reader on a step whose own check refuses, with the field named and marked", async () => {
     mount({
       validateStep: (keys) => {
         if (keys.includes("name")) throw new ClientRefusal([{ field: "name", message: "Taken" }]);
@@ -104,7 +104,9 @@ describe("a stepped RecordForm", () => {
     await type("name", "Ada");
     await next();
     expect(current()).toContain("Who");
-    expect(host?.querySelector("[data-record-refusal]")?.textContent).toContain("recordForm.refusedCheck");
+    expect(host?.querySelector("[data-record-refusal]")).toBeNull();
+    expect(text()).toContain("formErrors.title");
+    expect(host?.querySelector('[data-record-field="name"]')?.textContent).toContain("Taken");
   });
 
   it("asks for a later field only while the choice that shows it holds, and reviews only what is shown", async () => {

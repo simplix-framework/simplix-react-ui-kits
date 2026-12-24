@@ -8,6 +8,8 @@ import { RecordValueView } from "../record-value";
 
 let root: Root | undefined;
 let host: HTMLElement | undefined;
+/** The bytes a PNG starts with: the field reads them before it sends the file. */
+const PNG = new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
 const fetchBlob = vi.fn(async (_url: string) => new Blob(["picture"]));
 
 beforeAll(() => {
@@ -91,12 +93,12 @@ describe("a file source's onStored", () => {
     });
     const input = host.querySelector<HTMLInputElement>('input[type="file"]');
     if (!input) throw new Error("the image field drew no file input");
-    Object.defineProperty(input, "files", { configurable: true, value: [new File(["png"], "logo.png", { type: "image/png" })] });
+    Object.defineProperty(input, "files", { configurable: true, value: [new File([PNG], "logo.png", { type: "image/png" })] });
     await act(async () => {
       input.dispatchEvent(new Event("change", { bubbles: true }));
       await Promise.resolve();
     });
-    expect(upload).toHaveBeenCalledTimes(1);
+    await vi.waitFor(() => expect(upload).toHaveBeenCalledTimes(1));
     expect(onStored).not.toHaveBeenCalled();
     await act(async () => {
       answer({ attachmentId: "f9" });
@@ -108,10 +110,10 @@ describe("a file source's onStored", () => {
 });
 
 describe("the rows of an image field", () => {
-  async function pick(form: HTMLElement, name: string) {
+  async function pick(form: HTMLElement, name: string, content: BlobPart = PNG) {
     const input = form.querySelector<HTMLInputElement>('input[type="file"]');
     if (!input) throw new Error("the image field drew no file input");
-    Object.defineProperty(input, "files", { configurable: true, value: [new File(["png"], name, { type: "image/png" })] });
+    Object.defineProperty(input, "files", { configurable: true, value: [new File([content], name, { type: "image/png" })] });
     await act(async () => {
       input.dispatchEvent(new Event("change", { bubbles: true }));
       await Promise.resolve();
@@ -208,6 +210,30 @@ describe("the rows of an image field", () => {
 
     expect(host.textContent).toContain("JPEG only");
     expect(host.textContent).not.toContain("recordForm.image.wrongType");
+  });
+
+  it("refuses a file that is a picture by its name alone before it is sent, and says what it takes", async () => {
+    const upload = vi.fn();
+    configureAttachmentTransport({ fetchBlob, upload: upload as never });
+    const form = await mount("");
+    await pick(form, "not-a-picture.png", "plain text");
+    await vi.waitFor(() => expect(form.textContent).toContain("recordForm.file.notPicture"));
+    expect(upload).not.toHaveBeenCalled();
+    expect(form.querySelector('[data-state="uploading"]')).toBeNull();
+    expect(action(form, "upload")).not.toBeNull();
+    configureAttachmentTransport({ fetchBlob });
+  });
+
+  it("names the file it is about to delete, one uploaded in this edit", async () => {
+    const upload = vi.fn(async () => ({ attachmentId: "f8", originalName: "gate.png", mimeType: "image/png", fileSize: 3 }));
+    configureAttachmentTransport({ fetchBlob, upload: upload as never });
+    const form = await mount("");
+    await pick(form, "gate.png");
+    const remove = () => form.querySelector<HTMLButtonElement>('button[aria-label="recordForm.image.remove"]');
+    await vi.waitFor(() => expect(remove()).not.toBeNull());
+    act(() => remove()?.click());
+    expect(document.querySelector('[role="alertdialog"], [role="dialog"]')?.textContent).toContain("recordForm.file.removeNow");
+    configureAttachmentTransport({ fetchBlob });
   });
 
   it("stops an upload on its way and offers the picker again, with no failure drawn", async () => {

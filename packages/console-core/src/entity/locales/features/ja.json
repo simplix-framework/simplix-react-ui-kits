@@ -7,6 +7,10 @@
   "formErrors": {
     "title": "{{count, number}}か所を直すと保存できます"
   },
+  "failure": {
+    "unreachable": "サーバーに接続できませんでした。ネットワーク接続を確認して、もう一度お試しください。",
+    "broken": "サーバーに問題が発生しました。しばらくしてからもう一度お試しください。続く場合はシステム管理者に連絡してください。"
+  },
   "option": {
     "unnamed": "名前なし"
   },
@@ -16,6 +20,7 @@
     "progress": "必須 {{total, number}}項目中 {{filled, number}}項目入力済み",
     "progressBadge": "必須",
     "progressDone": "必須入力完了",
+    "progressFix": "直す項目 {{count, number}}件",
     "errorCount": "入力エラー {{count, number}}件",
     "tabLacking": "確認する項目 {{count, number}}件",
     "changeCount": "変更 {{count, number}}件",
@@ -33,10 +38,12 @@
     "to": "終了",
     "peek": "{{target}}を表示",
     "remove": "外す",
-    "removeRow": "行を削除",
-    "moveRowUp": "行を上へ移動",
-    "moveRowDown": "行を下へ移動",
+    "removeRow": "{{row, number}}行目を削除",
+    "moveRowUp": "{{row, number}}行目を上へ移動",
+    "moveRowDown": "{{row, number}}行目を下へ移動",
     "addRow": "行を追加",
+    "rowLabel": "{{label}} {{row, number}}",
+    "rowsLeftOut": "{{max, number}}件まで入力できるため、{{count, number}}件は入力していません。",
     "addEvidence": "添付",
     "addEvidenceOf": "{{kind}}を添付",
     "evidenceMissing": "まだ添付されていません",
@@ -68,9 +75,9 @@
     "signAgain": "書き直す",
     "fillBeforeSubmit": "必須項目を{{count, number}}件入力してください",
     "otpDigit": "{{count, number}}桁中{{index, number}}桁目",
-    "refused": "サーバーがこの内容を受け付けませんでした。示した項目を直してから、もう一度保存してください。",
-    "refusedCheck": "保存できない値があります。示した項目を直してから、もう一度保存してください。",
+    "refusedCheck": "保存できない値があります。",
     "refusedWhole": "サーバーがこの内容を受け付けませんでした。",
+    "unconfirmed": "保存されたか確認できませんでした。",
     "saving": "保存しています…",
     "uploadHold": "アップロード中 · 完了後に保存できます",
     "secretKeep": "空欄のままにすると保存済みの値を保持します",
@@ -89,8 +96,8 @@
     "image": {
       "remove": "画像を削除",
       "uploadFailed": "画像をアップロードできませんでした。",
-      "tooLarge": "画像ファイルが大きすぎます。",
-      "wrongType": "この形式のファイルは使用できません。",
+      "tooLarge": "アップロードできる画像は{{size}}までです。",
+      "wrongType": "アップロードできるのは{{types}}ファイルだけです。",
       "stored": "登録済みの画像",
       "kind": "画像"
     },
@@ -103,8 +110,8 @@
       "listFailed": "ファイル一覧を読み込めませんでした。",
       "removeFailed": "ファイルを削除できませんでした。",
       "uploadFailed": "ファイルをアップロードできませんでした。",
-      "tooLarge": "ファイルが大きすぎます。",
-      "wrongType": "この形式のファイルは使用できません。",
+      "tooLarge": "アップロードできるファイルは{{size}}までです。",
+      "wrongType": "アップロードできるのは{{types}}ファイルだけです。",
       "unnamed": "名前のないファイル",
       "sealed": "暗号化して保管"
     },
@@ -115,7 +122,9 @@
       "failed": "アップロード失敗",
       "retry": "再アップロード",
       "cancel": "アップロードをキャンセル",
-      "dismiss": "一覧から削除",
+      "dismiss": "消去",
+      "notPicture": "名前は画像ですが、内容が画像ではないファイルです。{{types}}ファイルを選択してください。",
+      "removeNow": "{{name}}を削除します。まだ保存していないファイルのため、すぐに削除され、元に戻せません。",
       "preview": "プレビュー",
       "download": "ダウンロード",
       "downloadFailed": "ファイルをダウンロードできませんでした。",
@@ -131,13 +140,14 @@
   "actionDialog": {
     "running": "処理しています…",
     "refused": "サーバーがこの内容を受け付けませんでした。",
-    "refusedCheck": "受け付けられない値があります。示した項目を直してから、もう一度お試しください。"
+    "refusedCheck": "受け付けられない値があります。",
+    "unconfirmed": "処理されたか確認できませんでした。"
   },
   "recordList": {
     "selected": "件選択",
     "clearSelection": "選択解除",
     "undo": "元に戻す",
-    "reorder": "並べ替え",
+    "reorder": "順序を変更",
     "reorderDone": "完了",
     "more": "さらに表示",
     "loadingMore": "読み込み中…",
@@ -215,7 +225,7 @@
       },
       "unavailable": {
         "badge": "表示不可",
-        "title": "この記録を表示する権限がありません。"
+        "title": "この記録を表示できません。表示する権限がないか、削除された記録です。"
       }
     },
     "kinds": {

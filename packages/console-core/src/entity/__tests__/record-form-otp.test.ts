@@ -5,6 +5,10 @@ import { initialFieldValue, validateField } from "../record-form-rules";
 import type { RecordFormField } from "../record-form-types";
 
 describe("otpInsert", () => {
+  it("reads full-width digits as the digits they stand for", () => {
+    expect(otpInsert("", 0, "２０４　９１７", 6)).toEqual({ code: "204917", focus: 5 });
+  });
+
   it("typing a digit fills the box and moves to the next", () => {
     expect(otpInsert("20", 2, "4", 6)).toEqual({ code: "204", focus: 3 });
   });

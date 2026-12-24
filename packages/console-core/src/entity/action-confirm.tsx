@@ -1,9 +1,10 @@
 import { useCallback, useEffect, useReducer, useRef } from "react";
-import { getErrorMessage, getValidationErrors } from "@simplix-react/api";
+import { getValidationErrors } from "@simplix-react/api";
 import { useTranslation } from "@simplix-react/i18n/react";
 import { ConfirmDialog } from "@simplix-react/ui";
 
 import { PACKAGE_NAMESPACE } from "./locales";
+import { failureKind, failureSentence } from "./submit-refusal";
 
 /**
  * A sentence the dialog draws, either fixed or written from the record it is about.
@@ -128,12 +129,12 @@ export function useActionConfirm<T>(config: ActionConfirmConfig<T>): ActionConfi
       dispatch({ type: "sent", follows: "promise" });
       outcome.then(
         () => dispatch({ type: "settled" }),
-        (error: unknown) => dispatch({ type: "refused", message: refusalSentence(error) }),
+        (error: unknown) => dispatch({ type: "refused", message: refusalNotice(refusalSentence(error, t), t(failureKind(error) ? "actionDialog.unconfirmed" : "actionDialog.refused")) }),
       );
     } else {
       dispatch({ type: "sent", follows: running === undefined ? "nothing" : "running", running });
     }
-  }, [onConfirm, running, state.target]);
+  }, [onConfirm, running, state.target, t]);
 
   useEffect(() => {
     if (running !== undefined) dispatch({ type: "running", running });
@@ -154,7 +155,7 @@ export function useActionConfirm<T>(config: ActionConfirmConfig<T>): ActionConfi
       onConfirm={answer}
       title={say(title)}
       description={say(description)}
-      notice={refusalNotice(state.phase === "asking" ? state.refusal : undefined, t("actionDialog.refused"))}
+      notice={state.phase === "asking" ? state.refusal : undefined}
       cancelLabel={cancelLabel}
       confirmLabel={say(confirmLabel)}
       pendingLabel={say(runningLabel)}
@@ -167,29 +168,29 @@ export function useActionConfirm<T>(config: ActionConfirmConfig<T>): ActionConfi
 }
 
 /**
- * What the server said when it refused a verb, as one sentence: the messages it gave for the
- * fields it named, or its own message.
+ * Why a verb failed, as one sentence: the messages the server gave for the fields it named, or its
+ * own message, or the kit's words for a server that was not reached or broke ({@link failureSentence}).
  *
  * @param error what the verb's promise rejected with
- * @returns the sentence the dialog shows
+ * @param t the translate function of the kit's entity catalog
+ * @returns the sentence the dialog shows, or an empty one where nothing states a reason
  */
-export function refusalSentence(error: unknown): string {
+export function refusalSentence(error: unknown, t: (key: string) => string): string {
   const named = (getValidationErrors(error) ?? []).map((one) => one.message).filter((message) => message.length > 0);
-  return named.length > 0 ? named.join(" ") : getErrorMessage(error);
+  return named.length > 0 ? named.join(" ") : (failureSentence(error, t) ?? "");
 }
 
 /**
- * The notice the dialog draws while the server's refusal of the last press stands: the words that
- * say it refused, then its own sentence. The dialog draws it as a paragraph ahead of the question,
+ * The notice the dialog draws while the failure of the last press stands: the words that say the
+ * server refused, or that nobody can say the work went through, then the reason. The dialog draws it as a paragraph ahead of the question,
  * so the reader meets why nothing happened first, and a refusal that ends without a full stop does
  * not run into the question.
  *
- * @param refusal the server's sentence, while a refusal stands
- * @param lead the words that say the server refused
- * @returns the notice, or nothing while no refusal stands
+ * @param refusal the reason, or an empty sentence where none was stated
+ * @param lead the words that say what became of the press
  */
-export function refusalNotice(refusal: string | undefined, lead: string): string | undefined {
-  return refusal === undefined ? undefined : [lead, refusal].filter((part) => part.length > 0).join(" ");
+export function refusalNotice(refusal: string, lead: string): string {
+  return [lead, refusal].filter((part) => part.length > 0).join(" ");
 }
 
 /**

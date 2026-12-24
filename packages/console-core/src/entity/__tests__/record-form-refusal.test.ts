@@ -32,7 +32,23 @@ describe("refusalOf", () => {
 
   it("keeps the key of a part whose field the form does not draw", () => {
     const error = { data: { errorDetail: [{ field: "address.city", message: "Required" }] } };
-    expect(refusalOf(error, ["roleCode"]).fields).toEqual({ "address.city": "Required" });
+    const refusal = refusalOf(error, ["roleCode"]);
+    expect(refusal.fields).toEqual({ "address.city": "Required" });
+    // No field of the form carries the message, so it is the refusal's own sentence.
+    expect(refusal.message).toBe("Required");
+  });
+
+  it("leads the message of a field the form does not draw with the server's name for it", () => {
+    const error = { data: { message: "Validation failed", errorDetail: [{ field: "city", message: "Required", label: "City" }, { field: "zip", message: "Too long", label: "Zip" }] } };
+    expect(refusalOf(error, ["roleCode"]).message).toBe("City: Required Zip: Too long");
+  });
+
+  it("words a server that was not reached or broke itself, and says which it was", () => {
+    const t = (key: string) => key;
+    const lost = refusalOf(new TypeError("Failed to fetch"), ["roleCode"], undefined, undefined, t);
+    expect([lost.failure, lost.message]).toEqual(["unreachable", "failure.unreachable"]);
+    const broke = refusalOf({ status: 500, message: "An internal server error occurred" }, ["roleCode"], undefined, undefined, t);
+    expect([broke.failure, broke.message]).toEqual(["broken", "failure.broken"]);
   });
 
   it("keeps the server's sentence when no drawn field is named", () => {

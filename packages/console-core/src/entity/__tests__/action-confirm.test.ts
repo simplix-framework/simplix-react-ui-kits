@@ -39,10 +39,6 @@ describe("confirmDestructive", () => {
 });
 
 describe("refusalNotice", () => {
-  it("draws no notice while nothing was refused", () => {
-    expect(refusalNotice(undefined, "The server did not accept this.")).toBeUndefined();
-  });
-
   it("says that the server refused, then the server's own sentence, and leaves the question out", () => {
     expect(refusalNotice("The voice is in use", "The server did not accept this.")).toBe("The server did not accept this. The voice is in use");
   });
@@ -53,13 +49,25 @@ describe("refusalNotice", () => {
   });
 });
 
+const t = (key: string) => key;
+
 describe("refusalSentence", () => {
+  it("words a server that was not reached or broke itself, never in the browser's English", () => {
+    expect(refusalSentence(new TypeError("Failed to fetch"), t)).toBe("failure.unreachable");
+    expect(refusalSentence({ status: 502, message: "Bad gateway" }, t)).toBe("failure.unreachable");
+    expect(refusalSentence({ status: 500, message: "An internal server error occurred", type: "ERROR" }, t)).toBe("failure.broken");
+  });
+
+  it("says nothing for an answer that states no reason", () => {
+    expect(refusalSentence(Object.assign(new Error("HTTP 409"), { status: 409 }), t)).toBe("");
+  });
+
   it("reads the server's own message from a rejection", () => {
-    expect(refusalSentence(new Error("The voice is in use"))).toBe("The voice is in use");
+    expect(refusalSentence(new Error("The voice is in use"), t)).toBe("The voice is in use");
   });
 
   it("joins the messages of the fields the server named, when it named any, in place of its general sentence", () => {
     const named = { data: { message: "Validation failed", errorDetail: [{ field: "reason", message: "Give a reason." }, { field: "until", message: "Pick a later day." }] } };
-    expect(refusalSentence(named)).toBe("Give a reason. Pick a later day.");
+    expect(refusalSentence(named, t)).toBe("Give a reason. Pick a later day.");
   });
 });

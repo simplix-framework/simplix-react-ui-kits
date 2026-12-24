@@ -6,8 +6,9 @@ import { ActionBar, CrudDetail, DetailFieldWrapper, Dialog, DialogFooter, Dialog
 import { PACKAGE_NAMESPACE } from "../entity/locales";
 import { RecordNote, RecordNoticeMenu, RecordNotices, RefusalNotice, standingNoticeKeys, verbAsBarAction, type RecordNotice, type RecordVerb } from "../entity/record-blocks";
 import type { RecordSection } from "../entity/record-detail";
-import { fieldLabelsOf, initialValues, RecordFormSections, refusalOf, useRecordFormValues, valuesChanged, type RecordFormSection, type SubmitRefusal } from "../entity/record-form";
+import { fieldLabelsOf, initialValues, RecordFormSections, refusalOf, refusalStandsAlone, useRecordFormValues, valuesChanged, type RecordFormSection } from "../entity/record-form";
 import { RecordValueView } from "../entity/record-value";
+import { useSubmitRefusal } from "../entity/submit-refusal";
 import { BoundedDialogContent } from "../layout/bounded-dialog-content";
 
 /** One step of what the decision sets in motion. */
@@ -169,7 +170,7 @@ function ActionDialogBody({
       requestClose.current = undefined;
     };
   });
-  const [refusal, setRefusal] = useState<SubmitRefusal | undefined>(undefined);
+  const { refusal, refuse, clear: clearRefusal } = useSubmitRefusal(form.values);
   const noticeKeys = standingNoticeKeys(notices);
   const blocked = submit?.disabled ?? (form.missing.length > 0 ? t("recordForm.fillBeforeSubmit", { count: form.missing.length }) : undefined);
   return (
@@ -193,7 +194,7 @@ function ActionDialogBody({
           )}
         </DialogHeader>
         <Stack gap="sm">
-          {refusal ? <RefusalNotice refusal={refusal} title={t(refusal.source === "client" ? "actionDialog.refusedCheck" : "actionDialog.refused")} body={refusal.message} /> : null}
+          {refusal && refusalStandsAlone(refusal) ? <RefusalNotice refusal={refusal} title={t(refusal.failure ? "actionDialog.unconfirmed" : refusal.source === "client" ? "actionDialog.refusedCheck" : "actionDialog.refused")} body={refusal.message} /> : null}
           <RecordNotices notices={notices} />
           {sections?.map((section) => (
             <CrudDetail.Section key={section.key} title={section.title} variant="flat" layout="two-column">
@@ -212,16 +213,22 @@ function ActionDialogBody({
           {(() => {
             const run = () => {
               if (!submit) return;
-              setRefusal(undefined);
+              clearRefusal();
+              const values = form.values;
               // The render that switches the guard off happens before the decision runs.
               flushSync(() => setDeciding(true));
-              settleSubmit(submit.onSubmit(form.values), {
+              settleSubmit(submit.onSubmit(values), {
                 pending: setPending,
                 done: () => onOpenChange(false),
                 // The typed reason stays in the form, which this dialog still holds.
                 refused: (error) => {
                   setDeciding(false);
-                  setRefusal(refusalOf(error, fields.flatMap((section) => section.fields.map((field) => field.key)), fieldLabelsOf(fields)));
+                  const keys = fields.flatMap((section) => section.fields.map((field) => field.key));
+                  const refused = refusalOf(error, keys, fieldLabelsOf(fields), undefined, t);
+                  refuse(refused, values);
+                  // The first field to change takes the reader, as in a form.
+                  const first = keys.find((key) => refused.fields[key] !== undefined);
+                  if (first !== undefined) form.reveal(first);
                 },
               });
             };

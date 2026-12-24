@@ -1,3 +1,5 @@
+import { asciiDigits } from "@simplix-react/ui";
+
 /**
  * The editing rules of a one-time code field, kept apart from its drawing so they can be tested
  * without a browser. A code is a string of at most `length` digits; box `i` shows its `i`th digit.
@@ -10,7 +12,8 @@ export interface OtpEdit {
 }
 
 /**
- * Writes typed or pasted text into the code from box `index` on. Non-digits are dropped, so a
+ * Writes typed or pasted text into the code from box `index` on. Full-width digits are read as the
+ * digits they stand for and non-digits are dropped, so a
  * pasted 「204 917」 or 「204-917」 fills six boxes; the focus lands after the last digit written.
  *
  * @param code - The code before the edit.
@@ -20,7 +23,7 @@ export interface OtpEdit {
  * @returns The new code and the box to focus, or null when the text holds no digit.
  */
 export function otpInsert(code: string, index: number, text: string, length: number): OtpEdit | null {
-  const digits = text.replace(/\D/g, "");
+  const digits = asciiDigits(text).replace(/\D/g, "");
   if (!digits) return null;
   // A whole code pasted into any box replaces the code rather than spilling past its end.
   const start = digits.length >= length ? 0 : Math.min(index, code.length);

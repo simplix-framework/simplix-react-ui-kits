@@ -16,6 +16,8 @@ let host: HTMLElement | undefined;
 
 beforeAll(() => {
   vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
+  // jsdom has no layout, so it has no scrolling either.
+  Element.prototype.scrollIntoView = vi.fn();
 });
 
 afterEach(() => {
@@ -93,6 +95,30 @@ describe("a decision with an input", () => {
     await settle();
     expect(dialog().textContent).toContain("actionDialog.refused");
     expect(dialog().textContent).not.toContain("recordForm.refused");
+  });
+});
+
+describe("a decision refused over what was typed", () => {
+  it("names the field once, goes to it, and drops the message when it changes", async () => {
+    mount({ fields: reasonField, submit: { label: "Revoke", onSubmit: () => Promise.reject(Object.assign(new Error("Validation failed"), { status: 400, errors: [{ field: "reason", message: "Say more" }] })) } });
+    type(dialog().querySelector("input") as HTMLInputElement, "x");
+    press(named("Revoke"));
+    await settle();
+    await act(async () => void (await new Promise((done) => requestAnimationFrame(() => done(1)))));
+    expect(dialog().querySelector("[data-record-refusal]")).toBeNull();
+    expect(dialog().textContent).toContain("Say more");
+    expect(document.activeElement).toBe(dialog().querySelector("input"));
+    type(dialog().querySelector("input") as HTMLInputElement, "Left the company");
+    expect(dialog().textContent).not.toContain("Say more");
+  });
+
+  it("says that a server it could not reach may have done it", async () => {
+    mount({ submit: { label: "Reinstate", onSubmit: () => Promise.reject(new TypeError("Failed to fetch")) } });
+    press(named("Reinstate"));
+    await settle();
+    expect(dialog().textContent).toContain("actionDialog.unconfirmed");
+    expect(dialog().textContent).toContain("failure.unreachable");
+    expect(dialog().textContent).not.toContain("Failed to fetch");
   });
 });
 

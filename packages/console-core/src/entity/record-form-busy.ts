@@ -1,5 +1,7 @@
 import { createContext, useContext, useEffect } from "react";
 
+import { failureSentence } from "./submit-refusal";
+
 /**
  * How a field tells its form that it is still at work on something the save depends on: a file
  * that is being uploaded when it is picked, whose id is the field's value only once the upload has
@@ -25,13 +27,15 @@ export function useFieldBusy(key: string, busy: boolean): void {
 }
 
 /**
- * The sentence of a failed upload: the field's own, then what the server said when it said more.
- * The server's sentence alone ("internal server error") does not say that it is the file that failed.
+ * The sentence of a failed upload: the field's own, then the reason ({@link failureSentence}): what
+ * the server said when it refused, or the kit's words for a server that was not reached or broke.
+ * The reason alone does not say that it is the file that failed.
  *
  * @param cause - What the upload rejected with
  * @param own - The field's sentence for a failed upload
+ * @param t - The translate function of the kit's entity catalog
  */
-export function uploadFailureText(cause: unknown, own: string): string {
-  const said = cause instanceof Error ? cause.message.trim() : "";
-  return said && said !== own ? `${own} ${said}` : own;
+export function uploadFailureText(cause: unknown, own: string, t: (key: string) => string): string {
+  const said = failureSentence(cause, t);
+  return said !== undefined && said !== own ? `${own} ${said}` : own;
 }

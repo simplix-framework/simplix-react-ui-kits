@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { imageFileRefusal, heldFileId, ownFiles, sameFiles, fileMark } from "../record-form-file";
+import { imageFileRefusal, heldFileId, ownFiles, pictureByNameAlone, sameFiles, fileMark } from "../record-form-file";
 
 const a = { attachmentId: "a", originalName: "a.pdf" };
 const b = { attachmentId: "b", originalName: "b.pdf" };
@@ -57,6 +57,27 @@ describe("imageFileRefusal", () => {
 
   it("takes any type where the field names none", () => {
     expect(imageFileRefusal({ size: 10, type: "image/webp" }, { maxFileSize: 1000, mimeTypes: [] })).toBeUndefined();
+  });
+});
+
+describe("pictureByNameAlone", () => {
+  const bytes = (...head: number[]) => new Uint8Array([...head, 0, 0, 0, 0, 0, 0, 0, 0]);
+  const jpeg = bytes(0xff, 0xd8, 0xff, 0xe0);
+  const webp = new TextEncoder().encode("RIFF1234WEBPVP8 ");
+
+  it("tells a text file named as a picture from a picture", async () => {
+    expect(await pictureByNameAlone(new Blob(["plain text"], { type: "image/jpeg" }))).toBe(true);
+    expect(await pictureByNameAlone(new Blob([], { type: "image/png" }))).toBe(true);
+    expect(await pictureByNameAlone(new Blob([jpeg], { type: "image/jpeg" }))).toBe(false);
+    expect(await pictureByNameAlone(new Blob([webp], { type: "image/webp" }))).toBe(false);
+  });
+
+  it("leaves a picture under another picture's ending, a type it does not know and an unreadable file to the server", async () => {
+    expect(await pictureByNameAlone(new Blob([jpeg], { type: "image/png" }))).toBe(false);
+    expect(await pictureByNameAlone(new Blob(["%PDF-1.7"], { type: "application/pdf" }))).toBe(false);
+    expect(await pictureByNameAlone(new Blob(["<svg/>"], { type: "image/svg+xml" }))).toBe(false);
+    const unreadable = Object.assign(new Blob(["x"], { type: "image/png" }), { slice: () => ({ arrayBuffer: () => Promise.reject(new Error("moved")) }) });
+    expect(await pictureByNameAlone(unreadable as unknown as Blob)).toBe(false);
   });
 });
 

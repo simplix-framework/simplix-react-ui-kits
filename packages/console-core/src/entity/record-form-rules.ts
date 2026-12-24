@@ -323,6 +323,40 @@ export function movedRow<Row>(rows: readonly Row[], index: number, by: -1 | 1): 
   return next;
 }
 
+/** Whether a row still holds what a fresh one does, so nothing the reader entered is in it. */
+export function isBlankRow(row: Readonly<Record<string, unknown>>, columns: readonly RecordFormField[]): boolean {
+  const fresh = emptyRow(columns);
+  return columns.every((column) => JSON.stringify(row[column.key] ?? "") === JSON.stringify(fresh[column.key] ?? ""));
+}
+
+/**
+ * The rows of a list of single values after several lines were pasted into one of them: one row per
+ * line from there on. The row pasted into is taken when it is blank and kept ahead of the lines when
+ * it holds a value, and blank rows under it are used up. The rows already filled in all stay, and
+ * the lines past `maxRows` are left out and counted.
+ *
+ * @param rows the rows as they stand
+ * @param index the row the lines were pasted into
+ * @param column the list's one column
+ * @param lines the pasted lines, none of them blank
+ * @param maxRows the most rows the list takes
+ * @returns the rows, the index of the last pasted one and how many lines were left out
+ */
+export function pastedRows(
+  rows: readonly Record<string, unknown>[],
+  index: number,
+  column: RecordFormField,
+  lines: readonly string[],
+  maxRows?: number,
+): { readonly rows: Record<string, unknown>[]; readonly last: number; readonly left: number } {
+  const filled = (row: Record<string, unknown>) => !isBlankRow(row, [column]);
+  const before = [...rows.slice(0, index), ...rows.slice(index, index + 1).filter(filled)];
+  const after = rows.slice(index + 1).filter(filled);
+  const room = maxRows === undefined ? lines.length : Math.max(0, maxRows - before.length - after.length);
+  const made = lines.slice(0, room).map((line) => ({ ...emptyRow([column]), [column.key]: line }));
+  return { rows: [...before, ...made, ...after], last: before.length + made.length - 1, left: lines.length - made.length };
+}
+
 /** The suggestions a text field offers: each once, in the order given, none of them blank. */
 export function offeredSuggestions(suggestions: readonly string[] | undefined): string[] {
   return [...new Set((suggestions ?? []).map((one) => one.trim()).filter((one) => one !== ""))];

@@ -7,6 +7,10 @@
   "formErrors": {
     "title": "{{count, number}}개 항목을 수정해야 저장할 수 있습니다"
   },
+  "failure": {
+    "unreachable": "서버에 연결하지 못했습니다. 네트워크 연결을 확인하고 다시 시도해 주세요.",
+    "broken": "서버에 문제가 생겼습니다. 잠시 후 다시 시도해 주세요. 계속되면 시스템 관리자에게 알려 주세요."
+  },
   "option": {
     "unnamed": "이름 없음"
   },
@@ -16,6 +20,7 @@
     "progress": "필수 항목 {{total, number}}개 중 {{filled, number}}개 입력",
     "progressBadge": "필수",
     "progressDone": "필수 입력 완료",
+    "progressFix": "고칠 항목 {{count, number}}개",
     "errorCount": "입력 오류 {{count, number}}개",
     "tabLacking": "확인할 항목 {{count, number}}개",
     "changeCount": "변경 {{count, number}}개",
@@ -33,10 +38,12 @@
     "to": "종료",
     "peek": "{{target}} 보기",
     "remove": "빼기",
-    "removeRow": "행 삭제",
-    "moveRowUp": "행을 위로 이동",
-    "moveRowDown": "행을 아래로 이동",
+    "removeRow": "{{row, number}}번째 행 삭제",
+    "moveRowUp": "{{row, number}}번째 행을 위로 이동",
+    "moveRowDown": "{{row, number}}번째 행을 아래로 이동",
     "addRow": "행 추가",
+    "rowLabel": "{{label}} {{row, number}}",
+    "rowsLeftOut": "{{max, number}}개까지만 넣을 수 있어 {{count, number}}개는 넣지 않았습니다.",
     "addEvidence": "첨부",
     "addEvidenceOf": "{{kind}} 첨부",
     "evidenceMissing": "아직 첨부하지 않았습니다",
@@ -68,9 +75,9 @@
     "signAgain": "다시 쓰기",
     "fillBeforeSubmit": "필수 항목 {{count, number}}개를 입력해야 합니다",
     "otpDigit": "{{count, number}}자리 중 {{index, number}}번째 숫자",
-    "refused": "서버가 이 내용을 받지 않았습니다. 표시한 항목을 고친 뒤 다시 저장해 주세요.",
-    "refusedCheck": "저장할 수 없는 값이 있습니다. 표시한 항목을 고친 뒤 다시 저장해 주세요.",
+    "refusedCheck": "저장할 수 없는 값이 있습니다.",
     "refusedWhole": "서버가 이 내용을 받지 않았습니다.",
+    "unconfirmed": "저장되었는지 확인하지 못했습니다.",
     "saving": "저장하는 중…",
     "uploadHold": "업로드 중 · 완료 후 저장 가능",
     "secretKeep": "비워 두면 저장된 값을 그대로 둡니다",
@@ -89,8 +96,8 @@
     "image": {
       "remove": "이미지 제거",
       "uploadFailed": "이미지 업로드에 실패했습니다.",
-      "tooLarge": "이미지 용량이 제한을 초과했습니다.",
-      "wrongType": "이 형식의 파일은 사용할 수 없습니다.",
+      "tooLarge": "{{size}} 이하의 이미지만 올릴 수 있습니다.",
+      "wrongType": "{{types}} 파일만 올릴 수 있습니다.",
       "stored": "등록된 이미지",
       "kind": "이미지"
     },
@@ -103,8 +110,8 @@
       "listFailed": "파일 목록을 불러오지 못했습니다.",
       "removeFailed": "파일을 삭제하지 못했습니다.",
       "uploadFailed": "파일 업로드에 실패했습니다.",
-      "tooLarge": "파일 용량이 제한을 초과했습니다.",
-      "wrongType": "이 형식의 파일은 사용할 수 없습니다.",
+      "tooLarge": "{{size}} 이하의 파일만 올릴 수 있습니다.",
+      "wrongType": "{{types}} 파일만 올릴 수 있습니다.",
       "unnamed": "이름 없는 파일",
       "sealed": "암호화 보관"
     },
@@ -115,7 +122,9 @@
       "failed": "업로드 실패",
       "retry": "재업로드",
       "cancel": "업로드 취소",
-      "dismiss": "목록 삭제",
+      "dismiss": "지우기",
+      "notPicture": "이름은 이미지지만 내용은 이미지가 아닌 파일입니다. {{types}} 파일을 선택해 주세요.",
+      "removeNow": "{{name}} 파일을 삭제합니다. 아직 저장하지 않은 파일이라 바로 삭제되고 되돌릴 수 없습니다.",
       "preview": "미리보기",
       "download": "다운로드",
       "downloadFailed": "파일을 내려받지 못했습니다.",
@@ -131,7 +140,8 @@
   "actionDialog": {
     "running": "처리하는 중…",
     "refused": "서버가 이 요청을 받지 않았습니다.",
-    "refusedCheck": "받을 수 없는 값이 있습니다. 표시한 항목을 고친 뒤 다시 시도해 주세요."
+    "refusedCheck": "받을 수 없는 값이 있습니다.",
+    "unconfirmed": "요청이 처리되었는지 확인하지 못했습니다."
   },
   "recordList": {
     "selected": "개 선택",
@@ -215,7 +225,7 @@
       },
       "unavailable": {
         "badge": "볼 수 없음",
-        "title": "이 기록을 볼 권한이 없습니다."
+        "title": "이 기록을 볼 수 없습니다. 볼 권한이 없거나 삭제된 기록입니다."
       }
     },
     "kinds": {

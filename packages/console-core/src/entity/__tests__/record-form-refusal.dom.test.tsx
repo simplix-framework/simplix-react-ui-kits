@@ -6,9 +6,10 @@ import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { ClientRefusal, RecordForm, refusalTitleKey } from "../record-form";
 
 /**
- * A refused save is told in a banner at the top of the form, headed by who refused it: the page's
- * own check before any request, or the server. The banner takes the focus when it appears, so a
- * refusal above the fold of a long form is read and not missed.
+ * A refused save is told once. A refusal that marks fields of the form is told by the summary, whose
+ * names go to their fields, and takes the reader to the first of them; one that marks none is told
+ * by a banner that takes the focus. What a field was refused for goes when its value changes, in
+ * one place for every kind of field.
  */
 
 let root: Root | undefined;
@@ -16,7 +17,8 @@ let host: HTMLElement | undefined;
 
 beforeAll(() => {
   vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
-  // jsdom has no layout, so it has no scrolling either.
+  // jsdom has neither, and the form finds a field by its key and scrolls it into view.
+  vi.stubGlobal("CSS", { escape: (value: string) => value });
   Element.prototype.scrollIntoView = vi.fn();
 });
 
@@ -27,7 +29,17 @@ afterEach(() => {
   host = undefined;
 });
 
-const sections = [{ key: "s", title: "S", fields: [{ key: "name", kind: "text" as const, label: "Name", value: "Ada" }] }];
+const sections = [
+  {
+    key: "s",
+    title: "S",
+    fields: [
+      { key: "name", kind: "text" as const, label: "Name", value: "Ada", required: true },
+      { key: "code", kind: "text" as const, label: "Code", value: "A1" },
+      { key: "cards", kind: "repeat" as const, label: "Cards", initialRows: 1, rows: [{ label: "V-1" }, { label: "V-1" }], columns: [{ key: "label", kind: "text" as const, label: "Card label" }] },
+    ],
+  },
+];
 
 function mount(onSubmit: () => Promise<unknown>) {
   host = document.createElement("div");
@@ -38,37 +50,134 @@ function mount(onSubmit: () => Promise<unknown>) {
 
 const banner = () => host?.querySelector("[data-record-refusal]") as HTMLElement | null;
 
+const text = () => host?.textContent ?? "";
+const field = (key: string) => host?.querySelector(`[data-record-field="${key}"]`) as HTMLElement;
+const button = (label: string) => [...(host?.querySelectorAll("button") ?? [])].find((one) => one.textContent === label) as HTMLButtonElement;
+/** Lets the frame a focus waits for go by. */
+const frame = () => act(async () => void (await new Promise((done) => requestAnimationFrame(() => done(1)))));
+
+function type(input: HTMLInputElement, value: string) {
+  const set = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")?.set;
+  act(() => {
+    set?.call(input, value);
+    input.dispatchEvent(new Event("input", { bubbles: true }));
+  });
+}
+
 async function submit() {
   await act(async () => (host?.querySelector('button[type="submit"]') as HTMLButtonElement).click());
   await act(async () => void (await Promise.resolve()));
 }
 
-describe("a RecordForm whose save was refused", () => {
+const refused = (...errors: { field: string; message: string; label?: string }[]) => () => Promise.reject(Object.assign(new Error("Validation failed"), { status: 400, errors }));
+
+describe("a RecordForm whose save was refused over its fields", () => {
+  it("names them once, in the summary, and takes the reader to the first", async () => {
+    mount(refused({ field: "code", message: "Taken" }));
+    await submit();
+    await frame();
+    expect(banner()).toBeNull();
+    expect(text().split("formErrors.title").length).toBe(2);
+    expect(document.activeElement).toBe(field("code").querySelector("input"));
+  });
+
+  it("goes to a field whose name is pressed in the summary", async () => {
+    mount(refused({ field: "name", message: "Too short" }, { field: "code", message: "Taken" }));
+    await submit();
+    await frame();
+    act(() => button("Code").click());
+    await frame();
+    expect(document.activeElement).toBe(field("code").querySelector("input"));
+  });
+
+  it("tells a field it does not draw beside them, with what the server said of it", async () => {
+    mount(refused({ field: "code", message: "Taken" }, { field: "city", message: "Required", label: "City" }));
+    await submit();
+    expect(text()).toContain("City: Required");
+    expect(button("City: Required")).toBeUndefined();
+  });
+
+  it("counts them in the badge that would have said every required field is filled", async () => {
+    mount(refused({ field: "code", message: "Taken" }));
+    expect(text()).toContain("recordForm.progressDone");
+    await submit();
+    expect(text()).not.toContain("recordForm.progressDone");
+    expect(text()).toContain("recordForm.progressFix");
+    type(field("code").querySelector("input")!, "A2");
+    expect(text()).toContain("recordForm.progressDone");
+  });
+
+  it("drops what it said of a field once the field changes, and only that", async () => {
+    mount(refused({ field: "name", message: "Too short" }, { field: "code", message: "Taken" }));
+    await submit();
+    type(field("code").querySelector("input")!, "A2");
+    expect(field("code").textContent).not.toContain("Taken");
+    expect(field("name").textContent).toContain("Too short");
+    type(field("name").querySelector("input")!, "Ada Lovelace");
+    expect(text()).not.toContain("formErrors.title");
+  });
+
+  it("goes to the refused cell of a list and drops its message when that cell changes", async () => {
+    mount(refused({ field: "cards[1].label", message: "Twice in this list" }));
+    await submit();
+    await frame();
+    const cells = () => [...field("cards").querySelectorAll("input")];
+    expect(document.activeElement).toBe(cells()[1]);
+    type(cells()[0]!, "V-0");
+    expect(field("cards").textContent).toContain("Twice in this list");
+    type(cells()[1]!, "V-2");
+    expect(field("cards").textContent).not.toContain("Twice in this list");
+  });
+
+  it("drops what it said of a list as a whole when a row is added", async () => {
+    mount(refused({ field: "cards", message: "Add one more" }));
+    await submit();
+    expect(field("cards").textContent).toContain("Add one more");
+    act(() => button("recordForm.addRow").click());
+    expect(field("cards").textContent).not.toContain("Add one more");
+  });
+});
+
+describe("a RecordForm whose save failed over none of its fields", () => {
   it("heads a refusal of the page's own check as a check, and moves the focus to the banner", async () => {
-    mount(() => Promise.reject(new ClientRefusal([{ field: "name", message: "Too short" }])));
+    mount(() => Promise.reject(new ClientRefusal([{ field: "owner", message: "Pick an owner" }])));
     await submit();
     expect(banner()?.textContent).toContain("recordForm.refusedCheck");
-    expect(banner()?.textContent).not.toContain("recordForm.refused\u0000");
+    expect(banner()?.textContent).toContain("Pick an owner");
+    expect(text()).not.toContain("formErrors.title");
     // The banner inside is the one alert: a host with the role too would have the refusal read twice.
     expect(banner()?.getAttribute("role")).toBeNull();
     expect(banner()?.querySelectorAll('[role="alert"]').length).toBe(1);
     expect(document.activeElement).toBe(banner());
   });
 
-  it("heads a refusal the server answered as the server's, and moves the focus the same way", async () => {
+  it("heads a refusal the server answered as the server's, and keeps it while the reader types", async () => {
     mount(() => Promise.reject(new Error("The bucket does not exist")));
     await submit();
-    // No field was named, so the heading does not send the reader to a marked field.
     expect(banner()?.textContent).toContain("recordForm.refusedWhole");
     expect(banner()?.textContent).not.toContain("recordForm.refusedCheck");
     expect(banner()?.textContent).toContain("The bucket does not exist");
     expect(document.activeElement).toBe(banner());
+    const code = field("code").querySelector("input")!;
+    act(() => code.focus());
+    type(code, "A2");
+    expect(banner()?.textContent).toContain("The bucket does not exist");
+    expect(document.activeElement).toBe(code);
   });
 
-  it("heads a refusal that names a field as one to change what is marked", () => {
-    expect(refusalTitleKey({ source: "server", message: undefined, fields: { name: "Too long" }, labels: {}, paths: {} })).toBe("recordForm.refused");
-    expect(refusalTitleKey({ source: "server", message: "No such bucket", fields: {}, labels: {}, paths: {} })).toBe("recordForm.refusedWhole");
-    expect(refusalTitleKey({ source: "client", message: undefined, fields: {}, labels: {}, paths: {} })).toBe("recordForm.refusedCheck");
+  it("does not call a server it could not reach a refusal, nor repeat the browser's English", async () => {
+    mount(() => Promise.reject(new TypeError("Failed to fetch")));
+    await submit();
+    expect(banner()?.textContent).toContain("recordForm.unconfirmed");
+    expect(banner()?.textContent).toContain("failure.unreachable");
+    expect(text()).not.toContain("Failed to fetch");
+  });
+
+  it("heads each with words of its own", () => {
+    const none = { fields: {}, labels: {}, paths: {}, keys: {} };
+    expect(refusalTitleKey({ ...none, source: "server", failure: "broken", message: "x" })).toBe("recordForm.unconfirmed");
+    expect(refusalTitleKey({ ...none, source: "server", message: "No such bucket" })).toBe("recordForm.refusedWhole");
+    expect(refusalTitleKey({ ...none, source: "client" })).toBe("recordForm.refusedCheck");
   });
 
   it("draws no banner while nothing was refused", async () => {

@@ -8,6 +8,10 @@
     "title_one": "One field has to change before this saves",
     "title_other": "{{count, number}} fields have to change before this saves"
   },
+  "failure": {
+    "unreachable": "The server could not be reached. Check the network connection and try again.",
+    "broken": "The server had a problem. Try again in a moment. Tell a system administrator if it keeps happening."
+  },
   "option": {
     "unnamed": "No name"
   },
@@ -17,6 +21,8 @@
     "progress": "{{filled, number}} of {{total, number}} required fields filled",
     "progressBadge": "Required",
     "progressDone": "Required fields filled",
+    "progressFix_one": "1 field to fix",
+    "progressFix_other": "{{count, number}} fields to fix",
     "errorCount_one": "{{count, number}} input error",
     "errorCount_other": "{{count, number}} input errors",
     "tabLacking_one": "{{count, number}} field to check",
@@ -37,10 +43,13 @@
     "to": "To",
     "peek": "View {{target}}",
     "remove": "Remove",
-    "removeRow": "Remove row",
-    "moveRowUp": "Move row up",
-    "moveRowDown": "Move row down",
+    "removeRow": "Remove row {{row, number}}",
+    "moveRowUp": "Move row {{row, number}} up",
+    "moveRowDown": "Move row {{row, number}} down",
     "addRow": "Add row",
+    "rowLabel": "{{label}} {{row, number}}",
+    "rowsLeftOut_one": "The list takes {{max, number}}, so 1 line was left out.",
+    "rowsLeftOut_other": "The list takes {{max, number}}, so {{count, number}} lines were left out.",
     "addEvidence": "Attach",
     "addEvidenceOf": "Attach {{kind}}",
     "evidenceMissing": "Not attached yet",
@@ -73,9 +82,9 @@
     "fillBeforeSubmit_one": "Fill in the required field first",
     "fillBeforeSubmit_other": "Fill in {{count, number}} required fields first",
     "otpDigit": "Digit {{index, number}} of {{count, number}}",
-    "refused": "The server did not accept this. Change what it names and save again.",
-    "refusedCheck": "Some values cannot be saved yet. Change what is marked and save again.",
+    "refusedCheck": "Some values cannot be saved.",
     "refusedWhole": "The server did not accept this.",
+    "unconfirmed": "Whether this was saved could not be confirmed.",
     "saving": "Saving…",
     "uploadHold": "Uploading · you can save when it finishes",
     "secretKeep": "Leave blank to keep the stored value",
@@ -94,8 +103,8 @@
     "image": {
       "remove": "Remove image",
       "uploadFailed": "The picture could not be uploaded.",
-      "tooLarge": "The picture is too large.",
-      "wrongType": "This type of file is not taken here.",
+      "tooLarge": "The picture must be {{size}} or smaller.",
+      "wrongType": "Only {{types}} files are taken here.",
       "stored": "Stored image",
       "kind": "Image"
     },
@@ -108,8 +117,8 @@
       "listFailed": "The files could not be read.",
       "removeFailed": "The file could not be deleted.",
       "uploadFailed": "The file could not be uploaded.",
-      "tooLarge": "The file is too large.",
-      "wrongType": "This type of file is not taken here.",
+      "tooLarge": "The file must be {{size}} or smaller.",
+      "wrongType": "Only {{types}} files are taken here.",
       "unnamed": "Unnamed file",
       "sealed": "Stored encrypted"
     },
@@ -120,7 +129,9 @@
       "failed": "Upload failed",
       "retry": "Upload again",
       "cancel": "Cancel upload",
-      "dismiss": "Remove from list",
+      "dismiss": "Clear",
+      "notPicture": "This file is named as a picture, but its content is not one. Choose a {{types}} file.",
+      "removeNow": "{{name}} will be deleted. It has not been saved yet, so it is deleted now and cannot be restored.",
       "preview": "Preview",
       "download": "Download",
       "downloadFailed": "The file could not be downloaded.",
@@ -136,7 +147,8 @@
   "actionDialog": {
     "running": "Working…",
     "refused": "The server did not accept this.",
-    "refusedCheck": "Some values cannot be accepted yet. Change what is marked and try again."
+    "refusedCheck": "Some values cannot be accepted.",
+    "unconfirmed": "Whether this went through could not be confirmed."
   },
   "recordList": {
     "selected": "selected",
@@ -223,7 +235,7 @@
       },
       "unavailable": {
         "badge": "Not available",
-        "title": "You do not have access to this record."
+        "title": "This record cannot be shown. You do not have access to it, or it was deleted."
       }
     },
     "kinds": {

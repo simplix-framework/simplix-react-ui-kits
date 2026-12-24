@@ -1,0 +1,111 @@
+import { useCallback, useMemo, useState } from "react";
+import { getErrorMessage, getHttpStatus, isServerBreakdown, serverMessage } from "@simplix-react/api";
+
+import type { SubmitRefusal } from "./record-form";
+
+/**
+ * What a failed command left the reader without: `unreachable`, the server was not reached or its
+ * gateway answered for it; `broken`, the server answered that it broke. In both the reader does not
+ * know whether their work was kept, so the kit words them (`failure.<kind>`) and never repeats what
+ * the browser or the breakdown said. Undefined for a refusal, which states its own reason.
+ *
+ * @param error whatever the command rejected with
+ */
+export function failureKind(error: unknown): "unreachable" | "broken" | undefined {
+  const status = getHttpStatus(error);
+  if (status === null) return error instanceof TypeError || (typeof DOMException !== "undefined" && error instanceof DOMException) ? "unreachable" : undefined;
+  if (status === 502 || status === 503 || status === 504) return "unreachable";
+  return isServerBreakdown(error) ? "broken" : undefined;
+}
+
+/**
+ * The sentence a failed command is told by: the server's own where it refused, the kit's where the
+ * server was not reached or broke, and the screen's where the screen raised the error itself.
+ *
+ * @param error whatever the command rejected with
+ * @param t the translate function of the kit's entity catalog
+ */
+export function failureSentence(error: unknown, t: (key: string) => string): string | undefined {
+  const kind = failureKind(error);
+  if (kind !== undefined) return t(`failure.${kind}`);
+  const stated = serverMessage(error);
+  if (stated !== undefined) return stated;
+  // An error with a status and no sentence says 「HTTP 409」, which is nothing to a reader.
+  if (getHttpStatus(error) !== null) return undefined;
+  return error instanceof Error ? getErrorMessage(error).trim() || undefined : undefined;
+}
+
+type Values = Readonly<Record<string, unknown>>;
+
+/**
+ * The value a refused path names: the cell under the field where the path leads to one, the field
+ * with a value of its own beside it (the unit of an amount), else the whole field.
+ */
+function valueAt(values: Values, key: string, path: string): unknown {
+  const whole = values[key];
+  if (!path.startsWith(`${key}.`) && !path.startsWith(`${key}[`)) return path in values ? [whole, values[path]] : whole;
+  let at: unknown = whole;
+  for (const step of path.slice(key.length).match(/[^.[\]]+/g) ?? []) {
+    if (at === null || typeof at !== "object" || !(step in at)) return whole;
+    at = (at as Values)[step];
+  }
+  return at;
+}
+
+/** Whether two values hold the same; a value that is neither a list nor a plain record (a file) is the same only as itself. */
+function same(a: unknown, b: unknown): boolean {
+  if (Object.is(a, b)) return true;
+  if (Array.isArray(a) && Array.isArray(b)) return a.length === b.length && a.every((one, index) => same(one, b[index]));
+  if (!plainRecord(a) || !plainRecord(b)) return false;
+  return [...new Set([...Object.keys(a), ...Object.keys(b)])].every((key) => same(a[key], b[key]));
+}
+
+const plainRecord = (value: unknown): value is Values => typeof value === "object" && value !== null && (Object.getPrototypeOf(value) === Object.prototype || Object.getPrototypeOf(value) === null);
+
+/**
+ * What is left of a refusal once the reader has changed some of what it named: the message of a
+ * field goes when its value differs from the one that was sent, and so does the message of one cell
+ * of a list when that cell does. A value put back to the one refused is refused again. A refusal
+ * that named no field, or only fields the form does not draw, stands until the next submit.
+ *
+ * <p>The same object is answered while nothing has gone, so what follows a new refusal (the focus)
+ * does not follow every keystroke.
+ *
+ * @param refusal the refusal of the last submit
+ * @param sent the values that submit held
+ * @param values the values as they stand
+ */
+export function standingRefusal(refusal: SubmitRefusal, sent: Values, values: Values): SubmitRefusal | undefined {
+  const named = Object.keys(refusal.paths);
+  if (named.length === 0) return refusal;
+  const keyOf = (path: string) => refusal.keys[path] ?? path;
+  const standing = named.filter((path) => same(valueAt(sent, keyOf(path), path), valueAt(values, keyOf(path), path)));
+  if (standing.length === named.length) return refusal;
+  if (standing.length === 0) return undefined;
+  const fields: Record<string, string> = {};
+  for (const path of standing) fields[keyOf(path)] ??= refusal.paths[path]!;
+  return { ...refusal, fields, paths: Object.fromEntries(standing.map((path) => [path, refusal.paths[path]!])) };
+}
+
+/** The refusal of a form's last submit, without what the reader has changed since. */
+export interface HeldRefusal {
+  readonly refusal: SubmitRefusal | undefined;
+  /** Holds a refusal against the values the refused submit sent. */
+  readonly refuse: (refusal: SubmitRefusal, sent: Values) => void;
+  /** Drops it: the next submit starts, or the reader moved to another step. */
+  readonly clear: () => void;
+}
+
+/**
+ * Holds the refusal of a form's last submit and drops each message as its field changes
+ * ({@link standingRefusal}), in one place for every kind of field.
+ *
+ * @param values the form's values as they stand
+ */
+export function useSubmitRefusal(values: Values): HeldRefusal {
+  const [held, setHeld] = useState<{ readonly refusal: SubmitRefusal; readonly sent: Values } | undefined>(undefined);
+  const refusal = useMemo(() => (held ? standingRefusal(held.refusal, held.sent, values) : undefined), [held, values]);
+  const refuse = useCallback((next: SubmitRefusal, sent: Values) => setHeld({ refusal: next, sent }), []);
+  const clear = useCallback(() => setHeld(undefined), []);
+  return { refusal, refuse, clear };
+}

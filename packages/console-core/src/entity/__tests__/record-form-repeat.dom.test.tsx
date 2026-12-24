@@ -106,6 +106,87 @@ describe("a repeat field with a cap and a cell shown by its row", () => {
   });
 });
 
+describe("a list of single values", () => {
+  const draw = (rows: string[], maxRows?: number) => {
+    host = document.createElement("div");
+    document.body.append(host);
+    root = createRoot(host);
+    const list: RecordFormProps["sections"] = [{ key: "s", fields: [{ key: "cards", kind: "repeat", label: "Cards", initialRows: 1, maxRows, rows: rows.map((label) => ({ label })), columns: [{ key: "label", kind: "text", label: "Card label" }] }] }];
+    act(() => root?.render(createElement(UIProvider, { children: createElement(RecordForm, { title: "Cards", submitLabel: "Save", sections: list, onSubmit }) })));
+  };
+  const onSubmit = vi.fn();
+  const cells = () => [...(host?.querySelectorAll<HTMLInputElement>('[data-part="repeat-row"] input') ?? [])];
+  const held = () => cells().map((cell) => cell.value);
+  const enter = (cell: HTMLInputElement, init: KeyboardEventInit = {}) => {
+    const event = new KeyboardEvent("keydown", { key: "Enter", bubbles: true, cancelable: true, ...init });
+    act(() => void cell.dispatchEvent(event));
+    return event;
+  };
+  const paste = (cell: HTMLInputElement, text: string) => {
+    const event = Object.assign(new Event("paste", { bubbles: true, cancelable: true }), { clipboardData: { getData: () => text } });
+    act(() => void cell.dispatchEvent(event));
+    return event;
+  };
+
+  it("draws its name over the first row alone, and gives the others theirs for a screen reader", () => {
+    draw(["V-1", "V-2"]);
+    const labels = [...(host?.querySelectorAll('[data-part="repeat-row"]') ?? [])].map((row) => row.textContent);
+    expect(labels[0]).toContain("Card label");
+    expect(labels[1]).not.toContain("Card label");
+    expect(cells()[1]?.getAttribute("aria-label") ?? cells()[1]?.labels?.[0]?.textContent).toContain("recordForm.rowLabel");
+  });
+
+  it("goes on by Enter: to the next row, then to a row it adds, and never sends the form", () => {
+    draw(["V-1", "V-2"]);
+    expect(enter(cells()[0]!).defaultPrevented).toBe(true);
+    expect(document.activeElement).toBe(cells()[1]);
+    enter(cells()[1]!);
+    expect(held()).toEqual(["V-1", "V-2", ""]);
+    expect(document.activeElement).toBe(cells()[2]);
+    // A last row left empty takes no other under it.
+    expect(enter(cells()[2]!).defaultPrevented).toBe(true);
+    expect(cells()).toHaveLength(3);
+    expect(onSubmit).not.toHaveBeenCalled();
+  });
+
+  it("leaves the Enter that ends a composition alone, and adds nothing past the cap", () => {
+    draw(["가"], 1);
+    expect(enter(cells()[0]!, { isComposing: true }).defaultPrevented).toBe(false);
+    enter(cells()[0]!);
+    expect(cells()).toHaveLength(1);
+  });
+
+  it("gives each pasted line a row, using the blank ones and keeping the filled", () => {
+    draw(["V-1", "", "", "V-9"]);
+    expect(paste(cells()[1]!, "V-2\r\n V-3 \n\nV-4\n").defaultPrevented).toBe(true);
+    expect(held()).toEqual(["V-1", "V-2", "V-3", "V-4", "V-9"]);
+    expect(document.activeElement).toBe(cells()[3]);
+  });
+
+  it("leaves a paste of one line to the browser", () => {
+    draw([""]);
+    expect(paste(cells()[0]!, "V-2\n").defaultPrevented).toBe(false);
+  });
+
+  it("says how many pasted lines the cap left out", () => {
+    draw([""], 2);
+    paste(cells()[0]!, "V-1\nV-2\nV-3");
+    expect(held()).toEqual(["V-1", "V-2"]);
+    expect(host?.textContent).toContain("recordForm.rowsLeftOut");
+  });
+
+  it("puts the caret in an added row, and the focus on the next remove button after a removal", () => {
+    draw(["V-1", "V-2"]);
+    const add = [...(host?.querySelectorAll("button") ?? [])].find((button) => button.textContent?.includes("recordForm.addRow"));
+    act(() => add?.click());
+    expect(document.activeElement).toBe(cells()[2]);
+    const removes = () => [...(host?.querySelectorAll<HTMLButtonElement>("[data-repeat-remove]") ?? [])];
+    act(() => removes()[0]?.click());
+    expect(held()).toEqual(["V-2", ""]);
+    expect(document.activeElement).toBe(removes()[0]);
+  });
+});
+
 describe("a repeat field whose order is part of the answer", () => {
   const ordered = (isOrdered: boolean): RecordFormProps["sections"] => [
     {

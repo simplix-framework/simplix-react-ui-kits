@@ -7,12 +7,13 @@ import ko from "../locales/features/ko.json";
 const catalogs = { en, ko, ja };
 
 describe("the words an action dialog and a record form hold while the server answers", () => {
-  it("say, in every language the kit ships, that the server refused a decision, apart from the form's 'save again' sentence", () => {
+  it("say, in every language the kit ships, that the server refused a decision, without a word of saving", () => {
     for (const [language, catalog] of Object.entries(catalogs)) {
       expect(catalog.actionDialog.refused, language).toBeTruthy();
-      expect(catalog.actionDialog.refused, language).not.toBe(catalog.recordForm.refused);
-      // The form's sentence tells the reader to change what it names and save again; a decision is not saved.
-      expect(catalog.actionDialog.refused.length, language).toBeLessThan(catalog.recordForm.refused.length);
+      // A decision is not saved, so it says neither that a save was refused nor that one is in doubt.
+      expect(catalog.actionDialog.unconfirmed, language).toBeTruthy();
+      expect(catalog.actionDialog.unconfirmed, language).not.toBe(catalog.recordForm.unconfirmed);
+      expect(catalog.actionDialog.refused + catalog.actionDialog.unconfirmed, language).not.toMatch(/저장|save|保存/);
     }
   });
 
@@ -28,5 +29,13 @@ describe("the words an action dialog and a record form hold while the server ans
     expect(ko.recordForm.saving).toMatch(/[가-힣]/);
     expect(en.actionDialog.refused).not.toMatch(/[가-힣]/);
     expect(en.recordForm.saving).not.toMatch(/[가-힣]/);
+  });
+});
+
+describe("the two verbs over a list that stand side by side on a phone", () => {
+  it("are told apart in every language: one changes the stored order, the other the reader's view", () => {
+    for (const [language, catalog] of Object.entries(catalogs)) {
+      expect(catalog.recordList.reorder, language).not.toBe(catalog.recordList.sort);
+    }
   });
 });

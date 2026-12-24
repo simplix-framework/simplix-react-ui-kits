@@ -1,7 +1,7 @@
-import { useId, type ReactNode } from "react";
+import { useEffect, useId, useRef, useState, type ClipboardEvent, type KeyboardEvent, type ReactNode } from "react";
 import { ArrowDownIcon, ArrowUpIcon, PlusIcon, Trash2Icon, XIcon } from "lucide-react";
 import { useI18nEditLanguage, useTranslation, type TranslateFunction } from "@simplix-react/i18n/react";
-import { Button, FieldWrapper, Flex, FormFields, Grid, Stack, TreeMultiSelectField, TreeSelectField, type LanguageSelectorPlacement } from "@simplix-react/ui";
+import { Button, FieldWrapper, Flex, FormFields, Grid, Stack, Text, TreeMultiSelectField, TreeSelectField, type LanguageSelectorPlacement } from "@simplix-react/ui";
 import { partAttributes, slotAttributes } from "@simplix-react/ui/design";
 
 import { PACKAGE_NAMESPACE } from "./locales";
@@ -10,7 +10,7 @@ import { choiceFieldStyle, fullRowFieldStyle, repeatRowStyle, tickFieldStyle } f
 import { RecordPreviousValue } from "./record-form-changes";
 import { recordFieldMarkStyle } from "./record-form-changes.style";
 import { ChoiceCardsField } from "./record-form-field-choice-cards";
-import { emptyRow, fieldDescription, fieldShown, infoOf, movedRow, numberBounds, offeredSuggestions, outsideBounds, partRefusals, refusesRange, validateField, type FieldErrorCode } from "./record-form-rules";
+import { emptyRow, fieldDescription, fieldShown, infoOf, isBlankRow, movedRow, numberBounds, offeredSuggestions, outsideBounds, partRefusals, pastedRows, refusesRange, validateField, type FieldErrorCode } from "./record-form-rules";
 import type {
   CheckPairValue,
   ChoiceDetailValue,
@@ -370,6 +370,19 @@ function I18nTextBody({ common, multiline, placement, value, onChange }: { reado
   );
 }
 
+/** Whether the caret stands in a plain line of text of a list, where Enter and a paste are the list's. */
+function plainLine(target: EventTarget): target is HTMLInputElement {
+  return target instanceof HTMLInputElement && ["text", "email", "tel", "number", "url", "search", ""].includes(target.type) && !target.hasAttribute("list") && target.getAttribute("role") !== "combobox";
+}
+
+/**
+ * Rows the reader adds, each of the field's columns.
+ *
+ * <p>A list of single values (one column) is entered in one go: its name is drawn over the first
+ * row alone, Enter goes to the next row and adds one under the last, and several lines pasted at
+ * once take a row each. Enter in a row of several cells keeps its own meaning, since such a row is a
+ * small form. In both an added row takes the caret.
+ */
 function RepeatField({ field, common, checked, errorsShown, refused, value, onChange }: { readonly field: FieldOf<"repeat">; readonly common: Common; /** The error is the form's own check of the list, not a refusal said of it. */ readonly checked: boolean; readonly errorsShown: boolean; /** What the server said of the list and of its cells, by the path it named (`cards[1].label`). */ readonly refused: Readonly<Record<string, string>>; readonly value: readonly Record<string, unknown>[]; readonly onChange: (value: unknown) => void }) {
   const { t } = useTranslation(PACKAGE_NAMESPACE + "/features");
   const setCell = (index: number, key: string, cell: unknown) => onChange(value.map((row, i) => (i === index ? { ...row, [key]: cell } : row)));
@@ -380,11 +393,51 @@ function RepeatField({ field, common, checked, errorsShown, refused, value, onCh
   const strays = [...new Set(Object.entries(refused).filter(([path]) => path !== field.key && !drawnCells.has(path)).map(([, message]) => message))];
   const saidOfList = refused[field.key] ?? (strays.length > 0 ? strays.join(" ") : undefined);
   const serverSaid = Object.keys(refused).length > 0;
+  const single = field.columns.length === 1 ? field.columns[0] : undefined;
+  const full = field.maxRows !== undefined && value.length >= field.maxRows;
+  const host = useRef<HTMLDivElement>(null);
+  // Where the focus goes once the change it follows is drawn: a row's first control, or, after a
+  // removal, the remove button that stands in its place, since the pressed one is gone.
+  const next = useRef<{ readonly row: number; readonly remove?: boolean } | undefined>(undefined);
+  const [left, setLeft] = useState(0);
+  const focusNext = () => {
+    const to = next.current;
+    next.current = undefined;
+    if (!to) return;
+    const row = host.current?.querySelector(`[data-repeat-row="${to.row}"]`);
+    const target = to.remove ? (row?.querySelector<HTMLElement>("[data-repeat-remove]") ?? host.current?.querySelector<HTMLElement>("[data-repeat-add]")) : row?.querySelector<HTMLElement>("input:not([type='hidden']), textarea, select, [role='combobox'], button");
+    target?.focus();
+  };
+  useEffect(focusNext, [value]);
+  const change = (rows: readonly Record<string, unknown>[], to?: { readonly row: number; readonly remove?: boolean }) => {
+    setLeft(0);
+    next.current = to;
+    onChange(rows);
+  };
+  const add = () => change([...value, emptyRow(field.columns)], { row: value.length });
+  const onKeyDown = (event: KeyboardEvent, index: number) => {
+    if (!single || event.key !== "Enter" || event.nativeEvent.isComposing || event.shiftKey || event.ctrlKey || event.altKey || event.metaKey || !plainLine(event.target)) return;
+    // The form is not sent from inside a list: Enter goes on in it, and does nothing at its end.
+    event.preventDefault();
+    if (index < value.length - 1) {
+      next.current = { row: index + 1 };
+      focusNext();
+    } else if (!full && !isBlankRow(value[index] ?? {}, field.columns)) add();
+  };
+  const onPaste = (event: ClipboardEvent, index: number) => {
+    if (!single || !plainLine(event.target) || event.target.type === "number") return;
+    const lines = event.clipboardData.getData("text").split(/\r\n|\r|\n/).map((line) => line.trim()).filter((line) => line !== "");
+    if (lines.length < 2) return;
+    event.preventDefault();
+    const pasted = pastedRows(value, index, single, lines, field.maxRows);
+    change(pasted.rows, { row: Math.max(0, pasted.last) });
+    setLeft(pasted.left);
+  };
   const rows: ReactNode[] = value.map((row, index) => (
     // Rows have no identity of their own until saved; the position is what the reader sees.
     // oxlint-disable-next-line no-array-index-key
     // A ruled row, not a card: the form section is already the frame, and a box per row is a box in a box.
-    <div key={index} {...partAttributes(repeatRowStyle, {})}>
+    <div key={index} data-repeat-row={index} onKeyDown={(event) => onKeyDown(event, index)} onPaste={(event) => onPaste(event, index)} {...partAttributes(repeatRowStyle, {})}>
       <Flex gap="sm" align="start">
         {/* The grid sits in a container-query wrapper, which takes no width of its own in this flex
             line: the stack takes the row's spare width and the wrapper fills it. */}
@@ -393,7 +446,12 @@ function RepeatField({ field, common, checked, errorsShown, refused, value, onCh
           {field.columns.filter((column) => fieldShown(column, row)).map((column) => (
             <RecordFieldView
               key={column.key}
-              field={column.disabled === undefined && common.disabled ? { ...column, disabled: true } : column}
+              field={{
+                ...column,
+                ...(column.disabled === undefined && common.disabled ? { disabled: true } : {}),
+                // A list of single values names them once, over the first; the others say theirs to a screen reader alone.
+                ...(single && index > 0 ? { label: t("recordForm.rowLabel", { label: column.label, row: index + 1 }), labelHidden: true, hint: undefined } : {}),
+              }}
               value={row[column.key]}
               onChange={(cell) => setCell(index, column.key, cell)}
               error={errorsShown ? (validateField(column, row[column.key]) ?? undefined) : undefined}
@@ -405,15 +463,15 @@ function RepeatField({ field, common, checked, errorsShown, refused, value, onCh
         </Stack>
         {field.ordered ? (
           <>
-            <Button type="button" size="icon-sm" variant="ghost" disabled={Boolean(common.disabled) || index === 0} aria-label={t("recordForm.moveRowUp")} onClick={() => onChange(movedRow(value, index, -1))}>
+            <Button type="button" size="icon-sm" variant="ghost" disabled={Boolean(common.disabled) || index === 0} aria-label={t("recordForm.moveRowUp", { row: index + 1 })} onClick={() => change(movedRow(value, index, -1))}>
               <ArrowUpIcon />
             </Button>
-            <Button type="button" size="icon-sm" variant="ghost" disabled={Boolean(common.disabled) || index === value.length - 1} aria-label={t("recordForm.moveRowDown")} onClick={() => onChange(movedRow(value, index, 1))}>
+            <Button type="button" size="icon-sm" variant="ghost" disabled={Boolean(common.disabled) || index === value.length - 1} aria-label={t("recordForm.moveRowDown", { row: index + 1 })} onClick={() => change(movedRow(value, index, 1))}>
               <ArrowDownIcon />
             </Button>
           </>
         ) : null}
-        <Button type="button" size="icon-sm" variant="ghost" disabled={common.disabled} aria-label={t("recordForm.removeRow")} onClick={() => onChange(value.filter((_, i) => i !== index))}>
+        <Button type="button" size="icon-sm" variant="ghost" disabled={common.disabled} aria-label={t("recordForm.removeRow", { row: index + 1 })} data-repeat-remove="" onClick={() => change(value.filter((_, i) => i !== index), { row: Math.min(index, value.length - 2), remove: true })}>
           <Trash2Icon />
         </Button>
       </Flex>
@@ -425,14 +483,17 @@ function RepeatField({ field, common, checked, errorsShown, refused, value, onCh
     // A refusal said of a cell is drawn on its row; the list says what the server said of the list
     // or of a part of it no cell stands for.
     <FieldWrapper {...common} error={checked && value.length > 0 ? undefined : serverSaid && !checked ? saidOfList : common.error}>
-      <Stack gap="sm">
+      <Stack gap="sm" ref={host}>
         {rows}
         <Flex>
-          <Button type="button" size="sm" variant="outline" disabled={Boolean(common.disabled) || (field.maxRows !== undefined && value.length >= field.maxRows)} onClick={() => onChange([...value, emptyRow(field.columns)])}>
+          <Button type="button" size="sm" variant="outline" disabled={Boolean(common.disabled) || full} data-repeat-add="" onClick={add}>
             <PlusIcon />
             {t("recordForm.addRow")}
           </Button>
         </Flex>
+        <Text as="p" size="caption" tone="muted" role="status" className="empty:hidden">
+          {left > 0 && field.maxRows !== undefined ? t("recordForm.rowsLeftOut", { max: field.maxRows, count: left }) : null}
+        </Text>
       </Stack>
     </FieldWrapper>
   );
