@@ -30,7 +30,7 @@ import { ConsoleAreaSwitch, type ConsoleArea } from "./area-switch";
 import { ConsoleBarSearch } from "./command-palette";
 import { CountedIconButton } from "./counted-icon-button";
 import { PACKAGE_NAMESPACE } from "./locales";
-import { ConsoleNotificationsList, type NotificationArea, type NotificationMessage, type NotificationsPress, type NotificationsTabs, type NotificationsUnread } from "./notifications-list";
+import { ConsoleNotificationsList, type NotificationArea, type NotificationMessage, type NotificationsPress, type NotificationsTab, type NotificationsTabs, type NotificationsUnread } from "./notifications-list";
 import {
   previewAccountCaretStyle,
   previewAccountNameStyle,
@@ -94,6 +94,8 @@ export interface ConsoleTopBarNotifications {
   readonly settleAll?: { readonly label: string; readonly onClick: () => void };
   /** Splits the list into the messages and the waiting work, one tab each. */
   readonly tabs?: NotificationsTabs;
+  /** The tab the list opens on until the reader picks one; absent, the messages lead. */
+  readonly openOn?: NotificationsTab;
   /** How many messages are unread, counted on the messages' tab. */
   readonly unread?: number;
   /** The press at the foot of the messages that opens every message received. */
@@ -387,6 +389,7 @@ function NotificationsButton({
           messagesUnread={notifications.messagesUnread}
           settleAll={notifications.settleAll}
           tabs={notifications.tabs}
+          openOn={notifications.openOn}
           unread={notifications.unread}
           showAll={notifications.showAll}
         />

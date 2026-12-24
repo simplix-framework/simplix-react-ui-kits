@@ -4,7 +4,7 @@ import { slotAttributes } from "@simplix-react/ui/design";
 import { SegmentedControl, type SegmentedControlOption } from "@simplix-react/ui/interaction";
 
 import { BoundedDialogContent } from "../layout/bounded-dialog-content";
-import { NotificationMessageRows, type NotificationMessage, type NotificationsPress } from "./notifications-list";
+import { NotificationMessageRows, NotificationsUnreadLine, type NotificationMessage, type NotificationsPress, type NotificationsUnread } from "./notifications-list";
 import {
   notificationsDialogChipsStyle,
   notificationsDialogChoiceStyle,
@@ -48,6 +48,12 @@ export interface ConsoleNotificationsDialogProps<R extends string, P extends str
   readonly settleAll?: NotificationsPress;
   /** The messages of the page in force, newest first. */
   readonly messages: readonly NotificationMessage[];
+  /**
+   * Set while the page was not read, or not again: said over the messages that stand, in the place of
+   * `empty` where there are none. The foot then writes no range and moves between no pages until
+   * messages stand, since neither is known.
+   */
+  readonly messagesUnread?: NotificationsUnread;
   /** What the dialog says when no message matches. */
   readonly empty: string;
   /** A line at the foot (「받은 알림은 90일 동안 보관합니다」). */
@@ -82,6 +88,7 @@ export function ConsoleNotificationsDialog<R extends string, P extends string, K
   kinds,
   settleAll,
   messages,
+  messagesUnread,
   empty,
   note,
   pagination,
@@ -113,9 +120,10 @@ export function ConsoleNotificationsDialog<R extends string, P extends string, K
             ) : null}
           </div>
         </DialogHeader>
-        {messages.length > 0 ? (
+        {messages.length > 0 || messagesUnread ? (
           <div className="flex min-w-0 flex-col" {...slotAttributes(notificationsDialogListStyle, {})}>
-            <NotificationMessageRows messages={messages} settleAll={settleAll} />
+            {messagesUnread ? <NotificationsUnreadLine unread={messagesUnread} /> : null}
+            {messages.length > 0 ? <NotificationMessageRows messages={messages} settleAll={settleAll} /> : null}
           </div>
         ) : (
           <div className="flex flex-col items-center" {...slotAttributes(notificationsEmptyStyle, {})}>
@@ -126,18 +134,20 @@ export function ConsoleNotificationsDialog<R extends string, P extends string, K
         <DialogFooter>
           <div className="flex w-full flex-wrap items-center justify-between" {...slotAttributes(notificationsDialogFootStyle, {})}>
             {note ? <span {...slotAttributes(notificationsDialogNoteStyle, {})}>{note}</span> : <span />}
-            <span className="flex items-center" {...slotAttributes(notificationsDialogPagerStyle, {})}>
-              <span>{pagination.range}</span>
-              <Button type="button" size="icon-sm" variant="outline" aria-label={pagination.previous} disabled={pagination.page <= 1} onClick={() => pagination.onPageChange(pagination.page - 1)}>
-                <ChevronLeftIcon aria-hidden />
-              </Button>
-              <span aria-current="page">
-                {pagination.page} / {Math.max(pagination.totalPages, 1)}
+            {messages.length === 0 && messagesUnread ? null : (
+              <span className="flex items-center" {...slotAttributes(notificationsDialogPagerStyle, {})}>
+                <span>{pagination.range}</span>
+                <Button type="button" size="icon-sm" variant="outline" aria-label={pagination.previous} disabled={pagination.page <= 1} onClick={() => pagination.onPageChange(pagination.page - 1)}>
+                  <ChevronLeftIcon aria-hidden />
+                </Button>
+                <span aria-current="page">
+                  {pagination.page} / {Math.max(pagination.totalPages, 1)}
+                </span>
+                <Button type="button" size="icon-sm" variant="outline" aria-label={pagination.next} disabled={pagination.page >= pagination.totalPages} onClick={() => pagination.onPageChange(pagination.page + 1)}>
+                  <ChevronRightIcon aria-hidden />
+                </Button>
               </span>
-              <Button type="button" size="icon-sm" variant="outline" aria-label={pagination.next} disabled={pagination.page >= pagination.totalPages} onClick={() => pagination.onPageChange(pagination.page + 1)}>
-                <ChevronRightIcon aria-hidden />
-              </Button>
-            </span>
+            )}
           </div>
         </DialogFooter>
       </BoundedDialogContent>

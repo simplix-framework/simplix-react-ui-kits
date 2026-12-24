@@ -66,6 +66,28 @@ describe("ConsoleNotificationsDialog", () => {
     expect(onKind).toHaveBeenCalledWith("visit");
   });
 
+  it("says that the page was not read in the place of the empty words, with no range and no pages at the foot", () => {
+    const retry = vi.fn();
+    const drawn = draw({ note: "Kept 90 days", messagesUnread: { text: "Could not load", retry: { label: "Try again", onClick: retry } }, settleAll: { label: "Mark all read", onClick: () => undefined } });
+    expect(drawn.querySelector('[role="status"]')?.textContent).toBe("Could not load" + "Try again");
+    expect(drawn.textContent).not.toContain("No messages");
+    expect(drawn.textContent).not.toContain("Mark all read");
+    expect(drawn.textContent).toContain("Kept 90 days");
+    expect(drawn.querySelector('[data-slot="console-notifications-dialog-pager"]')).toBeNull();
+    act(() => (drawn.querySelector('[role="status"] button') as HTMLButtonElement).click());
+    expect(retry).toHaveBeenCalledTimes(1);
+  });
+
+  it("keeps the messages and the pages that stand under the line that says they were not read again", () => {
+    const drawn = draw({
+      messages: [{ key: "n1", title: "Visit approved", onOpen: () => undefined }],
+      messagesUnread: { text: "Loading" },
+      pagination: { page: 1, totalPages: 1, range: "1-1 / 1", previous: "Previous", next: "Next", onPageChange: () => undefined },
+    });
+    expect(drawn.querySelector('[data-slot="console-notifications-dialog-list"]')?.textContent).toBe("Loading" + "Visit approved");
+    expect(drawn.querySelector('[data-slot="console-notifications-dialog-pager"]')?.textContent).toContain("1-1 / 1");
+  });
+
   it("moves between pages from the foot and says how many the page holds", () => {
     const onPage = vi.fn();
     const drawn = draw({ pagination: { page: 1, totalPages: 2, range: "1-20 / 24", previous: "Previous", next: "Next", onPageChange: onPage } });

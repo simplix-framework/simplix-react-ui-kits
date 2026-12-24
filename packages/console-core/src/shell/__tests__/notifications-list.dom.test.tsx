@@ -168,6 +168,13 @@ describe("ConsoleNotificationsList", () => {
     expect(drawn.querySelector('[role="tabpanel"]')?.textContent).toBe("Loading");
   });
 
+  it("opens on the tab a press named, until the reader picks one", () => {
+    const drawn = draw({ tabs, openOn: "waiting", unread: 1, waiting: [area([["Desk", 2]])], messages: [approved] });
+    expect(drawn.querySelector('[role="tab"][aria-selected="true"]')?.textContent).toBe("To do2");
+    act(() => (drawn.querySelector('[role="tab"]') as HTMLButtonElement).click());
+    expect(drawn.querySelector('[role="tab"][aria-selected="true"]')?.textContent).toBe("Received1");
+  });
+
   it("puts the settling press at the end of the first day's heading, and opens them all from the foot", () => {
     const settle = vi.fn();
     const showAll = vi.fn();

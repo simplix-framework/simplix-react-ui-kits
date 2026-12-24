@@ -13,6 +13,7 @@ version and date, then opens a fresh `Unreleased` section for the following deve
 
 ### Added
 
+- `ConsoleNotificationsDialog` takes `messagesUnread` as the list does: a page that was not read says so with the way to read again, and the foot then writes no range and offers no pages. `ConsoleNotificationsList` and `ConsoleTopBarNotifications` take `openOn`, the tab the list opens on until the reader picks one, for a press that leads to the waiting work.
 - `ConsoleNotificationsList` and `ConsoleTopBarNotifications` take `messagesUnread` (`text`, `retry`), the twin of `waitingUnread`: messages still being read, or that could not be read, are told so under a tab that counts them, where the list said that none came.
 - `SiteAction` takes `onRefusedSelect`, which answers a press on an action that cannot run in the place of the tooltip with its reason, for a page that says the reason on a line of its own (`describedBy`) and leads the reader to what is left.
 - The `date`, `datetime` and `range` fields of `RecordForm` and `SiteDateControl` take `dayState`, which closes days and marks them, each with its reason (`RecordDayState`), as the framework's calendar does.
