@@ -34,7 +34,9 @@ export const siteVideoPlayerFrameStyle = defineSlotStyle({
 /**
  * Where the video plays, at 16:9 and never under 200px tall (YouTube's least player size). The
  * service's element fills it (YouTube puts its frame in the place of the element it was given);
- * nothing but the file's play cover is drawn over it.
+ * nothing but the file's play cover is drawn over it. The video and the cover both fill the stage,
+ * so their order in it decides which is on top: a source puts its element first, and
+ * the cover, drawn after it, takes the press.
  */
 export const siteVideoPlayerStageStyle = defineSlotStyle({
   slot: "site-video-player-stage",

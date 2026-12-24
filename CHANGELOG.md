@@ -11,6 +11,10 @@ version and date, then opens a fresh `Unreleased` section for the following deve
 
 ## [0.1.10] - Unreleased
 
+### Fixed
+
+- `SiteVideoPlayer` draws the play cover of a paused file over the video, where the video covered it: a source appended its element (the `<video>`, the YouTube holder, the Vimeo frame) at the end of the stage, after the cover React had drawn first, so on opening and on a source change the video was painted on top and a press on the middle of the video reached nothing. Every source now puts its element first in the stage, under whatever the player draws there.
+
 ## [0.1.9] - 2026-12-21
 
 ### Added

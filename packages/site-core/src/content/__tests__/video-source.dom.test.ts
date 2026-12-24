@@ -422,3 +422,25 @@ describe("a Vimeo video", () => {
     expect(player.calls).toEqual(["seek 20", "rate 1", "muted true", "destroy"]);
   });
 });
+
+describe("where a source puts its element", () => {
+  // The player draws a paused file's play cover in the same element before the source loads. What
+  // comes later in the element is painted over what comes earlier, so the video comes first.
+  const sources: ReadonlyArray<readonly [string, () => VideoSourceAdapter]> = [
+    ["an uploaded file", () => fileSource("/videos/course.mp4")],
+    ["a YouTube video", () => youtubeSource("M7lc1UVf-VE", () => Promise.resolve(youtubeApi))],
+    ["a Vimeo video", () => vimeoSource("76979871", undefined, () => Promise.resolve(new FakeVimeoPlayer()))],
+  ];
+
+  it.each(sources)("%s goes before what the element already holds", async (_name, make) => {
+    const drawnFirst = document.createElement("button");
+    host.append(drawnFirst);
+    const adapter = make();
+    adapter.load(host);
+    await settle();
+    expect(host.children).toHaveLength(2);
+    expect(host.lastElementChild).toBe(drawnFirst);
+    adapter.destroy();
+    expect(Array.from(host.children)).toEqual([drawnFirst]);
+  });
+});

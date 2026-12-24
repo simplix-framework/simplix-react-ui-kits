@@ -16,7 +16,10 @@ export type VideoSourceEvent = "time" | "play" | "pause" | "ended" | "rate" | "e
 
 /** One playing video, whatever plays it. */
 export interface VideoSourceAdapter {
-  /** Draws the video inside `element`. Calls made before the service is ready are carried out once it is. */
+  /**
+   * Draws the video inside `element` as its first child, under whatever the element already holds.
+   * Calls made before the service is ready are carried out once it is.
+   */
   load(element: HTMLElement): void;
   play(): void;
   pause(): void;
@@ -68,6 +71,16 @@ function listeners() {
   };
 }
 
+/**
+ * Puts a source's element into the stage as its first child. The player draws in the same stage (the
+ * play cover of a paused file), and of two children laid over each other the later one is painted on
+ * top: the video comes first, so a press on the middle of the stage reaches the cover and not the
+ * video. Every source places its element through this one function.
+ */
+function placeUnder(stage: HTMLElement, media: HTMLElement): void {
+  stage.prepend(media);
+}
+
 /** What a viewer asked of a service that was not ready yet, carried out in this order once it is. */
 interface Asked {
   muted?: boolean;
@@ -104,7 +117,7 @@ export function fileSource(src: string): VideoSourceAdapter {
       created.disablePictureInPicture = true;
       for (const [name, handler] of handlers) created.addEventListener(name, handler);
       created.addEventListener("contextmenu", noMenu);
-      element.append(created);
+      placeUnder(element, created);
       video = created;
     },
     play() {
@@ -308,7 +321,7 @@ export function youtubeSource(videoId: string, load: YouTubeLoader = loadYouTube
   return {
     load(element) {
       holder = element.ownerDocument.createElement("div");
-      element.append(holder);
+      placeUnder(element, holder);
       const target = holder;
       load().then(
         (api) => {
@@ -467,7 +480,7 @@ export function vimeoSource(videoId: string, hash?: string, create: VimeoFactory
       frame.style.width = "100%";
       frame.style.height = "100%";
       frame.style.border = "0";
-      element.append(frame);
+      placeUnder(element, frame);
       holder = frame;
       create(frame).then(
         (built) => {
