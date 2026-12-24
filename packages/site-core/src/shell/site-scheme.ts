@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useSyncExternalStore } from "react";
 
+import { browserStorage } from "@simplix-react/ui";
+
 /** The query a site's colour scheme follows when the reader leaves it to the system. */
 export const SYSTEM_DARK_QUERY = "(prefers-color-scheme: dark)";
 
@@ -170,14 +172,6 @@ export function writeSiteScheme(storage: SchemeStorage | undefined, scheme: Site
 const listeners = new Set<() => void>();
 /** The choice held for this page, so a store that refuses the write still answers what was chosen. */
 let held: SiteScheme | undefined;
-
-const browserStorage = (): SchemeStorage | undefined => {
-  try {
-    return typeof window === "undefined" ? undefined : window.localStorage;
-  } catch {
-    return undefined;
-  }
-};
 
 const snapshot = (): SiteScheme => held ?? readSiteScheme(browserStorage());
 

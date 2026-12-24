@@ -2,6 +2,7 @@
 // the row density. Stored per browser like the theme, applied to the document element, and read
 // by ConsoleProviders so the framework draws in the chosen design and density.
 import { useCallback, useEffect, useSyncExternalStore } from "react";
+import { browserStorage } from "@simplix-react/headless";
 import { THEMES, type UIDefaults } from "@simplix-react/ui";
 
 export type CardFill = "plain" | "outline" | "raised" | "tint" | "lead";
@@ -21,16 +22,16 @@ const EMPTY: DisplayPreferences = { design: null, fill: null, density: null };
 
 function read(): DisplayPreferences {
   try {
-    const raw = localStorage.getItem(KEY);
+    const raw = browserStorage()?.getItem(KEY);
     return raw ? { ...EMPTY, ...(JSON.parse(raw) as Partial<DisplayPreferences>) } : EMPTY;
   } catch (error) {
-    // A value written by an older build, or storage the browser refuses: start from the defaults.
-    if (error instanceof SyntaxError || error instanceof DOMException) return EMPTY;
+    // A value written by an older build: start from the defaults.
+    if (error instanceof SyntaxError) return EMPTY;
     throw error;
   }
 }
 
-let snapshot: DisplayPreferences = typeof localStorage === "undefined" ? EMPTY : read();
+let snapshot: DisplayPreferences = read();
 const listeners = new Set<() => void>();
 const subscribe = (listener: () => void) => {
   listeners.add(listener);
@@ -54,7 +55,7 @@ export function useDisplayPreferences() {
   const prefs = useSyncExternalStore(subscribe, () => snapshot, () => EMPTY);
   const update = useCallback((patch: Partial<DisplayPreferences>) => {
     snapshot = { ...snapshot, ...patch };
-    localStorage.setItem(KEY, JSON.stringify(snapshot));
+    browserStorage()?.setItem(KEY, JSON.stringify(snapshot));
     listeners.forEach((l) => l());
   }, []);
   return { prefs, update };

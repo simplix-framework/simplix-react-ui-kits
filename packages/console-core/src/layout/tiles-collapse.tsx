@@ -8,6 +8,8 @@ import {
   type ReactNode,
 } from "react";
 
+import { browserStorage } from "@simplix-react/headless";
+
 /**
  * Where the operator's choice about the figure row lives.
  *
@@ -52,25 +54,15 @@ const PageTilesCollapseContext = createContext<TilesCollapse>(NO_PROVIDER);
 
 /** Reads the stored choice. Absent, the row opens — the figures are what the screen was drawn with. */
 function readStoredCollapsed(namespace: string): boolean {
-  try {
-    return localStorage.getItem(keyFor(namespace)) === "1";
-  } catch {
-    /* storage unavailable — the row opens, which is the side that shows the figures */
-    return false;
-  }
+  // Where the browser refuses its storage the row opens, which is the side that shows the figures.
+  return browserStorage()?.getItem(keyFor(namespace)) === "1";
 }
 
 /** Records the choice, so the next screen and the next visit both open the way this one ended. */
 function storeCollapsed(namespace: string, collapsed: boolean): void {
-  try {
-    if (collapsed) {
-      localStorage.setItem(keyFor(namespace), "1");
-    } else {
-      localStorage.removeItem(keyFor(namespace));
-    }
-  } catch {
-    /* storage unavailable — the choice lasts this window, which beats refusing it */
-  }
+  // Where the browser refuses its storage the choice lasts this window, which beats refusing it.
+  if (collapsed) browserStorage()?.setItem(keyFor(namespace), "1");
+  else browserStorage()?.removeItem(keyFor(namespace));
 }
 
 /**

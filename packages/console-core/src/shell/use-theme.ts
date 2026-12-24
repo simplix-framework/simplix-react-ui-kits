@@ -2,6 +2,7 @@
 // Built on useSyncExternalStore to safely synchronize external state (localStorage, DOM)
 // with React rendering.
 import { useCallback, useEffect, useSyncExternalStore } from "react";
+import { browserStorage } from "@simplix-react/headless";
 import { THEMES } from "@simplix-react/ui";
 
 import { drawSchemeChange } from "./scheme-switch";
@@ -20,30 +21,11 @@ export interface ColorThemeConfig {
 // `default` is the neutral base (no data-color-theme attribute).
 export const COLOR_THEMES: ColorThemeConfig[] = THEMES;
 
-/**
- * The stored value under `key`, or nothing where the page has no browser storage: a module that
- * imports this one is loaded by a server render and by a test in Node, where `localStorage` is not
- * defined, and a browser that blocks site data throws a `SecurityError` on reading it.
- */
-function readStored(key: string): string | null {
-  if (typeof localStorage === "undefined") return null;
-  try {
-    return localStorage.getItem(key);
-  } catch (error) {
-    if (error instanceof DOMException) return null;
-    throw error;
-  }
-}
+/** The stored value under `key`, or nothing where the page has no browser storage or the browser refuses it. */
+const readStored = (key: string): string | null => browserStorage()?.getItem(key) ?? null;
 
 /** Keeps `value` under `key` where the page has browser storage; the choice then lasts for this page only. */
-function writeStored(key: string, value: string): void {
-  if (typeof localStorage === "undefined") return;
-  try {
-    localStorage.setItem(key, value);
-  } catch (error) {
-    if (!(error instanceof DOMException)) throw error;
-  }
-}
+const writeStored = (key: string, value: string): void => browserStorage()?.setItem(key, value);
 
 // Helpers to read stored values. Fall back to "default" / light when unset.
 function getStoredColorTheme(): string {

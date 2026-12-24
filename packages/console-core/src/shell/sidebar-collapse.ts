@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 
+import { browserStorage } from "@simplix-react/headless";
 import { useMediaQuery } from "@simplix-react/ui";
 
 /**
@@ -29,25 +30,15 @@ const NARROW_WINDOW = "(max-width: 1024px)";
 
 /** Reads the stored choice. Absent, the column starts expanded — labels beat icons. */
 function readStoredCollapsed(namespace: string): boolean {
-  try {
-    return localStorage.getItem(keyFor(namespace)) === "1";
-  } catch {
-    /* storage unavailable — the column opens expanded, which is the readable side */
-    return false;
-  }
+  // Where the browser refuses its storage the column opens expanded, which is the readable side.
+  return browserStorage()?.getItem(keyFor(namespace)) === "1";
 }
 
 /** Records the choice, so the next visit from this machine opens the way this one ended. */
 function storeCollapsed(namespace: string, collapsed: boolean): void {
-  try {
-    if (collapsed) {
-      localStorage.setItem(keyFor(namespace), "1");
-    } else {
-      localStorage.removeItem(keyFor(namespace));
-    }
-  } catch {
-    /* storage unavailable — the choice lasts this window, which is better than refusing it */
-  }
+  // Where the browser refuses its storage the choice lasts this window, which is better than refusing it.
+  if (collapsed) browserStorage()?.setItem(keyFor(namespace), "1");
+  else browserStorage()?.removeItem(keyFor(namespace));
 }
 
 /** Whether the column is collapsed, and how to change that. */

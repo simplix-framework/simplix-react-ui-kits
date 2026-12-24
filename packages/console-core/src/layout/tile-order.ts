@@ -1,16 +1,17 @@
 // The order a reader has put a row of figure tiles in, kept per browser under the row's key.
 import { useCallback, useMemo, useState } from "react";
+import { browserStorage } from "@simplix-react/headless";
 
 const PREFIX = "tile-order:";
 
 function readOrder(key: string): string[] {
   try {
-    const raw = localStorage.getItem(PREFIX + key);
+    const raw = browserStorage()?.getItem(PREFIX + key);
     const parsed: unknown = raw ? JSON.parse(raw) : [];
     return Array.isArray(parsed) ? parsed.filter((v): v is string => typeof v === "string") : [];
   } catch (error) {
-    // A value written by an older build, or storage the browser refuses: the board's own order.
-    if (error instanceof SyntaxError || error instanceof DOMException) return [];
+    // A value written by an older build: the board's own order.
+    if (error instanceof SyntaxError) return [];
     throw error;
   }
 }
@@ -34,7 +35,7 @@ export function useTileOrder(rowKey: string | undefined, keys: readonly string[]
   const save = useCallback(
     (next: string[]) => {
       setStored(next);
-      if (rowKey) localStorage.setItem(PREFIX + rowKey, JSON.stringify(next));
+      if (rowKey) browserStorage()?.setItem(PREFIX + rowKey, JSON.stringify(next));
     },
     [rowKey],
   );

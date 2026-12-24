@@ -34,7 +34,8 @@ export function writeRememberedPresentation(storage: PresentationStorage | undef
   if (!storage) return false;
   try {
     storage.setItem(key, value);
-    return true;
+    // The browser's storage drops a refused write without a word, so what it answers is read back.
+    return storage.getItem(key) === value;
   } catch (error) {
     if (error instanceof DOMException || error instanceof TypeError) return false;
     throw error;

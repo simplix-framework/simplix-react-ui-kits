@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
+import { browserStorage } from "@simplix-react/headless";
 
 /** A record or a screen the reader opened, as the palette offers it again before anything is typed. */
 export interface ConsoleRecent {
@@ -47,22 +48,11 @@ export function parseRecents(raw: string | null, limit = RECENT_LIMIT): ConsoleR
   }
 }
 
-function read(key: string): ConsoleRecent[] {
-  try {
-    return parseRecents(localStorage.getItem(key));
-  } catch {
-    // Storage refused (a private window, blocked site data): no recents, the palette still works.
-    return [];
-  }
-}
+// Where the browser refuses its storage there are no recents at first, and what the reader opens lasts
+// as long as the page: the palette still works.
+const read = (key: string): ConsoleRecent[] => parseRecents(browserStorage()?.getItem(key) ?? null);
 
-function write(key: string, recents: readonly ConsoleRecent[]): void {
-  try {
-    localStorage.setItem(key, JSON.stringify(recents));
-  } catch {
-    /* storage refused: the recents last as long as the page, which is better than none */
-  }
-}
+const write = (key: string, recents: readonly ConsoleRecent[]): void => browserStorage()?.setItem(key, JSON.stringify(recents));
 
 /** What {@link useConsoleRecents} hands the palette. */
 export interface ConsoleRecents {

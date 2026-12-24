@@ -1,3 +1,5 @@
+import { browserStorage } from "@simplix-react/headless";
+
 /**
  * Where the reader's help-panel width lives between visits: under the app's preference namespace
  * (`usePreferenceNamespace`).
@@ -35,12 +37,8 @@ export const clampManualWidth = (width: number) =>
  * @returns the width the reader last left, or the default
  */
 export function readManualWidth(namespace: string): number {
-  try {
-    const held = Number(localStorage.getItem(keyFor(namespace)));
-    return Number.isFinite(held) && held > 0 ? clampManualWidth(held) : DEFAULT_MANUAL_WIDTH;
-  } catch {
-    return DEFAULT_MANUAL_WIDTH;
-  }
+  const held = Number(browserStorage()?.getItem(keyFor(namespace)));
+  return Number.isFinite(held) && held > 0 ? clampManualWidth(held) : DEFAULT_MANUAL_WIDTH;
 }
 
 /**
@@ -48,9 +46,6 @@ export function readManualWidth(namespace: string): number {
  * @param width the width to keep
  */
 export function writeManualWidth(namespace: string, width: number): void {
-  try {
-    localStorage.setItem(keyFor(namespace), String(clampManualWidth(width)));
-  } catch {
-    /* storage unavailable - the width lasts this visit, which beats refusing the drag */
-  }
+  // Where the browser refuses its storage the width lasts this visit, which beats refusing the drag.
+  browserStorage()?.setItem(keyFor(namespace), String(clampManualWidth(width)));
 }
