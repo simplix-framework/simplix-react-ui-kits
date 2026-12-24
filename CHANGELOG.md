@@ -13,6 +13,7 @@ version and date, then opens a fresh `Unreleased` section for the following deve
 
 ### Added
 
+- The `tree` and `treeMulti` fields of `RecordForm` take `unread` and `onRetry` (`RecordTreeRead`): a tree that could not be read is told so in the field's open list with the way to read again, and an account that may not read it finds the field closed with the reason.
 - `ConsoleNotificationsDialog` takes `messagesUnread` as the list does: a page that was not read says so with the way to read again, and the foot then writes no range and offers no pages. `ConsoleNotificationsList` and `ConsoleTopBarNotifications` take `openOn`, the tab the list opens on until the reader picks one, for a press that leads to the waiting work.
 - `ConsoleNotificationsList` and `ConsoleTopBarNotifications` take `messagesUnread` (`text`, `retry`), the twin of `waitingUnread`: messages still being read, or that could not be read, are told so under a tab that counts them, where the list said that none came.
 - `RecordForm` takes `submitAlso` (`label`, `onSubmit`), a second way to finish a form that ends in two ways: plain, directly before the submit, under the same checks and holds, with a send of its own. Enter stays the submit's, a stepped form draws it on its review alone, and a footer too narrow for the group folds it into the 「⋯」 menu.

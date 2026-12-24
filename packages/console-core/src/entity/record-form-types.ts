@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import type { CalendarDayState, EntitySearch, LanguageSelectorPlacement } from "@simplix-react/ui";
+import type { CalendarDayState, EntitySearch, LanguageSelectorPlacement, OptionsUnread } from "@simplix-react/ui";
 
 import type { EvidenceItem } from "../attachment";
 import type { RecordVerb } from "./record-blocks";
@@ -102,6 +102,19 @@ export interface RecordFieldRow {
   readonly facts?: readonly { readonly label: string; readonly value: string }[];
   /** What the setting covers, listed in the middle column. */
   readonly covers?: readonly string[];
+}
+
+/** How far the read behind a `tree` or a `treeMulti` field has come. */
+export interface RecordTreeRead {
+  /** The tree is being read: its list says so. */
+  readonly loading?: boolean;
+  /**
+   * Why the tree was not read, as `optionsUnread` judges it: `failed` says so in the open list, where
+   * it would say that nothing was found, and `denied` closes the field with the reason under it.
+   */
+  readonly unread?: OptionsUnread;
+  /** Reads the tree again, usually the query's `refetch`: the press beside the sentence of a failed read. */
+  readonly onRetry?: () => void;
 }
 
 /**
@@ -300,17 +313,17 @@ export type RecordFormField =
    * One choice from a hierarchy, picked on its tree. `disabledValue` is a node that cannot be chosen
    * (a record cannot stand under itself). Closed with nothing picked, a `tree` and a `treeMulti`
    * ask as a `reference` field does, with the framework's prompt (`field.selectOption`), unless the
-   * field gives a `placeholder`.
+   * field gives a `placeholder`. Both take {@link RecordTreeRead}.
    */
-  | ({ readonly kind: "tree"; readonly value?: string; readonly nodes: readonly RecordTreeChoice[]; readonly loading?: boolean; readonly disabledValue?: string } & FieldCommon)
-  /** Several choices from a hierarchy, picked on its tree. `loading` holds the control while the tree is read. */
+  | ({ readonly kind: "tree"; readonly value?: string; readonly nodes: readonly RecordTreeChoice[]; readonly disabledValue?: string } & RecordTreeRead & FieldCommon)
+  /** Several choices from a hierarchy, picked on its tree. */
   /** `reveal` is the value of a node the reader came for: the tree opens with the branches above it open and its row in view. */
   /**
    * `cascade`: checking a folder chooses every choosable node under it and only those are stored; a
    * folder all of whose nodes are chosen reads as one chosen value with their count and `countUnit`
    * (「영업1팀 3명」). `limit`: the most values chosen at once, counted under the tree as `n / limit`.
    */
-  | ({ readonly kind: "treeMulti"; readonly value?: readonly string[]; readonly nodes: readonly RecordTreeChoice[]; readonly loading?: boolean; readonly reveal?: string; readonly cascade?: boolean; readonly limit?: number; readonly countUnit?: string } & FieldCommon)
+  | ({ readonly kind: "treeMulti"; readonly value?: readonly string[]; readonly nodes: readonly RecordTreeChoice[]; readonly reveal?: string; readonly cascade?: boolean; readonly limit?: number; readonly countUnit?: string } & RecordTreeRead & FieldCommon)
   /** `dayState` closes days and marks them, each with its reason, as the framework calendar's `dayState` does. */
   | ({ readonly kind: "date"; readonly value?: string; readonly dayState?: RecordDayState } & FieldCommon)
   /** A place picked on a map: its coordinates. A required one asks for a place other than zero and zero. */

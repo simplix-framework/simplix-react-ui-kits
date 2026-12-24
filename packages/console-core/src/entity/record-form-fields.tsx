@@ -168,6 +168,8 @@ function FieldBody({ field, value, onChange, error, liveError, warning, errorsSh
           onChange={(next) => onChange(next ?? "")}
           treeData={[...field.nodes]}
           isLoading={field.loading}
+          unread={field.unread}
+          onRetry={field.onRetry}
           config={{ idField: "value", childrenField: "children" }}
           getDisplayName={(node) => node.label}
           disabledItemId={field.disabledValue}
@@ -184,6 +186,8 @@ function FieldBody({ field, value, onChange, error, liveError, warning, errorsSh
           onChange={onChange}
           treeData={[...field.nodes]}
           isLoading={field.loading}
+          unread={field.unread}
+          onRetry={field.onRetry}
           config={{ idField: "value", childrenField: "children" }}
           getDisplayName={(node) => node.label}
           getChipLabel={(node, count) => (count === undefined ? node.chosenLabel ?? node.label : `${node.chosenLabel ?? node.label} ${count}${field.countUnit ?? ""}`)}

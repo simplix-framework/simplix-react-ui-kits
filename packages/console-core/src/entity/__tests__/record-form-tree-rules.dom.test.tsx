@@ -67,15 +67,18 @@ const staff = (organization: Partial<RecordTreeChoice> = {}): RecordTreeChoice[]
 ];
 
 describe("a record form tree field with node data", () => {
-  it("a treeMulti folder only opens, and items with a reason are shut", async () => {
+  it("a treeMulti folder only opens, and items with a reason are shut and say it", async () => {
     await draw([{ key: "s", title: "S", fields: [{ key: "to", kind: "treeMulti", label: "To", value: [], nodes: staff(), cascade: true, limit: 1 }] }]);
     await press(byRole("combobox", "To") ?? document.querySelector('[role="combobox"]')!);
     expect(document.querySelector('[data-testid="icon-org"]')).not.toBeNull();
     expect(byRole("checkbox", "Org")).toBeUndefined();
     // The tree's only root starts open, so its items are drawn without a press on it.
     expect((byRole("checkbox", "Ben") as HTMLButtonElement).disabled).toBe(true);
-    expect(byRole("checkbox", "Ben")?.closest('[data-slot="field-tree-row"]')?.getAttribute("title")).toBe("No channel");
-    expect(document.body.textContent).not.toContain("No channel");
+    // The reason is read beside the name, where a touch screen reads it too, and describes the checkbox.
+    const ben = byRole("checkbox", "Ben")?.closest('[data-slot="field-tree-row"]');
+    expect(ben?.querySelector('[data-slot="field-tree-reason"]')?.textContent).toBe("No channel");
+    expect(ben?.hasAttribute("title")).toBe(false);
+    expect(byRole("checkbox", "Ben")?.getAttribute("aria-description")).toBe("No channel");
     expect((byRole("checkbox", "Cho") as HTMLButtonElement).disabled).toBe(true);
     await press(byRole("checkbox", "Ann")!);
     expect(chips()).toEqual(["Ann"]);

@@ -10,7 +10,7 @@ export interface RecordTreeChoice {
   readonly branch?: boolean;
   /** `false`: the node only opens on its name and is never chosen (an organization over its staff). */
   readonly selectable?: boolean;
-  /** A node that cannot be chosen now, drawn shut; a string says why as its tooltip. */
+  /** A node that cannot be chosen now, drawn shut; a string says why, in small text beside the label. */
   readonly disabled?: boolean | string;
   /**
    * What the node is called once it is chosen, where its label in the tree leans on the rows above
