@@ -293,7 +293,8 @@ export type RecordFormField =
   /**
    * One choice from a hierarchy, picked on its tree. `disabledValue` is a node that cannot be chosen
    * (a record cannot stand under itself). Closed with nothing picked, a `tree` and a `treeMulti`
-   * ask with the form's choice prompt (`recordForm.choosePrompt`) unless the field gives a `placeholder`.
+   * ask as a `reference` field does, with the framework's prompt (`field.selectOption`), unless the
+   * field gives a `placeholder`.
    */
   | ({ readonly kind: "tree"; readonly value?: string; readonly nodes: readonly RecordTreeChoice[]; readonly loading?: boolean; readonly disabledValue?: string } & FieldCommon)
   /** Several choices from a hierarchy, picked on its tree. `loading` holds the control while the tree is read. */

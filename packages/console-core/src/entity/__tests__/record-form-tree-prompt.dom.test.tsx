@@ -41,19 +41,19 @@ const TEAMS: RecordTreeChoice[] = [
   { value: "br", label: "Branch", children: [{ value: "d", label: "Desk" }] },
 ];
 
-/** What an empty choice field with no options asks with: the kit's own prompt. */
-const choicePrompt = () => host?.querySelector<HTMLInputElement>('[data-slot="field-multiselect-input"]')?.placeholder;
+/** What a closed reference field with nothing picked asks with. */
+const referencePrompt = () => host?.querySelector('[data-slot="field-combobox-label"]')?.textContent;
 const closedTree = () => host?.querySelector('[data-slot="field-tree-value"]')?.textContent;
 const closedTreeMulti = () => host?.querySelector('[data-slot="field-tree-placeholder"]')?.textContent;
 
 describe("a closed tree field of a record form with nothing picked", () => {
-  it("asks with the prompt the form's other choice fields ask with", async () => {
+  it("asks with the prompt the form's reference fields ask with, so the pickers of one form read alike", async () => {
     await draw([
-      { key: "roles", kind: "multi", label: "Roles", value: [], options: [] },
+      { key: "owner", kind: "reference", label: "Owner", value: "", search: { options: [], loading: false, hasMore: false, onSearch: () => {} } },
       { key: "team", kind: "tree", label: "Team", value: "", nodes: TEAMS },
       { key: "teams", kind: "treeMulti", label: "Teams", value: [], nodes: TEAMS },
     ]);
-    const asked = choicePrompt();
+    const asked = referencePrompt();
     expect(asked).toBeTruthy();
     expect(closedTree()).toBe(asked);
     expect(closedTreeMulti()).toBe(asked);

@@ -171,8 +171,8 @@ function FieldBody({ field, value, onChange, error, liveError, warning, errorsSh
           config={{ idField: "value", childrenField: "children" }}
           getDisplayName={(node) => node.label}
           disabledItemId={field.disabledValue}
-          // A closed tree with nothing picked asks as the form's other choice fields ask.
-          placeholder={field.placeholder ?? t("recordForm.choosePrompt")}
+          // With no prompt of its own the closed tree asks as the form's reference fields do: the framework's prompt.
+          placeholder={field.placeholder}
           {...treeChoiceRules}
         />
       );
@@ -188,7 +188,7 @@ function FieldBody({ field, value, onChange, error, liveError, warning, errorsSh
           getDisplayName={(node) => node.label}
           getChipLabel={(node, count) => (count === undefined ? node.chosenLabel ?? node.label : `${node.chosenLabel ?? node.label} ${count}${field.countUnit ?? ""}`)}
           revealId={field.reveal}
-          placeholder={field.placeholder ?? t("recordForm.choosePrompt")}
+          placeholder={field.placeholder}
           selectionMode={field.cascade ? "leaf-cascade" : "node"}
           maxCount={field.limit}
           {...treeChoiceRules}
