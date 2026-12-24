@@ -44,8 +44,8 @@ export interface ReferenceTarget {
  * Builds the value every reference is drawn from, so a person or a record is drawn one way on every
  * screen: the name that opens the record's peek, a person with the avatar seeded by their id and a
  * optional caption, and the record's existence asked before anybody presses it. A record the holding row
- * already marks as gone, or that the lookup answers is gone, is drawn as muted text with an icon
- * saying why (`gone`), never as a link.
+ * already marks as gone, or that the lookup answers is gone, is its name alone (`gone`), never a link:
+ * muted with a bin where it was deleted, as any other value where the reader may not open it.
  *
  * @returns `(target) => RecordValue`
  */

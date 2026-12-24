@@ -1,6 +1,6 @@
 import { useRef, type MouseEvent, type ReactNode } from "react";
 import { Button, EmptyValue, Flex, PhoneCell, StatusBadge, Text, Tooltip, TooltipContent, TooltipProvider, TooltipTrigger, useRouter, type StatusTone, DetailFields } from "@simplix-react/ui";
-import { CheckIcon, EyeOffIcon, Trash2Icon, XIcon } from "lucide-react";
+import { CheckIcon, Trash2Icon, XIcon } from "lucide-react";
 
 import { useTranslation } from "@simplix-react/i18n/react";
 import { partAttributes, slotAttributes } from "@simplix-react/ui/design";
@@ -208,15 +208,15 @@ export type RecordValue =
     }
   /**
    * The name of another record that can no longer be opened: it was deleted, or the reader may not
-   * see it. The name stays as plain text in the muted ink (never a link: no pointer, no hover, no
-   * focus stop) followed by a small muted icon saying why (a bin for deleted, a closed eye for
-   * unavailable), and `title` explains it on hover.
+   * see it. The name stays as plain text (never a link: no pointer, no hover, no focus stop) and
+   * `title` explains it on hover. A deleted record's is in the muted ink, followed by a small muted
+   * bin; one the reader may not see is drawn as any other value, since the value itself is not hidden.
    */
   | { readonly gone: RecordGone };
 
 /**
  * A reference whose record cannot be opened; `badge` and `title` are written by the caller in the
- * reader's language. `badge` is the accessible name of the icon drawn after the name (no badge is drawn).
+ * reader's language. `badge` is the accessible name of the icon drawn after a deleted record's name (no badge is drawn).
  */
 export interface RecordGone {
   /** The name the record had, kept as it was recorded. */
@@ -342,17 +342,21 @@ export function RecordValueView({ value, label }: { readonly value: RecordValue;
   }
   if ("gone" in value) {
     const { name, reason, badge, title, avatar, sub } = value.gone;
-    const GoneIcon = reason === "deleted" ? Trash2Icon : EyeOffIcon;
+    // A record the reader may not open is its name and nothing more: the value is not hidden, and a
+    // crossed-out eye beside it said that it was. The hover still says why it does not open.
+    const deleted = reason === "deleted";
     const lines = (
       <Flex direction="column" gap="none" minSize>
-        {/* The name ellipsizes in a narrow column; the icon saying why keeps its width and is no focus stop. */}
+        {/* The name ellipsizes in a narrow column; the icon of a deleted record keeps its width and is no focus stop. */}
         <Flex align="center" gap="xs" minSize>
-          <Text as="span" tone="muted" className="min-w-0 cursor-default truncate">
+          <Text as="span" {...(deleted ? { tone: "muted" as const } : {})} className="min-w-0 cursor-default truncate">
             {name}
           </Text>
-          <Text as="span" tone="muted" className="inline-flex shrink-0 cursor-default">
-            <GoneIcon className="size-3.5" role="img" aria-label={badge} data-record-gone-icon={reason} />
-          </Text>
+          {deleted ? (
+            <Text as="span" tone="muted" className="inline-flex shrink-0 cursor-default">
+              <Trash2Icon className="size-3.5" role="img" aria-label={badge} data-record-gone-icon={reason} />
+            </Text>
+          ) : null}
         </Flex>
         {sub ? (
           <Text size="caption" tone="muted">
@@ -363,7 +367,7 @@ export function RecordValueView({ value, label }: { readonly value: RecordValue;
     );
     return (
       <Flex align="center" gap="sm" minSize title={title} data-record-gone={reason}>
-        {avatar === undefined ? null : <InitialsAvatar name={name} seed={avatar} muted />}
+        {avatar === undefined ? null : <InitialsAvatar name={name} seed={avatar} muted={deleted} />}
         {lines}
       </Flex>
     );

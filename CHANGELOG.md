@@ -36,6 +36,7 @@ version and date, then opens a fresh `Unreleased` section for the following deve
 
 ### Changed
 
+- A reference whose record the reader may not open is drawn as its name alone, in the ink of any other value: a crossed-out eye stood after it, which read as if the value were hidden. The hover still says why it does not open, and a deleted record keeps its icon.
 - The `image` field of `RecordForm` states the name, the type and the size of the picture the record brought, read from the list of its attachment group as the `file` field reads it: a stored picture read 「등록된 이미지 · 이미지」 whatever it was. Fields of one group ask for the list once.
 - A form or a dialog with one field says a refusal of it at the field alone: the summary of errors over it, which said the same beside it, is drawn from two fields on.
 - A record that was added is told with the word of the button that added it (`screen.created`: 「등록했습니다」, "registered", 「登録しました」), where the button said 「등록」 and the message 「만들었습니다」.

@@ -80,13 +80,15 @@ describe("the gone reference drawing", () => {
     expect(html).not.toMatch(/>Deleted</);
   });
 
-  it("follows the name with an icon of its own shape per reason, named for assistive technology", () => {
+  it("follows a deleted record's name with an icon named for assistive technology, and one the reader may not open with nothing", () => {
     const deleted = draw("deleted", "Deleted");
     const hidden = draw("unavailable", "Not available");
     expect(deleted).toMatch(/<svg[^>]*role="img"[^>]*aria-label="Deleted"|<svg[^>]*aria-label="Deleted"[^>]*role="img"/);
-    expect(hidden).toMatch(/<svg[^>]*role="img"[^>]*aria-label="Not available"|<svg[^>]*aria-label="Not available"[^>]*role="img"/);
+    // The value is not hidden: an icon beside it said that it was. The hover still says why it does not open.
+    expect(hidden).toContain("Mira Han");
+    expect(hidden).not.toContain("<svg");
+    expect(hidden).toContain('title="gone"');
     expect(deleted).toContain("lucide-trash-2");
-    expect(hidden).toContain("lucide-eye-off");
     expect(deleted.indexOf("Mira Han")).toBeLessThan(deleted.indexOf("<svg"));
   });
 });
