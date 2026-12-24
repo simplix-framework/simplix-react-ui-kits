@@ -9,6 +9,11 @@ interface EntitySearchComboboxProps {
   label: string;
   value: string;
   onChange: (value: string) => void;
+  /**
+   * The records a field that collects several has picked. Given, the list stays open after a pick,
+   * marks what is picked, and reports a picked record again when it is pressed again.
+   */
+  picked?: readonly string[];
   /** The search state a {@link createEntitySearch} hook returns. */
   search: EntitySearch;
   error?: string;
@@ -42,7 +47,7 @@ interface EntitySearchComboboxProps {
  * label resolved whether or not that row is in the latest result page. For a bounded
  * catalogue use {@link EntityCombobox} instead — one request, filtered in the browser.
  */
-export function EntitySearchCombobox({ label, value, onChange, search, error, placeholder, description, required, disabled, suffixControl, suffixReads, className, layout }: EntitySearchComboboxProps) {
+export function EntitySearchCombobox({ label, value, onChange, picked, search, error, placeholder, description, required, disabled, suffixControl, suffixReads, className, layout }: EntitySearchComboboxProps) {
   const { t } = useTranslation("simplix/ui");
 
   return (
@@ -50,6 +55,7 @@ export function EntitySearchCombobox({ label, value, onChange, search, error, pl
       label={label}
       value={value || null}
       onChange={(v) => onChange(v ?? "")}
+      picked={picked}
       options={search.options}
       serverSearch
       onSearch={search.onSearch}

@@ -211,8 +211,10 @@ export function ReferenceMultiField({ field, common, value, onChange }: { readon
       <EntitySearchCombobox
         {...common}
         value=""
+        // The list stays open while records are picked, marks them, and a second press takes one back.
+        picked={value}
         onChange={(id) => {
-          if (id && !value.includes(id)) onChange([...value, id]);
+          if (id) onChange(value.includes(id) ? value.filter((other) => other !== id) : [...value, id]);
         }}
         search={field.search}
         placeholder={field.placeholder}
