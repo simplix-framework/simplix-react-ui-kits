@@ -286,7 +286,7 @@ export function PhoneStep({ shell, steps, primary, onSubmit, offline, back, comp
               </PhoneButton>
             )}
             {last ? (
-              <PhoneButton type="button" variant="primary" className="flex-1" onClick={submit} disabled={Boolean(primary.disabled)} title={primary.disabled}>
+              <PhoneButton type="button" variant="primary" className="flex-1" onClick={submit} disabled={Boolean(primary.disabled)} disabledReason={primary.disabled}>
                 {primary.label}
               </PhoneButton>
             ) : (

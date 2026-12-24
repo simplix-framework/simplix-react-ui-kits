@@ -79,7 +79,7 @@ export function DashboardTaskList({ entries, emptyLabel }: DashboardTaskListProp
         return entry.action ? (
           <div key={entry.key} className="flex items-center" {...slotAttributes(taskActionRowStyle, {})}>
             {row}
-            <Button type="button" size="sm" disabled={Boolean(entry.action.disabled)} title={entry.action.disabled} onClick={entry.action.onClick}>
+            <Button type="button" size="sm" disabled={Boolean(entry.action.disabled)} disabledReason={entry.action.disabled} onClick={entry.action.onClick}>
               {entry.action.label}
             </Button>
           </div>

@@ -10,6 +10,8 @@ let host: HTMLElement | undefined;
 
 beforeAll(() => {
   vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
+  // The reason of a held action stands in a tip, which measures its arrow.
+  vi.stubGlobal("ResizeObserver", class { observe() {} unobserve() {} disconnect() {} });
 });
 
 afterEach(() => {
@@ -55,8 +57,9 @@ describe("DashboardTaskList", () => {
     const run = vi.fn();
     const list = draw([{ key: "a", title: "Hong Gaeun", onClick: () => undefined, action: { label: "Confirm arrival", onClick: run, disabled: "Only an approved visit can be checked in" } }]);
     const action = [...list.querySelectorAll<HTMLButtonElement>("button")][1];
-    expect(action?.disabled).toBe(true);
-    expect(action?.title).toBe("Only an approved visit can be checked in");
+    // Refused but reachable: a natively disabled button takes neither the focus nor a press that would tell why.
+    expect([action?.disabled, action?.getAttribute("aria-disabled")]).toEqual([false, "true"]);
+    expect(action?.getAttribute("aria-description")).toBe("Only an approved visit can be checked in");
     act(() => action?.click());
     expect(run).not.toHaveBeenCalled();
   });

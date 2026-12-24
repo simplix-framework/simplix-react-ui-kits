@@ -9,7 +9,7 @@ export const unbuiltActionStyle = defineSlotStyle({
   slot: "console-unbuilt-action",
   as: "part",
   // Keeps its variant's full emphasis; the clock mark and the tooltip say nothing is behind it yet.
-  base: "disabled:opacity-100",
+  base: "disabled:opacity-100 aria-disabled:opacity-100",
   variants: {},
   defaultVariants: {},
 });

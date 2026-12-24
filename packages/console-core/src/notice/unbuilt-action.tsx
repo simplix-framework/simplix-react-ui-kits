@@ -4,9 +4,6 @@ import { useTranslation } from "@simplix-react/i18n/react";
 import {
   Button,
   Icon,
-  Tooltip,
-  TooltipContent,
-  TooltipTrigger,
   type ButtonProps,
   type IconName,
 } from "@simplix-react/ui";
@@ -68,15 +65,8 @@ interface UnbuiltActionProps {
  * server would refuse is removed, because there is nothing being promised: they will not be able
  * to do it here whatever gets built. This is only for what is not built yet.
  *
- * <p>The disabled button swallows pointer events, so the tooltip hangs off the span around it
- * rather than off the button — without that wrapper the reason is unreachable, which is the whole
- * failure this is meant to avoid.
- *
- * <p><b>The wrapper passes the row's width through instead of absorbing it.</b> A footer's
- * domain-action tier divides its row evenly by giving each direct child `flex-1`, and the direct
- * child here is the span — so without `w-full` on the button inside it, the span stretches and the
- * button sits at its label's width in the middle of the space, which is exactly the tier the fill
- * exists to prevent. It reads as a narrower control standing beside full-width neighbours.
+ * <p>The button stands in the tab order and shows its reason on a hover, on the focus and on a
+ * press (`Button`'s `disabledReason`).
  */
 export function UnbuiltAction({
   label,
@@ -131,10 +121,9 @@ interface DisabledActionProps {
  * account with no permission and an operator who has not chosen a file both meet a dead
  * 「다음 — 매핑」 — the first has nothing to do about it and the second has one thing.
  *
- * <p>The disabled button swallows pointer events, so the tooltip hangs off the span around it
- * rather than off the button; without that wrapper the reason is unreachable, which is the whole
- * failure this is meant to avoid. And the button takes the wrapper's width, because a footer's
- * verb tier hands each direct child `flex-1` and the direct child here is the span.
+ * <p>It is the framework's `Button` with a `disabledReason`: the reason is shown on a hover, on the
+ * focus and on a press, so a keyboard and a touch screen read it as a mouse does. The button itself
+ * is the direct child of the row it stands on, so a footer's `flex-1` reaches it.
  */
 export function DisabledAction({
   label,
@@ -146,25 +135,18 @@ export function DisabledAction({
   className,
 }: DisabledActionProps) {
   return (
-    <Tooltip>
-      <TooltipTrigger asChild>
-        <span className={className ? `inline-flex cursor-default ${className}` : "inline-flex cursor-default"}>
-          <Button
-            variant={variant}
-            size={size}
-            disabled
-            aria-disabled="true"
-            className="w-full"
-            {...partAttributes(unbuiltActionStyle, {})}
-          >
-            {icon && <Icon name={icon} />}
-            {label}
-            {mark}
-          </Button>
-        </span>
-      </TooltipTrigger>
-      <TooltipContent>{reason}</TooltipContent>
-    </Tooltip>
+    <Button
+      variant={variant}
+      size={size}
+      disabled
+      disabledReason={reason}
+      className={className}
+      {...partAttributes(unbuiltActionStyle, {})}
+    >
+      {icon && <Icon name={icon} />}
+      {label}
+      {mark}
+    </Button>
   );
 }
 

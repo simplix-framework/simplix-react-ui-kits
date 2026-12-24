@@ -59,12 +59,12 @@ export function WorkTurnCard({ turn }: { readonly turn: WorkTurn }) {
         {turn.action || choices.length > 0 ? (
           <Flex gap="sm" wrap align="center">
             {turn.action ? (
-              <Button size="sm" onClick={turn.action.onAct} disabled={turn.action.disabledReason !== undefined} title={turn.action.disabledReason}>
+              <Button size="sm" onClick={turn.action.onAct} disabled={turn.action.disabledReason !== undefined} disabledReason={turn.action.disabledReason}>
                 {turn.action.label}
               </Button>
             ) : null}
             {choices.map((choice) => (
-              <Button key={choice.key} size="sm" variant="outline" onClick={choice.onChoose} disabled={choice.disabledReason !== undefined} title={choice.disabledReason}>
+              <Button key={choice.key} size="sm" variant="outline" onClick={choice.onChoose} disabled={choice.disabledReason !== undefined} disabledReason={choice.disabledReason}>
                 {choice.label}
               </Button>
             ))}

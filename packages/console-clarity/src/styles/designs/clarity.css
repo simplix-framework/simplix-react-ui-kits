@@ -2476,7 +2476,7 @@
     @apply gap-0.5 [&>button]:duration-[var(--dur-base)] [&>button]:ease-[var(--ease-spring)];
   }
   :where([data-part="console-unbuilt-action"])[data-part][data-p-console-unbuilt-action] {
-    @apply disabled:opacity-100;
+    @apply aria-disabled:opacity-100 disabled:opacity-100;
   }
   :where([data-part="console-explanation-body"])[data-part][data-p-console-explanation-body] {
     @apply pt-3 pb-1;
