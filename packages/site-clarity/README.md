@@ -36,7 +36,7 @@ Every label is a prop: the kit ships no strings, and the product passes its own 
 
 ## Variables
 
-`styles/site-tokens.css` defines every variable the stylesheet reads, with a default that falls back to the framework theme token named in it. A product writes its own values for the same names after the kit's stylesheet; a value it leaves unset keeps the default. `tests/stylesheet.test.ts` fails when the stylesheet reads a variable this list does not define or document.
+`styles/site-tokens.css` defines every variable the stylesheet reads, with a default that falls back to the framework theme token named in it. A product writes its own values for the same names after the kit's stylesheet; a value it leaves unset keeps the default. Text sizes and line heights are written in `rem`, so every text grows together when a reader sets a larger base size in the browser: write a product's own steps in `rem` too, or its buttons stay small beside a help line that grew. `tests/stylesheet.test.ts` fails when the stylesheet reads a variable this list does not define or document.
 
 | Variable | What it draws | Default |
 | --- | --- | --- |
@@ -71,43 +71,43 @@ Every label is a prop: the kit ships no strings, and the product passes its own 
 | `--site-font-sans` | the text family | `var(--font-sans)` |
 | `--site-font-display` | the display family: page titles, prices, display headings | `var(--font-sans)` |
 | `--site-font-mono` | the mono family: a hero eyebrow, step numbers | `var(--font-mono)` |
-| `--site-fs-base` | the window's text size | `13px` |
-| `--site-lh-base` | the window's line height | `19.5px` |
+| `--site-fs-base` | the window's text size | `0.8125rem` (13px) |
+| `--site-lh-base` | the window's line height | `1.21875rem` (19.5px) |
 | `--site-fw-base` | the window's weight | `400` |
-| `--site-fs-body` | a page lede | `14px` |
-| `--site-lh-body` | a page lede's line height | `22px` |
-| `--site-fs-body-pane` | bar links, actions, pitches, questions | `13px` |
-| `--site-lh-body-pane` | their line height | `20px` |
-| `--site-fs-caption` | notes, features, footer, small actions, switch options | `12px` |
-| `--site-lh-caption` | their line height | `16px` |
+| `--site-fs-body` | a page lede | `0.875rem` (14px) |
+| `--site-lh-body` | a page lede's line height | `1.375rem` (22px) |
+| `--site-fs-body-pane` | bar links, actions, pitches, questions | `0.8125rem` (13px) |
+| `--site-lh-body-pane` | their line height | `1.25rem` (20px) |
+| `--site-fs-caption` | notes, features, footer, small actions, switch options | `0.75rem` (12px) |
+| `--site-lh-caption` | their line height | `1rem` (16px) |
 | `--site-fw-caption` | their weight | `500` |
-| `--site-fs-label` | the highlight badge, an eyebrow | `11px` |
-| `--site-lh-label` | their line height | `14px` |
+| `--site-fs-label` | the highlight badge, an eyebrow | `0.6875rem` (11px) |
+| `--site-lh-label` | their line height | `0.875rem` (14px) |
 | `--site-tracking-label` | their letter spacing | `0.02em` |
-| `--site-fs-heading` | a heading inside a page part | `16px` |
-| `--site-lh-heading` | its line height | `24px` |
-| `--site-lh-reading` | the line height of a sentence read along | `26px` |
-| `--site-fs-notes` | a text of several lines (`SiteTextarea`) | `13.5px` |
-| `--site-lh-notes` | its line height | `24px` |
-| `--site-fs-input` | a text field (`SiteInput`, `SiteTextarea`) at the narrow page tier, so a phone browser does not zoom into it | `16px` |
-| `--site-lh-input` | its line height at the narrow tier | `24px` |
-| `--site-fs-digits` | a code cell's digit (`CodeField`) | `20px` |
-| `--site-lh-digits` | its line height | `24px` |
+| `--site-fs-heading` | a heading inside a page part | `1rem` (16px) |
+| `--site-lh-heading` | its line height | `1.5rem` (24px) |
+| `--site-lh-reading` | the line height of a sentence read along | `1.625rem` (26px) |
+| `--site-fs-notes` | a text of several lines (`SiteTextarea`) | `0.84375rem` (13.5px) |
+| `--site-lh-notes` | its line height | `1.5rem` (24px) |
+| `--site-fs-input` | a text field (`SiteInput`, `SiteTextarea`) at the narrow page tier, so a phone browser does not zoom into it | `1rem` (16px) |
+| `--site-lh-input` | its line height at the narrow tier | `1.5rem` (24px) |
+| `--site-fs-digits` | a code cell's digit (`CodeField`) | `1.25rem` (20px) |
+| `--site-lh-digits` | its line height | `1.5rem` (24px) |
 | `--site-fw-digits` | its weight | `600` |
-| `--site-fs-subheading` | offer names, section headings | `14px` |
-| `--site-lh-subheading` | their line height | `20px` |
-| `--site-fs-headline` | a display section heading (`SiteSection size="lg"`) | `23px` |
-| `--site-lh-headline` | its line height | `26px` |
-| `--site-fs-stat` | a price | `24px` |
-| `--site-lh-stat` | its line height | `28px` |
+| `--site-fs-subheading` | offer names, section headings | `0.875rem` (14px) |
+| `--site-lh-subheading` | their line height | `1.25rem` (20px) |
+| `--site-fs-headline` | a display section heading (`SiteSection size="lg"`) | `1.4375rem` (23px) |
+| `--site-lh-headline` | its line height | `1.625rem` (26px) |
+| `--site-fs-stat` | a price | `1.5rem` (24px) |
+| `--site-lh-stat` | its line height | `1.75rem` (28px) |
 | `--site-fw-stat` | its weight | `750` |
-| `--site-fs-title` | the page title | `26px` |
-| `--site-lh-title` | its line height | `32px` |
+| `--site-fs-title` | the page title | `1.625rem` (26px) |
+| `--site-lh-title` | its line height | `2rem` (32px) |
 | `--site-fw-title` | its weight, and a display heading's | `700` |
-| `--site-fs-display` | a hero title on a narrow page | `34px` |
-| `--site-lh-display` | its line height | `40px` |
-| `--site-fs-display-xl` | a hero title | `44px` |
-| `--site-lh-display-xl` | its line height | `48px` |
+| `--site-fs-display` | a hero title on a narrow page | `2.125rem` (34px) |
+| `--site-lh-display` | its line height | `2.5rem` (40px) |
+| `--site-fs-display-xl` | a hero title | `2.75rem` (44px) |
+| `--site-lh-display-xl` | its line height | `3rem` (48px) |
 | `--site-fw-display` | a hero title's weight | `750` |
 | `--site-fw-strong` | the current link, actions, names, the chosen option | `600` |
 | `--site-fw-bold` | a receipt's title and a payment method's name and mark | `700` |
@@ -180,10 +180,10 @@ Every label is a prop: the kit ships no strings, and the product passes its own 
 | `--site-player-shadow` | the player's shadow; with a 1px ring of white at 14% under `.dark` | `0 14px 40px` at 24% |
 | `--site-player-focus-ring` | the keyboard focus ring on the dock | a 2px dock gap, then a 2px ink ring |
 | `--site-player-focus-ring-inset` | the focus ring of the play cover, inside the video | a 3px ink ring inside |
-| `--site-player-fs-time` | the clock and the watched share | `15px` |
-| `--site-player-fs-time-narrow` | the same in a player narrower than the narrow page tier | `14px` |
-| `--site-player-fs-tip` | the tip's words | `14px` |
-| `--site-player-fs-tip-narrow` | the same in a narrow player | `13px` |
+| `--site-player-fs-time` | the clock and the watched share | `0.9375rem` (15px) |
+| `--site-player-fs-time-narrow` | the same in a player narrower than the narrow page tier | `0.875rem` (14px) |
+| `--site-player-fs-tip` | the tip's words | `0.875rem` (14px) |
+| `--site-player-fs-tip-narrow` | the same in a narrow player | `0.8125rem` (13px) |
 | `--site-dark-canvas` | a dark band's ground (`data-band="dark"`) | `var(--sidebar)` |
 | `--site-dark-surface` | a dark band's cards and chosen options | `var(--sidebar)` |
 | `--site-dark-surface-sunken` | a dark band's sunken ground | `var(--sidebar-accent)` |

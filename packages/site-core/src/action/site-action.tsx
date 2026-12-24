@@ -2,7 +2,8 @@ import { useId, useRef, type MouseEvent, type ReactNode } from "react";
 import { slotAttributes } from "@simplix-react/ui/design";
 
 import { SiteLink } from "../link/site-link";
-import { actionPad, siteActionReasonStyle, siteActionStyle } from "./site-action.style";
+import { siteSpinnerStyle } from "../page/site-page.style";
+import { actionPad, siteActionReasonStyle, siteActionStyle, siteActionWaitLabelStyle, siteActionWaitStyle, siteActionWaitTextStyle } from "./site-action.style";
 import { SiteReasonTip, useReasonTip } from "./site-reason-tip";
 
 /**
@@ -67,7 +68,9 @@ export interface SiteActionBase {
   readonly elementId?: string;
   /**
    * The action waits for the answer to its last press: it is drawn disabled, with this sentence saying
-   * what is happening (「Sending the request」) as its reason, whatever `disabled` says. A product
+   * what is happening (「Sending the request」) in the place of its label beside a turning ring, and as
+   * its reason, whatever `disabled` says. The action keeps its name and never gets narrower than its
+   * label, so what stands beside it does not move when the wait starts. A product
    * passes the run's state here (`pending: create.pending ? t("sending") : undefined`) instead of
    * writing the action twice, once to press and once refused; the sentence says what the wait is for,
    * never the action's own label again.
@@ -137,7 +140,9 @@ export function SiteAction({ id, label, href, onSelect, tone, disabled: refused 
   const waiting = pending !== undefined;
   const disabled = refused || waiting;
   const reason = waiting ? pending : refusedFor;
-  const refusal = useRefusal(disabled, reason, waiting ? undefined : describedBy);
+  // The waiting sentence is on the button itself, so the button is described by it there.
+  const waitId = useId();
+  const refusal = useRefusal(disabled, reason, waiting ? waitId : describedBy);
   const button = useRef<HTMLButtonElement>(null);
   const holding = disabled && button.current !== null && button.current.ownerDocument.activeElement === button.current;
   // A refusal (not a wait) keeps the button pressable and focusable, refused through
@@ -172,6 +177,7 @@ export function SiteAction({ id, label, href, onSelect, tone, disabled: refused 
         aria-busy={waiting || undefined}
         aria-pressed={pressed}
         aria-label={name}
+        aria-labelledby={waiting && name === undefined ? `${waitId}-label` : undefined}
         aria-describedby={refusal.describedBy}
         onClick={
           explains
@@ -188,7 +194,20 @@ export function SiteAction({ id, label, href, onSelect, tone, disabled: refused 
         onFocus={explains ? tip.enter : undefined}
         onBlur={explains ? tip.leave : undefined}
       >
-        {content}
+        {waiting ? (
+          <span {...slotAttributes(siteActionWaitStyle, {})}>
+            <span {...slotAttributes(siteActionWaitLabelStyle, {})}>
+              {icon}
+              <span id={`${waitId}-label`}>{label}</span>
+            </span>
+            <span {...slotAttributes(siteActionWaitTextStyle, {})}>
+              <span {...slotAttributes(siteSpinnerStyle, {})} aria-hidden="true" />
+              <span id={waitId}>{pending}</span>
+            </span>
+          </span>
+        ) : (
+          content
+        )}
       </button>
       {refusal.hidden}
       {explains && refusedFor !== undefined ? (

@@ -42,47 +42,49 @@
   --site-bad: var(--destructive-text);
   --site-bad-soft: color-mix(in srgb, var(--destructive) 14%, transparent);
 
-  /* Type: the text family, the display family for titles and prices, and the steps. */
+  /* Type: the text family, the display family for titles and prices, and the steps. Sizes and line
+     heights are `rem`, so every text grows together when a reader sets a larger base size in the
+     browser; a product that writes its own steps writes them in `rem` too. */
   --site-font-sans: var(--font-sans);
   --site-font-display: var(--font-sans);
   --site-font-mono: var(--font-mono);
-  --site-fs-base: 13px;
-  --site-lh-base: 19.5px;
+  --site-fs-base: 0.8125rem;
+  --site-lh-base: 1.21875rem;
   --site-fw-base: 400;
-  --site-fs-body: 14px;
-  --site-lh-body: 22px;
-  --site-fs-body-pane: 13px;
-  --site-lh-body-pane: 20px;
-  --site-fs-caption: 12px;
-  --site-lh-caption: 16px;
+  --site-fs-body: 0.875rem;
+  --site-lh-body: 1.375rem;
+  --site-fs-body-pane: 0.8125rem;
+  --site-lh-body-pane: 1.25rem;
+  --site-fs-caption: 0.75rem;
+  --site-lh-caption: 1rem;
   --site-fw-caption: 500;
-  --site-fs-label: 11px;
-  --site-lh-label: 14px;
+  --site-fs-label: 0.6875rem;
+  --site-lh-label: 0.875rem;
   --site-tracking-label: 0.02em;
-  --site-fs-heading: 16px;
-  --site-lh-heading: 24px;
-  --site-lh-reading: 26px;
-  --site-fs-notes: 13.5px;
-  --site-lh-notes: 24px;
-  --site-fs-input: 16px;
-  --site-lh-input: 24px;
-  --site-fs-digits: 20px;
-  --site-lh-digits: 24px;
+  --site-fs-heading: 1rem;
+  --site-lh-heading: 1.5rem;
+  --site-lh-reading: 1.625rem;
+  --site-fs-notes: 0.84375rem;
+  --site-lh-notes: 1.5rem;
+  --site-fs-input: 1rem;
+  --site-lh-input: 1.5rem;
+  --site-fs-digits: 1.25rem;
+  --site-lh-digits: 1.5rem;
   --site-fw-digits: 600;
-  --site-fs-subheading: 14px;
-  --site-lh-subheading: 20px;
-  --site-fs-headline: 23px;
-  --site-lh-headline: 26px;
-  --site-fs-stat: 24px;
-  --site-lh-stat: 28px;
+  --site-fs-subheading: 0.875rem;
+  --site-lh-subheading: 1.25rem;
+  --site-fs-headline: 1.4375rem;
+  --site-lh-headline: 1.625rem;
+  --site-fs-stat: 1.5rem;
+  --site-lh-stat: 1.75rem;
   --site-fw-stat: 750;
-  --site-fs-title: 26px;
-  --site-lh-title: 32px;
+  --site-fs-title: 1.625rem;
+  --site-lh-title: 2rem;
   --site-fw-title: 700;
-  --site-fs-display: 34px;
-  --site-lh-display: 40px;
-  --site-fs-display-xl: 44px;
-  --site-lh-display-xl: 48px;
+  --site-fs-display: 2.125rem;
+  --site-lh-display: 2.5rem;
+  --site-fs-display-xl: 2.75rem;
+  --site-lh-display-xl: 3rem;
   --site-fw-display: 750;
   --site-fw-strong: 600;
   --site-fw-bold: 700;
@@ -173,10 +175,10 @@
   --site-player-shadow: 0 14px 40px rgb(0 0 0 / 24%);
   --site-player-focus-ring: 0 0 0 2px var(--site-player-dock), 0 0 0 4px var(--site-player-ink);
   --site-player-focus-ring-inset: inset 0 0 0 3px var(--site-player-ink);
-  --site-player-fs-time: 15px;
-  --site-player-fs-time-narrow: 14px;
-  --site-player-fs-tip: 14px;
-  --site-player-fs-tip-narrow: 13px;
+  --site-player-fs-time: 0.9375rem;
+  --site-player-fs-time-narrow: 0.875rem;
+  --site-player-fs-tip: 0.875rem;
+  --site-player-fs-tip-narrow: 0.8125rem;
 
   /* The dark band's own values (a hero and the bar over it). */
   --site-dark-canvas: var(--sidebar);

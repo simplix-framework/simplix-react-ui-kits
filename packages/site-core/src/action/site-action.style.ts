@@ -14,13 +14,13 @@ import { defineSlotStyle } from "@simplix-react/ui/design";
  * cancelling a subscription); `danger` is outlined in the bad colour for an action that removes.
  *
  * <p>A refused action takes the disabled ground and ink. An action that waits for its answer
- * (`aria-busy`) is refused too, but it keeps its own tone, drawn at the `--site-recede` opacity: a
- * grey button reads as a refusal, and a press that is on its way is not one.
+ * (`aria-busy`) is refused too, but it keeps its own tone at full strength: a grey button reads as a
+ * refusal, and the sentence it draws while it waits (`siteActionWaitTextStyle`) is there to be read.
  */
 export const siteActionStyle = defineSlotStyle({
   slot: "site-action",
   base:
-    "inline-flex shrink-0 cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-(--site-radius-md) border border-transparent font-(family-name:--site-font-sans) font-(--site-fw-strong) no-underline outline-none transition-colors duration-(--site-duration-fast) ease-(--site-ease) focus-visible:shadow-[var(--site-focus-ring)] disabled:cursor-not-allowed disabled:not-aria-busy:border-transparent disabled:not-aria-busy:bg-(--site-control-disabled) disabled:not-aria-busy:text-(--site-ink-disabled) aria-disabled:cursor-not-allowed aria-disabled:not-aria-busy:border-transparent aria-disabled:not-aria-busy:bg-(--site-control-disabled) aria-disabled:not-aria-busy:text-(--site-ink-disabled) aria-busy:opacity-(--site-recede) [&_svg]:size-4 [&_svg]:shrink-0",
+    "inline-flex shrink-0 cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-(--site-radius-md) border border-transparent font-(family-name:--site-font-sans) font-(--site-fw-strong) no-underline outline-none transition-colors duration-(--site-duration-fast) ease-(--site-ease) focus-visible:shadow-[var(--site-focus-ring)] disabled:cursor-not-allowed disabled:not-aria-busy:border-transparent disabled:not-aria-busy:bg-(--site-control-disabled) disabled:not-aria-busy:text-(--site-ink-disabled) aria-disabled:cursor-not-allowed aria-disabled:not-aria-busy:border-transparent aria-disabled:not-aria-busy:bg-(--site-control-disabled) aria-disabled:not-aria-busy:text-(--site-ink-disabled) aria-busy:cursor-progress [&_svg]:size-4 [&_svg]:shrink-0",
   variants: {
     size: {
       md: "min-h-(--site-control) px-3.5 text-(length:--site-fs-body-pane) leading-(--site-lh-body-pane)",
@@ -52,6 +52,33 @@ export const siteActionStyle = defineSlotStyle({
     },
   },
   defaultVariants: { tone: "secondary", size: "md", block: false, pad: "size", narrow: "shown" },
+});
+
+/**
+ * What a waiting action draws: its label, unseen, and the waiting sentence over it in one cell, so the
+ * action is as wide as the wider of the two and never narrower than it was before the press.
+ */
+export const siteActionWaitStyle = defineSlotStyle({
+  slot: "site-action-wait",
+  base: "grid min-w-0 items-center",
+  variants: {},
+  defaultVariants: {},
+});
+
+/** The label of a waiting action: it holds the action's width and its name, and is not seen. */
+export const siteActionWaitLabelStyle = defineSlotStyle({
+  slot: "site-action-wait-label",
+  base: "col-start-1 row-start-1 inline-flex items-center justify-center gap-2 opacity-0",
+  variants: {},
+  defaultVariants: {},
+});
+
+/** What the action waits for, beside a turning ring; the words alone where less motion is asked for. */
+export const siteActionWaitTextStyle = defineSlotStyle({
+  slot: "site-action-wait-text",
+  base: "col-start-1 row-start-1 inline-flex min-w-0 items-center justify-center gap-2 [&_[data-slot=site-spinner]]:motion-reduce:hidden",
+  variants: {},
+  defaultVariants: {},
 });
 
 /** The side room an action takes: its size's, or a quiet action's narrower room for that size. */

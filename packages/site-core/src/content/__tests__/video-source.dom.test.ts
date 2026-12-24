@@ -48,6 +48,9 @@ describe("an uploaded file", () => {
     expect(menu.defaultPrevented).toBe(true);
     adapter.destroy();
     expect(host.querySelector("video")).toBeNull();
+    expect(video.hasAttribute("aria-label")).toBe(false);
+    fileSource("/videos/course.mp4", "Site safety").load(host);
+    expect(host.querySelector("video")?.getAttribute("aria-label")).toBe("Site safety");
   });
 
   it("reports the element's events under the player's names", () => {
@@ -137,6 +140,21 @@ describe("a YouTube video", () => {
     expect(host.contains(player.element)).toBe(true);
     expect(player.options.videoId).toBe("M7lc1UVf-VE");
     expect(player.options.playerVars).toEqual({ controls: 0, disablekb: 1, fs: 0, rel: 0, playsinline: 1, origin: window.location.origin });
+  });
+
+  it.each([
+    ["ko", { hl: "ko", cc_lang_pref: "ko" }],
+    ["en-US", { hl: "en-US", cc_lang_pref: "en" }],
+    ["ja", { hl: "ja", cc_lang_pref: "ja" }],
+  ])("is told the language the screen is drawn in (%s), for its captions and its own words", async (lang, told) => {
+    document.documentElement.lang = lang;
+    try {
+      youtubeSource("M7lc1UVf-VE", () => Promise.resolve(youtubeApi)).load(host);
+      await settle();
+      expect(FakeYouTubePlayer.made[0]?.options.playerVars).toMatchObject(told);
+    } finally {
+      document.documentElement.removeAttribute("lang");
+    }
   });
 
   it("holds what was asked before it was ready and does it once ready", async () => {
@@ -346,6 +364,18 @@ describe("a Vimeo video", () => {
       }
     }
     expect(frames.every((frame) => host.contains(frame))).toBe(true);
+  });
+
+  it("names its frame by the video, and by the service while no name is given", async () => {
+    const frames: HTMLIFrameElement[] = [];
+    const create = (frame: HTMLIFrameElement) => {
+      frames.push(frame);
+      return Promise.resolve(new FakeVimeoPlayer());
+    };
+    vimeoSource("76979871", undefined, create, "안전 교육").load(host);
+    vimeoSource("76979871", undefined, create).load(host);
+    await settle();
+    expect(frames.map((frame) => frame.title)).toEqual(["안전 교육", "Vimeo"]);
   });
 
   it("allows the frame what a protected video needs, so the SDK never reloads it and drops the player's listeners", async () => {

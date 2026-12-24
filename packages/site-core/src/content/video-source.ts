@@ -88,8 +88,19 @@ interface Asked {
   playing?: boolean;
 }
 
-/** An uploaded file, played by the browser's own video element with none of its controls. */
-export function fileSource(src: string): VideoSourceAdapter {
+/**
+ * The language the screen around `element` is drawn in, as the document says it (`<html lang>`), or
+ * undefined for a document that says none.
+ */
+function screenLanguage(element: HTMLElement): string | undefined {
+  return element.ownerDocument.documentElement.lang || undefined;
+}
+
+/**
+ * An uploaded file, played by the browser's own video element with none of its controls; `title`
+ * names the element.
+ */
+export function fileSource(src: string, title?: string): VideoSourceAdapter {
   const events = listeners();
   let video: HTMLVideoElement | undefined;
   const forwarded: ReadonlyArray<readonly [string, VideoSourceEvent]> = [
@@ -112,6 +123,7 @@ export function fileSource(src: string): VideoSourceAdapter {
       const created = element.ownerDocument.createElement("video");
       created.setAttribute("src", src);
       created.setAttribute("controlslist", "nodownload noplaybackrate");
+      if (title) created.setAttribute("aria-label", title);
       created.preload = "metadata";
       created.playsInline = true;
       created.disablePictureInPicture = true;
@@ -182,7 +194,8 @@ export interface YouTubePlayerOptions {
   videoId: string;
   width: string;
   height: string;
-  playerVars: { controls: 0; disablekb: 1; fs: 0; rel: 0; playsinline: 1; origin: string };
+  /** `hl` is the language of YouTube's own words, `cc_lang_pref` that of the captions. */
+  playerVars: { controls: 0; disablekb: 1; fs: 0; rel: 0; playsinline: 1; origin: string; hl?: string; cc_lang_pref?: string };
   events: {
     onReady: () => void;
     /** -1 unstarted, 0 ended, 1 playing, 2 paused, 3 buffering, 5 cued. */
@@ -323,6 +336,10 @@ export function youtubeSource(videoId: string, load: YouTubeLoader = loadYouTube
       holder = element.ownerDocument.createElement("div");
       placeUnder(element, holder);
       const target = holder;
+      // The words YouTube draws in its frame and the captions it picks follow the screen's language;
+      // told none, it follows the browser's account or the place the page is opened from.
+      const language = screenLanguage(element);
+      const spoken = language === undefined ? {} : { hl: language, cc_lang_pref: language.split("-")[0] };
       load().then(
         (api) => {
           if (gone) return;
@@ -330,7 +347,7 @@ export function youtubeSource(videoId: string, load: YouTubeLoader = loadYouTube
             videoId,
             width: "100%",
             height: "100%",
-            playerVars: { controls: 0, disablekb: 1, fs: 0, rel: 0, playsinline: 1, origin: window.location.origin },
+            playerVars: { controls: 0, disablekb: 1, fs: 0, rel: 0, playsinline: 1, origin: window.location.origin, ...spoken },
             events: {
               onReady: () => onReady(built),
               onStateChange: ({ data }) => {
@@ -451,9 +468,10 @@ const refusedChangesNothing = () => undefined;
  * frame the source makes itself ({@link vimeoPlayerAddress}). An unlisted video is opened with its
  * `hash`. A player that never gets ready reports `error`. Vimeo honours `controls: false` only for a
  * video whose owner's plan allows it; elsewhere its own bar shows, and a move made there is held to
- * what was watched by the player as any other.
+ * what was watched by the player as any other. The frame is named `title`, or by the service's name
+ * while none is given: a frame without a name is read as a bare 「frame」.
  */
-export function vimeoSource(videoId: string, hash?: string, create: VimeoFactory = createVimeoPlayer): VideoSourceAdapter {
+export function vimeoSource(videoId: string, hash?: string, create: VimeoFactory = createVimeoPlayer, title?: string): VideoSourceAdapter {
   const events = listeners();
   const asked: Asked = {};
   let player: VimeoPlayerLike | undefined;
@@ -473,6 +491,7 @@ export function vimeoSource(videoId: string, hash?: string, create: VimeoFactory
     load(element) {
       const frame = element.ownerDocument.createElement("iframe");
       frame.src = vimeoPlayerAddress(videoId, hash);
+      frame.title = title || "Vimeo";
       // `encrypted-media` lets a protected video start in this frame: without it the SDK answers the
       // frame's `drminitfailed` by adding it and reloading the frame, which forgets the player's events.
       frame.setAttribute("allow", "autoplay; fullscreen; encrypted-media");
@@ -563,14 +582,17 @@ export function vimeoSource(videoId: string, hash?: string, create: VimeoFactory
   };
 }
 
-/** The source of `source`: the file in a video element, or the service's player. */
-export function createVideoSource(source: SiteVideoSource): VideoSourceAdapter {
+/**
+ * The source of `source`: the file in a video element, or the service's player. `title` is what the
+ * video is called; YouTube names its own frame by the video's title.
+ */
+export function createVideoSource(source: SiteVideoSource, title?: string): VideoSourceAdapter {
   switch (source.kind) {
     case "file":
-      return fileSource(source.src);
+      return fileSource(source.src, title);
     case "youtube":
       return youtubeSource(source.videoId);
     case "vimeo":
-      return vimeoSource(source.videoId, source.hash);
+      return vimeoSource(source.videoId, source.hash, createVimeoPlayer, title);
   }
 }

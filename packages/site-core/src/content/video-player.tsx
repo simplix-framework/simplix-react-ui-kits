@@ -61,6 +61,11 @@ export interface SiteVideoProgress {
 /** Props for {@link SiteVideoPlayer}. */
 export interface SiteVideoPlayerProps {
   readonly source: SiteVideoSource;
+  /**
+   * What the video is called (the course's name): it names the video's element or its service's
+   * frame, which a screen reader otherwise reads as a bare 「frame」.
+   */
+  readonly title?: string;
   /** Seconds already counted as watched when the player opens. */
   readonly watchedSeconds?: number;
   /** Second the player starts at; never past watchedSeconds while restricted. */
@@ -195,7 +200,7 @@ export function SiteVideoPlayer(props: SiteVideoPlayerProps) {
     const host = stage.current;
     if (!host) return;
     const opening = latest.current;
-    const adapter = createVideoSource(opening.source);
+    const adapter = createVideoSource(opening.source, opening.title);
     player.current = adapter;
     watch.current = startWatch(opening.watchedSeconds ?? 0);
     playing.current = false;
@@ -416,11 +421,9 @@ export function SiteVideoPlayer(props: SiteVideoPlayerProps) {
             >
               <StepGlyph forward />
             </button>
-            <span {...slotAttributes(siteVideoPlayerTimeStyle, {})}>
-              {clockText(shown)} <span {...slotAttributes(siteVideoPlayerTotalStyle, {})}>/ {clockText(known ? view.duration : 0)}</span>
-            </span>
           </div>
           <div {...slotAttributes(siteVideoPlayerGaugeRowStyle, {})}>
+            <span {...slotAttributes(siteVideoPlayerTimeStyle, {})}>{clockText(shown)}</span>
             <span {...slotAttributes(siteVideoPlayerScrubStyle, {})} style={tipAt}>
               <span
                 {...slotAttributes(siteVideoPlayerGaugeStyle, { known })}
@@ -448,6 +451,7 @@ export function SiteVideoPlayer(props: SiteVideoPlayerProps) {
                 {tip ? labels.seekBlocked : ""}
               </span>
             </span>
+            <span {...slotAttributes(siteVideoPlayerTotalStyle, {})}>{clockText(known ? view.duration : 0)}</span>
             {percent !== null ? <span {...slotAttributes(siteVideoPlayerPercentStyle, {})}>{percent}</span> : null}
           </div>
           <div {...slotAttributes(siteVideoPlayerGroupStyle, { place: "end" })}>

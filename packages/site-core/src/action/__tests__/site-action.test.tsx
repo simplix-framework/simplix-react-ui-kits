@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 import { PlainSiteLink, SiteLinkProvider, type SiteLinkProps } from "../../link/site-link";
 import { bySlot, silentRefusals, tabStops, unmarked } from "../../testing/markup";
 import { SiteAction, type SiteActionSpec } from "../site-action";
-import { siteActionStyle } from "../site-action.style";
+import { siteActionStyle, siteActionWaitLabelStyle, siteActionWaitTextStyle } from "../site-action.style";
 
 describe("SiteAction", () => {
   it("draws an action with an address as a link and one without as a button", () => {
@@ -29,11 +29,13 @@ describe("SiteAction", () => {
   it("draws a pending action as a disabled button that says what it waits for, even with an address or a line of its own", () => {
     const html = renderToStaticMarkup(<SiteAction id="send" label="Send" href="/send" describedBy="note" onSelect={() => undefined} pending="Sending the request" />);
     const action = bySlot(html, "site-action")[0];
-    const reason = bySlot(html, "site-action-reason")[0];
     expect(action?.name).toBe("button");
     expect(action?.attributes.disabled).toBeDefined();
-    expect(action?.attributes["aria-describedby"]).toBe(reason?.attributes.id);
-    expect(html).toContain(">Sending the request</span>");
+    // The sentence stands on the button, once, and describes it; the button keeps its own name.
+    expect(html).toContain(`<span id="${String(action?.attributes["aria-describedby"])}">Sending the request</span>`);
+    expect(html.match(/Sending the request/g)).toHaveLength(1);
+    expect(html).toContain(`<span id="${String(action?.attributes["aria-labelledby"])}">Send</span>`);
+    expect(bySlot(html, "site-spinner")).toHaveLength(1);
     expect(html).not.toContain("href=");
     // It is marked busy, which the design draws in the action's own tone and not in the disabled grey.
     expect(action?.attributes["aria-busy"]).toBe("true");
@@ -42,6 +44,19 @@ describe("SiteAction", () => {
     expect(bySlot(idle, "site-action")[0]?.attributes.disabled).toBeUndefined();
     expect(bySlot(idle, "site-action")[0]?.attributes["aria-busy"]).toBeUndefined();
     expect(bySlot(idle, "site-action-reason")).toEqual([]);
+    expect(bySlot(idle, "site-action-wait")).toEqual([]);
+  });
+
+  it("holds the width of its label while it waits, keeps a given name, and turns no ring for a reader who asked for less motion", () => {
+    const html = renderToStaticMarkup(<SiteAction id="send" label="Send" name="Send the visit request" pending="Sending the request" />);
+    const action = bySlot(html, "site-action")[0];
+    expect(action?.attributes["aria-label"]).toBe("Send the visit request");
+    expect(action?.attributes["aria-labelledby"]).toBeUndefined();
+    // Both stand in the one cell of the grid, the label unseen: the cell is as wide as the wider.
+    for (const style of [siteActionWaitLabelStyle, siteActionWaitTextStyle]) expect(style.base).toContain("col-start-1 row-start-1");
+    expect(siteActionWaitLabelStyle.base).toContain("opacity-0");
+    expect(siteActionWaitTextStyle.base).toContain("motion-reduce:hidden");
+    expect(siteActionStyle.base).not.toMatch(/aria-busy:opacity/);
   });
 
   it("draws a refused action that is not waiting without the busy mark, so it keeps the disabled look", () => {

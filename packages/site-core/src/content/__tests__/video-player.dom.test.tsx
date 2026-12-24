@@ -2,9 +2,9 @@ import { act, createElement } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
-import type { VideoSourceAdapter, VideoSourceEvent } from "../video-source";
+import { createVideoSource, type VideoSourceAdapter, type VideoSourceEvent } from "../video-source";
 import { SiteVideoPlayer, type SiteVideoPlayerProps } from "../video-player";
-import { siteVideoPlayerButtonStyle, siteVideoPlayerDockStyle, siteVideoPlayerGaugeRowStyle, siteVideoPlayerGaugeStyle, siteVideoPlayerGroupStyle, siteVideoPlayerMainStyle } from "../video-player.style";
+import { siteVideoPlayerButtonStyle, siteVideoPlayerDockStyle, siteVideoPlayerGaugeRowStyle, siteVideoPlayerGaugeStyle, siteVideoPlayerGroupStyle, siteVideoPlayerMainStyle, siteVideoPlayerScrubStyle, siteVideoPlayerTimeStyle, siteVideoPlayerTotalStyle } from "../video-player.style";
 
 /**
  * The course video player over a fake source: the one gauge, the number at its end, the moves held
@@ -148,14 +148,17 @@ describe("the course video player", () => {
     expect(gauge().getAttribute("aria-label")).toBe("Position");
     expect(gauge().getAttribute("aria-valuenow")).toBe("60");
     expect(gauge().getAttribute("aria-valuemax")).toBe("600");
-    expect(slot("site-video-player-time")?.textContent).toBe("1:00 / 10:00");
+    expect(slot("site-video-player-time")?.textContent).toBe("1:00");
+    expect(slot("site-video-player-total")?.textContent).toBe("10:00");
   });
 
   it("percentLabelAtGaugeEnd", () => {
     opened(186, 60);
     const percent = slot("site-video-player-percent");
     expect(percent?.textContent).toBe("31%");
-    expect(percent?.previousElementSibling?.contains(gauge())).toBe(true);
+    // The share is the last of the gauge's line, after the length.
+    expect(percent?.nextElementSibling).toBeNull();
+    expect(gauge()!.compareDocumentPosition(percent!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     expect(host?.textContent).not.toContain("진도");
   });
 
@@ -221,7 +224,8 @@ describe("the course video player", () => {
     expect(slot("site-video-player-percent")?.textContent).toBe("0%");
     expect(slot("site-video-player-seen")?.style.width).toBe("0%");
     expect(slot("site-video-player-played")?.style.width).toBe("0%");
-    expect(slot("site-video-player-time")?.textContent).toBe("0:00 / 0:00");
+    expect(slot("site-video-player-time")?.textContent).toBe("0:00");
+    expect(slot("site-video-player-total")?.textContent).toBe("0:00");
     expect(onProgress).toHaveBeenLastCalledWith({ watchedSeconds: 30, positionSeconds: 0, durationSeconds: 0, percent: 0, playing: false });
     pressGauge(0.9);
     expect(source.seek).not.toHaveBeenCalled();
@@ -380,16 +384,16 @@ describe("the course video player", () => {
     expect(siteVideoPlayerGaugeStyle.base).not.toContain("before:h-11");
   });
 
-  it("ordersTheDockAsOneRow: play, the 10-second buttons, the clock, the gauge, the share, sound and full screen", () => {
+  it("ordersTheDockAsOneRow: play, the 10-second buttons, the position, the gauge, the length, the share, sound and full screen", () => {
     const enabled = Object.getOwnPropertyDescriptor(document, "fullscreenEnabled");
     Object.defineProperty(document, "fullscreenEnabled", { value: true, configurable: true });
     try {
       opened(186, 60);
       const dock = slot("site-video-player-dock") as HTMLElement;
-      const parts = [...dock.querySelectorAll<HTMLElement>("button, [role=slider], [data-slot='site-video-player-time'], [data-slot='site-video-player-percent']")].map(
+      const parts = [...dock.querySelectorAll<HTMLElement>("button, [role=slider], [data-slot='site-video-player-time'], [data-slot='site-video-player-total'], [data-slot='site-video-player-percent']")].map(
         (part) => part.getAttribute("aria-label") ?? part.dataset.slot,
       );
-      expect(parts).toEqual(["Play", "Back 10 seconds", "Forward 10 seconds", "site-video-player-time", "Position", "site-video-player-percent", "Mute", "Full screen"]);
+      expect(parts).toEqual(["Play", "Back 10 seconds", "Forward 10 seconds", "site-video-player-time", "Position", "site-video-player-total", "site-video-player-percent", "Mute", "Full screen"]);
       // The dock's children are the three blocks of the row, the gauge's in the middle.
       expect([...dock.children].map((child) => (child as HTMLElement).dataset.slot)).toEqual([
         "site-video-player-group",
@@ -400,6 +404,19 @@ describe("the course video player", () => {
       if (enabled) Object.defineProperty(document, "fullscreenEnabled", enabled);
       else delete (document as { fullscreenEnabled?: unknown }).fullscreenEnabled;
     }
+  });
+
+  it("never cuts a time: neither shrinks or ends in an ellipsis, and the gauge takes what they leave", () => {
+    for (const style of [siteVideoPlayerTimeStyle, siteVideoPlayerTotalStyle]) {
+      expect(style.base.split(" ")).toEqual(expect.arrayContaining(["shrink-0", "whitespace-nowrap", "tabular-nums"]));
+      expect(style.base).not.toMatch(/truncate|text-ellipsis|overflow-hidden/);
+    }
+    expect(siteVideoPlayerScrubStyle.base.split(" ")).toEqual(expect.arrayContaining(["min-w-0", "flex-1"]));
+  });
+
+  it("hands its source the name of the video", () => {
+    draw({ title: "Site safety" });
+    expect(vi.mocked(createVideoSource)).toHaveBeenLastCalledWith(expect.anything(), "Site safety");
   });
 
   it("keepsOneRowAboveTheNarrowTierAndTwoBelow", () => {

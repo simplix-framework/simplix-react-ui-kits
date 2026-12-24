@@ -70,8 +70,9 @@ export const siteVideoPlayerCoverDiscStyle = defineSlotStyle({
 });
 
 /**
- * The dock under the video, one row (the mock-up's 52px): play, 10 seconds back and forward and the
- * clock, the gauge with the share at its end taking the free width, then sound and full screen. Below
+ * The dock under the video, one row (the mock-up's 52px): play, 10 seconds back and forward, the gauge
+ * between the position and the length with the share at its end taking the free width, then sound and
+ * full screen. Below
  * the narrow page tier it wraps into two tight rows (82px): the gauge row first, directly under the
  * video, then the buttons. Its side padding is the frame's corner radius (16px, 12px when narrow), so
  * no visible shape reaches the rounded corners.
@@ -83,7 +84,7 @@ export const siteVideoPlayerDockStyle = defineSlotStyle({
   defaultVariants: {},
 });
 
-/** The gauge and the number at its end; below the narrow tier, the whole first row. */
+/** The gauge between the position and the length, and the share at its end; below the narrow tier, the whole first row. */
 export const siteVideoPlayerGaugeRowStyle = defineSlotStyle({
   slot: "site-video-player-gauge-row",
   base:
@@ -179,26 +180,30 @@ export const siteVideoPlayerPercentStyle = defineSlotStyle({
   defaultVariants: {},
 });
 
-/** The position and the length (`0:38 / 2:00`). */
+/**
+ * The position before the gauge (`0:38`). It never shrinks and is never cut: the gauge between the two
+ * times takes what they leave, so a video of over an hour shows both on a 320px phone too.
+ */
 export const siteVideoPlayerTimeStyle = defineSlotStyle({
   slot: "site-video-player-time",
   base:
-    "ml-2 min-w-0 truncate text-(length:--site-player-fs-time) font-(--site-fw-caption) tabular-nums @max-page-narrow/player:ml-1.5 @max-page-narrow/player:text-(length:--site-player-fs-time-narrow)",
+    "shrink-0 whitespace-nowrap text-(length:--site-player-fs-time) font-(--site-fw-caption) tabular-nums @max-page-narrow/player:text-(length:--site-player-fs-time-narrow)",
   variants: {},
   defaultVariants: {},
 });
 
-/** The length after the position, dimmer. */
+/** The length after the gauge (`2:00`), dimmer than the position. */
 export const siteVideoPlayerTotalStyle = defineSlotStyle({
   slot: "site-video-player-total",
-  base: "text-(--site-player-ink-muted)",
+  base:
+    "shrink-0 whitespace-nowrap text-(length:--site-player-fs-time) font-(--site-fw-caption) tabular-nums text-(--site-player-ink-muted) @max-page-narrow/player:text-(length:--site-player-fs-time-narrow)",
   variants: {},
   defaultVariants: {},
 });
 
 /**
- * A group of the dock's buttons: `lead` holds play, the 10-second buttons and the clock at the start,
- * `end` sound and full screen. Below the narrow tier `lead` takes the free width of the button row.
+ * A group of the dock's buttons: `lead` holds play and the 10-second buttons at the start, `end`
+ * sound and full screen. Below the narrow tier `lead` takes the free width of the button row.
  */
 export const siteVideoPlayerGroupStyle = defineSlotStyle({
   slot: "site-video-player-group",
