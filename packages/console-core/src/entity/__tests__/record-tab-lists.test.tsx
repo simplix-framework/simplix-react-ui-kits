@@ -47,6 +47,14 @@ describe("the count of a tab's list", () => {
     const answering = { ...grants, list: { ...grants.list, rows: undefined, list: { isLoading: true, pagination: { total: 0 } } } } as unknown as RecordTabList;
     expect(tabListsCount([answering, documents])).toBeUndefined();
   });
+
+  it("is unknown for a list whose read failed, and where the screen says it does not know", () => {
+    const read = (error: Error | null) =>
+      ({ ...grants, list: { ...grants.list, rows: undefined, list: { isLoading: false, error, isPaused: false, failureCount: 0, data: [], pagination: { total: 0 } } } }) as unknown as RecordTabList;
+    expect(tabListCount(read(new Error("refused")))).toBeUndefined();
+    expect(tabListCount(read(null))).toBe(0);
+    expect(tabListCount({ ...read(null), count: undefined })).toBeUndefined();
+  });
 });
 
 describe("the list a tab keeps chosen", () => {

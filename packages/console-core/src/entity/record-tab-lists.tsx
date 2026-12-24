@@ -4,20 +4,21 @@ import { slotAttributes } from "@simplix-react/ui/design";
 import { SegmentedControl } from "@simplix-react/ui/interaction";
 import { useGroupedFigure } from "@simplix-react/i18n/react";
 
+import { listTotal } from "./list-total";
 import { RecordVerbs } from "./record-blocks";
 import type { RecordTabContent, RecordTabList } from "./record-detail-types";
 import { SubList } from "./record-detail-sublist";
 import { recordTabListsChoiceStyle } from "./record-tab-lists.style";
 
 /**
- * The rows one of a tab's lists holds: the count the screen gave, else the list's own total once it
- * has answered, `undefined` while it has not.
+ * The rows one of a tab's lists holds: the count the screen gave, else the list's own total,
+ * `undefined` while the list was not read. A screen that states `count: undefined` says that it does
+ * not know the count, so the list's own total, 0 after a failed read, does not stand in for it.
  */
 export function tabListCount(entry: RecordTabList): number | undefined {
-  if (entry.count !== undefined) return entry.count;
+  if ("count" in entry) return entry.count;
   const server = entry.list.list;
-  if (server) return server.isLoading ? undefined : server.pagination.total;
-  return entry.list.rows?.length;
+  return server ? listTotal(server) : entry.list.rows?.length;
 }
 
 /**
