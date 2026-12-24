@@ -6,7 +6,8 @@ import { useTranslation } from "@simplix-react/i18n/react";
 import { partAttributes, slotAttributes } from "@simplix-react/ui/design";
 import { PlateViewer } from "@simplix-react/ui/plate-viewer";
 
-import { AttachmentViewerButton, type AttachmentAddress } from "../attachment/attachment-viewer";
+import { AttachmentFile } from "../attachment/attachment-file";
+import type { AttachmentAddress } from "../attachment/attachment-viewer";
 import { AttachmentThumbnail, PictureThumbnail, type ThumbnailSize } from "../attachment/attachment-thumbnail";
 import { useConsoleReferences } from "../identity/console-product";
 import { InitialsAvatar } from "../identity/initials-avatar";
@@ -63,6 +64,12 @@ export interface RecordFileValue {
   readonly downloadName?: string;
   /** Off for a file the reader may read here and not take away. */
   readonly allowDownload?: boolean;
+  /**
+   * The record states the file's stored name, its size and its description beside the button, read
+   * from the list of the file's group when the value is drawn. `false` draws the button alone and
+   * reads nothing until it is pressed.
+   */
+  readonly facts?: false;
 }
 
 /** A stored picture a record shows: where it lives, and what it shows for a reader who cannot see it. */
@@ -156,7 +163,10 @@ export type RecordValue =
   | { readonly meter: RecordMeterValue }
   /** A formatted document, as the editor stored it: drawn formatted, read-only. */
   | { readonly rich: string }
-  /** A stored file of the record: a button that opens it in the viewer, read when it opens. */
+  /**
+   * A stored file of the record: a button that opens it in the viewer, read when it opens, and
+   * beside it the file's stored name, size and description.
+   */
   | { readonly file: RecordFileValue }
   /** A stored picture of the record, drawn small and read when it is drawn. */
   | { readonly image: RecordImageValue }
@@ -308,7 +318,7 @@ export function RecordValueView({ value, label }: { readonly value: RecordValue;
       </Flex>
     );
   }
-  if ("file" in value) return <AttachmentViewerButton address={value.file.address} label={value.file.label} title={value.file.title} downloadName={value.file.downloadName} allowDownload={value.file.allowDownload} />;
+  if ("file" in value) return <AttachmentFile address={value.file.address} label={value.file.label} title={value.file.title} downloadName={value.file.downloadName} allowDownload={value.file.allowDownload} facts={value.file.facts} />;
   if ("place" in value) {
     return isPlace(value.place) ? <DetailFields.DetailLocationField latitude={value.place.latitude} longitude={value.place.longitude} /> : <EmptyValue />;
   }

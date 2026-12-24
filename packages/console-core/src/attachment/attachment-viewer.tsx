@@ -170,10 +170,12 @@ export interface AttachmentViewerButtonProps {
   readonly title: string;
   readonly downloadName?: string;
   readonly allowDownload?: boolean;
+  /** What is known of the file beside its name, drawn at the start of the viewer's footer. */
+  readonly facts?: AttachmentViewerDialogProps["facts"];
 }
 
 /** A button that opens a stored file of a record in {@link AttachmentViewerDialog}, read when it opens. */
-export function AttachmentViewerButton({ address, label, title, downloadName, allowDownload }: AttachmentViewerButtonProps) {
+export function AttachmentViewerButton({ address, label, title, downloadName, allowDownload, facts }: AttachmentViewerButtonProps) {
   const [open, setOpen] = useState(false);
   const opener = useRef<HTMLButtonElement>(null);
   return (
@@ -181,7 +183,7 @@ export function AttachmentViewerButton({ address, label, title, downloadName, al
       <Button ref={opener} type="button" size="sm" variant="outline" onClick={() => setOpen(true)}>
         {label}
       </Button>
-      <AttachmentViewerDialog open={open} onClose={() => setOpen(false)} title={title} read={() => fetchAttachmentBlob(address)} downloadName={downloadName} allowDownload={allowDownload} returnFocusTo={opener} />
+      <AttachmentViewerDialog open={open} onClose={() => setOpen(false)} title={title} read={() => fetchAttachmentBlob(address)} downloadName={downloadName} allowDownload={allowDownload} facts={facts} returnFocusTo={opener} />
     </>
   );
 }
