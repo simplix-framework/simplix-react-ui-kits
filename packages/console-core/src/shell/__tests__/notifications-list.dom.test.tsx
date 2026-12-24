@@ -125,6 +125,12 @@ describe("ConsoleNotificationsList", () => {
     expect(drawn.querySelector('[role="status"] button')).toBeNull();
   });
 
+  it("writes no count on the tab while the waiting work is read for the first time", () => {
+    const drawn = draw({ tabs: { ...tabs, waitingEmpty: "Reading" }, openOn: "waiting", waiting: null, messages: [] });
+    expect(drawn.querySelector('[role="tab"][aria-selected="true"]')?.textContent).toBe("To do");
+    expect(drawn.querySelector('[role="tabpanel"]')?.textContent).toBe("Reading");
+  });
+
   it("says it in the one list too", () => {
     const drawn = draw({ waiting: [], waitingUnread: { text: "Could not load" }, messages: [] });
     expect(drawn.textContent).toBe("Could not load");

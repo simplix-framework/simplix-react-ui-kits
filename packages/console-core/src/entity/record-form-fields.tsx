@@ -283,10 +283,13 @@ function FieldBody({ field, value, onChange, error, liveError, warning, errorsSh
       return <ChoiceDetailField field={field} common={common} error={error} value={(value ?? { choice: null }) as ChoiceDetailValue} onChange={onChange} />;
     case "repeat":
       return <RepeatField field={field} common={common} checked={Boolean(error)} errorsShown={Boolean(errorsShown)} refused={partRefusals(field.key, refusedPaths)} value={(value as readonly Record<string, unknown>[]) ?? []} onChange={onChange} />;
-    case "part":
+    case "part": {
       // What a refusal says of something inside the part is the body's to draw where it belongs, so
-      // the field itself says only what was said of the part as a whole.
-      return <FieldWrapper {...labelled} error={error ? message : refusedPaths?.[field.key]}>{field.render({ value, onChange, values: values ?? {}, refused: partRefusals(field.key, refusedPaths), errorsShown: Boolean(errorsShown), disabled })}</FieldWrapper>;
+      // the field itself says only what was said of the part as a whole: by the form's own check or
+      // the screen's (`fieldErrors`), and otherwise by the server.
+      const said = error || liveError ? message : refusedPaths?.[field.key];
+      return <FieldWrapper {...labelled} error={said}>{field.render({ value, onChange, values: values ?? {}, refused: partRefusals(field.key, refusedPaths), errorsShown: Boolean(errorsShown), message: said, disabled })}</FieldWrapper>;
+    }
     case "place": {
       const place = (value ?? { latitude: 0, longitude: 0 }) as RecordPlace;
       return <FormFields.LocationPickerField {...common} latitude={place.latitude} longitude={place.longitude} onLocationChange={(latitude, longitude) => onChange({ latitude, longitude })} />;

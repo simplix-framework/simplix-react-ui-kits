@@ -28,6 +28,7 @@ function body(part: RecordFormPart): ReactNode {
     { "data-testid": "body" },
     createElement("button", { type: "button", "data-testid": "raise", disabled: part.disabled, onClick: () => part.onChange(count + 1) }, String(count)),
     createElement("span", { "data-testid": "mode" }, String(part.values.mode ?? "")),
+    createElement("span", { "data-testid": "message" }, part.message ? "marked" : ""),
     createElement("span", { "data-testid": "refused" }, Object.entries(part.refused).map(([path, message]) => `${path}=${message}`).join(";")),
   );
 }
@@ -106,6 +107,19 @@ describe("a part of a RecordForm the screen draws itself", () => {
     await vi.waitFor(() => expect(form.querySelector('[data-testid="refused"]')?.textContent).toBe("exam=No question"));
     // Once by the body, once by the field.
     expect(form.querySelector('[data-record-field="exam"]')?.textContent?.split("No question").length).toBe(3);
+  });
+
+  it("says under the field what the screen's own check says of the part, before any submit, and tells the body of it", async () => {
+    const sent = vi.fn();
+    const form = await mount({ onSubmit: sent, fieldErrors: (values) => (values.exam === 2 ? { exam: "Two is not enough" } : {}) });
+    const exam = () => form.querySelector('[data-record-field="exam"]')?.textContent;
+    expect(exam()).toContain("Two is not enough");
+    expect(form.querySelector('[data-testid="message"]')?.textContent).toBe("marked");
+    await submit(form);
+    expect(sent).not.toHaveBeenCalled();
+    act(() => form.querySelector<HTMLButtonElement>('[data-testid="raise"]')?.click());
+    expect(exam()).not.toContain("Two is not enough");
+    expect(form.querySelector('[data-testid="message"]')?.textContent).toBe("");
   });
 
   it("tells the body when the field is disabled", async () => {

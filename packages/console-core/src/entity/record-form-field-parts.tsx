@@ -223,8 +223,10 @@ export function ReferenceMultiField({ field, common, value, onChange }: { readon
       {value.length > 0 ? (
         <Flex gap="xs" wrap>
           {value.map((id) => (
-            <Badge key={id} variant="secondary">
-              {names.current.get(id) ?? id}
+            // A name longer than the field (the sentence of an exam question on a phone) goes on over more lines: kept on
+            // one it ran out of the window with its remove control, and the window scrolled sideways.
+            <Badge key={id} variant="secondary" className="h-auto min-w-0 max-w-full whitespace-normal text-start">
+              <span className="min-w-0 break-words">{names.current.get(id) ?? id}</span>
               {/* A locked list offers no remove control at all, rather than one that does nothing. */}
               {common.disabled ? null : (
                 <Button type="button" size="icon-xs" variant="ghost" aria-label={t("recordForm.remove")} onClick={() => onChange(value.filter((other) => other !== id))}>

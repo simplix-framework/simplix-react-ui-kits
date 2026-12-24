@@ -441,6 +441,12 @@ export interface RecordFormPart {
   readonly refused: Readonly<Record<string, string>>;
   /** Whether the form shows its errors now, which a body with required cells of its own follows. */
   readonly errorsShown: boolean;
+  /**
+   * What the form says under the field about the part as a whole, whoever said it: the form's
+   * required check, the screen's own check (`fieldErrors`) or the server. A body of one control
+   * marks that control by it and draws no message of its own.
+   */
+  readonly message?: string;
   readonly disabled: boolean;
 }
 

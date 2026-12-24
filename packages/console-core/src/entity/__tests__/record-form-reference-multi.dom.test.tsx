@@ -101,4 +101,15 @@ describe("a record form field that collects several records", () => {
     expect(listbox()).toBeNull();
     expect(badges()).toEqual(["Exit"]);
   });
+
+  // jsdom lays nothing out, so what lets a long name take more lines is read from the badge itself.
+  it("lets a name longer than the field go on over more lines, the remove control beside it", async () => {
+    await draw();
+    await press(document.querySelector('[role="combobox"]')!);
+    await press(row("Helmet"));
+    const badge = host?.querySelector('[data-slot="badge"]');
+    expect(badge?.className).toContain("max-w-full");
+    expect(badge?.className).toContain("whitespace-normal");
+    expect(badge?.querySelector("button")).not.toBeNull();
+  });
 });

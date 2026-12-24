@@ -79,8 +79,8 @@ export interface ConsoleTopBarNotifications {
   readonly open?: boolean;
   /** Opens and closes the list, or {@link UNBUILT} where nothing sends notifications yet. */
   readonly onOpenChange: ((open: boolean) => void) | typeof UNBUILT;
-  /** The work that waits on the reader, by the area of the menu it stands in. */
-  readonly waiting?: readonly NotificationArea[];
+  /** The work that waits on the reader, by the area of the menu it stands in; `null` while it is read for the first time. */
+  readonly waiting?: readonly NotificationArea[] | null;
   /**
    * Set while the counts of the waiting work are not all read: what the list says of it and the way to
    * read again. The bell's badge then marks its count as a part (「3+」, 「?」 for none).

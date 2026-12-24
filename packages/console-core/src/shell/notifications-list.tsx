@@ -108,8 +108,11 @@ export interface ConsoleNotificationsListProps {
   readonly title?: string;
   /** What the list says when nothing waits and no message stands. */
   readonly empty: string;
-  /** The work that waits, by area; a destination nothing waits at is not drawn, nor an area left with none. */
-  readonly waiting?: readonly NotificationArea[];
+  /**
+   * The work that waits, by area; a destination nothing waits at is not drawn, nor an area left with
+   * none. `null` while it is read for the first time, where the tab writes no count.
+   */
+  readonly waiting?: readonly NotificationArea[] | null;
   /**
    * Set while the waiting work was not read, or not all of it: said over the rows that were read, in
    * the place of `waitingEmpty` where there are none, and the tab then writes no count.
@@ -161,7 +164,7 @@ function shownCount(count: number): string {
 }
 
 /** The areas with something waiting, each with only the destinations that hold it. */
-export function waitingAreas(waiting: readonly NotificationArea[] | undefined): NotificationArea[] {
+export function waitingAreas(waiting: readonly NotificationArea[] | null | undefined): NotificationArea[] {
   return (waiting ?? []).map((area) => ({ ...area, rows: area.rows.filter((row) => row.count > 0) })).filter((area) => area.rows.length > 0);
 }
 
@@ -324,7 +327,7 @@ export function ConsoleNotificationsList({ title, empty, waiting, waitingUnread,
         {head}
         <div role="tablist" aria-label={tabs.label} className="flex" {...slotAttributes(notificationsTabsStyle, {})}>
           <NotificationsTabButton tab="messages" chosen={tab === "messages"} label={tabs.messages} count={unread ?? undefined} icon={<InboxIcon aria-hidden />} onChoose={setTab} />
-          <NotificationsTabButton tab="waiting" chosen={tab === "waiting"} label={tabs.waiting} count={waitingUnread ? undefined : waitingTotal} icon={<ClipboardListIcon aria-hidden />} onChoose={setTab} />
+          <NotificationsTabButton tab="waiting" chosen={tab === "waiting"} label={tabs.waiting} count={waitingUnread || waiting === null ? undefined : waitingTotal} icon={<ClipboardListIcon aria-hidden />} onChoose={setTab} />
         </div>
         <div role="tabpanel" aria-label={tab === "messages" ? tabs.messages : tabs.waiting} className="flex flex-col">
           {tab === "messages" ? (
