@@ -104,6 +104,14 @@ export const paletteMoreStyle = defineSlotStyle({
   defaultVariants: {},
 });
 
+/** What a press on a failed source's line does, at the line's end. */
+export const paletteRetryStyle = defineSlotStyle({
+  slot: "console-palette-retry",
+  base: "ml-auto text-sm font-medium text-primary",
+  variants: {},
+  defaultVariants: {},
+});
+
 /** The part of a result's name the query matched. */
 export const paletteMatchStyle = defineSlotStyle({
   slot: "console-palette-match",

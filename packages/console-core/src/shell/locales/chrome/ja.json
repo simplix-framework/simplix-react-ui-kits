@@ -85,6 +85,7 @@
       "heading": "レコード",
       "loading": "{{name}}を検索中…",
       "failed": "{{name}}を検索できませんでした",
+      "retry": "再試行",
       "showAll": "{{name}}ですべて表示",
       "none": "「{{query}}」に一致するレコードはありません",
       "tooShort": "2文字以上入力するとレコードも検索します"

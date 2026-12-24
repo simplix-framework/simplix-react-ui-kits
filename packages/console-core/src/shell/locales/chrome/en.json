@@ -85,6 +85,7 @@
       "heading": "Records",
       "loading": "Searching {{name}}…",
       "failed": "Couldn't search {{name}}",
+      "retry": "Try again",
       "showAll": "Show all in {{name}}",
       "none": "No records match “{{query}}”",
       "tooShort": "Type two or more characters to search records too"

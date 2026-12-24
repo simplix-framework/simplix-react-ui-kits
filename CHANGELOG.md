@@ -47,6 +47,7 @@ version and date, then opens a fresh `Unreleased` section for the following deve
 
 ### Fixed
 
+- The search window claims that no record matches only where every source answered: beside a source that failed the record may be in the one that did not. The line of a failed source is a press that asks that source again, and the window stays open (`FederatedSearchGroup.retry`).
 - The search window says that initial consonants find a menu on a Korean screen alone, and says it of the menus: the English and the Japanese screens told their readers of a Korean search they have no keys for.
 - A stored picture is saved under the name it was uploaded with, from the field and from the attachment viewer: the name the bytes were answered with is taken where the form holds no facts of the file, and `image.jpg` where there is none. A translated word (「등록된 이미지」) and `attachment` are no file names any more. The application's attachment transport answers with `namedBlobOf(response)`.
 - `RecordDetail` keeps the words and the action a screen gives its `read-failed` notice: the part for a record that was not read stands in the place of a notice with no action of its own alone.

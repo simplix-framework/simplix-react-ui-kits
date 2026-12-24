@@ -155,6 +155,41 @@ describe("the console's record search", () => {
     expect(found).toMatchObject({ key: "roles", status: "done", results: [{ title: "Kim's role" }] });
   });
 
+  it("asks a failed source again for the same text, and no other", async () => {
+    const users = source("users");
+    const roles = source("roles");
+    const search = createFederatedSearch<Row>();
+    search.setSources([users.declared, roles.declared]);
+    search.setQuery("kim");
+    vi.advanceTimersByTime(250);
+    users.asks[0]!.answer.reject(new Error("503"));
+    roles.asks[0]!.answer.resolve([]);
+    await settle();
+    expect(search.getState().groups[1]!.retry).toBeUndefined();
+    search.getState().groups[0]!.retry?.();
+    expect(search.getState().groups[0]).toMatchObject({ status: "loading", results: [] });
+    expect(users.asks.map((ask) => ask.query)).toEqual(["kim", "kim"]);
+    expect(roles.asks).toHaveLength(1);
+    users.asks[1]!.answer.resolve([{ id: "1", name: "Kim" }]);
+    await settle();
+    expect(search.getState().groups[0]).toMatchObject({ status: "done", results: [{ title: "Kim" }] });
+    expect(search.getState().groups[0]!.retry).toBeUndefined();
+  });
+
+  it("asks nothing again for a text that is no longer the one typed", async () => {
+    const users = source("users");
+    const search = createFederatedSearch<Row>();
+    search.setSources([users.declared]);
+    search.setQuery("kim");
+    vi.advanceTimersByTime(250);
+    users.asks[0]!.answer.reject(new Error("503"));
+    await settle();
+    const { retry } = search.getState().groups[0]!;
+    search.setQuery("kims");
+    retry?.();
+    expect(users.asks).toHaveLength(1);
+  });
+
   it("takes a body that is not a list of rows as the source failing, not as no records", async () => {
     const users = source("users");
     const search = createFederatedSearch<Row>();
@@ -217,8 +252,14 @@ describe("what the palette says about the text typed now", () => {
     expect(summarizeSearch({ query: "kim", waiting: true, groups: [] }, "kim").looking).toBe(true);
     expect(summarizeSearch({ query: "kim", waiting: false, groups: [group("loading")] }, "kim").looking).toBe(true);
   });
-  it("says no record matched once every source answered or failed and none found one", () => {
-    expect(summarizeSearch({ query: "kim", waiting: false, groups: [group("done"), group("failed")] }, "kim").noRecords).toBe(true);
+  it("says no record matched once every source answered and none found one", () => {
+    expect(summarizeSearch({ query: "kim", waiting: false, groups: [group("done")] }, "kim").noRecords).toBe(true);
+  });
+  it("claims nothing while any source failed: the record may be in the one that did not answer", () => {
+    expect(summarizeSearch({ query: "kim", waiting: false, groups: [group("done"), group("failed")] }, "kim").noRecords).toBe(false);
+  });
+  it("claims nothing where no source was asked", () => {
+    expect(summarizeSearch({ query: "kim", waiting: false, groups: [] }, "kim").noRecords).toBe(false);
   });
   it("says nothing of the kind while a source is asked, when a record was found, or when every source failed", () => {
     expect(summarizeSearch({ query: "kim", waiting: false, groups: [group("done"), group("loading")] }, "kim").noRecords).toBe(false);

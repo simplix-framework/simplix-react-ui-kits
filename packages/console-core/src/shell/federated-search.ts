@@ -60,6 +60,8 @@ export interface FederatedSearchGroup {
   readonly results: readonly FederatedSearchResult[];
   /** The list screen searched for the text, where the source has one. */
   readonly listHref?: string;
+  /** On a group that failed: asks its source again for the same text, and no other source. */
+  readonly retry?: () => void;
 }
 
 /** What the search stands at. */
@@ -76,7 +78,7 @@ export interface FederatedSearchState {
 export interface FederatedSearchSummary {
   /** Some source is still being asked, or the pause after the last key has not passed. */
   readonly looking: boolean;
-  /** Every source asked for this text answered or failed, at least one answered, and none found a record. */
+  /** Every source asked for this text answered, and none found a record. False while one failed: the record may be there. */
   readonly noRecords: boolean;
 }
 
@@ -90,9 +92,8 @@ export interface FederatedSearchSummary {
 export function summarizeSearch(state: FederatedSearchState, query: string): FederatedSearchSummary {
   const looking = state.waiting || state.groups.some((group) => group.status === "loading");
   const current = state.query === query && !state.waiting;
-  const settled = current && state.groups.every((group) => group.status !== "loading");
-  const found = state.groups.reduce((sum, group) => sum + group.results.length, 0);
-  return { looking, noRecords: settled && state.groups.some((group) => group.status === "done") && found === 0 };
+  const answered = current && state.groups.length > 0 && state.groups.every((group) => group.status === "done");
+  return { looking, noRecords: answered && state.groups.every((group) => group.results.length === 0) };
 }
 
 /** How the search treats a text. */
@@ -155,9 +156,36 @@ export function createFederatedSearch<Row = unknown>(options: FederatedSearchOpt
     ask += 1;
   };
 
-  const answer = (current: number, key: string, change: Pick<FederatedSearchGroup, "status" | "results">) => {
+  const answer = (current: number, key: string, change: Pick<FederatedSearchGroup, "status" | "results" | "retry">) => {
     if (current !== ask) return;
     publish({ ...state, groups: state.groups.map((group) => (group.key === key ? { ...group, ...change } : group)) });
+  };
+
+  /** Asks one source for the text of the ask in force; its answer or its failure is its own group's. */
+  const askSource = (source: FederatedSearchSource<Row>, query: string, current: number, signal: AbortSignal) => {
+    // A source that throws before it builds a request is failing like one whose request was refused.
+    let pending: Promise<readonly Row[]>;
+    try {
+      pending = Promise.resolve(source.search(query, signal));
+    } catch (error) {
+      pending = Promise.reject(error);
+    }
+    const retry = () => {
+      if (current !== ask) return;
+      answer(current, source.key, { status: "loading", results: [], retry: undefined });
+      askSource(sources.find((one) => one.key === source.key) ?? source, query, current, signal);
+    };
+    pending
+      .then((rows) => {
+        // A body that is not a list of rows is the source failing, not an empty answer.
+        if (!Array.isArray(rows)) throw new TypeError(`search source ${source.key} answered no list`);
+        const results = rows.flatMap((row) => {
+          const result = source.toResult(row);
+          return result ? [result] : [];
+        });
+        answer(current, source.key, { status: "done", results: results.slice(0, limit) });
+      })
+      .catch(() => answer(current, source.key, { status: "failed", results: [], retry }));
   };
 
   const run = (query: string) => {
@@ -178,27 +206,8 @@ export function createFederatedSearch<Row = unknown>(options: FederatedSearchOpt
         listHref: source.listHref?.(query),
       })),
     });
-    for (const source of asked) {
-      // Asked at once, so every source's request leaves in the same tick; a source that throws
-      // before it builds a request is failing like one whose request was refused.
-      let pending: Promise<readonly Row[]>;
-      try {
-        pending = Promise.resolve(source.search(query, abort.signal));
-      } catch (error) {
-        pending = Promise.reject(error);
-      }
-      pending
-        .then((rows) => {
-          // A body that is not a list of rows is the source failing, not an empty answer.
-          if (!Array.isArray(rows)) throw new TypeError(`search source ${source.key} answered no list`);
-          const results = rows.flatMap((row) => {
-            const result = source.toResult(row);
-            return result ? [result] : [];
-          });
-          answer(current, source.key, { status: "done", results: results.slice(0, limit) });
-        })
-        .catch(() => answer(current, source.key, { status: "failed", results: [] }));
-    }
+    // Asked at once, so every source's request leaves in the same tick.
+    for (const source of asked) askSource(source, query, current, abort.signal);
   };
 
   return {

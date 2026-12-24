@@ -1879,6 +1879,9 @@
   [data-slot="console-palette-more"][data-slot][data-s-console-palette-more] {
     @apply text-sm font-medium text-primary;
   }
+  [data-slot="console-palette-retry"][data-slot][data-s-console-palette-retry] {
+    @apply ml-auto text-sm font-medium text-primary;
+  }
   [data-slot="console-palette-status"][data-slot][data-s-console-palette-status] {
     @apply text-sm text-muted-foreground;
   }

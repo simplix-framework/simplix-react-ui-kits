@@ -32,6 +32,7 @@ import {
   paletteFieldStyle,
   paletteMatchStyle,
   paletteMoreStyle,
+  paletteRetryStyle,
   paletteStatusStyle,
   paletteStyle,
   paletteSubStyle,
@@ -394,9 +395,13 @@ export function ConsoleCommandPalette({ open, onOpenChange, commands, records, r
                   </CommandItem>
                 )}
                 {group.status === "failed" && (
-                  <CommandItem disabled value={`records:${group.key}:failed`}>
+                  // The press asks this source again and leaves the palette open: it is no destination.
+                  <CommandItem value={`records:${group.key}:failed`} onSelect={() => group.retry?.()}>
                     <TriangleAlertIcon aria-hidden />
                     <span {...slotAttributes(paletteStatusStyle, { tone: "failed" })}>{t("palette.records.failed", { name: group.label })}</span>
+                    <span className="shrink-0" {...slotAttributes(paletteRetryStyle, {})}>
+                      {t("palette.records.retry")}
+                    </span>
                   </CommandItem>
                 )}
                 {group.results.map((result) => {
@@ -425,9 +430,9 @@ export function ConsoleCommandPalette({ open, onOpenChange, commands, records, r
                 )}
               </CommandGroup>
             ))}
-            {/* The text found no record: said once under the destinations it did find, or, beside a
-                failed source, said for the sources that answered. */}
-            {noRecords && (shown.length > 0 || groups.length > 0) && (
+            {/* The text found no record in any source, all of which answered: said once under the
+                destinations it did find. A failed source says so itself, and nothing is claimed for it. */}
+            {noRecords && shown.length > 0 && (
               <CommandGroup heading={t("palette.records.heading")}>
                 <CommandItem disabled value="records:none">
                   <span {...slotAttributes(paletteStatusStyle, {})}>{t("palette.records.none", { query: found.query })}</span>

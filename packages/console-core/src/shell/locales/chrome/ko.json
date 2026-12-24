@@ -85,6 +85,7 @@
       "heading": "레코드",
       "loading": "{{name}}에서 찾는 중…",
       "failed": "{{name}} 검색에 실패했습니다",
+      "retry": "다시 시도",
       "showAll": "{{name}}에서 모두 보기",
       "none": "「{{query}}」에 맞는 레코드가 없습니다",
       "tooShort": "두 글자 이상 입력하면 레코드도 찾습니다"
