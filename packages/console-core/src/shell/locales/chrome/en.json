@@ -64,7 +64,7 @@
     "move": "Move",
     "run": "Open",
     "newTab": "Open in a new tab",
-    "choseong": "Korean initial consonants also match",
+    "choseong": "Menus also match by Korean initial consonants",
     "groups": {
       "recent": "Recent",
       "go": "Go to",

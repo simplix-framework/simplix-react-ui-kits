@@ -225,7 +225,7 @@ interface PaletteRow {
  * opens the selected record or destination in a new tab.
  */
 export function ConsoleCommandPalette({ open, onOpenChange, commands, records, recents, navigate, onOpened }: ConsoleCommandPaletteProps) {
-  const { t } = useTranslation(`${PACKAGE_NAMESPACE}/chrome`);
+  const { t, locale } = useTranslation(`${PACKAGE_NAMESPACE}/chrome`);
   const [query, setQuery] = useState("");
   const [selected, setSelected] = useState("");
   const trimmed = query.trim();
@@ -454,7 +454,8 @@ export function ConsoleCommandPalette({ open, onOpenChange, commands, records, r
               {t("palette.newTab")}
             </span>
           )}
-          <span>{t("palette.choseong")}</span>
+          {/* The initial consonants find the menus of a Korean screen alone: no other language has them. */}
+          {locale.toLowerCase().startsWith("ko") ? <span>{t("palette.choseong")}</span> : null}
         </div>
       </DialogContent>
     </Dialog>
