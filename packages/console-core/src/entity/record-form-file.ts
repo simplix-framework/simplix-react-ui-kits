@@ -33,6 +33,14 @@ export interface RecordFileSource {
    * offers a download.
    */
   readonly directDownload?: boolean;
+  /**
+   * The files are public and the record's attachment endpoints serve neither `download` nor
+   * `thumbnail` (an installation's logo): the field draws and saves a file from the address its
+   * record carries. Absent, the field reads a file through those endpoints with the reader's
+   * sign-in, since the address of a file kept private answers nobody and one of another origin
+   * is opened by the browser and not saved.
+   */
+  readonly publicRead?: boolean;
 }
 
 /**
@@ -96,6 +104,32 @@ export function imageFileRefusal(picked: { readonly size: number; readonly type:
   if (rule.mimeTypes.length > 0 && !rule.mimeTypes.includes(picked.type)) return "wrongType";
   if (picked.size > rule.maxFileSize) return "tooLarge";
   return undefined;
+}
+
+/** How the content of a picture starts, for the types a browser names a file by its ending alone. */
+const PICTURE_SIGNATURE: Readonly<Record<string, (head: Uint8Array) => boolean>> = {
+  "image/png": (head) => [0x89, 0x50, 0x4e, 0x47].every((byte, at) => head[at] === byte),
+  "image/jpeg": (head) => head[0] === 0xff && head[1] === 0xd8 && head[2] === 0xff,
+  "image/gif": (head) => String.fromCharCode(...head.slice(0, 4)) === "GIF8",
+  "image/webp": (head) => String.fromCharCode(...head.slice(0, 4)) === "RIFF" && String.fromCharCode(...head.slice(8, 12)) === "WEBP",
+};
+
+/**
+ * Whether a picked file is a picture by its name alone. A browser reads a file's type from its
+ * ending, so a text file named `photo.jpg` reads as a JPEG and is refused by the server only after
+ * it was sent; the first bytes tell it before. A picture of another of the known types passes, and
+ * so does a file of a type not known here or one the browser cannot read: the server judges those.
+ *
+ * @param picked the file, whose media type the field already takes
+ */
+export async function pictureByNameAlone(picked: Blob): Promise<boolean> {
+  if (!PICTURE_SIGNATURE[picked.type]) return false;
+  try {
+    const head = new Uint8Array(await picked.slice(0, 12).arrayBuffer());
+    return !Object.values(PICTURE_SIGNATURE).some((starts) => starts(head));
+  } catch {
+    return false;
+  }
 }
 
 function uploadedAt(record: AttachmentRecord): number {

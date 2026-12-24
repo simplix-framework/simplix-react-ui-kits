@@ -45,4 +45,16 @@ describe("useRecordFileApi", () => {
 
     expect(createFileFieldApi.mock.calls[0][0].directDownload).toBeUndefined();
   });
+
+  it("reads a stored file through the endpoints, with the reader's sign-in", () => {
+    renderToStaticMarkup(createElement(Probe, { source: address }));
+
+    expect(createFileFieldApi.mock.calls[0][0].authenticatedBlob).toBe(true);
+  });
+
+  it("reads a public file from the address of its record", () => {
+    renderToStaticMarkup(createElement(Probe, { source: { ...address, publicRead: true } }));
+
+    expect(createFileFieldApi.mock.calls[0][0].authenticatedBlob).toBe(false);
+  });
 });
