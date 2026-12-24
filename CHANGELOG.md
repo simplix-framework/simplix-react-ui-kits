@@ -17,6 +17,7 @@ version and date, then opens a fresh `Unreleased` section for the following deve
 - `ConsoleNotificationsList` and `ConsoleTopBarNotifications` take `waitingUnread` (`text`, `retry`): work that waits and could not be counted is told over the rows that were read, its tab writes no count, and the badge of the bell marks a part as a part (「3+」, 「?」 where nothing was read; `countBadgeText`), where an unread count was drawn as nothing to do.
 - `RecordTree` takes `failure` (`onRetry`): a tree whose rows could not be read says so in its place with 「다시 시도」, where it said there were none.
 - `SiteVideoPlayer` takes `title`, which names the video's element or its service's frame for a screen reader. The words YouTube draws and the captions it picks follow the language of the document (`<html lang>`).
+- `SitePanel` takes `level`: `2` draws its title as an h2 where the panel stands right under the page's title. It stays an h3 when unset.
 - `lookupFromList` takes `read`, the kind's own read by id: a reference the search does not return is told as deleted only when that read says so.
 
 ### Changed

@@ -31,18 +31,24 @@ export const shareWidth = (share: number): string => `${Math.max(0, Math.min(1, 
 
 /** Props for {@link SitePanel}. */
 export interface SitePanelProps {
-  /** The panel's title (an `h3`), or none. */
+  /** The panel's title, or none. */
   readonly title?: ReactNode;
+  /**
+   * The title's heading level: `3` inside a section that has a heading of its own (the default), `2`
+   * where the panel stands right under the page's title, so no level is skipped.
+   */
+  readonly level?: 2 | 3;
   /** The panel's accessible name when it is a region of its own ("Last 14 days"). */
   readonly label?: string;
   readonly children: ReactNode;
 }
 
 /** A bordered panel inside a section: a meter, a chart, or what the free plan gives. */
-export function SitePanel({ title, label, children }: SitePanelProps) {
+export function SitePanel({ title, level = 3, label, children }: SitePanelProps) {
+  const Title = level === 2 ? "h2" : "h3";
   return (
     <section {...slotAttributes(sitePanelStyle, {})} aria-label={label}>
-      {title !== undefined ? <h3 {...slotAttributes(sitePanelTitleStyle, {})}>{title}</h3> : null}
+      {title !== undefined ? <Title {...slotAttributes(sitePanelTitleStyle, {})}>{title}</Title> : null}
       {children}
     </section>
   );

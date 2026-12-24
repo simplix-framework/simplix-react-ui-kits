@@ -178,6 +178,13 @@ describe("figures", () => {
     expect(tabStops(html)).toHaveLength(2);
     expect(unmarked(html)).toEqual([]);
   });
+
+  it("draws a panel's title one level under the page's title where the panel stands right under it", () => {
+    const html = renderToStaticMarkup(<SitePanel title="Steps of this visit" level={2}>one</SitePanel>);
+    expect(bySlot(html, "site-panel-title")[0]?.name).toBe("h2");
+    expect(bySlot(html, "site-panel-title")[0]?.attributes).toEqual(bySlot(renderToStaticMarkup(<SitePanel title="Steps of this visit">one</SitePanel>), "site-panel-title")[0]?.attributes);
+  });
+
   it("draws a row's state before its actions", () => {
     const html = renderToStaticMarkup(<TableActions badge={<span data-slot="site-chip">Refund requested</span>} actions={[{ id: "pdf", label: "PDF" }]} />);
     expect(html.indexOf('data-slot="site-chip"')).toBeGreaterThan(-1);
