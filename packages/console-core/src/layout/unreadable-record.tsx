@@ -2,7 +2,7 @@ import { useTranslation } from "@simplix-react/i18n/react";
 import { Button } from "@simplix-react/ui";
 
 import { recordIsAbsent, recordIsOutOfScope } from "../api";
-import { KOREAN_PARTICLES, koreanParticle } from "../i18n";
+import { KOREAN_PARTICLES, localeParticle } from "../i18n";
 import { PACKAGE_NAMESPACE } from "./locales";
 import { StatePanel } from "./state-panel";
 
@@ -10,7 +10,8 @@ import { StatePanel } from "./state-panel";
 export interface UnreadableRecordProps {
   /**
    * What the record is called on this screen, so the sentence names the thing the reader asked
-   * for — 「작업」, 「회차」, 「짝」. The particle after it is worked out rather than written in.
+   * for — 「작업」, 「회차」, 「짝」. In Korean the particle after it is worked out rather
+   * than written in.
    */
   readonly record: string;
   /** Whatever the read handed back, which is what decides which of the three answers this is. */
@@ -57,9 +58,10 @@ export interface UnreadableRecordProps {
  * @returns the panel
  */
 export function UnreadableRecord({ record, error, size = "md", onRetry }: UnreadableRecordProps) {
-  const { t } = useTranslation(`${PACKAGE_NAMESPACE}/tiles`);
+  const { t, locale } = useTranslation(`${PACKAGE_NAMESPACE}/tiles`);
   const kind = recordIsOutOfScope(error) ? "denied" : recordIsAbsent(error) ? "absent" : "failed";
-  const object = record + koreanParticle(record, KOREAN_PARTICLES.object);
+  // Korean alone writes a particle after the noun; another language takes the noun as it is.
+  const object = record + localeParticle(locale, record, KOREAN_PARTICLES.object);
   return (
     <StatePanel
       icon={kind === "denied" ? "lock" : kind === "absent" ? "search-x" : "unplug"}
