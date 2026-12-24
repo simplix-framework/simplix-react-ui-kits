@@ -51,7 +51,7 @@ export const workCalendarLegendEntryStyle = defineSlotStyle({
 /** A category's colour bar in the legend. */
 export const workCalendarLegendBarStyle = defineSlotStyle({
   slot: "work-calendar-legend-bar",
-  base: "rounded-sm",
+  base: "rounded-sm forced-color-adjust-none",
   variants: {},
   defaultVariants: {},
 });

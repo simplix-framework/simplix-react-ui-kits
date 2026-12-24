@@ -38,7 +38,7 @@ export const siteSliderFillStyle = defineSlotStyle({
  */
 export const siteSliderThumbStyle = defineSlotStyle({
   slot: "site-slider-thumb",
-  base: "absolute top-1/2 block size-(--site-slider-thumb-size) -translate-1/2 rounded-(--site-radius-full) border-(length:--site-slider-thumb-ring) border-solid border-(--site-slider-thumb-line) bg-(--site-slider-thumb) outline-none transition-transform duration-(--site-duration-fast) ease-(--site-ease) hover:bg-(--site-slider-thumb-hover) focus-visible:shadow-[var(--site-focus-ring)] active:scale-(--site-slider-press)",
+  base: "absolute top-1/2 block size-(--site-slider-thumb-size) -translate-1/2 rounded-(--site-radius-full) border-(length:--site-slider-thumb-ring) border-solid border-(--site-slider-thumb-line) bg-(--site-slider-thumb) forced-colors:bg-[ButtonText] outline-none transition-transform duration-(--site-duration-fast) ease-(--site-ease) hover:bg-(--site-slider-thumb-hover) focus-visible:shadow-[var(--site-focus-ring)] active:scale-(--site-slider-press)",
   variants: {
     dragging: {
       true: "scale-(--site-slider-press)",

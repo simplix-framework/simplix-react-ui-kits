@@ -295,7 +295,7 @@ export const siteVideoTitleStyle = defineSlotStyle({
 /** How much of something has played or is done: a thin track and its filled share. */
 export const siteProgressStyle = defineSlotStyle({
   slot: "site-progress",
-  base: "relative block h-1.5 overflow-hidden rounded-(--site-radius-full) bg-(--site-surface-sunken)",
+  base: "relative block h-1.5 overflow-hidden rounded-(--site-radius-full) bg-(--site-surface-sunken) forced-colors:outline-1",
   variants: {},
   defaultVariants: {},
 });

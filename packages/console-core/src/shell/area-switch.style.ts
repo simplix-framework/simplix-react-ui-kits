@@ -43,7 +43,7 @@ export const areaSwitchStyle = defineSlotStyle({
  */
 export const areaInkStyle = defineSlotStyle({
   slot: "console-area-ink",
-  base: "h-0.5 bg-primary [transition:left_var(--dur-slow)_var(--ease),top_var(--dur-slow)_var(--ease),width_var(--dur-slow)_var(--ease)] mt-px",
+  base: "h-0.5 bg-primary forced-colors:bg-[Highlight] [transition:left_var(--dur-slow)_var(--ease),top_var(--dur-slow)_var(--ease),width_var(--dur-slow)_var(--ease)] mt-px",
   variants: {},
   defaultVariants: {},
 });

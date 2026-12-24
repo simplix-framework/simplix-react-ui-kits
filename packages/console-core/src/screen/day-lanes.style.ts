@@ -121,7 +121,7 @@ export const dayLaneFrameStyle = defineSlotStyle({
 export const dayLaneBarStyle = defineSlotStyle({
   slot: "console-day-lane-bar",
   as: "part",
-  base: "absolute top-1/2 h-4 -translate-y-1/2 rounded-sm",
+  base: "absolute top-1/2 h-4 -translate-y-1/2 rounded-sm forced-color-adjust-none",
   variants: {
     /** A soft bar is the part before the planned start; a dashed one is something still open. */
     look: { solid: "", soft: "opacity-40", dashed: "border border-dashed opacity-60" },

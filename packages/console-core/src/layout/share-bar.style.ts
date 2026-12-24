@@ -11,7 +11,7 @@ export const shareTrackStyle = defineSlotStyle({
 /** One segment of the proportion bar; the tone says which share it is. */
 export const shareSegmentStyle = defineSlotStyle({
   slot: "console-share-segment",
-  base: "",
+  base: "forced-color-adjust-none",
   variants: {
     tone: {
       primary: "bg-primary",

@@ -49,7 +49,7 @@ export const stageTrackStyle = defineSlotStyle({
 /** One stage on the bar. */
 export const stageSegmentStyle = defineSlotStyle({
   slot: "stage-segment",
-  base: "absolute inset-y-0 rounded-[var(--radius-xs)] bg-[var(--mark)] outline-none [transition:left_var(--dur-slow)_var(--ease),width_var(--dur-slow)_var(--ease),opacity_var(--dur-fast)_var(--ease),filter_var(--dur-fast)_var(--ease)] hover:brightness-110 focus-visible:shadow-[var(--focus-halo)]",
+  base: "absolute inset-y-0 rounded-[var(--radius-xs)] bg-[var(--mark)] forced-color-adjust-none outline-none [transition:left_var(--dur-slow)_var(--ease),width_var(--dur-slow)_var(--ease),opacity_var(--dur-fast)_var(--ease),filter_var(--dur-fast)_var(--ease)] hover:brightness-110 focus-visible:shadow-[var(--focus-halo)]",
   variants: {
     dimmed: { true: "opacity-40", false: "" },
   },

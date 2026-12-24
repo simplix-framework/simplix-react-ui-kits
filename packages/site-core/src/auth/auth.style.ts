@@ -166,10 +166,10 @@ export const sitePasswordStrengthStyle = defineSlotStyle({
 /** One bar of the strength. */
 export const sitePasswordStepStyle = defineSlotStyle({
   slot: "site-password-step",
-  base: "block h-1 flex-1 rounded-(--site-radius-full) transition-colors duration-(--site-duration-fast) ease-(--site-ease)",
+  base: "block h-1 flex-1 rounded-(--site-radius-full) forced-colors:outline-1 transition-colors duration-(--site-duration-fast) ease-(--site-ease)",
   variants: {
     on: {
-      true: "bg-(--site-accent)",
+      true: "bg-(--site-accent) forced-colors:bg-[Highlight]",
       false: "bg-(--site-surface-sunken)",
     },
   },

@@ -275,7 +275,7 @@ export const siteDayLabelStyle = defineSlotStyle({
 /** One day's bar; its height is the day's share of the tallest. */
 export const siteDayBarStyle = defineSlotStyle({
   slot: "site-day-bar",
-  base: "block w-full rounded-t-(--site-radius-sm) bg-(--site-accent)",
+  base: "block w-full rounded-t-(--site-radius-sm) bg-(--site-accent) forced-colors:bg-[Highlight]",
   variants: {},
   defaultVariants: {},
 });

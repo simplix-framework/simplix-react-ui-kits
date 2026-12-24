@@ -132,7 +132,7 @@ export const siteVideoPlayerTrackStyle = defineSlotStyle({
 /** The part watched, the part a viewer may move within; its width is the share. */
 export const siteVideoPlayerSeenStyle = defineSlotStyle({
   slot: "site-video-player-seen",
-  base: "absolute inset-y-0 left-0 rounded-(--site-radius-full) bg-(--site-player-seen)",
+  base: "absolute inset-y-0 left-0 rounded-(--site-radius-full) bg-(--site-player-seen) forced-colors:bg-[GrayText]",
   variants: {},
   defaultVariants: {},
 });
@@ -140,7 +140,7 @@ export const siteVideoPlayerSeenStyle = defineSlotStyle({
 /** The part up to the position; its width is the position's share. */
 export const siteVideoPlayerPlayedStyle = defineSlotStyle({
   slot: "site-video-player-played",
-  base: "absolute inset-y-0 left-0 rounded-(--site-radius-full) bg-(--site-player-played)",
+  base: "absolute inset-y-0 left-0 rounded-(--site-radius-full) bg-(--site-player-played) forced-colors:bg-[Highlight]",
   variants: {},
   defaultVariants: {},
 });
@@ -149,7 +149,7 @@ export const siteVideoPlayerPlayedStyle = defineSlotStyle({
 export const siteVideoPlayerKnobStyle = defineSlotStyle({
   slot: "site-video-player-knob",
   base:
-    "absolute top-1/2 size-4 -translate-1/2 rounded-(--site-radius-full) bg-(--site-player-knob) shadow-[var(--site-player-knob-shadow)] @max-page-narrow/player:size-3.75",
+    "absolute top-1/2 size-4 -translate-1/2 rounded-(--site-radius-full) bg-(--site-player-knob) forced-colors:bg-[ButtonText] shadow-[var(--site-player-knob-shadow)] @max-page-narrow/player:size-3.75",
   variants: {},
   defaultVariants: {},
 });

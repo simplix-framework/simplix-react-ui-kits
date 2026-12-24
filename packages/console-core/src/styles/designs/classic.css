@@ -275,7 +275,7 @@
     @apply text-muted-foreground;
   }
   [data-slot="stage-segment"][data-slot][data-s-stage-segment] {
-    @apply absolute inset-y-0 rounded-[var(--radius-xs)] bg-[var(--mark)] outline-none [transition:left_var(--dur-slow)_var(--ease),width_var(--dur-slow)_var(--ease),opacity_var(--dur-fast)_var(--ease),filter_var(--dur-fast)_var(--ease)];
+    @apply absolute inset-y-0 rounded-[var(--radius-xs)] bg-[var(--mark)] forced-color-adjust-none outline-none [transition:left_var(--dur-slow)_var(--ease),width_var(--dur-slow)_var(--ease),opacity_var(--dur-fast)_var(--ease),filter_var(--dur-fast)_var(--ease)];
   }
   [data-slot="stage-segment"][data-dimmed="true"][data-s-stage-segment] {
     @apply opacity-40;
@@ -452,7 +452,7 @@
     @apply flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted-foreground;
   }
   [data-slot="segment-part"][data-slot][data-s-segment-part] {
-    @apply h-full bg-[var(--mark)];
+    @apply h-full bg-[var(--mark)] forced-color-adjust-none;
   }
   [data-slot="segment-swatch"][data-slot][data-s-segment-swatch] {
     @apply inline-block size-2 shrink-0 rounded-sm bg-[var(--mark)];
@@ -717,6 +717,9 @@
   }
   [data-slot="console-form-progress"][data-done="false"][data-s-console-form-progress] {
     @apply cursor-pointer bg-secondary text-muted-foreground transition-colors duration-[var(--dur-fast)];
+  }
+  [data-slot="console-form-progress"][data-alert="true"][data-s-console-form-progress] {
+    @apply bg-destructive/10 text-destructive;
   }
   [data-slot="console-form-status"][data-slot][data-s-console-form-status] {
     @apply text-sm text-muted-foreground;
@@ -1167,6 +1170,9 @@
   }
   [data-slot="console-tile-title"][data-slot][data-s-console-tile-title] {
     @apply text-base font-semibold;
+  }
+  [data-slot="console-share-segment"][data-slot][data-s-console-share-segment] {
+    @apply forced-color-adjust-none;
   }
   [data-slot="console-share-segment"][data-tone="primary"][data-s-console-share-segment] {
     @apply bg-primary;
@@ -1703,7 +1709,7 @@
     @apply gap-3;
   }
   [data-slot="work-calendar-legend-bar"][data-slot][data-s-work-calendar-legend-bar] {
-    @apply rounded-sm;
+    @apply rounded-sm forced-color-adjust-none;
   }
   [data-slot="work-calendar-legend-caption"][data-slot][data-s-work-calendar-legend-caption] {
     @apply font-medium text-foreground;
@@ -2062,6 +2068,9 @@
   [data-slot="console-notifications-unread"][data-unread="false"][data-s-console-notifications-unread] {
     @apply bg-transparent;
   }
+  [data-slot="console-notifications-unread-work"][data-slot][data-s-console-notifications-unread-work] {
+    @apply gap-3 rounded-md bg-muted px-3 py-2.5 text-sm text-foreground;
+  }
   [data-slot="console-page-header-actions"][data-slot][data-s-console-page-header-actions] {
     @apply ml-auto;
   }
@@ -2187,6 +2196,9 @@
   :where([data-part="console-entity-search-more"])[data-part][data-p-console-entity-search-more] {
     @apply px-2 py-1.5;
   }
+  :where([data-part="console-form-error-field"])[data-part][data-p-console-form-error-field] {
+    @apply whitespace-normal text-start text-xs text-destructive underline underline-offset-2;
+  }
   :where([data-part="console-form-error-fields"])[data-part][data-p-console-form-error-fields] {
     @apply text-destructive/90;
   }
@@ -2275,7 +2287,7 @@
     @apply mb-5 flex flex-col gap-1;
   }
   :where([data-part="console-history-layout"])[data-part][data-p-console-history-layout] {
-    @apply flex h-full min-h-0 min-w-0 w-full;
+    @apply flex h-full min-h-0 min-w-0 w-full grow;
   }
   :where([data-part="console-history-main"])[data-part][data-p-console-history-main] {
     @apply flex min-h-0 min-w-0 flex-1 flex-col [&>*]:min-h-0 [&>*]:flex-1;
@@ -2491,7 +2503,7 @@
     @apply h-8;
   }
   :where([data-part="console-day-lane-bar"])[data-part][data-p-console-day-lane-bar] {
-    @apply absolute top-1/2 h-4 -translate-y-1/2 rounded-sm;
+    @apply absolute top-1/2 h-4 -translate-y-1/2 rounded-sm forced-color-adjust-none;
   }
   :where([data-part="console-day-lane-bar"][data-part-look="soft"])[data-part][data-p-console-day-lane-bar] {
     @apply opacity-40;
@@ -2940,6 +2952,9 @@
   :where([data-slot="console-form-progress"][data-done="false"])[data-s-console-form-progress] {
     @apply hover:bg-[var(--surface-3)] focus-visible:outline-2 focus-visible:outline-ring;
   }
+  :where([data-slot="console-form-progress"][data-alert="true"])[data-s-console-form-progress] {
+    @apply hover:bg-destructive/15;
+  }
   :where([data-slot="console-form-sticky"])[data-s-console-form-sticky] {
     @apply [&_[data-crud-slot=body]_*]:scroll-mb-16 [&_[data-crud-slot=footer]]:sticky [&_[data-crud-slot=footer]]:bottom-0 [&_[data-crud-slot=footer]]:z-10 [&_[data-crud-slot=footer]]:bg-background;
   }
@@ -3090,6 +3105,15 @@
   :where([data-slot="console-work-row"][data-opens="true"])[data-s-console-work-row] {
     @apply hover:bg-muted/50 focus-visible:bg-muted/50 focus-visible:outline-none;
   }
+  :where([data-slot="console-phone-step-segment"])[data-s-console-phone-step-segment] {
+    @apply forced-colors:outline-1;
+  }
+  :where([data-slot="console-phone-step-segment"][data-state="done"])[data-s-console-phone-step-segment] {
+    @apply forced-colors:bg-[Highlight];
+  }
+  :where([data-slot="console-phone-step-segment"][data-state="current"])[data-s-console-phone-step-segment] {
+    @apply forced-colors:bg-[GrayText];
+  }
   :where([data-slot="console-plan-palette-item"][data-placeable="true"])[data-s-console-plan-palette-item] {
     @apply hover:bg-accent;
   }
@@ -3122,6 +3146,9 @@
   }
   :where([data-slot="work-calendar-day"])[data-s-work-calendar-day] {
     @apply first:border-l-0;
+  }
+  :where([data-slot="console-area-ink"])[data-s-console-area-ink] {
+    @apply forced-colors:bg-[Highlight];
   }
   :where([data-slot="console-area-tab-icon"])[data-s-console-area-tab-icon] {
     @apply [&_svg]:size-3.5;
@@ -3157,7 +3184,7 @@
     @apply [&>svg]:rotate-90;
   }
   :where([data-slot="console-menu-ink"])[data-s-console-menu-ink] {
-    @apply m-0!;
+    @apply m-0! forced-colors:bg-[Highlight];
   }
   :where([data-slot="console-menu-row"])[data-s-console-menu-row] {
     @apply focus-visible:outline-none focus-visible:shadow-[var(--focus-halo)];

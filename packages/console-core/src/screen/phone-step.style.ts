@@ -12,9 +12,9 @@ export const phoneStepHeaderStyle = defineSlotStyle({
 /** One segment of the progress bar; done and current steps are filled, upcoming ones are a track. */
 export const phoneStepSegmentStyle = defineSlotStyle({
   slot: "console-phone-step-segment",
-  base: "h-1 flex-1 rounded-full",
+  base: "h-1 flex-1 rounded-full forced-colors:outline-1",
   variants: {
-    state: { done: "bg-primary", current: "bg-primary/60", upcoming: "bg-muted" },
+    state: { done: "bg-primary forced-colors:bg-[Highlight]", current: "bg-primary/60 forced-colors:bg-[GrayText]", upcoming: "bg-muted" },
   },
   defaultVariants: { state: "upcoming" },
 });

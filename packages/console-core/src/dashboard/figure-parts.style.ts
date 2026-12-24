@@ -19,7 +19,7 @@ export const segmentTrackStyle = defineSlotStyle({
 /** One part of the bar, as wide as its share. */
 export const segmentPartStyle = defineSlotStyle({
   slot: "segment-part",
-  base: "h-full bg-[var(--mark)]",
+  base: "h-full bg-[var(--mark)] forced-color-adjust-none",
   variants: {},
   defaultVariants: {},
 });

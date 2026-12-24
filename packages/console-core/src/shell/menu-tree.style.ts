@@ -191,7 +191,7 @@ export const menuSlotStyle = defineSlotStyle({
 export const menuInkStyle = defineSlotStyle({
   slot: "console-menu-ink",
   // The shared selected indicator: a 2px accent bar at the column's inner edge that slides to the current row.
-  base: "start-1 m-0! block w-0.5 rounded-full bg-primary transition-[top,height,opacity] duration-[var(--dur-base)] ease-[var(--ease)]",
+  base: "start-1 m-0! block w-0.5 rounded-full bg-primary forced-colors:bg-[Highlight] transition-[top,height,opacity] duration-[var(--dur-base)] ease-[var(--ease)]",
   variants: {},
   defaultVariants: {},
 });
