@@ -62,6 +62,7 @@ version and date, then opens a fresh `Unreleased` section for the following deve
 
 ### Fixed
 
+- `SiteDateField` names its trigger by the label and the chosen day: the label stood around the control, so a screen reader said the way to clear the day in the place of the day.
 - A change of the interface language reads again, once it has answered, what was still being read for the first time: a page opened just before the change kept its names in the language left.
 - A record's tab over several lists no longer counts a list that could not be read as 0: the tab and the control show no
   figure until the list has answered, and `count: undefined` on a `RecordTabList` says that the screen does not know it.

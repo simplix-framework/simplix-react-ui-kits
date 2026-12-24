@@ -376,10 +376,12 @@ describe("date and time", () => {
   it("names the day's trigger by its field and says what stands for no day", () => {
     const html = renderToStaticMarkup(<SiteDateField label="Visit day" value={null} onValueChange={() => {}} placeholder="Choose a day" />);
     expect(bySlot(html, "site-date")).toHaveLength(1);
-    const field = bySlot(html, "site-field")[0];
-    expect(field?.name).toBe("label");
     const trigger = bySlot(html, "date-picker-trigger")[0];
     expect(trigger?.attributes["data-empty"]).toBe("true");
+    // The label stands beside the control: around it, the button that clears the day was read as part of the name.
+    const label = tagsOf(html).find((tag) => tag.name === "label");
+    expect(label?.attributes.for).toBe(trigger?.attributes.id);
+    expect(trigger?.attributes["aria-labelledby"]?.split(" ")[0]).toBe(label?.attributes.id);
     expect(html).toContain("Choose a day");
   });
 

@@ -13,6 +13,8 @@ export interface SiteDateControlProps {
   readonly onValueChange: (value: Date | null) => void;
   /** The id of the trigger, which a label names through `htmlFor`. */
   readonly id?: string;
+  /** The id of the element that names the control: the trigger is read as that name and the chosen day. */
+  readonly labelledBy?: string;
   /** What the trigger says while no day is chosen. */
   readonly placeholder?: string;
   /** The language of the calendar ("ko", "en", "ja"). */
@@ -38,11 +40,12 @@ export interface SiteDateControlProps {
  * A day chosen from a calendar. The calendar, its keyboard and its focus are the framework date
  * picker's; the kit draws the trigger on the control line.
  */
-export function SiteDateControl({ value, onValueChange, id, placeholder, locale, minDate, maxDate, dayState, clearable, disabled, open, onOpenChange }: SiteDateControlProps) {
+export function SiteDateControl({ value, onValueChange, id, labelledBy, placeholder, locale, minDate, maxDate, dayState, clearable, disabled, open, onOpenChange }: SiteDateControlProps) {
   return (
     <div {...slotAttributes(siteDateStyle, {})}>
       <DatePicker
         id={id}
+        aria-labelledby={labelledBy}
         value={value ?? undefined}
         onChange={(day) => onValueChange(day ?? null)}
         placeholder={placeholder}
@@ -60,18 +63,31 @@ export function SiteDateControl({ value, onValueChange, id, placeholder, locale,
 }
 
 /** Props for {@link SiteDateField}. */
-export interface SiteDateFieldProps extends Omit<SiteDateControlProps, "id"> {
+export interface SiteDateFieldProps extends Omit<SiteDateControlProps, "id" | "labelledBy"> {
   /** The field's name over the control. */
   readonly label: ReactNode;
   /** Any note under the control. */
   readonly children?: ReactNode;
 }
 
-/** A day under its name: the name names the trigger, and pressing it opens the calendar. */
+/**
+ * A day under its name: the name and the chosen day name the trigger, and pressing the name opens the
+ * calendar. The label stands beside the control and not around it: around it, the way to clear the day
+ * became part of the name.
+ */
 export function SiteDateField({ label, children, ...control }: SiteDateFieldProps) {
+  const id = useId();
+  const labelId = `${id}-label`;
   return (
-    <FormField label={label}>
-      <SiteDateControl {...control} />
+    <FormField
+      as="group"
+      label={
+        <label id={labelId} htmlFor={id}>
+          {label}
+        </label>
+      }
+    >
+      <SiteDateControl {...control} id={id} labelledBy={labelId} />
       {children}
     </FormField>
   );
