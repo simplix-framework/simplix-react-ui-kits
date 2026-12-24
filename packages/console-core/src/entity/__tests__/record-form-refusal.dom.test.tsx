@@ -22,7 +22,9 @@ beforeAll(() => {
   Element.prototype.scrollIntoView = vi.fn();
 });
 
-afterEach(() => {
+afterEach(async () => {
+  // A focus a form asked for in the next frame is given to the form that asked, not to the next test's.
+  await frame();
   act(() => root?.unmount());
   host?.remove();
   root = undefined;

@@ -7,6 +7,7 @@ import { CheckIcon, ChevronsDownUpIcon, ChevronsUpDownIcon } from "lucide-react"
 
 import { CountedTab } from "../layout/page-tabs";
 import { useSteadyDialogHeight } from "../layout/use-steady-dialog-height";
+import { useFocusedFieldInSight } from "./use-focused-field-in-sight";
 import { RecordNote, RecordNotices, RecordVerbButton, RefusalNotice, verbAsBarAction, verbAsBarStandard, type RecordNotice, type RecordVerb } from "./record-blocks";
 import { FormErrorSummary } from "./form-error-summary";
 import { RecordFormBusyContext } from "./record-form-busy";
@@ -956,6 +957,7 @@ export function RecordForm({ title, titleHidden = false, sections, notices, note
  */
 function FormMore() {
   const ref = useRef<HTMLDivElement | null>(null);
+  useFocusedFieldInSight(ref);
   const [overflow, setOverflow] = useState(false);
   useEffect(() => {
     const body = ref.current?.closest<HTMLElement>("[data-crud-slot=body]");

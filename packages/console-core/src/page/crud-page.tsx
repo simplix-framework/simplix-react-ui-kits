@@ -1,8 +1,7 @@
 import { createContext, useContext, useEffect, useRef, type ReactNode } from "react";
-import { ListDetail, QueryFallbackPaneProvider, type CrudListFilters, type CrudNavigateOptions, useCrudNavigation, useCrudPageState, useMediaQuery, useUIDefaults } from "@simplix-react/ui";
+import { ListDetail, QueryFallbackPaneProvider, type CrudListFilters, type CrudNavigateOptions, useCrudNavigation, useCrudPageState, openFormOf, useRecordOnPhone, useUIDefaults } from "@simplix-react/ui";
 
 import { RecordPaneContext } from "../layout/record-pane";
-import { PHONE_WINDOW } from "../layout/window-size";
 
 import type { TileFilters } from "../layout";
 
@@ -163,15 +162,16 @@ export function CrudPage({
   renderEdit,
 }: CrudPageProps) {
   const defaults = useUIDefaults();
-  // On a phone the record is the page, whatever the installation or the page chose: there is no
-  // width for the list beside it, and a drawer or a dialog would cover the list while hiding the
-  // way back behind a backdrop.
-  const onAPhone = useMediaQuery(PHONE_WINDOW);
-  const shown = onAPhone ? "page" : (presentation ?? defaults.detailPresentation);
-  const widthLimits = useDetailWidthLimits(shown);
   // A page handed no new or edit form never opens that view: an address naming it opens the list
   // or the record, and the framework corrects the address in place of the history entry.
   const nav = useCrudNavigation(search, onNavigate, { forms: { new: renderNew !== undefined, edit: renderEdit !== undefined } });
+  // On a phone the record is the page, whatever the installation or the page chose: there is no
+  // width for the list beside it, and a drawer or a dialog would cover the list while hiding the
+  // way back behind a backdrop. A form that is open stays where it was opened when the window
+  // crosses that width: in another place React would mount it anew, without what was typed.
+  const { narrow, asPage } = useRecordOnPhone(openFormOf(nav.view, nav.selectedId));
+  const shown = asPage ? "page" : (presentation ?? defaults.detailPresentation);
+  const widthLimits = useDetailWidthLimits(shown);
   // `?q=`, from a link that opens the list searched (the console's search): typed into the list's
   // search box once, so the rows are the search the link named.
   const typed = useRef<string | undefined>(undefined);
@@ -195,8 +195,11 @@ export function CrudPage({
   };
   const record = (
     // No switch on a phone: the record is always the page there, so a switch would offer choices
-    // that change nothing and show one of them as chosen while the page is what is drawn.
-    <CrudPresentationContext.Provider value={{ presentation: shown, close: handed.closePanel, presentationSwitch: onAPhone ? undefined : presentationSwitch }}>
+    // that change nothing and show one of them as chosen while the page is what is drawn. Nor on a
+    // form the window's width has left behind: opened as the page on a phone that was turned, it is
+    // in none of the switch's places, and in a window narrowed since, every place looks the same and
+    // a press would only drop what was typed.
+    <CrudPresentationContext.Provider value={{ presentation: shown, close: handed.closePanel, presentationSwitch: narrow || asPage ? undefined : presentationSwitch }}>
     {/* A form that returns only its loading or missing state is drawn in a frame with the page's title and a way back. */}
     <RecordPaneContext.Provider value={{ title: spec.title, recordId: nav.selectedId, close: handed.closePanel }}>
     <QueryFallbackPaneProvider value={RecordPaneFallback}>
@@ -218,7 +221,9 @@ export function CrudPage({
   const fill = listFillClasses(spec.layout, shown);
   const body =
     shown === "page" ? (
-      nav.view === "list" ? listed : record
+      // An open record keeps a height a form can be filled in at, in a window as low as a phone's on
+      // its side; the page scrolls to the rest, as it does beside the list (`ListDetail`).
+      nav.view === "list" ? listed : <div className="flex min-h-[18rem] flex-1 flex-col">{record}</div>
     ) : (
       <ListDetail
         variant={shown}
@@ -247,6 +252,6 @@ export function CrudPage({
     tilesFilters: spec.tilesFilters ?? tileFilters,
   };
   // A page standing inside another keeps out of the header whichever view it shows.
-  const pageSpec = recordAsPage ? { title: recordPageTitle(onAPhone, spec.title), layout: spec.layout, width: spec.width, embedded: spec.embedded } : listSpec;
+  const pageSpec = recordAsPage ? { title: recordPageTitle(narrow, spec.title), layout: spec.layout, width: spec.width, embedded: spec.embedded } : listSpec;
   return <ConsolePage spec={{ ...pageSpec, body }} search={search} onNavigate={onNavigate} />;
 }
