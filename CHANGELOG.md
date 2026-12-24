@@ -17,6 +17,7 @@ version and date, then opens a fresh `Unreleased` section for the following deve
 
 ### Fixed
 
+- `CrudPage` no longer opens an empty pane for an address that names a form the page was not handed. With no `renderNew`, `?mode=new` opens the list, and with no `renderEdit`, `?id=…&mode=edit` opens the record; the address is replaced to match, so Back does not return to it. The page tells the framework which forms it was handed (`useCrudNavigation`'s `forms`), so no generated screen changes. Needs `@simplix-react/ui` with `CrudNavigationOptions`.
 - `SiteVideoPlayer` draws the play cover of a paused file over the video, where the video covered it: a source appended its element (the `<video>`, the YouTube holder, the Vimeo frame) at the end of the stage, after the cover React had drawn first, so on opening and on a source change the video was painted on top and a press on the middle of the video reached nothing. Every source now puts its element first in the stage, under whatever the player draws there.
 
 ## [0.1.9] - 2026-12-21

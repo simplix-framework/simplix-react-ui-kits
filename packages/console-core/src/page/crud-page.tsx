@@ -122,7 +122,9 @@ export interface CrudPageProps {
   readonly notices?: readonly CrudPageNotice[];
   readonly renderList: (nav: CrudPageNavigation) => ReactNode;
   readonly renderDetail: (id: string, nav: CrudPageNavigation) => ReactNode;
+  /** The new record's form. A page without one opens the list for an address that says `?mode=new`. */
   readonly renderNew?: (nav: CrudPageNavigation) => ReactNode;
+  /** The form that edits a record. A page without one opens the record for an address that says `?mode=edit`. */
   readonly renderEdit?: (id: string, nav: CrudPageNavigation) => ReactNode;
 }
 
@@ -133,6 +135,10 @@ export interface CrudPageProps {
  * <p>The record's address is the page's (`?id=` and `?mode=`), so a reader can go back to an open
  * record, bookmark it and hand it on. How the record is presented is the installation's choice
  * (`UIProvider`'s `detailPresentation`) unless the page says otherwise.
+ *
+ * <p>A page never opens a pane it has nothing to draw in: with no `renderNew`, `?mode=new` opens
+ * the list, and with no `renderEdit`, `?id=…&mode=edit` opens the record; the address is replaced
+ * to match, so Back does not return to it.
  */
 export function CrudPage({
   spec,
@@ -156,7 +162,9 @@ export function CrudPage({
   const onAPhone = useMediaQuery(PHONE_WINDOW);
   const shown = onAPhone ? "page" : (presentation ?? defaults.detailPresentation);
   const widthLimits = useDetailWidthLimits(shown);
-  const nav = useCrudNavigation(search, onNavigate);
+  // A page handed no new or edit form never opens that view: an address naming it opens the list
+  // or the record, and the framework corrects the address in place of the history entry.
+  const nav = useCrudNavigation(search, onNavigate, { forms: { new: renderNew !== undefined, edit: renderEdit !== undefined } });
   // `?q=`, from a link that opens the list searched (the console's search): typed into the list's
   // search box once, so the rows are the search the link named.
   const typed = useRef<string | undefined>(undefined);
