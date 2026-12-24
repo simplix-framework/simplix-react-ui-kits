@@ -55,7 +55,9 @@ describe("the generated form for a contract that edits and never creates", () =>
 
   it("keeps both branches when the contract creates too", async () => {
     const out = await render("form.hbs", context);
-    expect(out).toContain("else await create.mutateAsync");
+    // One statement holds what either save answered, so the form can hand the page a created record's id.
+    expect(out).toContain("const saved: unknown = editing && props.voiceId ? await update.mutateAsync(");
+    expect(out).toContain(": await create.mutateAsync({ data: body } as never);");
   });
 });
 
