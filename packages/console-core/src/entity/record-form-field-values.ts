@@ -1,8 +1,8 @@
 import type { TimeValue } from "@simplix-react/ui";
 
-/** 「HH:mm」 to the picker's value. */
+/** A time of day to the picker's value: 「HH:mm」 as the field writes it, or with the seconds a server answers a stored one with. */
 export function parseTime(text: string | null | undefined): TimeValue | null {
-  const match = /^(\d{2}):(\d{2})$/.exec(text ?? "");
+  const match = /^(\d{2}):(\d{2})(?::\d{2}(?:\.\d+)?)?$/.exec(text ?? "");
   return match ? { hours: Number(match[1]), minutes: Number(match[2]) } : null;
 }
 
