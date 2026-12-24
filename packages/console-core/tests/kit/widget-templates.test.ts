@@ -40,7 +40,7 @@ const domainStub = `
 import type { OrvalMutationLike } from "@simplix-react/ui";
 
 export interface ProductDetail { readonly productId: string; readonly name?: string }
-export declare function useGetProduct(id: string, options?: unknown): { readonly data?: ProductDetail; readonly isLoading: boolean; readonly isError: boolean };
+export declare function useGetProduct(id: string, options?: unknown): { readonly data?: ProductDetail; readonly isLoading: boolean; readonly isError: boolean; readonly refetch: () => Promise<unknown> };
 export declare function useCreateProduct(options?: unknown): OrvalMutationLike;
 export declare function useUpdateProduct(options?: unknown): OrvalMutationLike;
 export interface ProductListRow { readonly productId: string; readonly name?: string }
@@ -95,7 +95,7 @@ describe("the generated form's save", () => {
   it("says a saved record in a toast, new or edited, before the panel closes", () => {
     const source = render("form.hbs", context);
     expect(source).toContain("announce({ message: editing ? words.saved : words.created });");
-    expect(source.indexOf("announce({")).toBeLessThan(source.indexOf("props.onSuccess?.()"));
+    expect(source.indexOf("announce({")).toBeLessThan(source.indexOf("props.onSuccess?.("));
     expect(check("form", source)).toEqual([]);
   });
 });

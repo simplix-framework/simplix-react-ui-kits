@@ -5,8 +5,8 @@
  * matches. It is the form's start: its sections, rules and the request it sends are customised
  * here, in this file, and a later template change is merged into it three ways.
  */
-import { RecordForm, useAnnounceOutcome, useRecordContract, useScreenWords, type ContractField, type RecordFormField } from "{{@kit.package}}/entity";
-import { QueryFallback, useInvalidateEntity } from "@simplix-react/ui";
+import { {{#if hasUpdate}}RECORD_READ_META, {{/if}}RecordForm, {{#if hasUpdate}}RecordReadFailure, {{/if}}useAnnounceOutcome, useRecordContract, useScreenWords, type ContractField, type RecordFormField } from "{{@kit.package}}/entity";
+import { {{#if hookCreate}}createdRecordId, {{/if}}QueryFallback, useInvalidateEntity } from "@simplix-react/ui";
 {{#each formPickerImports}}
 import { {{{this.hooks}}} } from "{{this.from}}";
 {{/each}}
@@ -29,7 +29,8 @@ export interface {{EntityPascal}}FormProps {
   readonly parentId?: string;
 {{/if}}
   readonly onClose?: () => void;
-  readonly onSuccess?: () => void;
+  /** Called once the save was answered. A create hands over the id of the record it made, so the page opens it. */
+  readonly onSuccess?: (createdId?: string) => void;
   readonly onCancel?: () => void;
 }
 
@@ -40,8 +41,9 @@ export function {{EntityPascal}}Form(props: {{EntityPascal}}FormProps) {
 {{#if hasUpdate}}
   const editing = Boolean(props.{{entity}}Id);
   // The edit read is the record as the update takes it back, so a field the form does not show
-  // goes back as it came instead of being blanked by a full-record update.
-  const { data, isLoading } = {{#if hookGetForEdit}}{{hookGetForEdit}}{{else}}{{hookGet}}{{/if}}(props.{{entity}}Id ?? "", { query: { enabled: editing, gcTime: 0 } });
+  // goes back as it came instead of being blanked by a full-record update. The form draws a failed
+  // read itself (below), so the error dialog leaves this read alone.
+  const { data, isLoading, isError, refetch } = {{#if hookGetForEdit}}{{hookGetForEdit}}{{else}}{{hookGet}}{{/if}}(props.{{entity}}Id ?? "", { query: { enabled: editing, gcTime: 0, meta: RECORD_READ_META } });
 {{else}}
   const editing = false;
   const data = undefined;
@@ -81,6 +83,11 @@ export function {{EntityPascal}}Form(props: {{EntityPascal}}FormProps) {
 {{else}}
   const generated: RecordFormField[] = {{EntityPascal}}FormFields.map((field) => contract.formField(field, row));
 {{/if}}
+{{#if hasUpdate}}
+  // A read that failed is said in the pane, with the way to read again and to close: a form opened
+  // over nothing would save blanks over the record, and a bare pane leaves the reader to reload.
+  if (editing && isError && !data) return <RecordReadFailure title={words.editTitle} words={words} onRetry={() => void refetch()} onClose={props.onClose} />;
+{{/if}}
   if (editing && (isLoading || !data)) return <QueryFallback isLoading={isLoading} />;
   return (
     <RecordForm
@@ -104,18 +111,26 @@ export function {{EntityPascal}}Form(props: {{EntityPascal}}FormProps) {
 {{/if}}
 {{#if hasUpdate}}
 {{#if hookCreate}}
-        if (editing && props.{{entity}}Id) await update.mutateAsync({ {{#if updatePathParam}}{{updatePathParam}}{{else}}id{{/if}}: props.{{entity}}Id, data: body } as never);
-        else await create.mutateAsync({ data: body } as never);
+        const saved: unknown = editing && props.{{entity}}Id ? await update.mutateAsync({ {{#if updatePathParam}}{{updatePathParam}}{{else}}id{{/if}}: props.{{entity}}Id, data: body } as never) : await create.mutateAsync({ data: body } as never);
 {{else}}
         // The contract has no create, so the form only ever edits a record that exists.
         if (props.{{entity}}Id) await update.mutateAsync({ {{#if updatePathParam}}{{updatePathParam}}{{else}}id{{/if}}: props.{{entity}}Id, data: body } as never);
 {{/if}}
 {{else}}
-        await create.mutateAsync({ data: body } as never);
+        const saved: unknown = await create.mutateAsync({ data: body } as never);
 {{/if}}
         // A saved record says so where the reader is looking; the panel closing is not an answer.
         announce({ message: editing ? words.saved : words.created });
+{{#if hookCreate}}
+        // The page opens the record a create answered with, so it is told which record that is.
+{{#if hasUpdate}}
+        props.onSuccess?.(editing ? undefined : createdRecordId(saved, "{{rowIdField}}"));
+{{else}}
+        props.onSuccess?.(createdRecordId(saved, "{{rowIdField}}"));
+{{/if}}
+{{else}}
         props.onSuccess?.();
+{{/if}}
       }}
     />
   );

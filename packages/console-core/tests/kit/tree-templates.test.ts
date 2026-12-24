@@ -73,8 +73,8 @@ type Rule = Parameters<typeof useAllowed>[0];
 export interface UnitRowDTO { readonly unitId: string; readonly name?: string; readonly code?: string; readonly headcount?: number; readonly parentUnitId?: string; readonly sortOrder?: number; readonly children?: UnitRowDTO[] }
 export interface UnitDetail { readonly unitId: string; readonly name?: string; readonly createdAt?: string; readonly updatedAt?: string }
 export declare function useGetUnitTree(params?: { fullTree?: boolean }, options?: unknown): { readonly data?: UnitRowDTO[]; readonly isLoading: boolean; readonly isError: boolean };
-export declare function useGetUnit(id: string, options?: unknown): { readonly data?: UnitDetail; readonly isLoading: boolean; readonly isError: boolean };
-export declare function useGetUnitForEdit(id: string, options?: unknown): { readonly data?: UnitDetail; readonly isLoading: boolean };
+export declare function useGetUnit(id: string, options?: unknown): { readonly data?: UnitDetail; readonly isLoading: boolean; readonly isError: boolean; readonly refetch: () => Promise<unknown> };
+export declare function useGetUnitForEdit(id: string, options?: unknown): { readonly data?: UnitDetail; readonly isLoading: boolean; readonly isError: boolean; readonly refetch: () => Promise<unknown> };
 export declare function getUnitForEdit(id: string): Promise<UnitDetail>;
 export declare function useCreateUnit(options?: unknown): OrvalMutationLike;
 export declare function useUpdateUnit(options?: unknown): OrvalMutationLike;
