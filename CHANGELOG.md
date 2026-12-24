@@ -41,6 +41,7 @@ version and date, then opens a fresh `Unreleased` section for the following deve
 
 ### Fixed
 
+- `RecordDetail` keeps the words and the action a screen gives its `read-failed` notice: the part for a record that was not read stands in the place of a notice with no action of its own alone.
 - The sentence of a record that did not come back (`UnreadableRecord`) joins a Korean particle to the noun in Korean alone: English and Japanese read 「This record를 was not found」 and 「この記録をは見つかりません」.
 - An open form of `CrudPage` keeps the presentation it was opened in when the window crosses 768px (a phone turned, a window narrowed), where it was drawn anew without what was typed. The presentation switch is not drawn while the window's width decides nothing there: in a narrow window, and on a form opened as the page on a phone that was turned since.
 - The field being typed in is brought back into sight when the window changes its size, and an open record is at least 18rem high with the page scrolling to it: on a phone turned on its side the field lay under the form's footer.

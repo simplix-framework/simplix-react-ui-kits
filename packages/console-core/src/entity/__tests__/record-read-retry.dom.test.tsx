@@ -54,7 +54,8 @@ describe("the failed-read notice of a record", () => {
     });
     await draw(createElement(Record, { read }), new QueryClient());
     await settle();
-    expect(noticeText()).toContain(READ_FAILED.title);
+    // The record that was not read is told by the kit's one part for it, in the place of the notice.
+    expect(noticeText()).toContain("unreadable.failedTitle");
     const retry = buttons();
     expect(retry).toHaveLength(1);
     expect(read).toHaveBeenCalledTimes(1);
@@ -67,7 +68,7 @@ describe("the failed-read notice of a record", () => {
     await settle();
     expect(read).toHaveBeenCalledTimes(2);
     // The record answered: the notice is gone and the record is titled by its name.
-    expect(noticeText()).not.toContain(READ_FAILED.title);
+    expect(noticeText()).not.toContain("unreadable");
     expect(host?.querySelector("h4")?.textContent).toBe("Tea");
   });
 
@@ -79,6 +80,7 @@ describe("the failed-read notice of a record", () => {
     await draw(createElement(Record, { read, notices: [{ ...READ_FAILED, action: { label: "Reload record", onClick: own } }] }), new QueryClient());
     await settle();
     const drawn = buttons();
+    expect(noticeText()).toContain(READ_FAILED.title);
     expect(drawn.map((one) => one.textContent)).toEqual(["Reload record"]);
     act(() => (drawn[0] as HTMLButtonElement).click());
     expect(own).toHaveBeenCalledTimes(1);
@@ -86,14 +88,14 @@ describe("the failed-read notice of a record", () => {
   });
 
   it("offers nothing while the only failed read is of a record that is not there or out of range", async () => {
-    for (const status of [404, 403]) {
+    for (const [status, title] of [[404, "unreadable.absentTitle"], [403, "unreadable.deniedTitle"]] as const) {
       const read = vi.fn(async () => {
         throw Object.assign(new Error("refused"), { status });
       });
       await draw(createElement(Record, { read }), new QueryClient());
       await settle();
       // The notice stands, and nothing is offered: a second read answers the same.
-      expect(noticeText()).toContain(READ_FAILED.title);
+      expect(noticeText()).toContain(title);
       expect(buttons()).toHaveLength(0);
       expect(read).toHaveBeenCalledTimes(1);
       act(() => root?.unmount());

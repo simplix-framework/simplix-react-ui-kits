@@ -258,7 +258,8 @@ export function RecordDetail({
   const { t: tTiles } = useTranslation(LAYOUT_NAMESPACE + "/tiles");
   // A record that was never read has nothing under its sections: it says why instead of listing their titles.
   const unreadRead = useUnreadRead(useContext(RecordPaneContext)?.recordId);
-  const unread = raisedRecordNotices(notices).some((notice) => notice.key === READ_FAILED_NOTICE_KEY) ? unreadRead : undefined;
+  // A notice its screen gave an action of its own keeps its words and that action.
+  const unread = raisedRecordNotices(notices).some((notice) => notice.key === READ_FAILED_NOTICE_KEY && !notice.action) ? unreadRead : undefined;
   // Read over another screen, the record can stand in a dialog titled by its very name: the head
   // then draws what the title does not say (the status, the figures) and not the name again. A
   // dialog titled by other words, or by none, leaves the name where it is.

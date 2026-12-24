@@ -18,7 +18,7 @@ const alias = (name: string) => [
   { find: new RegExp(`^${name}/(.*)$`), replacement: `${frameworkDir(name)}/$1` },
 ];
 
-// React Query and zustand are inlined for the same reason as the framework: left external, Node resolves its
+// React Query, the router and zustand are inlined for the same reason as the framework: left external, Node resolves its
 // `react` import from its own location and a hook rendered under the aliased React has no dispatcher.
 // A test that needs a DOM (an effect, a re-render, an event) is named `*.dom.test.tsx` and runs in the
 // second project, whose environment is the framework checkout's `jsdom` (`vitest-jsdom.mjs`: the kit
@@ -27,7 +27,7 @@ const alias = (name: string) => [
 export default defineConfig({
   resolve: { dedupe: ["react", "react-dom"], alias: [...alias("react"), ...alias("react-dom"), ...alias("lucide-react")] },
   test: {
-    server: { deps: { inline: [/@simplix-react\//, /@tanstack\/react-query/, /zustand/] } },
+    server: { deps: { inline: [/@simplix-react\//, /@tanstack\/react-(query|router)/, /zustand/] } },
     projects: [
       { extends: true, test: { name: "node", include: ["src/**/*.test.{ts,tsx}", "tests/core/**/*.test.ts"], exclude: ["src/**/*.dom.test.{ts,tsx}"] } },
       { extends: true, test: { name: "dom", include: ["src/**/*.dom.test.{ts,tsx}"], environment: "./vitest-jsdom.mjs" } },
