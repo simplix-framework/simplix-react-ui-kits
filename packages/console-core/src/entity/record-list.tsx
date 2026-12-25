@@ -334,6 +334,7 @@ export function RecordList<Row>({
       <CrudList.Table<Row>
         data={list.data}
         rowId={rowId}
+        rowName={(row: Row) => rowNameOf(columns, row)}
         activeRowId={activeRowId ?? null}
         onRowClick={onRowClick}
         selectable={selectable}
@@ -349,7 +350,6 @@ export function RecordList<Row>({
             ? {
                 orderField: reorder.orderField,
                 idField: reorder.idField,
-                rowName: (row: Row) => rowNameOf(columns, row),
                 onReorder: async (items: Row[]) => {
                   await reorder.onReorder(orderUpdates(list.data, items, reorder.idField, reorder.orderField));
                 },

@@ -18,13 +18,14 @@ export function ChoiceCardsField({ field, common, value, onChange }: { readonly 
   const id = useId();
   return (
     <FieldWrapper {...common} description={cardsDescription(common.description, field.options)}>
-      {({ labelId }) => (
+      {({ labelId, describedBy: fieldDescribedBy }) => (
         <div {...slotAttributes(choiceCardsFrameStyle, {})}>
           <RadioGroup
             value={value}
             onValueChange={onChange}
             disabled={Boolean(common.disabled)}
             aria-labelledby={labelId}
+            aria-describedby={fieldDescribedBy}
             aria-label={field.labelHidden ? common.label : undefined}
             {...partAttributes(choiceCardsStyle, { count: cardCount(field.options.length) })}
           >

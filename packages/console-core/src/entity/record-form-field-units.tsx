@@ -47,7 +47,6 @@ export interface UnitNumberFieldProps {
  */
 export function UnitNumberField({ field, common, value, unit, onChange, onUnitChange, controlId, describedBy, previous }: UnitNumberFieldProps): ReactNode {
   const previousId = useId();
-  const described = [describedBy, previous ? previousId : undefined].filter(Boolean).join(" ") || undefined;
   const { t } = useTranslation(PACKAGE_NAMESPACE + "/features");
   const chosen = { [field.units.key]: unit };
   // A box that refuses a value outside the unit's bounds keeps what was typed; only its spinner is held to them.
@@ -55,12 +54,12 @@ export function UnitNumberField({ field, common, value, unit, onChange, onUnitCh
   const { min, max } = numberBounds(field, chosen);
   return (
     <FieldWrapper {...common}>
-      {({ id }) => (
+      {(control) => (
         <div {...slotAttributes(unitNumberStyle, {})}>
           <RecordPreviousValue id={previousId} previous={previous} />
           <NumberInput
-            id={controlId ?? id}
-            aria-describedby={described}
+            id={controlId ?? control.id}
+            aria-describedby={[control.describedBy, describedBy, previous ? previousId : undefined].filter(Boolean).join(" ") || undefined}
             value={value === null ? "" : String(value)}
             onChange={onChange}
             // The number input ignores an empty box (nothing to parse); catch it here so clearing propagates null.

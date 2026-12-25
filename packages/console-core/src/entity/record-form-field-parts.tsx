@@ -62,7 +62,7 @@ export function MonthField({ common, value, onChange, placeholder }: { readonly 
       {(control) => (
         <Popover open={open} onOpenChange={setOpen}>
           <PopoverTrigger asChild>
-            <Button id={control.id} type="button" variant="outline" disabled={common.disabled}>
+            <Button id={control.id} aria-describedby={control.describedBy} type="button" variant="outline" disabled={common.disabled}>
               <CalendarIcon />
               {value || placeholder || ""}
             </Button>
@@ -108,7 +108,7 @@ export function OtpField({ field, common, value, onChange }: { readonly field: F
   return (
     <FieldWrapper {...common}>
       {(control) => (
-        <div role="group" aria-labelledby={control.labelId} aria-invalid={invalid || undefined} data-invalid={invalid || undefined} {...slotAttributes(otpGroupStyle, {})}>
+        <div role="group" aria-labelledby={control.labelId} aria-describedby={control.describedBy} aria-invalid={invalid || undefined} data-invalid={invalid || undefined} {...slotAttributes(otpGroupStyle, {})}>
           {Array.from({ length: field.length }, (_, index) => (
             <Input
               key={index}

@@ -107,7 +107,7 @@ export function valueOf<Row>(column: RecordColumn<Row>, row: Row): RecordValue {
 }
 
 /**
- * What a row is called where its move is spoken: the text its naming columns draw, the first that
+ * What a row is called where it is spoken of, on its buttons and in its moves: the text its naming columns draw, the first that
  * draws one. The drawn text and not the stored field, which may hold a code the reader never sees.
  */
 export function rowNameOf<Row>(columns: readonly RecordColumn<Row>[], row: Row): string | undefined {

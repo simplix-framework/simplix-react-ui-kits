@@ -2,6 +2,7 @@ import { useMemo, type ReactNode } from "react";
 import { ChipFilter, CrudTree, EmptyState, QueryFallback, useFilterBarState, type RowActionDef } from "@simplix-react/ui";
 
 import { toRowAction, type RecordAction, type RecordColumn } from "./record-list";
+import { rowNameOf } from "./record-list-view";
 import { RecordValueView } from "./record-value";
 
 /**
@@ -140,6 +141,7 @@ export function RecordTree<Row>({
           density="compact"
           activeRowId={activeRowId ?? null}
           onRowClick={onRowClick}
+          rowName={(row: Row) => rowNameOf(columns, row)}
           actions={rowActions.length > 0 ? rowActions : undefined}
         >
           {columns.map((column) => (
