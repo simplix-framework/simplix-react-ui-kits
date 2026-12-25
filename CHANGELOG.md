@@ -13,6 +13,9 @@ version and date, then opens a fresh `Unreleased` section for the following deve
 
 ### Added
 
+- An option of `SiteSelect` takes `note`, a line under its words in the open list and part of what a screen reader says of it: what is to be known before it is chosen, such as the pair that already holds it. The trigger does not show it.
+- `SiteSelect` takes `heading`, the first line of its open list: what is being chosen for. The list opens upwards where it finds no room below, over the name that stands above the control.
+- `SiteDialog` takes `size="wide"` for what is looked at rather than answered, such as a picture: the window's width up to 45rem, where a question keeps its 20rem.
 - `useWaitedLong(waiting)` answers whether a wait has lasted long enough to be told (`NOTICED_WAIT_MS`, 300 ms), for a part of a screen's own that keeps what it had while a changed question is read. A wait is one however often the question changes during it.
 - `useFailureSentence()` answers the sentence of a failed command in the reader's language (`sentence(error)`), for a screen that catches the failure itself and tells it in a place of its own: a command that met no answer is told there as the kit's form tells it, as one that may have gone through.
 - `SiteSelect` takes `opensAt`, the option its list opens at while nothing is chosen: it stands in the middle of the open list and the keyboard starts there (a birth year forty years back among a hundred and twenty). It is never a value: nothing is chosen, marked or reported for it.

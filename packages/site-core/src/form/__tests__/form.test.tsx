@@ -407,7 +407,10 @@ describe("site dialog placement", () => {
     const base = siteDialogStyle.base.split(/\s+/);
     // The framework pins a dialog to the four edges below its phone tier (inset, no translate, no
     // ceiling). Each of these takes one of those back.
-    for (const name of ["inset-auto", "top-1/2", "left-1/2", "-translate-x-1/2", "-translate-y-1/2", "h-auto", "max-h-11/12", "w-80", "max-w-11/12"]) expect(base).toContain(name);
+    for (const name of ["inset-auto", "top-1/2", "left-1/2", "-translate-x-1/2", "-translate-y-1/2", "h-auto", "max-h-11/12", "max-w-11/12"]) expect(base).toContain(name);
+    // A question is narrow; what is looked at takes the window's width up to its own.
+    expect(siteDialogStyle.variants.size).toEqual({ md: "w-80", wide: "w-180" });
+    expect(siteDialogStyle.defaultVariants.size).toBe("md");
   });
 });
 

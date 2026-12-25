@@ -51,13 +51,30 @@ export const siteSelectMenuStyle = defineSlotStyle({
 
 /**
  * One option of the list: the check before the chosen one, in `--site-select-check` (the accent unless
- * a theme names another colour), the label, then its description.
+ * a theme names another colour), then the label over its note.
  */
 export const siteSelectOptionStyle = defineSlotStyle({
   slot: "site-select-option",
   as: "part",
   base:
     "relative flex w-full min-w-0 cursor-pointer select-none items-center gap-2 rounded-(--site-radius-md) py-1.5 pr-2 pl-7 text-left text-(length:--site-fs-body-pane) leading-(--site-lh-body-pane) outline-none transition-colors duration-(--site-duration-fast) ease-(--site-ease) data-[highlighted]:bg-(--site-surface-sunken) data-[disabled]:cursor-default data-[disabled]:opacity-(--site-dim) [&>span:first-child]:left-2 [&>span:first-child]:text-(--site-select-check) [&>span:first-child_svg]:size-3.5",
+  variants: {},
+  defaultVariants: {},
+});
+
+/** The name over the options of the list ({@link SiteSelectProps.heading}): it is read and never chosen. */
+export const siteSelectHeadingStyle = defineSlotStyle({
+  slot: "site-select-heading",
+  as: "part",
+  base: "px-2 pt-1.5 pb-1 text-(length:--site-fs-caption) leading-(--site-lh-caption) font-(--site-fw-strong) text-(--site-ink)",
+  variants: {},
+  defaultVariants: {},
+});
+
+/** The line under an option's label in the list ({@link SiteSelectOption.note}). */
+export const siteSelectOptionNoteStyle = defineSlotStyle({
+  slot: "site-select-option-note",
+  base: "block text-(length:--site-fs-caption) leading-(--site-lh-caption) font-(--site-fw-base) text-(--site-ink-muted)",
   variants: {},
   defaultVariants: {},
 });

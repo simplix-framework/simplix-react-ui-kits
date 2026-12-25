@@ -1,8 +1,8 @@
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@simplix-react/ui";
+import { Select, SelectContent, SelectGroup, SelectItem, SelectLabel, SelectTrigger, SelectValue } from "@simplix-react/ui";
 import { partAttributes, slotAttributes } from "@simplix-react/ui/design";
 import { useRef } from "react";
 
-import { siteSelectMenuStyle, siteSelectValueStyle, siteSelectOptionStyle, siteSelectStyle } from "./select.style";
+import { siteSelectHeadingStyle, siteSelectMenuStyle, siteSelectOptionNoteStyle, siteSelectOptionStyle, siteSelectStyle, siteSelectValueStyle } from "./select.style";
 
 /** One option of a {@link SiteSelect}. */
 export interface SiteSelectOption<T extends string> {
@@ -14,6 +14,11 @@ export interface SiteSelectOption<T extends string> {
    * trigger has room for (a calling code beside a number, where the list also names the country).
    */
   readonly short?: string;
+  /**
+   * What is to be known before the option is chosen, in a line under its words in the list and part of
+   * what a screen reader says of it. The trigger does not show it.
+   */
+  readonly note?: string;
   readonly disabled?: boolean;
 }
 
@@ -24,6 +29,12 @@ export interface SiteSelectProps<T extends string> {
   readonly onValueChange: (value: T) => void;
   /** The control's accessible name; the field's visible name stands over it in a `FormField as="group"`. */
   readonly label: string;
+  /**
+   * What is being chosen for, as the first line of the open list. The list opens upwards where it finds no
+   * room below, over the name that stands above the control: a control whose name a reader needs while
+   * choosing (the item of a matching) says it here.
+   */
+  readonly heading?: string;
   /** What the trigger says while nothing is chosen. */
   readonly placeholder?: string;
   readonly size?: "md" | "sm";
@@ -58,12 +69,23 @@ function centreInList(option: HTMLElement, list: HTMLElement): void {
  * The trigger shows the chosen option's words itself, so it reads the same before and after the
  * page hydrates.
  */
-export function SiteSelect<T extends string>({ options, value, onValueChange, label, placeholder, size, block = false, fit = false, opensAt, disabled = false }: SiteSelectProps<T>) {
+export function SiteSelect<T extends string>({ options, value, onValueChange, label, heading, placeholder, size, block = false, fit = false, opensAt, disabled = false }: SiteSelectProps<T>) {
   const chosen = options.find((option) => option.value === value);
   const place = useRef<HTMLDivElement>(null);
   // The framework's list puts the focus on its first option once it stands in its place, which is the moment the
   // focus and the scroll are taken on to `opensAt`. From then on both are the reader's.
   const opening = useRef(false);
+  const items = options.map((option) => (
+    <SelectItem key={option.value} ref={option.value === opensAt ? place : undefined} {...partAttributes(siteSelectOptionStyle, {})} value={option.value} disabled={option.disabled === true}>
+      {option.label}
+      {option.note ? (
+        <>
+          {" "}
+          <span {...slotAttributes(siteSelectOptionNoteStyle, {})}>{option.note}</span>
+        </>
+      ) : null}
+    </SelectItem>
+  ));
   return (
     <Select
       value={chosen?.value}
@@ -90,11 +112,14 @@ export function SiteSelect<T extends string>({ options, value, onValueChange, la
           centreInList(place.current, event.currentTarget);
         }}
       >
-        {options.map((option) => (
-          <SelectItem key={option.value} ref={option.value === opensAt ? place : undefined} {...partAttributes(siteSelectOptionStyle, {})} value={option.value} disabled={option.disabled === true}>
-            {option.label}
-          </SelectItem>
-        ))}
+        {heading ? (
+          <SelectGroup>
+            <SelectLabel {...partAttributes(siteSelectHeadingStyle, {})}>{heading}</SelectLabel>
+            {items}
+          </SelectGroup>
+        ) : (
+          items
+        )}
       </SelectContent>
     </Select>
   );

@@ -4,15 +4,22 @@ import { defineSlotStyle } from "@simplix-react/ui/design";
  * The framework dialog drawn as a site card over the page: a raised surface with a hairline, the
  * float shadow, the content in one column. The card states its own place: in the middle of the
  * window and as tall as what it holds at every width. The framework pins a dialog to the four edges
- * of a phone's window, which is the frame of a form; a site's dialog is a short question.
+ * of a phone's window, which is the frame of a form; a site's dialog is a short question. `wide` is a
+ * dialog that is looked at, as a picture is: it takes the window's width up to its own, so a phone
+ * turned on its side shows it larger.
  */
 export const siteDialogStyle = defineSlotStyle({
   slot: "site-dialog",
   as: "part",
   base:
-    "inset-auto top-1/2 left-1/2 flex h-auto max-h-11/12 w-80 max-w-11/12 -translate-x-1/2 -translate-y-1/2 flex-col gap-3 overflow-y-auto rounded-(--site-radius-2xl) border border-(--site-line) bg-(--site-surface-raised) p-4 font-(family-name:--site-font-sans) text-(length:--site-fs-base) leading-(--site-lh-base) text-(--site-ink) shadow-[var(--site-shadow-float)] outline-none",
-  variants: {},
-  defaultVariants: {},
+    "inset-auto top-1/2 left-1/2 flex h-auto max-h-11/12 max-w-11/12 -translate-x-1/2 -translate-y-1/2 flex-col gap-3 overflow-y-auto rounded-(--site-radius-2xl) border border-(--site-line) bg-(--site-surface-raised) p-4 font-(family-name:--site-font-sans) text-(length:--site-fs-base) leading-(--site-lh-base) text-(--site-ink) shadow-[var(--site-shadow-float)] outline-none",
+  variants: {
+    size: {
+      md: "w-80",
+      wide: "w-180",
+    },
+  },
+  defaultVariants: { size: "md" },
 });
 
 /** The dialog's head: the title and description, then the close button. */

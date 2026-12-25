@@ -46,16 +46,18 @@ export function SiteDialogFrame({ title, description, close, children, footer }:
 export interface SiteDialogProps extends SiteDialogFrameProps {
   readonly open: boolean;
   readonly onOpenChange: (open: boolean) => void;
+  /** `wide` for what is looked at rather than answered, such as a picture: the window's width, up to 45rem. */
+  readonly size?: "md" | "wide";
 }
 
 /**
  * A modal question over the page: the framework dialog (its focus trap, Escape, the scrim and the
  * return of focus) drawn as a site card with {@link SiteDialogFrame} inside.
  */
-export function SiteDialog({ open, onOpenChange, ...frame }: SiteDialogProps) {
+export function SiteDialog({ open, onOpenChange, size = "md", ...frame }: SiteDialogProps) {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent {...partAttributes(siteDialogStyle, {})} showCloseButton={false} flush>
+      <DialogContent {...partAttributes(siteDialogStyle, { size })} showCloseButton={false} flush>
         <SiteDialogFrame {...frame} />
       </DialogContent>
     </Dialog>

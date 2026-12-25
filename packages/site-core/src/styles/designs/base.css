@@ -958,6 +958,9 @@
   [data-slot="site-phone-text"][data-slot][data-s-site-phone-text] {
     @apply whitespace-nowrap tabular-nums;
   }
+  [data-slot="site-select-option-note"][data-slot][data-s-site-select-option-note] {
+    @apply block text-(length:--site-fs-caption) leading-(--site-lh-caption) font-(--site-fw-base) text-(--site-ink-muted);
+  }
   [data-slot="site-select-value"][data-slot][data-s-site-select-value] {
     @apply min-w-0 truncate;
   }
@@ -2659,7 +2662,13 @@
     @apply m-0 text-(length:--site-fs-body-pane) leading-(--site-lh-body-pane) text-(--site-ink-muted);
   }
   :where([data-part="site-dialog"])[data-part][data-p-site-dialog] {
-    @apply inset-auto top-1/2 left-1/2 flex h-auto max-h-11/12 w-80 max-w-11/12 -translate-x-1/2 -translate-y-1/2 flex-col gap-3 overflow-y-auto rounded-(--site-radius-2xl) border border-(--site-line) bg-(--site-surface-raised) p-4 font-(family-name:--site-font-sans) text-(length:--site-fs-base) leading-(--site-lh-base) text-(--site-ink) shadow-[var(--site-shadow-float)] outline-none;
+    @apply inset-auto top-1/2 left-1/2 flex h-auto max-h-11/12 max-w-11/12 -translate-x-1/2 -translate-y-1/2 flex-col gap-3 overflow-y-auto rounded-(--site-radius-2xl) border border-(--site-line) bg-(--site-surface-raised) p-4 font-(family-name:--site-font-sans) text-(length:--site-fs-base) leading-(--site-lh-base) text-(--site-ink) shadow-[var(--site-shadow-float)] outline-none;
+  }
+  :where([data-part="site-dialog"][data-part-size="md"])[data-part][data-p-site-dialog] {
+    @apply w-80;
+  }
+  :where([data-part="site-dialog"][data-part-size="wide"])[data-part][data-p-site-dialog] {
+    @apply w-180;
   }
   :where([data-part="site-dialog-title"])[data-part][data-p-site-dialog-title] {
     @apply m-0 text-(length:--site-fs-heading) leading-(--site-lh-heading) font-(--site-fw-strong) text-(--site-ink);
@@ -2675,6 +2684,9 @@
   }
   :where([data-part="site-code"])[data-part][data-p-site-code] {
     @apply flex w-full items-center justify-center gap-2;
+  }
+  :where([data-part="site-select-heading"])[data-part][data-p-site-select-heading] {
+    @apply px-2 pt-1.5 pb-1 text-(length:--site-fs-caption) leading-(--site-lh-caption) font-(--site-fw-strong) text-(--site-ink);
   }
   :where([data-part="site-select-menu"])[data-part][data-p-site-select-menu] {
     @apply max-h-80 min-w-48 overflow-y-auto rounded-(--site-radius-lg) border border-(--site-line) bg-(--site-surface-raised) p-1.5 text-(--site-ink) shadow-[var(--site-shadow-float)] outline-none;
