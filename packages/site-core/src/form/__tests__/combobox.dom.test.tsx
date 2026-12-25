@@ -4,6 +4,7 @@ import { UIProvider } from "@simplix-react/ui";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 
 import { SiteComboboxControl, type SiteComboboxControlProps } from "../combobox";
+import { SiteCountryControl } from "../country-field";
 
 let root: Root | undefined;
 let host: HTMLElement | undefined;
@@ -135,6 +136,29 @@ describe("the list of a SiteComboboxControl", () => {
     expect(rows()).toEqual(["대한민국", "가나", "일본"]);
     expect(document.querySelector('[data-slot="site-combobox-lead-end"]')?.closest('[role="option"]')?.textContent).toBe("대한민국");
     expect(document.querySelectorAll('[role="option"][aria-selected="true"]')).toHaveLength(0);
+  });
+
+  it("draws what the application's search answers, and the empty message where it answers nothing", () => {
+    drawCountries({ search: (query) => (query === "한국" ? ["KR", "JP"] : []), emptyMessage: "None" });
+    open();
+    type("한국");
+    expect(rows()).toEqual(["대한민국", "일본"]);
+    type("가나");
+    expect(rows()).toEqual([]);
+    expect(document.querySelector('[data-part="site-combobox-menu"]')?.textContent).toContain("None");
+  });
+
+  it("hands a country list's search the countries it draws", () => {
+    const countries = [{ code: "JP", localName: "일본" }, { code: "KR", localName: "대한민국" }];
+    const find = vi.fn(() => ["KR"]);
+    host = document.createElement("div");
+    document.body.append(host);
+    root = createRoot(host);
+    act(() => root?.render(createElement(UIProvider, { children: createElement(SiteCountryControl, { label: "Nationality", countries, value: null, onValueChange: () => {}, search: find }) })));
+    open();
+    type("한국");
+    expect(find).toHaveBeenLastCalledWith("한국", countries);
+    expect(rows()).toEqual(["대한민국"]);
   });
 
   it("finds an option by its keywords, and reports it by the keyboard", () => {

@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { type ReactNode, useCallback } from "react";
 import { countryFromTimezone, useCountryOptions, type CountryOption } from "@simplix-react/ui";
 
 import { SiteAction } from "../action/site-action";
@@ -34,6 +34,12 @@ export interface SiteCountryControlProps {
    * stands in), since a list of every country ends far from most readers' own. None is chosen for the reader.
    */
   readonly lead?: readonly string[];
+  /**
+   * What a typed query finds among the countries, by their codes and in the order to draw them. It is the
+   * application's rule for the names people call a country by, which the kit keeps no table of; left out, a country is
+   * found by its name, its English name and its code.
+   */
+  readonly search?: (query: string, countries: readonly SiteCountry[]) => readonly string[];
   readonly placeholder?: string;
   /** What the list says while the typed query finds no country. */
   readonly emptyMessage?: string;
@@ -50,7 +56,8 @@ export interface SiteCountryControlProps {
 }
 
 /** A country chosen from a list the reader narrows by typing, with the way to take the one the reader's time zone names. */
-export function SiteCountryControl({ countries, value, onValueChange, label, lead, placeholder, emptyMessage, disabled = false, invalid = false, detect, detected }: SiteCountryControlProps) {
+export function SiteCountryControl({ countries, value, onValueChange, label, lead, search, placeholder, emptyMessage, disabled = false, invalid = false, detect, detected }: SiteCountryControlProps) {
+  const found = useCallback((query: string) => search?.(query, countries) ?? [], [search, countries]);
   const list = (
     <SiteComboboxControl
       label={label}
@@ -60,6 +67,7 @@ export function SiteCountryControl({ countries, value, onValueChange, label, lea
       value={value}
       options={countrySelectOptions(countries)}
       lead={lead}
+      search={search && found}
       onValueChange={onValueChange}
       disabled={disabled}
       invalid={invalid}

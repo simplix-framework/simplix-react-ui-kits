@@ -24,6 +24,11 @@ export interface SiteComboboxControlProps<T extends string> {
    * readers of this list look for. They leave their place among the rest, and none is chosen for the reader.
    */
   readonly lead?: readonly T[];
+  /**
+   * What a typed query finds, by value and in the order to draw it, where the application knows more of its options
+   * than their words do (the names people call a country by). Left out, the kit searches the words itself.
+   */
+  readonly search?: (query: string) => readonly T[];
   /** What the trigger says while nothing is chosen. */
   readonly placeholder?: string;
   /** What the list says while the typed query matches no option. */
@@ -44,8 +49,9 @@ export interface SiteComboboxControlProps<T extends string> {
  * `label`, which the framework hides from sight. The kit narrows the list itself: a query finds an
  * option by any part of its label and by the start of a word of its `keywords`, whatever the case,
  * the width and the accents, and a Korean syllable still being typed finds what it is the start of.
+ * An application with a rule of its own hands it over as `search`.
  */
-export function SiteComboboxControl<T extends string>({ options, value, onValueChange, label, lead, placeholder, emptyMessage, loading, footer, disabled = false, invalid = false }: SiteComboboxControlProps<T>) {
+export function SiteComboboxControl<T extends string>({ options, value, onValueChange, label, lead, search, placeholder, emptyMessage, loading, footer, disabled = false, invalid = false }: SiteComboboxControlProps<T>) {
   const wrapper = useRef<HTMLDivElement>(null);
   // The framework trigger takes no invalid state of its own (only an `error` message, which draws a line this control does not), so the state reaches assistive technology as `aria-invalid` on the trigger.
   useEffect(() => {
@@ -62,7 +68,7 @@ export function SiteComboboxControl<T extends string>({ options, value, onValueC
     [Popover],
   );
   const [query, setQuery] = useState("");
-  const { rows, leadEnd } = useMemo(() => comboboxRows(options, query, lead), [options, query, lead]);
+  const { rows, leadEnd } = useMemo(() => comboboxRows(options, query, lead, search), [options, query, lead, search]);
   return (
     <div ref={wrapper} {...partAttributes(siteComboboxStyle, { invalid })}>
       <UIProvider overrides={overrides}>

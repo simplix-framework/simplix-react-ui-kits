@@ -32,12 +32,14 @@ function folded(text: string): string {
  * The rows a list draws for a typed query. With nothing typed the options of `lead` stand first and `leadEnd` names
  * the last of them, which the list sets apart from the rest. A query keeps the options that hold it: one whose label
  * or keyword is the query itself first, so a code typed whole is the first row, then the labels that begin with it,
- * then the rest, each in the order of the list.
+ * then the rest, each in the order of the list. Where the application gives a `search` of its own, a typed query draws
+ * what that answers, in its order.
  */
 export function comboboxRows<O extends ComboboxOptionWords & { readonly value: string }>(
   options: readonly O[],
   query: string,
   lead: readonly O["value"][] = [],
+  search?: (query: string) => readonly O["value"][],
 ): { readonly rows: readonly O[]; readonly leadEnd: O["value"] | null } {
   const asked = folded(query);
   if (asked === "") {
@@ -45,6 +47,7 @@ export function comboboxRows<O extends ComboboxOptionWords & { readonly value: s
     const rest = options.filter((option) => !first.includes(option));
     return { rows: [...first, ...rest], leadEnd: rest.length > 0 ? (first.at(-1)?.value ?? null) : null };
   }
+  if (search) return { rows: search(query).flatMap((value) => options.find((option) => option.value === value) ?? []), leadEnd: null };
   const exact: O[] = [];
   const opening: O[] = [];
   const holding: O[] = [];

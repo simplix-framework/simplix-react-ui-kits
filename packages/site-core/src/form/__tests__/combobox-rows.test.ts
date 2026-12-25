@@ -79,3 +79,17 @@ describe("the options offered first", () => {
     expect(comboboxRows(COUNTRIES, "").leadEnd).toBeNull();
   });
 });
+
+describe("an application's own search", () => {
+  it("draws what it answers in its order, and leaves out what the list does not hold", () => {
+    const { rows, leadEnd } = comboboxRows(COUNTRIES, "한국", ["JP"], () => ["KR", "XX", "KP"]);
+    expect(rows.map((row) => row.value)).toEqual(["KR", "KP"]);
+    expect(leadEnd).toBeNull();
+  });
+
+  it("is not asked while nothing is typed", () => {
+    const { rows, leadEnd } = comboboxRows(COUNTRIES, " ", ["JP"], () => []);
+    expect(rows).toHaveLength(COUNTRIES.length);
+    expect(leadEnd).toBe("JP");
+  });
+});
