@@ -168,7 +168,8 @@ export function CrudPage({
   // On a phone the record is the page, whatever the installation or the page chose: there is no
   // width for the list beside it, and a drawer or a dialog would cover the list while hiding the
   // way back behind a backdrop. A form that is open stays where it was opened when the window
-  // crosses that width: in another place React would mount it anew, without what was typed.
+  // crosses that width: in another place React would mount it anew, without what was typed. The
+  // record under an open dialog stays for the same reason (`useHoldRecordPlace`).
   const { narrow, asPage } = useRecordOnPhone(openFormOf(nav.view, nav.selectedId));
   const shown = asPage ? "page" : (presentation ?? defaults.detailPresentation);
   const widthLimits = useDetailWidthLimits(shown);

@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { useTranslation } from "@simplix-react/i18n/react";
-import { ActionBar, CrudDetail, DetailFieldWrapper, Dialog, DialogFooter, DialogHeader, DialogTitle, Flex, Stack, Stepline, useUnsavedChanges } from "@simplix-react/ui";
+import { ActionBar, CrudDetail, DetailFieldWrapper, Dialog, DialogFooter, DialogHeader, DialogTitle, Flex, Stack, Stepline, useHoldRecordPlace, useUnsavedChanges } from "@simplix-react/ui";
 
 import { useActionConfirm } from "../entity/action-confirm";
 import { PACKAGE_NAMESPACE } from "../entity/locales";
@@ -139,6 +139,8 @@ export function ActionDialog(props: ActionDialogProps) {
   // The body owns the typed values, so it says how a close is asked: leaving a form with typed input
   // asks first, whichever way the root closes (Escape, a press outside, the close mark).
   const requestClose = useRef<(() => void) | undefined>(undefined);
+  // The record under it keeps its place while it is open: in another place it would open anew, without this dialog.
+  useHoldRecordPlace(props.open);
   return (
     <Dialog open={props.open} onOpenChange={(open) => (open ? props.onOpenChange(open) : pending ? undefined : requestClose.current ? requestClose.current() : props.onOpenChange(open))}>
       {/* The body mounts with each opening, so the fields start from their initial values every time

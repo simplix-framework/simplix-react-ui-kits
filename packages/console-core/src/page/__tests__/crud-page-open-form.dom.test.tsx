@@ -1,9 +1,10 @@
-import { act, createElement } from "react";
+import { act, createElement, useState } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { UIProvider } from "@simplix-react/ui";
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { RecordForm } from "../../entity/record-form";
+import { ActionDialog } from "../action-dialog";
 import { CrudPage, useCrudPresentation, type CrudPagePresentation, type CrudPresentation } from "../crud-page";
 import type { ConsoleSearch } from "../types";
 
@@ -58,6 +59,22 @@ function Form() {
   } as never);
 }
 
+/** A record with a command of its own, whose dialog asks for a note. */
+let openDialog: ((open: boolean) => void) | undefined;
+function Card({ id }: { readonly id: string }) {
+  seen = useCrudPresentation();
+  const [open, setOpen] = useState(false);
+  openDialog = setOpen;
+  return createElement("div", null, `Card ${id}`, createElement(ActionDialog, {
+    title: "Return the card",
+    open,
+    onOpenChange: setOpen,
+    guardInput: false,
+    fields: [{ key: "return", title: "Return", fields: [{ key: "name", label: "Note", kind: "text", value: "" }] }],
+    submit: { label: "Return", onSubmit: () => undefined },
+  } as never));
+}
+
 const SWITCH = { value: "dialog", onChange: () => undefined } as never;
 function draw(search: ConsoleSearch, presentation: CrudPagePresentation) {
   const page = createElement(CrudPage, {
@@ -67,7 +84,7 @@ function draw(search: ConsoleSearch, presentation: CrudPagePresentation) {
     presentation,
     presentationSwitch: SWITCH,
     renderList: () => createElement("div", null, "rows"),
-    renderDetail: (id) => createElement("div", null, `Card ${id}`),
+    renderDetail: (id) => createElement(Card, { id }),
     renderNew: () => createElement(Form),
     renderEdit: () => createElement(Form),
   });
@@ -126,6 +143,31 @@ describe("a form open on a list page while the window crosses a phone's width", 
     resizeTo(false);
     expect(seen?.presentation).toBe("page");
     draw({ mode: "new" }, "dialog");
+    expect(seen?.presentation).toBe("dialog");
+  });
+});
+
+describe("a dialog open over a record while the window crosses a phone's width", () => {
+  for (const presentation of ["panel", "drawer", "dialog", "page"] as const) {
+    it(`stays open with what was typed, and the record takes the window's place once it closes (${presentation})`, () => {
+      draw({ id: "7" }, presentation);
+      act(() => openDialog?.(true));
+      const opened = type("Hong");
+      for (const narrow of [true, false, true]) {
+        resizeTo(narrow);
+        expect(field()).toBe(opened);
+        expect([opened.value, seen?.presentation]).toEqual(["Hong", presentation]);
+      }
+      act(() => openDialog?.(false));
+      expect([field(), seen?.presentation]).toEqual([null, "page"]);
+    });
+  }
+
+  it("leaves a record with no dialog to the window's width", () => {
+    draw({ id: "7" }, "dialog");
+    resizeTo(true);
+    expect(seen?.presentation).toBe("page");
+    resizeTo(false);
     expect(seen?.presentation).toBe("dialog");
   });
 });
