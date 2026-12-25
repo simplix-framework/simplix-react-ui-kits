@@ -69,7 +69,8 @@
       "belowMin": "{{min}}{{unit}}以上で入力してください",
       "belowMinPlain": "{{min}}以上で入力してください",
       "aboveMax": "{{max}}{{unit}}以下で入力してください",
-      "aboveMaxPlain": "{{max}}以下で入力してください"
+      "aboveMaxPlain": "{{max}}以下で入力してください",
+      "notWhole": "整数で入力してください"
     },
     "noEvidence": "添付ファイルはありません",
     "dropHint": "添付ファイルはありません。ここにドロップするか、ファイルを選択します",

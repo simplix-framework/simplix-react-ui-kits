@@ -88,6 +88,8 @@ version and date, then opens a fresh `Unreleased` section for the following deve
 
 ### Fixed
 
+- **A `number` field of `RecordForm` and of a form sheet takes whole numbers alone** unless it says `decimals`, and says so at once of any other, as it says its limits: a server that keeps a whole number dropped the rest of 30.5 without a word. An amount of money, a score and a setting of the catalogue take decimals as before.
+- A message of the screen (`fieldErrors`) waits while the reader types in its field and is drawn once they leave it or ask to save. It stood under the first letter of an address, which is no address yet.
 - The command palette opened a record of the text before when Enter followed the typed text at once. Enter opens no record until the text typed now has been asked for.
 - `RecordList` and `PanelList` say that they are reading once a changed search, chip, sort or page has not been answered for 300 ms: the rows stand one step back and stay pressable, the total and the pages of the question before are unknown, and a screen reader hears one line (`recordList.readingAnew`). The pressed chip stood over rows it had not narrowed, beside their total.
 - A YouTube video whose API stops half way ends as a playback that failed: the script a page adds only adds a second one, and where that one was refused or never came the player stood empty for good. Each of the two has 15 seconds (`YOUTUBE_API_WAIT_MS`), and the next player asks for the API again.

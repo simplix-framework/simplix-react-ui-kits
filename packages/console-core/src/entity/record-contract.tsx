@@ -186,7 +186,7 @@ export function useRecordContract(entity: string, overrides: ContractOverrides =
           return { ...common, kind: "number", value: raw == null || raw === "" ? null : Number(raw) };
         // Edited in the currency's own units; `request` writes it back as the stored whole number.
         case "money":
-          return { ...common, kind: "number", value: moneyAmount(field, raw), min: 0, ...(field.currency ? { unit: field.currency } : {}) };
+          return { ...common, kind: "number", decimals: true, value: moneyAmount(field, raw), min: 0, ...(field.currency ? { unit: field.currency } : {}) };
         case "reference": {
           const search = searches?.[field.name];
           const peekKind = peekKindOf(field, record);

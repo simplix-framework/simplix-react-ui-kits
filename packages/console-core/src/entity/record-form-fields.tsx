@@ -1,4 +1,4 @@
-import { useContext, useEffect, useId, useRef, useState, type ClipboardEvent, type KeyboardEvent, type ReactNode } from "react";
+import { useContext, useEffect, useId, useRef, useState, type ClipboardEvent, type FocusEvent, type KeyboardEvent, type ReactNode } from "react";
 import { ArrowDownIcon, ArrowUpIcon, PlusIcon, Trash2Icon, XIcon } from "lucide-react";
 import { useI18nEditLanguage, useTranslation, type TranslateFunction } from "@simplix-react/i18n/react";
 import { Button, FieldWrapper, Flex, FormFields, Grid, Stack, Text, TreeMultiSelectField, TreeSelectField, type LanguageSelectorPlacement } from "@simplix-react/ui";
@@ -11,7 +11,7 @@ import { RecordFieldOwnerContext } from "./record-form-busy";
 import { RecordPreviousValue } from "./record-form-changes";
 import { recordFieldMarkStyle } from "./record-form-changes.style";
 import { ChoiceCardsField } from "./record-form-field-choice-cards";
-import { emptyRow, fieldDescription, fieldShown, infoOf, isBlankRow, movedRow, numberBounds, offeredSuggestions, outsideBounds, partRefusals, pastedRows, refusesRange, validateField, type FieldErrorCode } from "./record-form-rules";
+import { emptyRow, fieldDescription, fieldShown, infoOf, isBlankRow, movedRow, numberBounds, numberRefusal, offeredSuggestions, partRefusals, pastedRows, refusesRange, validateField, type FieldErrorCode } from "./record-form-rules";
 import type {
   CheckPairValue,
   ChoiceDetailValue,
@@ -58,6 +58,9 @@ const treeChoiceRules = {
   getDisabledReason: (node: RecordTreeChoice) => (typeof node.disabled === "string" ? node.disabled : node.disabled ? "" : undefined),
 };
 
+/** Whether a focus event is a move into the field or out of it, not between two of its controls. */
+const movedAcross = (event: FocusEvent<HTMLElement>): boolean => !(event.relatedTarget instanceof Node && event.currentTarget.contains(event.relatedTarget));
+
 /** Props for {@link RecordFieldView}. */
 export interface RecordFieldViewProps {
   readonly field: RecordFormField;
@@ -77,6 +80,8 @@ export interface RecordFieldViewProps {
   readonly values?: Readonly<Record<string, unknown>>;
   /** What the server said about each field path it named when it refused the last submit, which a `part` reads its own from. */
   readonly refusedPaths?: Readonly<Record<string, string>>;
+  /** Told when the focus comes into the field and when it leaves it; a move between two controls of the field tells nothing. */
+  readonly onFocusChange?: (inside: boolean) => void;
   /** Writes the unit a `units` number field's reader chose; without it the field is drawn as a plain number. */
   readonly onUnitChange?: (unit: string) => void;
   /** The id the input takes, so a visible name drawn elsewhere (a settings row) can point at it. */
@@ -100,10 +105,15 @@ export interface RecordFieldViewProps {
  *
  * <p>A field disabled with a reason draws that reason under itself, in the field's own description.
  */
-export function RecordFieldView(props: RecordFieldViewProps) {
+export function RecordFieldView({ onFocusChange, ...props }: RecordFieldViewProps) {
   const owner = useContext(RecordFieldOwnerContext) ?? props.field.key;
   return (
-    <Stack gap="none" data-record-field={props.field.key} {...(props.field.kind === "radio" && props.field.cards ? partAttributes(choiceFieldStyle, {}) : props.field.fullRow ? partAttributes(fullRowFieldStyle, {}) : props.mark ? partAttributes(recordFieldMarkStyle, { mark: props.mark }) : {})}>
+    <Stack
+      gap="none"
+      data-record-field={props.field.key}
+      onFocus={onFocusChange ? (event) => movedAcross(event) && onFocusChange(true) : undefined}
+      onBlur={onFocusChange ? (event) => movedAcross(event) && onFocusChange(false) : undefined}
+      {...(props.field.kind === "radio" && props.field.cards ? partAttributes(choiceFieldStyle, {}) : props.field.fullRow ? partAttributes(fullRowFieldStyle, {}) : props.mark ? partAttributes(recordFieldMarkStyle, { mark: props.mark }) : {})}>
       <RecordFieldOwnerContext.Provider value={owner}>
         <FieldBody {...props} />
       </RecordFieldOwnerContext.Provider>
@@ -132,8 +142,8 @@ export function fieldErrorText(t: TranslateFunction, field: RecordFormField, val
 function FieldBody({ field, value, onChange, error, liveError, warning, errorsShown, serverError, values, refusedPaths, onUnitChange, controlId, describedBy, previous, tracksPrevious }: RecordFieldViewProps) {
   const { t, locale } = useTranslation(PACKAGE_NAMESPACE + "/features");
   const previousId = useId();
-  // A number says its own limit wherever it is drawn (a form, a repeat row, a sheet cell), so a value kept outside the bounds is never left without a word.
-  const code = error ?? (outsideBounds(field, value, values ?? {}) ? "outOfRange" : undefined);
+  // A number says its own limit wherever it is drawn (a form, a repeat row, a sheet cell), so a value it refuses is never left without a word.
+  const code = error ?? numberRefusal(field, value, values ?? {}) ?? undefined;
   const message = liveError ?? (code ? fieldErrorText(t, field, values, code) : serverError);
   const disabled = Boolean(field.disabled);
   // The framework spreads `inputProps` after its own attributes, so a key it does not set is left out, not undefined.

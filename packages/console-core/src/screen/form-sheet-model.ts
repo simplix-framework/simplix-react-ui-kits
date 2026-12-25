@@ -1,6 +1,6 @@
 import { listSeparator } from "@simplix-react/i18n";
 
-import { outsideBounds, validateField, type FieldErrorCode } from "../entity/record-form-rules";
+import { numberRefusal, validateField, type FieldErrorCode } from "../entity/record-form-rules";
 import type { RecordFormField } from "../entity/record-form-types";
 import type { PaperSize } from "./print-preview";
 
@@ -276,7 +276,7 @@ export function missingForTransition(
     if (field.mode !== "input" || field.stage !== transition) continue;
     const value = values[field.sourceId];
     // A number kept outside its bounds holds the transition, as it holds a form's save.
-    const code = field.control ? (validateField({ ...field.control, key: field.sourceId, required: true }, value) ?? (outsideBounds(field.control, value, {}) ? "outOfRange" : null)) : isBlank(value) ? "required" : null;
+    const code = field.control ? (validateField({ ...field.control, key: field.sourceId, required: true }, value) ?? numberRefusal(field.control, value, {})) : isBlank(value) ? "required" : null;
     if (code) errors[field.sourceId] = code;
   }
   return errors;

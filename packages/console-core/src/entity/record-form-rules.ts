@@ -29,7 +29,9 @@ export type FieldErrorCode =
   /** A row of a repeat field has a required sub-field left empty. */
   | "rowIncomplete"
   /** A `number` field that refuses an out-of-range value holds one outside its bounds. */
-  | "outOfRange";
+  | "outOfRange"
+  /** A `number` field of whole numbers holds one with decimals. */
+  | "notWhole";
 
 function blank(value: unknown): boolean {
   return value === null || value === undefined || (typeof value === "string" && value.trim() === "") || (Array.isArray(value) && value.length === 0);
@@ -172,7 +174,7 @@ export function validateField(field: RecordFormField, value: unknown): FieldErro
       const rows = (value ?? []) as readonly Record<string, unknown>[];
       if (required && rows.length === 0) return "required";
       // A cell its row does not draw is not asked for.
-      return rows.some((row) => field.columns.some((column) => fieldShown(column, row) && (validateField(column, row[column.key]) !== null || outsideBounds(column, row[column.key], row)))) ? "rowIncomplete" : null;
+      return rows.some((row) => field.columns.some((column) => fieldShown(column, row) && (validateField(column, row[column.key]) !== null || numberRefusal(column, row[column.key], row) !== null))) ? "rowIncomplete" : null;
     }
     default:
       return required && blank(value) ? "required" : null;
@@ -191,7 +193,7 @@ export function formFieldErrors(sections: readonly RecordFormSection[], values: 
   for (const section of sections)
     for (const field of section.fields) {
       if (!fieldShown(field, values)) continue;
-      const code = validateField(field, values[field.key]) ?? (outsideBounds(field, values[field.key], values) ? "outOfRange" : null);
+      const code = validateField(field, values[field.key]) ?? numberRefusal(field, values[field.key], values);
       if (code) errors[field.key] = code;
     }
   return errors;
@@ -404,18 +406,24 @@ export function refusesRange(field: RecordFormField, values: Readonly<Record<str
 }
 
 /**
- * Whether a number field holds a value outside the bounds it refuses by. An empty box is left to
- * `required`, and a field the reader cannot change is not refused for a value they did not type.
+ * Why a number field refuses the value it holds: one outside the bounds it refuses by, or one with
+ * decimals where the field takes whole numbers. An empty box is left to `required`, and a field the
+ * reader cannot change is not refused for a value they did not type.
  *
  * @param field the field
  * @param value the value it holds
  * @param values the values beside it (the form's, or a repeat row's), which hold a chosen unit
  */
-export function outsideBounds(field: RecordFormField, value: unknown, values: Readonly<Record<string, unknown>>): boolean {
-  if (field.kind !== "number" || field.disabled || !refusesRange(field, values)) return false;
-  if (typeof value !== "number" || Number.isNaN(value)) return false;
+export function numberRefusal(field: RecordFormField, value: unknown, values: Readonly<Record<string, unknown>>): "outOfRange" | "notWhole" | null {
+  if (field.kind !== "number" || field.disabled || typeof value !== "number" || Number.isNaN(value)) return null;
   const { min, max } = numberBounds(field, values);
-  return (min !== undefined && value < min) || (max !== undefined && value > max);
+  if (refusesRange(field, values) && ((min !== undefined && value < min) || (max !== undefined && value > max))) return "outOfRange";
+  return field.decimals || Number.isInteger(value) ? null : "notWhole";
+}
+
+/** Whether a refusal is said as the value is typed, before any save: a number says what it takes at once, where an empty required field waits for the save. */
+export function saidAtOnce(code: FieldErrorCode | undefined): boolean {
+  return code === "outOfRange" || code === "notWhole";
 }
 
 /** What a field explains of itself for the values as they stand; a function `info` reads them. An info with neither a text nor a check says nothing, so it is none. */

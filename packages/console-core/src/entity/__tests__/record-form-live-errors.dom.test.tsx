@@ -131,6 +131,71 @@ describe("the screen's live errors", () => {
   });
 });
 
+describe("the screen's message about the field being typed in", () => {
+  const said = () => fieldOf("keep").querySelector('[role="alert"]')?.textContent;
+  const enter = (input: HTMLInputElement) => act(() => input.focus());
+  beforeEach(() => mount({ fieldErrors }));
+
+  it("waits until the reader leaves the field", () => {
+    enter(amount());
+    type(amount(), "7");
+    expect(said()).toBeUndefined();
+    enter(nameInput());
+    expect(said()).toContain("Shorter than the send log");
+  });
+
+  it("goes as it is corrected and comes back as it is broken again, once it was said", () => {
+    enter(amount());
+    type(amount(), "7");
+    enter(nameInput());
+    enter(amount());
+    expect(said()).toContain("Shorter than the send log");
+    type(amount(), "12");
+    expect(said()).toBeUndefined();
+    type(amount(), "8");
+    expect(said()).toContain("Shorter than the send log");
+  });
+
+  it("is said by the press that asks to save, which it holds", async () => {
+    type(nameInput(), "Ada");
+    enter(amount());
+    type(amount(), "7");
+    act(() => host?.querySelector("form")?.requestSubmit());
+    await nextFrame();
+    expect(onSubmit).not.toHaveBeenCalled();
+    expect(said()).toContain("Shorter than the send log");
+  });
+
+  it("does not wait for a message about another field", () => {
+    act(() => root?.unmount());
+    host?.remove();
+    mount({ fieldErrors: (values) => ({ keep: values.name === "Ada" ? "Taken by Ada" : undefined }) });
+    enter(nameInput());
+    type(nameInput(), "Ada");
+    expect(said()).toContain("Taken by Ada");
+  });
+});
+
+describe("a number with decimals", () => {
+  it("is refused at once by a field of whole numbers, and holds the submit", async () => {
+    mount({}, { kind: "number", key: "keep", label: "Keep", value: 12 });
+    type(nameInput(), "Ada");
+    type(amount(), "1.5");
+    expect(amount().value).toBe("1.5");
+    expect(fieldOf("keep").querySelector('[role="alert"]')?.textContent).toBe("recordForm.errors.notWhole");
+    await press(submitButton());
+    expect(onSubmit).not.toHaveBeenCalled();
+  });
+
+  it("is taken by a field that says so", async () => {
+    mount({}, { kind: "number", key: "keep", label: "Keep", value: 12, decimals: true });
+    type(nameInput(), "Ada");
+    type(amount(), "1.5");
+    await press(submitButton());
+    expect(onSubmit.mock.calls[0]?.[0]).toMatchObject({ keep: 1.5 });
+  });
+});
+
 describe("outOfRange refuse", () => {
   beforeEach(() => mount());
 

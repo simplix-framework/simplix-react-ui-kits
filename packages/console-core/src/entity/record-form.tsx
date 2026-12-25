@@ -22,7 +22,7 @@ import { RecordFormReview, type RecordFormStepOptions } from "./record-form-step
 import { stepFlowStyle } from "./record-form-steps.style";
 import { failureKind, failureSentence, useSubmitRefusal } from "./submit-refusal";
 import { useUnsavedInput } from "./unsaved-input";
-import { fieldShown, firstMissingRequired, formFieldErrors, infoOf, initialFieldValue, missingRequired, requiredProgress, sectionFieldsDrawn } from "./record-form-rules";
+import { fieldShown, firstMissingRequired, formFieldErrors, infoOf, initialFieldValue, missingRequired, requiredProgress, saidAtOnce, sectionFieldsDrawn } from "./record-form-rules";
 import type { RecordFieldNotice, RecordFormField, RecordFormSection, RecordMarkTone } from "./record-form-types";
 
 export type { RecordFieldOffer, RecordFormField, RecordFormPart, RecordFormSection, RecordOption } from "./record-form-types";
@@ -295,14 +295,19 @@ export function useRecordFormValues(sections: readonly RecordFormSection[], deri
   const drawnKeys = [...new Set(sections.flatMap((section) => section.fields.filter((field) => fieldShown(field, values)).map((field) => field.key)))];
   const said = fieldErrors?.(values) ?? {};
   // A file that could not be uploaded comes before what the screen says of the value, which holds none because of it.
-  const liveErrors = Object.fromEntries(
+  const standing = Object.fromEntries(
     drawnKeys.flatMap((key) => {
       const message = failedKeys.has(key) ? t("recordForm.errors.uploadFailed") : said[key];
       return message ? [[key, message]] : [];
     }),
   ) as Readonly<Record<string, string>>;
-  const alerts = drawnKeys.filter((key) => liveErrors[key] !== undefined || errors[key] === "outOfRange");
-  const missing = drawnKeys.filter((key) => errors[key] !== undefined || liveErrors[key] !== undefined);
+  // The first letter of an address is no address yet: what the screen says of the field being typed in waits until the
+  // reader leaves it or asks to save. One already on screen goes as it is corrected, and comes back as it is broken again.
+  const [typedIn, setTypedIn] = useState<string>();
+  const waiting = !shown && typedIn !== undefined && !failedKeys.has(typedIn) ? typedIn : undefined;
+  const liveErrors = waiting !== undefined && waiting in standing ? Object.fromEntries(Object.entries(standing).filter(([key]) => key !== waiting)) : standing;
+  const alerts = drawnKeys.filter((key) => liveErrors[key] !== undefined || saidAtOnce(errors[key]));
+  const missing = drawnKeys.filter((key) => errors[key] !== undefined || standing[key] !== undefined);
   return {
     values,
     /** The values the form opened with, or the ones last given to `rebase`. */
@@ -323,9 +328,11 @@ export function useRecordFormValues(sections: readonly RecordFormSection[], deri
     missing,
     /** Why each refused field refuses it. */
     errors,
-    /** The screen's message for each drawn field it refuses ({@link RecordFormProps.fieldErrors}). */
+    /** The screen's message for each drawn field it refuses ({@link RecordFormProps.fieldErrors}), the one being typed in left out until the reader leaves it. */
     liveErrors,
-    /** The keys that show an error before any submit: a live message or a value outside refused bounds, in drawing order. */
+    /** Tells the form which field the focus came to, and that it left. */
+    focus: (key: string | undefined) => setTypedIn(key !== undefined && standing[key] === undefined ? key : undefined),
+    /** The keys that show an error before any submit: a live message or a number the field does not take, in drawing order. */
     alerts,
     /**
      * Marks the refused fields and moves the focus to the first of them; `within` limits the move to
@@ -454,7 +461,8 @@ export function RecordFormSections({
             liveError={form.liveErrors[field.key]}
             value={form.values[field.key]}
             onChange={(value) => form.set(field.key, value)}
-            error={form.errorsShown || form.errors[field.key] === "outOfRange" ? form.errors[field.key] : undefined}
+            onFocusChange={(inside) => form.focus(inside ? field.key : undefined)}
+            error={form.errorsShown || saidAtOnce(form.errors[field.key]) ? form.errors[field.key] : undefined}
             errorsShown={form.errorsShown}
             serverError={refusal?.fields[field.key]}
             values={form.values}
@@ -611,10 +619,10 @@ export interface RecordFormProps {
   readonly fieldNotices?: (values: Readonly<Record<string, unknown>>) => Readonly<Record<string, string | RecordFieldNotice | undefined>>;
   /**
    * The screen's own check of the values as they stand, a message per field key (a retention shorter
-   * than the send log). A message is drawn on its field at once, before any submit, and goes when
-   * the check stops saying it; the submit is held while one stands, and the focus goes to the first
-   * field with one. A key no drawn field holds is ignored. The required fields keep waiting for the
-   * first submit to be marked.
+   * than the send log). A message is drawn on its field before any submit, as soon as the reader is
+   * not typing in that field, and goes when the check stops saying it; the submit is held while one
+   * stands, and the focus goes to the first field with one. A key no drawn field holds is ignored.
+   * The required fields keep waiting for the first submit to be marked.
    */
   readonly fieldErrors?: (values: Readonly<Record<string, unknown>>) => Readonly<Record<string, string | undefined>>;
   /**

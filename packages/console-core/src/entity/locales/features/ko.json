@@ -69,7 +69,8 @@
       "belowMin": "{{min}}{{unit}} 이상으로 입력해 주세요",
       "belowMinPlain": "{{min}} 이상으로 입력해 주세요",
       "aboveMax": "{{max}}{{unit}} 이하로 입력해 주세요",
-      "aboveMaxPlain": "{{max}} 이하로 입력해 주세요"
+      "aboveMaxPlain": "{{max}} 이하로 입력해 주세요",
+      "notWhole": "소수점 없이 정수로 입력해 주세요"
     },
     "noEvidence": "첨부한 파일이 없습니다",
     "dropHint": "첨부한 파일이 없습니다. 파일을 이곳에 끌어 놓거나 파일 선택을 누릅니다",

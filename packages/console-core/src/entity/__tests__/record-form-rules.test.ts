@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { EntitySearch } from "@simplix-react/ui";
 
-import { emptyRow, fieldShown, formFieldErrors, initialFieldValue, isRangeOutOfOrder, movedRow, offeredSuggestions, outsideBounds, partRefusals, refusesRange, requiredProgress, sectionFieldsDrawn, validateField } from "../record-form-rules";
+import { emptyRow, fieldShown, formFieldErrors, initialFieldValue, isRangeOutOfOrder, movedRow, numberRefusal, offeredSuggestions, partRefusals, refusesRange, requiredProgress, sectionFieldsDrawn, validateField } from "../record-form-rules";
 import en from "../locales/features/en.json";
 import ja from "../locales/features/ja.json";
 import ko from "../locales/features/ko.json";
@@ -259,27 +259,37 @@ describe("a number field's bounds", () => {
 
   it("is outside below the minimum and above the maximum, and inside on a bound", () => {
     const field = amount({ min: 1, max: 500 });
-    expect(outsideBounds(field, 0, {})).toBe(true);
-    expect(outsideBounds(field, 501, {})).toBe(true);
-    expect(outsideBounds(field, 1, {})).toBe(false);
-    expect(outsideBounds(field, 500, {})).toBe(false);
-    expect(outsideBounds(amount({ min: 10 }), 9, {})).toBe(true);
-    expect(outsideBounds(amount({ min: 10 }), 9_999_999, {})).toBe(false);
-    expect(outsideBounds(amount({ max: 99 }), 100, {})).toBe(true);
-    expect(outsideBounds(amount({ max: 99 }), -5, {})).toBe(false);
+    expect(numberRefusal(field, 0, {})).toBe("outOfRange");
+    expect(numberRefusal(field, 501, {})).toBe("outOfRange");
+    expect(numberRefusal(field, 1, {})).toBeNull();
+    expect(numberRefusal(field, 500, {})).toBeNull();
+    expect(numberRefusal(amount({ min: 10 }), 9, {})).toBe("outOfRange");
+    expect(numberRefusal(amount({ min: 10 }), 9_999_999, {})).toBeNull();
+    expect(numberRefusal(amount({ max: 99 }), 100, {})).toBe("outOfRange");
+    expect(numberRefusal(amount({ max: 99 }), -5, {})).toBeNull();
   });
 
   it("leaves an empty box, a clamping box and a box the reader cannot change", () => {
-    expect(outsideBounds(amount({ min: 1, max: 500 }), null, {})).toBe(false);
-    expect(outsideBounds(amount({ min: 1, max: 500 }), Number.NaN, {})).toBe(false);
-    expect(outsideBounds(amount({ min: 1, max: 500, outOfRange: "clamp" }), 501, {})).toBe(false);
-    expect(outsideBounds(amount({ min: 1, max: 500, disabled: true }), 501, {})).toBe(false);
-    expect(outsideBounds(amount({ min: 1, max: 500, disabled: "Locked by the plan" }), 501, {})).toBe(false);
+    expect(numberRefusal(amount({ min: 1, max: 500 }), null, {})).toBeNull();
+    expect(numberRefusal(amount({ min: 1, max: 500 }), Number.NaN, {})).toBeNull();
+    expect(numberRefusal(amount({ min: 1, max: 500, outOfRange: "clamp" }), 501, {})).toBeNull();
+    expect(numberRefusal(amount({ min: 1, max: 500, disabled: true }), 501, {})).toBeNull();
+    expect(numberRefusal(amount({ min: 1, max: 500, disabled: "Locked by the plan" }), 501, {})).toBeNull();
   });
 
   it("judges by the bounds of the unit chosen beside it", () => {
-    expect(outsideBounds(units, 40, { unit: "MONTH" })).toBe(true);
-    expect(outsideBounds(units, 40, { unit: "DAY" })).toBe(false);
+    expect(numberRefusal(units, 40, { unit: "MONTH" })).toBe("outOfRange");
+    expect(numberRefusal(units, 40, { unit: "DAY" })).toBeNull();
+  });
+
+  it("takes whole numbers alone, with no bound to name, unless it says that it takes decimals", () => {
+    expect(numberRefusal(amount(), 1.5, {})).toBe("notWhole");
+    expect(numberRefusal(amount({ min: 1 }), 30.5, {})).toBe("notWhole");
+    expect(numberRefusal(amount({ min: 1 }), 0.5, {})).toBe("outOfRange");
+    expect(numberRefusal(amount({ min: 1 }), 30, {})).toBeNull();
+    expect(numberRefusal(amount({ decimals: true }), 1.5, {})).toBeNull();
+    expect(numberRefusal(amount({ disabled: true }), 1.5, {})).toBeNull();
+    expect(formFieldErrors([{ key: "s", fields: [amount()] }], { n: 2.5 })).toEqual({ n: "notWhole" });
   });
 
   it("reports the field in formFieldErrors, and a repeat row that holds one as incomplete", () => {

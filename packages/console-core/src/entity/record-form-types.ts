@@ -281,7 +281,7 @@ export type RecordFormField =
    */
   | ({ readonly kind: "i18nText"; readonly value?: Readonly<Record<string, string>>; readonly multiline?: boolean; readonly languageSelectorPlacement?: LanguageSelectorPlacement } & FieldCommon)
   /**
-   * A number. `units` offers a unit the reader selects beside the amount: it is kept as a form value
+   * A whole number, or one with decimals (`decimals`). `units` offers a unit the reader selects beside the amount: it is kept as a form value
    * of its own under `units.key`, the chosen option gives the amount its `min`, `max` and unit label
    * in place of the field's, and the screen's `derive` converts the amount when the unit changes.
    */
@@ -293,6 +293,12 @@ export type RecordFormField =
        * only a box that has nowhere to say what is wrong.
        */
       readonly outOfRange?: "clamp" | "refuse";
+      /**
+       * Whether the value may have decimals. Left out, the field takes whole numbers alone and says
+       * so of any other at once, as it says its limits: a server that keeps a whole number drops the
+       * rest without a word.
+       */
+      readonly decimals?: boolean;
     } & FieldCommon)
   /**
    * One choice from a list. `clearable` draws a control that returns an optional field to no value,

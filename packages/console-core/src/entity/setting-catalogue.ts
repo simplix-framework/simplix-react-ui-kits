@@ -78,7 +78,8 @@ export function settingField(row: SettingCatalogueRow, words: SettingCatalogueWo
     values.map((value) => ({ value, label: words.option?.(row.key, value) ?? value }));
   switch (row.type) {
     case "NUMBER":
-      return { ...common, kind: "number", value: stored === "" ? null : Number(stored) };
+      // What a setting takes is judged where it is kept: the catalogue says only that it is a number.
+      return { ...common, kind: "number", decimals: true, value: stored === "" ? null : Number(stored) };
     case "CHOICE":
       return { ...common, kind: "select", value: stored, options: optionsOf(withStored(row.options ?? [], stored)) };
     case "ZONE":

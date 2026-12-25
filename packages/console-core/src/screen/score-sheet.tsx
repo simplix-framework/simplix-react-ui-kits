@@ -160,6 +160,7 @@ function EntrySections({ criteria, raw, rules, viewer, onEntryChange }: {
           value: own?.score ?? null,
           min: rule?.min,
           max: rule?.max,
+          decimals: true,
           // The sheet takes no score outside the rule (`set` below), so a kept value would vanish from the box: the box holds the bounds itself, under the hint that names them.
           outOfRange: "clamp",
           hint: rule ? t("scoreSheet.outOfRange", { min: rule.min, max: rule.max }) : undefined,
