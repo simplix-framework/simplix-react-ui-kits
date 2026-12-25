@@ -138,3 +138,11 @@ describe("the open word", () => {
     expect(ja.recordValue.openReference).toBe("開く");
   });
 });
+
+describe("a linked name longer than its field", () => {
+  it("wraps in a record's field alone, where a list's cell keeps one line", () => {
+    const link = drawInRow({ link: "A visit named by its day, its first visitor and its purpose", href: "/visits/1" }).cell.querySelector<HTMLElement>("a");
+    expect(link?.className).toContain("in-[[data-slot=field-detail-value]]:whitespace-normal");
+    expect(link?.className.split(" ")).not.toContain("whitespace-normal");
+  });
+});

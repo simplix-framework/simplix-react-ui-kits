@@ -285,6 +285,13 @@ export function copyTextOf(value: RecordValue): string | undefined {
 const TEXT_FITS = "min-w-0 overflow-clip text-ellipsis";
 
 /**
+ * A linked name in a record's field, which wraps as the text of the field does. A button keeps its words on
+ * one line, so a long name ran out of the record, where a list's cell cuts it with an ellipsis.
+ */
+const LINK_WRAPS =
+  "in-[[data-slot=field-detail-value]]:min-w-0 in-[[data-slot=field-detail-value]]:max-w-full in-[[data-slot=field-detail-value]]:shrink in-[[data-slot=field-detail-value]]:text-start in-[[data-slot=field-detail-value]]:whitespace-normal in-[[data-slot=field-detail-value]]:break-words";
+
+/**
  * A long text read as prose, on the verbatim block's surface: a region named by the field's label,
  * focusable while its text overflows so the keyboard can scroll it, and not a tab stop otherwise.
  */
@@ -553,7 +560,7 @@ function ReferenceLink({ name, label, onClick, href }: { readonly name: ReactNod
   const router = useRouter();
   const address = href !== undefined && router?.buildHref && isAppRoute(href) ? router.buildHref(href) : href;
   return (
-    <Button variant="link" size="link" asChild={href !== undefined} aria-label={label} onClick={press}>
+    <Button variant="link" size="link" asChild={href !== undefined} aria-label={label} onClick={press} className={LINK_WRAPS}>
       {address !== undefined ? (
         <a href={address} {...(elsewhere ? { target: "_blank", rel: "noreferrer" } : {})}>
           {name}
