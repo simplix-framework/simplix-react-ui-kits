@@ -88,6 +88,8 @@ version and date, then opens a fresh `Unreleased` section for the following deve
 
 ### Fixed
 
+- `SiteSelect`, `SiteComboboxControl`, `SiteCountryControl` and `SiteCountryField` take `open` and `onOpenChange`, as the date field does, so that a phone's back closes the open list and not the step behind it. A search list is opened by its own control alone: `open={false}` closes it.
+- `SiteVideoPlayer` draws a stored share of a video as it was stored, whatever the video's length: 33% of 20 seconds was drawn as 32%.
 - `NoticeBanner` speaks the title and the text of a `warn` or `bad` notice as one alert. The title alone was announced, so a screen reader said that something had failed without the reason under it. The buttons stay outside the alert.
 - `StageBoard` of console-core draws a dash for a stage whose `count` is `null`, while the question it answers is being read.
 - **A `number` field of `RecordForm` and of a form sheet takes whole numbers alone** unless it says `decimals`, and says so at once of any other, as it says its limits: a server that keeps a whole number dropped the rest of 30.5 without a word. An amount of money, a score and a setting of the catalogue take decimals as before.

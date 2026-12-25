@@ -52,6 +52,10 @@ export interface SiteSelectProps<T extends string> {
    */
   readonly opensAt?: T;
   readonly disabled?: boolean;
+  /** Whether the list is open, for a screen that closes it itself (a phone's back) and keeps what `onOpenChange` says; left out, the control holds it. */
+  readonly open?: boolean;
+  /** Called with every opening and closing the reader asks for. */
+  readonly onOpenChange?: (open: boolean) => void;
 }
 
 /** Scrolls the open list, and nothing around it, so that the option stands in its middle. */
@@ -69,7 +73,7 @@ function centreInList(option: HTMLElement, list: HTMLElement): void {
  * The trigger shows the chosen option's words itself, so it reads the same before and after the
  * page hydrates.
  */
-export function SiteSelect<T extends string>({ options, value, onValueChange, label, heading, placeholder, size, block = false, fit = false, opensAt, disabled = false }: SiteSelectProps<T>) {
+export function SiteSelect<T extends string>({ options, value, onValueChange, label, heading, placeholder, size, block = false, fit = false, opensAt, disabled = false, open, onOpenChange }: SiteSelectProps<T>) {
   const chosen = options.find((option) => option.value === value);
   const place = useRef<HTMLDivElement>(null);
   // The framework's list puts the focus on its first option once it stands in its place, which is the moment the
@@ -90,8 +94,10 @@ export function SiteSelect<T extends string>({ options, value, onValueChange, la
     <Select
       value={chosen?.value}
       disabled={disabled}
-      onOpenChange={(open) => {
-        opening.current = open && chosen === undefined && opensAt !== undefined;
+      open={open}
+      onOpenChange={(opens) => {
+        opening.current = opens && chosen === undefined && opensAt !== undefined;
+        onOpenChange?.(opens);
       }}
       onValueChange={(next) => {
         const picked = options.find((option) => option.value === next);

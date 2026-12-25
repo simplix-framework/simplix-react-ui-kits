@@ -53,10 +53,14 @@ export interface SiteCountryControlProps {
   readonly detect?: { readonly name: string; readonly glyph: ReactNode };
   /** The country the detect action chooses; `undefined` where it cannot tell, and the action is then left out. */
   readonly detected?: string;
+  /** `false` closes the open list, for a screen that closes it itself (a phone's back) and keeps what `onOpenChange` says. The control opens it alone. */
+  readonly open?: boolean;
+  /** Called with every opening and closing of the list. */
+  readonly onOpenChange?: (open: boolean) => void;
 }
 
 /** A country chosen from a list the reader narrows by typing, with the way to take the one the reader's time zone names. */
-export function SiteCountryControl({ countries, value, onValueChange, label, lead, search, placeholder, emptyMessage, disabled = false, invalid = false, detect, detected }: SiteCountryControlProps) {
+export function SiteCountryControl({ countries, value, onValueChange, label, lead, search, placeholder, emptyMessage, disabled = false, invalid = false, detect, detected, open, onOpenChange }: SiteCountryControlProps) {
   const found = useCallback((query: string) => search?.(query, countries) ?? [], [search, countries]);
   const list = (
     <SiteComboboxControl
@@ -71,6 +75,8 @@ export function SiteCountryControl({ countries, value, onValueChange, label, lea
       onValueChange={onValueChange}
       disabled={disabled}
       invalid={invalid}
+      open={open}
+      onOpenChange={onOpenChange}
     />
   );
   if (detect === undefined || detected === undefined || disabled) return list;

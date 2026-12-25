@@ -113,6 +113,18 @@ describe("stepTarget", () => {
   });
 });
 
+describe("a stored share read back", () => {
+  it("is the share that was stored, whatever the length of the video", () => {
+    for (const length of [20, 20.021, 90.023, 600, 3599.96]) {
+      for (let percent = 0; percent <= 100; percent += 1) expect(watchedPercent(startWatch((percent * length) / 100), length)).toBe(percent);
+    }
+  });
+
+  it("is not raised by what was not watched", () => {
+    expect(watchedPercent(startWatch(6.599), 20)).toBe(32);
+  });
+});
+
 describe("gaugeOf", () => {
   it("gives the watched share, the position's share and the label", () => {
     expect(gaugeOf(watch(186), 60, 600, false)).toEqual({ seenPercent: 31, positionPercent: 10, label: "31%" });

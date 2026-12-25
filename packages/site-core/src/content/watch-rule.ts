@@ -59,10 +59,21 @@ export function allowedSeek(state: WatchState, target: number): number {
   return target > state.watched + WATCH_TOLERANCE_SECONDS ? state.watched : target;
 }
 
+/**
+ * What two divisions of seconds lose of a whole percent: a stored 33% of 20 seconds reads back as 32.999…%, and
+ * was drawn as 32%.
+ */
+const PERCENT_LOSS = 1e-6;
+
+/** The whole percents `part` is of `whole`, rounded down. */
+function wholePercent(part: number, whole: number): number {
+  return Math.floor((part / whole) * 100 + PERCENT_LOSS);
+}
+
 /** The watched share as a whole percent, 0 while the length is not a finite positive number. */
 export function watchedPercent(state: WatchState, duration: number): number {
   if (!durationKnown(duration)) return 0;
-  const percent = Math.floor((state.watched / duration) * 100);
+  const percent = wholePercent(state.watched, duration);
   return percent < 0 ? 0 : percent > 100 ? 100 : percent;
 }
 
@@ -110,7 +121,7 @@ export interface Gauge {
 export function gaugeOf(watch: WatchState, position: number, duration: number, free: boolean): Gauge {
   if (!durationKnown(duration)) return { seenPercent: 0, positionPercent: 0, label: null };
   const seenPercent = watchedPercent(watch, duration);
-  const share = Math.floor((position / duration) * 100);
+  const share = wholePercent(position, duration);
   const positionPercent = share < 0 ? 0 : share > 100 ? 100 : share;
   return { seenPercent, positionPercent, label: free ? null : `${seenPercent}%` };
 }

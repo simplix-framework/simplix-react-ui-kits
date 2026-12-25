@@ -1,4 +1,4 @@
-import { act, createElement } from "react";
+import { act, createElement, useState } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { UIProvider } from "@simplix-react/ui";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
@@ -190,5 +190,52 @@ describe("the list of a SiteComboboxControl", () => {
     drawCountries({ options: [], loading: true, emptyMessage: "No country" });
     open();
     expect(document.querySelector('[role="listbox"]')?.textContent).not.toContain("No country");
+  });
+});
+
+describe("an open list closed from outside it (a phone's back)", () => {
+  /** Draws the control as a screen that keeps what `onOpenChange` says. */
+  function held() {
+    const heard: boolean[] = [];
+    let close: () => void = () => {};
+    function Screen() {
+      const [listOpen, setListOpen] = useState(false);
+      close = () => setListOpen(false);
+      return createElement(SiteComboboxControl<string>, {
+        label: "Company",
+        options,
+        value: null,
+        onValueChange: () => {},
+        open: listOpen,
+        onOpenChange: (next) => {
+          heard.push(next);
+          setListOpen(next);
+        },
+      });
+    }
+    host = document.createElement("div");
+    document.body.append(host);
+    root = createRoot(host);
+    act(() => root?.render(createElement(UIProvider, { children: createElement(Screen) })));
+    return { heard, close: () => act(() => close()) };
+  }
+
+  it("closes, and opens again at the next press", () => {
+    const { heard, close } = held();
+    open();
+    expect(rows()).toHaveLength(2);
+    close();
+    expect(rows()).toHaveLength(0);
+    open();
+    expect(rows()).toHaveLength(2);
+    expect(heard).toEqual([true, false, true]);
+  });
+
+  it("tells of a list a pick closed", () => {
+    const { heard } = held();
+    open();
+    act(() => document.querySelector<HTMLElement>('[role="option"]')?.click());
+    expect(rows()).toHaveLength(0);
+    expect(heard).toEqual([true, false]);
   });
 });

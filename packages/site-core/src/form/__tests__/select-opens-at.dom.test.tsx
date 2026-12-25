@@ -1,4 +1,4 @@
-import { act, createElement } from "react";
+import { act, createElement, useState } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { UIProvider } from "@simplix-react/ui";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
@@ -63,5 +63,26 @@ describe("where the list of a SiteSelect opens", () => {
     host?.remove();
     await open(null);
     expect(focused()).toBe("2026");
+  });
+});
+
+describe("a SiteSelect a screen closes itself (a phone's back)", () => {
+  it("tells of its opening and closes where the screen says so", async () => {
+    const heard: boolean[] = [];
+    let close: () => void = () => {};
+    function Screen() {
+      const [listOpen, setListOpen] = useState(false);
+      close = () => setListOpen(false);
+      return createElement(SiteSelect<string>, { label: "Year", options: YEARS, value: null, onValueChange: () => {}, open: listOpen, onOpenChange: (next) => { heard.push(next); setListOpen(next); } });
+    }
+    host = document.createElement("div");
+    document.body.append(host);
+    root = createRoot(host);
+    act(() => root?.render(createElement(UIProvider, { children: createElement(Screen) })));
+    await act(async () => void document.querySelector('[role="combobox"]')?.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true })));
+    expect(document.querySelectorAll('[role="option"]')).toHaveLength(YEARS.length);
+    await act(async () => close());
+    expect(document.querySelectorAll('[role="option"]')).toHaveLength(0);
+    expect(heard).toEqual([true]);
   });
 });
