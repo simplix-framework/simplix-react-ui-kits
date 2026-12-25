@@ -332,7 +332,13 @@ export function ConsoleCommandPalette({ open, onOpenChange, commands, records, r
   // ⌘ or Ctrl with Enter: the selected row in a new tab, where it has an address. The palette stays
   // open, so several records can be opened one after another.
   const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
-    if (event.key !== "Enter" || !(event.metaKey || event.ctrlKey)) return;
+    if (event.key !== "Enter") return;
+    // The records of the text before stand until the one typed now is asked for: none of them is opened for it.
+    if (selected.startsWith("record") && found.query !== trimmed) {
+      event.preventDefault();
+      return;
+    }
+    if (!(event.metaKey || event.ctrlKey)) return;
     const href = rows.get(selected)?.href;
     if (!href) return;
     event.preventDefault();

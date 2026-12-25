@@ -98,3 +98,39 @@ describe("a record source that could not be searched", () => {
     expect(list()).not.toContain("palette.records.failed");
   });
 });
+
+describe("Enter ahead of the answer", () => {
+  it("opens no record of the text before, and the first record of the answer after it", async () => {
+    const navigate = vi.fn();
+    const records: FederatedSearchSource[] = [
+      {
+        key: "visitor",
+        label: "Visitors",
+        search: async (query) => [{ id: query }],
+        toResult: (row) => ({ id: (row as { id: string }).id, title: (row as { id: string }).id, href: `/visitors?id=${(row as { id: string }).id}` }),
+      },
+    ];
+    host = document.createElement("div");
+    document.body.append(host);
+    root = createRoot(host);
+    act(() => root?.render(createElement(UIProvider, { children: createElement(ConsoleCommandPalette, { open: true, onOpenChange: () => undefined, commands: [], records, navigate }) })));
+    const field = document.querySelector("input") as HTMLInputElement;
+    const type = (text: string) =>
+      act(() => {
+        Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")?.set?.call(field, text);
+        field.dispatchEvent(new Event("input", { bubbles: true }));
+      });
+    const enter = () => act(() => void field.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true, cancelable: true })));
+    const pause = () => act(async () => void (await vi.advanceTimersByTimeAsync(300)));
+    type("kim");
+    await pause();
+    expect(list()).toContain("kim");
+    type("lee");
+    enter();
+    expect(navigate).not.toHaveBeenCalled();
+    await pause();
+    await pause();
+    enter();
+    expect(navigate).toHaveBeenCalledWith("/visitors?id=lee");
+  });
+});

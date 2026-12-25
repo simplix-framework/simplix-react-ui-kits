@@ -84,6 +84,7 @@ version and date, then opens a fresh `Unreleased` section for the following deve
 
 ### Fixed
 
+- The command palette opened a record of the text before when Enter followed the typed text at once. Enter opens no record until the text typed now has been asked for.
 - A YouTube video whose API stops half way ends as a playback that failed: the script a page adds only adds a second one, and where that one was refused or never came the player stood empty for good. Each of the two has 15 seconds (`YOUTUBE_API_WAIT_MS`), and the next player asks for the API again.
 - The magnifier in a list's search box stands over the box while the box has the focus: a focused control takes a `z-index` and covered it.
 - The search box of `RecordList` draws the magnifier and is wider while `searchPlaceholder` is set: a hint that names the fields it looks in no longer said that the box searches.
