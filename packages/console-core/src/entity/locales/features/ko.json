@@ -248,5 +248,8 @@
     "goToPage": "페이지로 이동",
     "close": "닫기",
     "unregistered": "콘솔에 이 종류의 항목을 보여 줄 화면이 없어 여기에서 열 수 없습니다."
+  },
+  "recordTree": {
+    "reorderAlone": "같은 단계에 순서를 바꿀 다른 항목이 없습니다."
   }
 }

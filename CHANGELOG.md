@@ -81,6 +81,7 @@ version and date, then opens a fresh `Unreleased` section for the following deve
 
 ### Fixed
 
+- `RecordList` names a row to the framework as its naming column draws it, which is how a screen reader is told of a move of that row. `useRecordTreeMoves` closes the reorder of a row that stands alone at its level and says why: it opened a dialog that said only that there was nothing to reorder.
 - A save refused because the session had ended says so in the form, in the reader's language (`failure.signedOut`): the sentence of the auth stack is English and names its attempts.
 - `createConsoleQueryClient` sends every read and every command whatever the browser says of the network (`networkMode: "always"`). A command given offline was held back and sent when the connection returned, after the reader had closed its form, and a record opened offline was neither loading nor failed.
 - A screen whose file could not be loaded (`ScreenLoadErrorPage`) loads the page anew only once its address answers: by itself as it appears and as the connection returns, and on 「Try again」. `holdFailedScreenLoads()` keeps the router from doing it unasked, which offline left the browser's own error page in the console's place. `RouteFailure` draws a failed screen inside the console, for the router's `defaultErrorComponent`; `ScreenErrorPage` no longer takes `loadFailed`.

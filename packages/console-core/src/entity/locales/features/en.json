@@ -258,5 +258,8 @@
     "goToPage": "Go to page",
     "close": "Close",
     "unregistered": "The console has no view for this kind of record, so it cannot be shown here."
+  },
+  "recordTree": {
+    "reorderAlone": "There is nothing else at this level to reorder."
   }
 }

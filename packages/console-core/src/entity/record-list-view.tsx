@@ -3,7 +3,8 @@ import { type CrudListViewMode, type FilterDef, SearchOperator, type UseCrudList
 import { slotAttributes } from "@simplix-react/ui/design";
 
 import { DEFAULT_TEXT_FILTER_OPERATORS, NUMBER_FILTER_OPERATORS } from "./filter-operators";
-import { FLUID_COLUMN_MIN } from "./column-priority";
+import { FLUID_COLUMN_MIN, namingColumnKeys } from "./column-priority";
+import { textOf } from "./record-card";
 import type { RecordColumn, RecordFilter, RecordPresentation } from "./record-list-types";
 import { type RecordValue, RecordValueView } from "./record-value";
 import { recordCellEmphasisStyle } from "./record-list.style";
@@ -103,6 +104,19 @@ export function valueOf<Row>(column: RecordColumn<Row>, row: Row): RecordValue {
   if (!column.field) return null;
   const raw = (row as Record<string, unknown>)[column.field];
   return raw === undefined || raw === null ? null : String(raw);
+}
+
+/**
+ * What a row is called where its move is spoken: the text its naming columns draw, the first that
+ * draws one. The drawn text and not the stored field, which may hold a code the reader never sees.
+ */
+export function rowNameOf<Row>(columns: readonly RecordColumn<Row>[], row: Row): string | undefined {
+  const naming = namingColumnKeys(columns);
+  for (const column of columns) {
+    const text = naming.has(column.key) ? textOf(valueOf(column, row)).trim() : "";
+    if (text !== "") return text;
+  }
+  return undefined;
 }
 
 /** What a column shows for one row: its own value, or the field's text; emphasised where the column says so. */

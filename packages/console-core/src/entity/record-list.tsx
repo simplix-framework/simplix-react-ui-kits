@@ -53,6 +53,7 @@ import {
   offersViewSwitch,
   openingView,
   orderUpdates,
+  rowNameOf,
   splitCardColumns,
   tableWidth,
   valueOf,
@@ -348,6 +349,7 @@ export function RecordList<Row>({
             ? {
                 orderField: reorder.orderField,
                 idField: reorder.idField,
+                rowName: (row: Row) => rowNameOf(columns, row),
                 onReorder: async (items: Row[]) => {
                   await reorder.onReorder(orderUpdates(list.data, items, reorder.idField, reorder.orderField));
                 },

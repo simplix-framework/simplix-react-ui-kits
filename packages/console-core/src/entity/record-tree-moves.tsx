@@ -1,6 +1,8 @@
 import { useState, type ReactNode } from "react";
 import { getSiblings, TreeMoveDialog, TreeReorderDialog } from "@simplix-react/ui";
+import { useTranslation } from "@simplix-react/i18n/react";
 
+import { PACKAGE_NAMESPACE } from "./locales";
 import type { RecordAction } from "./record-list-types";
 import { orderUpdates } from "./record-list-view";
 
@@ -26,11 +28,15 @@ export interface RecordTreeMovesOptions<Row> {
  * The two ways a row of a tree changes its place: among its siblings, and under another parent.
  * Each is a row action that opens the base library's dialog over the tree as it is drawn.
  *
+ * <p>A row with no sibling has no place to change, so its reorder is closed with the reason: the
+ * dialog opened over one row and said only that there was nothing to reorder.
+ *
  * @param options the tree, its fields and the writes
  * @returns the row actions to offer and the dialogs to draw beside the tree
  */
 export function useRecordTreeMoves<Row>(options: RecordTreeMovesOptions<Row>): { readonly actions: RecordAction<Row>[]; readonly dialogs: ReactNode } {
   const { rows, idField, childrenField, parentField, orderField, nameOf, onReorder, onMove, labels } = options;
+  const { t } = useTranslation(PACKAGE_NAMESPACE + "/features");
   const [reordering, setReordering] = useState<{ readonly parentId: string | null } | null>(null);
   const [moving, setMoving] = useState<{ readonly id: string; readonly parentId: string | null } | null>(null);
   const parentOf = (row: Row): string | null => {
@@ -40,7 +46,12 @@ export function useRecordTreeMoves<Row>(options: RecordTreeMovesOptions<Row>): {
   const tree = { idField, childrenField };
   const siblings = reordering ? getSiblings([...rows], reordering.parentId, tree) : [];
   const actions: RecordAction<Row>[] = [
-    ...(onReorder && orderField ? [{ type: "reorder" as const, label: labels.reorder, onClick: (row: Row) => setReordering({ parentId: parentOf(row) }) }] : []),
+    ...(onReorder && orderField ? [{
+            type: "reorder" as const,
+            label: labels.reorder,
+            disabled: (row: Row) => (getSiblings([...rows], parentOf(row), tree).length < 2 ? t("recordTree.reorderAlone") : undefined),
+            onClick: (row: Row) => setReordering({ parentId: parentOf(row) }),
+          }] : []),
     ...(onMove ? [{ type: "move" as const, label: labels.move, onClick: (row: Row) => setMoving({ id: String(row[idField]), parentId: parentOf(row) }) }] : []),
   ];
   const dialogs = (
