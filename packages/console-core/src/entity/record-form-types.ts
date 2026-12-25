@@ -334,8 +334,12 @@ export type RecordFormField =
    */
   | ({ readonly kind: "otp"; readonly value?: string; readonly length: number; readonly invalid?: string } & FieldCommon)
   | ({ readonly kind: "switch"; readonly value?: boolean } & FieldCommon)
-  /** An absolute instant entered in the record's own time zone (an IANA id). */
-  | ({ readonly kind: "datetime"; readonly value?: string; readonly zone: string; readonly dayState?: RecordDayState } & FieldCommon)
+  /**
+   * An absolute instant entered in the record's own time zone (an IANA id). `min` and `max` are the earliest and
+   * the latest instant that can be picked: a day outside them cannot be pressed, nor an hour or a minute of a day
+   * they cut. What is sent is still judged by the screen and the server.
+   */
+  | ({ readonly kind: "datetime"; readonly value?: string; readonly zone: string; readonly min?: string; readonly max?: string; readonly dayState?: RecordDayState } & FieldCommon)
   /** A wall-clock time 「HH:mm」; `clearable` lets it return to unset. */
   | ({ readonly kind: "time"; readonly value?: string | null; readonly clearable?: boolean } & FieldCommon)
   /** A month 「yyyy-MM」. */

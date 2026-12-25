@@ -1,4 +1,4 @@
-import type { TimeValue } from "@simplix-react/ui";
+import { decodeInstant, type TimeValue } from "@simplix-react/ui";
 
 /** A time of day to the picker's value: 「HH:mm」 as the field writes it, or with the seconds a server answers a stored one with. */
 export function parseTime(text: string | null | undefined): TimeValue | null {
@@ -23,6 +23,11 @@ export function formatLocalDate(date: Date | undefined): string | undefined {
 /** A zone-tagged Date from the date-time picker, encoded the way it will be sent. */
 export function encodeInstant(date: Date | null): string {
   return date ? (JSON.parse(JSON.stringify(date)) as string) : "";
+}
+
+/** An instant as the picker compares it: a Date whose own fields read the zone's clock, or none for a bound not given. */
+export function zoneClockDate(instant: string | undefined, zone: string): Date | undefined {
+  return instant ? decodeInstant(instant, zone) : undefined;
 }
 
 /** The prompt an empty select shows when the field names none: what to do, and the first choices as examples. */
