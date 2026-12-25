@@ -20,6 +20,7 @@ export {
   vimeoPlayerAddress,
   vimeoSource,
   YOUTUBE_API_SCRIPT,
+  YOUTUBE_API_WAIT_MS,
   YOUTUBE_TIME_INTERVAL_MS,
   youtubeSource,
 } from "./video-source";
@@ -58,6 +59,7 @@ export {
   siteVideoPlayerTipStyle,
   siteVideoPlayerTotalStyle,
   siteVideoPlayerTrackStyle,
+  siteVideoPlayerOpeningStyle,
   siteVideoPlayerWaitDiscStyle,
   siteVideoPlayerWaitRingStyle,
   siteVideoPlayerWaitStyle,

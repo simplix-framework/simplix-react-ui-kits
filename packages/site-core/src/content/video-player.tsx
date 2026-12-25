@@ -25,6 +25,7 @@ import {
   siteVideoPlayerTipStyle,
   siteVideoPlayerTotalStyle,
   siteVideoPlayerTrackStyle,
+  siteVideoPlayerOpeningStyle,
   siteVideoPlayerWaitDiscStyle,
   siteVideoPlayerWaitRingStyle,
   siteVideoPlayerWaitStyle,
@@ -105,7 +106,11 @@ export interface SiteVideoPlayerProps {
     exitFullscreen: string;
     position: string;
     seekBlocked: string;
-    /** Said to a screen reader while the mark of waiting is drawn; give it with `dataWait`. */
+    /**
+     * What the player waits for: drawn under a turning ring until a service's player is there, and said
+     * to a screen reader then and while the mark of a waiting file is drawn. Give it with `dataWait` and
+     * for a source of YouTube or Vimeo.
+     */
     waiting?: string;
   };
   /**
@@ -168,8 +173,10 @@ const sourceKey = (source: SiteVideoSource) => JSON.stringify(source);
  * back. The page going hidden pauses the video. A completed course (`restricted` false) moves
  * freely, keeps any rate and shows no share.
  *
- * A file whose data comes late says so by a turning mark over the picture, and one whose data stops
- * ends as a playback that failed, both by the product's rule (`dataWait`).
+ * The player of a service takes a while to come, and its place says so until it can be driven, by a
+ * ring and `labels.waiting` under its frame. A file whose data comes late says so by a turning mark
+ * over the picture, and one whose data stops ends as a playback that failed, both by the product's
+ * rule (`dataWait`).
  */
 export function SiteVideoPlayer(props: SiteVideoPlayerProps) {
   const { source, restricted, labels } = props;
@@ -189,6 +196,8 @@ export function SiteVideoPlayer(props: SiteVideoPlayerProps) {
   const [dragAt, setDragAt] = useState<number | null>(null);
   const [tip, setTip] = useState(false);
   const [waiting, setWaiting] = useState(false);
+  // A service's player that cannot be driven yet: its place is empty until then.
+  const [coming, setComing] = useState(false);
   const [fullscreen, setFullscreen] = useState(false);
   const [canFullscreen, setCanFullscreen] = useState(false);
 
@@ -235,6 +244,7 @@ export function SiteVideoPlayer(props: SiteVideoPlayerProps) {
     playing.current = false;
     adapter.load(host);
     if (mutedNow.current) adapter.setMuted(true);
+    setComing(adapter.ready?.() === false);
     const start = openingSecond(opening);
     if (start > 0) {
       adapter.seek(start);
@@ -283,6 +293,7 @@ export function SiteVideoPlayer(props: SiteVideoPlayerProps) {
       const position = settle();
       playing.current = false;
       endWait();
+      setComing(false);
       publish(position);
       latest.current.onError?.(wasPlaying);
     };
@@ -346,6 +357,7 @@ export function SiteVideoPlayer(props: SiteVideoPlayerProps) {
       adapter.on("rate", () => {
         if (latest.current.restricted && adapter.rate() !== 1) adapter.setRate(1);
       }),
+      adapter.on("ready", () => setComing(false)),
       adapter.on("error", failed),
     ];
     return () => {
@@ -461,6 +473,12 @@ export function SiteVideoPlayer(props: SiteVideoPlayerProps) {
               </span>
             </button>
           ) : null}
+          {coming ? (
+            <span {...slotAttributes(siteVideoPlayerOpeningStyle, {})} aria-hidden="true">
+              <span {...slotAttributes(siteVideoPlayerWaitRingStyle, {})} />
+              {labels.waiting}
+            </span>
+          ) : null}
           {waiting && view.playing ? (
             <span {...slotAttributes(siteVideoPlayerWaitStyle, {})} aria-hidden="true">
               <span {...slotAttributes(siteVideoPlayerWaitDiscStyle, {})}>
@@ -538,7 +556,7 @@ export function SiteVideoPlayer(props: SiteVideoPlayerProps) {
       </div>
       {/* The region stands before its words do, so a screen reader hears them come. */}
       <span {...slotAttributes(siteVideoPlayerWaitTextStyle, {})} role="status">
-        {waiting && view.playing ? labels.waiting : ""}
+        {coming || (waiting && view.playing) ? labels.waiting : ""}
       </span>
     </div>
   );

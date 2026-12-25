@@ -748,6 +748,9 @@
   [data-slot="site-video-player-main"][data-slot][data-s-site-video-player-main] {
     @apply relative z-1 flex size-[clamp(44px,calc((100cqw-3rem)/5),2.75rem)] shrink-0 cursor-pointer items-center justify-center rounded-(--site-radius-full) border-0 bg-transparent p-0 text-(--site-player-on-main) outline-none;
   }
+  [data-slot="site-video-player-opening"][data-slot][data-s-site-video-player-opening] {
+    @apply pointer-events-none absolute inset-0 -z-1 flex size-full flex-col items-center justify-center gap-3 p-4 text-center text-(length:--site-fs-caption) leading-(--site-lh-caption) text-(--site-player-ink);
+  }
   [data-slot="site-video-player-percent"][data-slot][data-s-site-video-player-percent] {
     @apply min-w-11 shrink-0 text-right text-(length:--site-player-fs-time) font-(--site-fw-bold) tabular-nums;
   }
@@ -761,7 +764,7 @@
     @apply absolute inset-y-0 left-0 rounded-(--site-radius-full) bg-(--site-player-seen);
   }
   [data-slot="site-video-player-stage"][data-slot][data-s-site-video-player-stage] {
-    @apply relative aspect-video min-h-50 w-full min-w-0 overflow-hidden bg-(--site-player-stage);
+    @apply relative isolate aspect-video min-h-50 w-full min-w-0 overflow-hidden bg-(--site-player-stage);
   }
   [data-slot="site-video-player-stage"][data-fullscreen="true"][data-s-site-video-player-stage] {
     @apply aspect-auto min-h-0 flex-1;

@@ -10,9 +10,10 @@ import type VimeoPlayer from "@vimeo/player";
 /**
  * The events a source reports: the position moved, it started or stopped, it ended, its rate changed,
  * it failed, or `rebase`: the position was moved or the video stalled, so the time until the next
- * report is no time watched and counting starts again where the video stands.
+ * report is no time watched and counting starts again where the video stands. `ready` is a service's
+ * alone: its player can be driven from here on ({@link VideoSourceAdapter.ready}).
  */
-export type VideoSourceEvent = "time" | "play" | "pause" | "ended" | "rate" | "error" | "rebase";
+export type VideoSourceEvent = "time" | "play" | "pause" | "ended" | "rate" | "error" | "rebase" | "ready";
 
 /** How a playing video stands with its data. */
 export interface VideoSourceData {
@@ -47,6 +48,11 @@ export interface VideoSourceAdapter {
    * its own mark while it waits, and ends its own load.
    */
   data?(): VideoSourceData;
+  /**
+   * Whether the service's player is there to be driven. Only a service answers it: until it does, its
+   * place holds no picture and no word of its own, where a file shows its cover from the start.
+   */
+  ready?(): boolean;
   /** Listens to `event` until the returned function is called. */
   on(event: VideoSourceEvent, listener: () => void): () => void;
   /** Stops listening and takes the video out of the page. */
@@ -247,6 +253,14 @@ export const YOUTUBE_API_SCRIPT = "https://www.youtube.com/iframe_api";
 /** How often a YouTube source reports its position: the API has no event for it. */
 export const YOUTUBE_TIME_INTERVAL_MS = 250;
 
+/**
+ * How long each of the API's two scripts may take, in milliseconds, before the API counts as one that
+ * cannot be loaded. The script a page adds only adds a second one, and where that one is refused or
+ * never comes nothing says so: the page gets no event and no call. It is the limit the visitor portal
+ * gives any read, since on a slow phone a script of this size takes longer than a few seconds.
+ */
+export const YOUTUBE_API_WAIT_MS = 15_000;
+
 interface YouTubeWindow {
   YT?: Partial<YouTubeApi>;
   onYouTubeIframeAPIReady?: () => void;
@@ -256,28 +270,42 @@ let youtubeApi: Promise<YouTubeApi> | undefined;
 
 /**
  * Loads the IFrame API once per page: an API the page already holds is answered at once; otherwise
- * the first call adds its script, and every call answers the same promise, settled when the API calls `onYouTubeIframeAPIReady`. A script that cannot be
- * loaded rejects it, and the next player to open adds the script again.
+ * the first call adds its script, and every call answers the same promise, settled when the API calls
+ * `onYouTubeIframeAPIReady`. A script that cannot be loaded rejects it, and so does an API that did not
+ * call within {@link YOUTUBE_API_WAIT_MS}; the next player to open adds the script again. An API that
+ * arrives after that is the page's own, and is answered to that player at once.
  */
 export function loadYouTubeApi(): Promise<YouTubeApi> {
   const page = window as unknown as YouTubeWindow;
   if (page.YT?.Player) return Promise.resolve(page.YT as YouTubeApi);
   if (youtubeApi) return youtubeApi;
   youtubeApi = new Promise<YouTubeApi>((resolve, reject) => {
+    const script = document.createElement("script");
+    let wait: ReturnType<typeof setTimeout> | undefined;
+    const fail = () => {
+      clearTimeout(wait);
+      script.remove();
+      // The script adds its second one only to a page without a `YT`, which the first try left half made.
+      page.YT = undefined;
+      youtubeApi = undefined;
+      reject(new Error(`The YouTube IFrame API could not be loaded from ${YOUTUBE_API_SCRIPT}`));
+    };
+    const waitOn = () => {
+      clearTimeout(wait);
+      wait = setTimeout(fail, YOUTUBE_API_WAIT_MS);
+    };
     const earlier = page.onYouTubeIframeAPIReady;
     page.onYouTubeIframeAPIReady = () => {
+      clearTimeout(wait);
       earlier?.();
       resolve(page.YT as YouTubeApi);
     };
-    const script = document.createElement("script");
     script.src = YOUTUBE_API_SCRIPT;
     script.async = true;
-    script.addEventListener("error", () => {
-      script.remove();
-      youtubeApi = undefined;
-      reject(new Error(`The YouTube IFrame API could not be loaded from ${YOUTUBE_API_SCRIPT}`));
-    });
+    script.addEventListener("load", waitOn);
+    script.addEventListener("error", fail);
     document.head.append(script);
+    waitOn();
   });
   return youtubeApi;
 }
@@ -353,6 +381,7 @@ export function youtubeSource(videoId: string, load: YouTubeLoader = loadYouTube
     if (asked.playing === true) starting = true;
     if (asked.seek !== undefined) moveTo(built, asked.seek);
     if (asked.playing === true) built.playVideo();
+    events.emit("ready");
     ticker = setInterval(() => {
       if (holdsOwn(built)) events.emit("time");
     }, YOUTUBE_TIME_INTERVAL_MS);
@@ -439,6 +468,7 @@ export function youtubeSource(videoId: string, load: YouTubeLoader = loadYouTube
       return length > 0 ? length : Number.NaN;
     },
     rate: () => live()?.getPlaybackRate() ?? 1,
+    ready: () => ready,
     setRate(rate) {
       live()?.setPlaybackRate(rate);
     },
@@ -536,6 +566,7 @@ export function vimeoSource(videoId: string, hash?: string, create: VimeoFactory
             return;
           }
           player = built;
+          events.emit("ready");
           built.on("timeupdate", (data) => {
             read(data);
             events.emit("time");
@@ -596,6 +627,7 @@ export function vimeoSource(videoId: string, hash?: string, create: VimeoFactory
     position: () => at,
     duration: () => length,
     rate: () => speed,
+    ready: () => player !== undefined,
     setRate(rate) {
       speed = rate;
       live()?.setPlaybackRate(rate).catch(refusedChangesNothing);

@@ -3,6 +3,7 @@ import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { SiteVideoPlayer, type SiteVideoDataWait, type SiteVideoPlayerProps } from "../video-player";
+import { YOUTUBE_API_WAIT_MS, type YouTubePlayerOptions } from "../video-source";
 
 /**
  * A playing file whose data comes late or stops, over the real file source: the mark over the picture,
@@ -209,5 +210,59 @@ describe("a playing file whose data stopped", () => {
     rule.mockClear();
     vi.advanceTimersByTime(5_000);
     expect(rule).not.toHaveBeenCalled();
+  });
+});
+
+// The place of a YouTube video was black and wordless until its API and its frame had come, with a play
+// button that did nothing meanwhile.
+describe("a service's player that is still on its way", () => {
+  const page = window as unknown as { YT?: unknown; onYouTubeIframeAPIReady: () => void };
+  const opening = () => part("site-video-player-opening");
+  const settle = () => act(async () => void (await vi.advanceTimersByTimeAsync(0)));
+  const youtube = { source: { kind: "youtube", videoId: "abc" } } as const;
+  afterEach(() => {
+    delete page.YT;
+    document.querySelectorAll('script[src*="youtube.com"]').forEach((script) => script.remove());
+  });
+
+  it("says that it waits, and ends as a video that failed where the API never comes", async () => {
+    const { onError } = draw(youtube);
+    expect(opening()?.textContent).toBe("Loading the video");
+    expect(opening()?.getAttribute("aria-hidden")).toBe("true");
+    expect(words()).toBe("Loading the video");
+    await act(async () => void (await vi.advanceTimersByTimeAsync(YOUTUBE_API_WAIT_MS)));
+    expect(onError).toHaveBeenCalledTimes(1);
+    expect(opening()).toBeNull();
+    expect(words()).toBe("");
+  });
+
+  it("stands under the service's frame until its player can be driven", async () => {
+    let built: YouTubePlayerOptions | undefined;
+    draw(youtube);
+    page.YT = {
+      Player: class {
+        constructor(_: HTMLElement, options: YouTubePlayerOptions) {
+          built = options;
+        }
+        destroy() {}
+        getCurrentTime = () => 0;
+        getDuration = () => 60;
+        getVideoUrl = () => "";
+      },
+    };
+    page.onYouTubeIframeAPIReady();
+    await settle();
+    // The frame is there and paints nothing yet; it comes first in the stage, and the words lie under it.
+    expect(opening()).not.toBeNull();
+    expect(part("site-video-player-stage")?.firstElementChild).not.toBe(opening());
+    act(() => built?.events.onReady());
+    expect(opening()).toBeNull();
+    expect(words()).toBe("");
+  });
+
+  it("is said of no file, which shows its cover from the start", () => {
+    draw();
+    expect(opening()).toBeNull();
+    expect(part("site-video-player-cover")).not.toBeNull();
   });
 });

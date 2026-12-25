@@ -36,12 +36,13 @@ export const siteVideoPlayerFrameStyle = defineSlotStyle({
  * service's element fills it (YouTube puts its frame in the place of the element it was given);
  * nothing but the file's play cover and its mark of waiting is drawn over it. The video and the cover both fill the stage,
  * so their order in it decides which is on top: a source puts its element first, and
- * the cover, drawn after it, takes the press.
+ * the cover, drawn after it, takes the press. The stage is a layer of its own, so what says that a
+ * service's player is on its way stands under the service's frame.
  */
 export const siteVideoPlayerStageStyle = defineSlotStyle({
   slot: "site-video-player-stage",
   base:
-    "relative aspect-video min-h-50 w-full min-w-0 overflow-hidden bg-(--site-player-stage) [&>div]:absolute [&>div]:inset-0 [&>video]:absolute [&>video]:inset-0 [&>video]:size-full [&>video]:object-contain [&>iframe]:absolute [&>iframe]:inset-0 [&_iframe]:size-full [&_iframe]:border-0",
+    "relative isolate aspect-video min-h-50 w-full min-w-0 overflow-hidden bg-(--site-player-stage) [&>div]:absolute [&>div]:inset-0 [&>video]:absolute [&>video]:inset-0 [&>video]:size-full [&>video]:object-contain [&>iframe]:absolute [&>iframe]:inset-0 [&_iframe]:size-full [&_iframe]:border-0",
   variants: {
     fullscreen: {
       true: "aspect-auto min-h-0 flex-1",
@@ -94,6 +95,18 @@ export const siteVideoPlayerWaitRingStyle = defineSlotStyle({
   slot: "site-video-player-wait-ring",
   base:
     "size-9 animate-spin rounded-(--site-radius-full) border-3 border-(--site-player-track) border-t-(--site-player-ink) motion-reduce:animate-none",
+  variants: {},
+  defaultVariants: {},
+});
+
+/**
+ * The place of a service's player that is still on its way: a turning ring and `labels.waiting` on the
+ * black of the stage, under the service's frame, which covers them as soon as it paints.
+ */
+export const siteVideoPlayerOpeningStyle = defineSlotStyle({
+  slot: "site-video-player-opening",
+  base:
+    "pointer-events-none absolute inset-0 -z-1 flex size-full flex-col items-center justify-center gap-3 p-4 text-center text-(length:--site-fs-caption) leading-(--site-lh-caption) text-(--site-player-ink)",
   variants: {},
   defaultVariants: {},
 });

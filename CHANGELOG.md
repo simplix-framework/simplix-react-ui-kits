@@ -84,6 +84,7 @@ version and date, then opens a fresh `Unreleased` section for the following deve
 
 ### Fixed
 
+- A YouTube video whose API stops half way ends as a playback that failed: the script a page adds only adds a second one, and where that one was refused or never came the player stood empty for good. Each of the two has 15 seconds (`YOUTUBE_API_WAIT_MS`), and the next player asks for the API again.
 - The magnifier in a list's search box stands over the box while the box has the focus: a focused control takes a `z-index` and covered it.
 - The search box of `RecordList` draws the magnifier and is wider while `searchPlaceholder` is set: a hint that names the fields it looks in no longer said that the box searches.
 - `ConsoleCommandPalette` marks its list `aria-busy` while a source is still asked, so a screen reader is told how many rows matched, or that none did, only once every source has answered: the framework's `CommandList` now tells it.

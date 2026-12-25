@@ -299,6 +299,66 @@ describe("a YouTube video", () => {
     await expect(first).resolves.toBe(api);
     await expect(second).resolves.toBe(api);
   });
+
+  // The script a page adds only adds a second one, and nothing says that the second never came: the player
+  // stood empty with no words until the page was loaded again.
+  describe("an API whose second script never comes", () => {
+    const ADDED = 'script[src="https://www.youtube.com/iframe_api"]';
+    const page = window as unknown as { YT?: unknown; onYouTubeIframeAPIReady: () => void };
+    const added = () => document.querySelectorAll<HTMLScriptElement>(ADDED);
+
+    /** The module as a page that just opened holds it, with the first script added and run. */
+    async function halfLoaded() {
+      vi.useFakeTimers();
+      vi.resetModules();
+      added().forEach((script) => script.remove());
+      delete page.YT;
+      const module = await import("../video-source");
+      const adapter = module.youtubeSource("M7lc1UVf-VE");
+      const seen = counted(adapter, ["error"]);
+      adapter.load(host);
+      page.YT = { loading: 1 };
+      added()[0]?.dispatchEvent(new Event("load"));
+      return { module, seen };
+    }
+
+    it("is reported as an error, and the next player adds the script to a page it runs on again", async () => {
+      const { module, seen } = await halfLoaded();
+      await vi.advanceTimersByTimeAsync(module.YOUTUBE_API_WAIT_MS - 1);
+      expect(seen).toEqual([]);
+      await vi.advanceTimersByTimeAsync(1);
+      expect(seen).toEqual(["error"]);
+      expect(added()).toHaveLength(0);
+      expect(page.YT).toBeUndefined();
+
+      const again = module.loadYouTubeApi();
+      expect(added()).toHaveLength(1);
+      const api = { Player: FakeYouTubePlayer };
+      page.YT = api;
+      page.onYouTubeIframeAPIReady();
+      await expect(again).resolves.toBe(api);
+    });
+
+    it("is answered to the next player at once where it came after all", async () => {
+      const { module, seen } = await halfLoaded();
+      await vi.advanceTimersByTimeAsync(module.YOUTUBE_API_WAIT_MS);
+      expect(seen).toEqual(["error"]);
+      const api = { Player: FakeYouTubePlayer };
+      page.YT = api;
+      page.onYouTubeIframeAPIReady();
+      await expect(module.loadYouTubeApi()).resolves.toBe(api);
+      expect(added()).toHaveLength(0);
+    });
+
+    it("is not given up once it came in time", async () => {
+      const { module, seen } = await halfLoaded();
+      page.YT = { Player: FakeYouTubePlayer };
+      page.onYouTubeIframeAPIReady();
+      await vi.advanceTimersByTimeAsync(module.YOUTUBE_API_WAIT_MS * 2);
+      expect(seen).toEqual([]);
+      expect(FakeYouTubePlayer.made).toHaveLength(1);
+    });
+  });
 });
 
 class FakeVimeoPlayer implements VimeoPlayerLike {
