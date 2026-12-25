@@ -75,11 +75,12 @@ export const siteVideoPlayerCoverDiscStyle = defineSlotStyle({
  * full screen. Below
  * the narrow page tier it wraps into two tight rows (82px): the gauge row first, directly under the
  * video, then the buttons. Its side padding is the frame's corner radius (16px, 12px when narrow), so
- * no visible shape reaches the rounded corners.
+ * no visible shape reaches the rounded corners. When narrow it is the radius itself and not a share of the
+ * type size: at 200% the padding took the width the five buttons need.
  */
 export const siteVideoPlayerDockStyle = defineSlotStyle({
   slot: "site-video-player-dock",
-  base: "flex min-w-0 items-center gap-2 px-4 py-1 @max-page-narrow/player:flex-wrap @max-page-narrow/player:gap-x-1 @max-page-narrow/player:gap-y-0 @max-page-narrow/player:px-3 @max-page-narrow/player:pt-2.5 @max-page-narrow/player:pb-1",
+  base: "flex min-w-0 items-center gap-2 px-4 py-1 @max-page-narrow/player:flex-wrap @max-page-narrow/player:gap-x-0 @max-page-narrow/player:gap-y-0 @max-page-narrow/player:px-(--site-radius-xl) @max-page-narrow/player:pt-2.5 @max-page-narrow/player:pb-1",
   variants: {},
   defaultVariants: {},
 });
@@ -203,14 +204,15 @@ export const siteVideoPlayerTotalStyle = defineSlotStyle({
 
 /**
  * A group of the dock's buttons: `lead` holds play and the 10-second buttons at the start, `end`
- * sound and full screen. Below the narrow tier `lead` takes the free width of the button row.
+ * sound and full screen. Below the narrow tier `lead` takes the free width of the button row, growing from
+ * its own width: with a basis of zero it stood on the gauge's row, and its buttons ran into the other group's.
  */
 export const siteVideoPlayerGroupStyle = defineSlotStyle({
   slot: "site-video-player-group",
   base: "flex shrink-0 items-center",
   variants: {
     place: {
-      lead: "min-w-0 gap-1 @max-page-narrow/player:flex-1 @max-page-narrow/player:gap-0.5",
+      lead: "min-w-0 gap-1 @max-page-narrow/player:grow @max-page-narrow/player:gap-0.5",
       end: "justify-end gap-1 @max-page-narrow/player:gap-0",
     },
   },
@@ -218,6 +220,11 @@ export const siteVideoPlayerGroupStyle = defineSlotStyle({
 });
 
 /**
+ * The side of a dock button. It grows with the reader's type size (2.75rem) as far as the five buttons
+ * of the narrow button row fit beside each other in the player's own width, and is never under the 44px
+ * a finger needs: at 320px with larger type the buttons ran into each other. The marks and the disc are
+ * shares of the button, so they stay inside it at every size.
+ *
  * A round button of the dock: `step` holds a 10-second mark, `icon` a smaller mark; a button that
  * cannot move (forward at the watched edge) turns grey. It stands over the gauge's touch box where the
  * two meet below the narrow tier.
@@ -225,11 +232,11 @@ export const siteVideoPlayerGroupStyle = defineSlotStyle({
 export const siteVideoPlayerButtonStyle = defineSlotStyle({
   slot: "site-video-player-button",
   base:
-    "relative z-1 flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-(--site-radius-full) border-0 bg-transparent p-0 text-(--site-player-ink) outline-none transition-colors duration-(--site-duration-fast) ease-(--site-ease) hover:enabled:bg-(--site-player-hover) focus-visible:shadow-[var(--site-player-focus-ring)] disabled:cursor-default disabled:text-(--site-player-ink-disabled)",
+    "relative z-1 flex size-[clamp(44px,calc((100cqw-3rem)/5),2.75rem)] shrink-0 cursor-pointer items-center justify-center rounded-(--site-radius-full) border-0 bg-transparent p-0 text-(--site-player-ink) outline-none transition-colors duration-(--site-duration-fast) ease-(--site-ease) hover:enabled:bg-(--site-player-hover) focus-visible:shadow-[var(--site-player-focus-ring)] disabled:cursor-default disabled:text-(--site-player-ink-disabled)",
   variants: {
     mark: {
-      step: "[&_svg]:size-7",
-      icon: "[&_svg]:size-5.5",
+      step: "[&_svg]:size-7/11",
+      icon: "[&_svg]:size-1/2",
     },
   },
   defaultVariants: { mark: "icon" },
@@ -242,7 +249,7 @@ export const siteVideoPlayerButtonStyle = defineSlotStyle({
 export const siteVideoPlayerMainStyle = defineSlotStyle({
   slot: "site-video-player-main",
   base:
-    "relative z-1 flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-(--site-radius-full) border-0 bg-transparent p-0 text-(--site-player-on-main) outline-none before:absolute before:inset-1 before:rounded-(--site-radius-full) before:bg-(--site-player-main) focus-visible:shadow-[var(--site-player-focus-ring)] [&_svg]:relative [&_svg]:size-4.5",
+    "relative z-1 flex size-[clamp(44px,calc((100cqw-3rem)/5),2.75rem)] shrink-0 cursor-pointer items-center justify-center rounded-(--site-radius-full) border-0 bg-transparent p-0 text-(--site-player-on-main) outline-none before:absolute before:inset-1/11 before:rounded-(--site-radius-full) before:bg-(--site-player-main) focus-visible:shadow-[var(--site-player-focus-ring)] [&_svg]:relative [&_svg]:size-9/22",
   variants: {},
   defaultVariants: {},
 });

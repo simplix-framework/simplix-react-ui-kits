@@ -432,7 +432,9 @@ describe("the course video player", () => {
     expect(narrow(siteVideoPlayerDockStyle.base)).toEqual(expect.arrayContaining(["flex-wrap", "gap-y-0"]));
     expect(narrow(siteVideoPlayerGaugeRowStyle.base)).toEqual(expect.arrayContaining(["order-first", "basis-full"]));
     // The play group then takes the rest of the button row, so sound and full screen stand at its end.
-    expect(narrow(siteVideoPlayerGroupStyle.variants.place.lead)).toContain("flex-1");
+    // It grows from its own width: a basis of zero would let it stand beside the gauge, outside the frame.
+    expect(narrow(siteVideoPlayerGroupStyle.variants.place.lead)).toContain("grow");
+    expect(narrow(siteVideoPlayerGroupStyle.variants.place.lead)).not.toContain("flex-1");
     expect(siteVideoPlayerGroupStyle.variants.place.end.split(" ")).toContain("justify-end");
   });
 
@@ -440,12 +442,15 @@ describe("the course video player", () => {
     const narrow = (classes: string) => classes.split(" ").filter((name) => name.startsWith("@max-page-narrow/player:")).map((name) => name.slice("@max-page-narrow/player:".length));
     // 16px sides beside the 16px corners, 12px beside the narrow frame's 12px corners, and a bottom pad under the button row.
     expect(siteVideoPlayerDockStyle.base.split(" ")).toContain("px-4");
-    expect(narrow(siteVideoPlayerDockStyle.base)).toEqual(expect.arrayContaining(["px-3", "pt-2.5", "pb-1"]));
-    // The play button takes presses on 44px and draws a 36px disc in its middle.
+    expect(narrow(siteVideoPlayerDockStyle.base)).toEqual(expect.arrayContaining(["px-(--site-radius-xl)", "gap-x-0", "pt-2.5", "pb-1"]));
+    // Every button is 44px at the usual type size, grows with a larger one only as far as the five of the narrow
+    // row fit beside each other in the player's width, and is never smaller than the 44px a finger needs.
+    const side = "size-[clamp(44px,calc((100cqw-3rem)/5),2.75rem)]";
+    // The play button takes presses on the whole of it and draws a disc of 9/11 in its middle (36px of 44px).
     const main = siteVideoPlayerMainStyle.base.split(" ");
-    expect(main).toEqual(expect.arrayContaining(["size-11", "bg-transparent", "before:absolute", "before:inset-1", "before:bg-(--site-player-main)", "z-1"]));
-    // Every other button keeps its 44px target and stands over the gauge's touch box where they meet.
-    expect(siteVideoPlayerButtonStyle.base.split(" ")).toEqual(expect.arrayContaining(["size-11", "z-1", "relative"]));
+    expect(main).toEqual(expect.arrayContaining([side, "bg-transparent", "before:absolute", "before:inset-1/11", "before:bg-(--site-player-main)", "z-1"]));
+    // Every other button stands over the gauge's touch box where they meet.
+    expect(siteVideoPlayerButtonStyle.base.split(" ")).toEqual(expect.arrayContaining([side, "z-1", "relative"]));
   });
 
   it("aMoveDuringAStallIsNotCredited", () => {

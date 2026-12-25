@@ -64,6 +64,7 @@ version and date, then opens a fresh `Unreleased` section for the following deve
 
 ### Fixed
 
+- The buttons of `SiteVideoPlayer` no longer run into each other in a narrow frame with a large type size: a button grows with the type as far as the five of a row fit beside each other in the player's own width, and is never under 44px. Nothing changes at the usual type size.
 - A form with a file that could not be uploaded no longer saves without a word and without the file. The `file`, `image` and `sealedFile` fields of `RecordForm`, `SettingsForm` and `ActionDialog` say it as an error of the field, in a row of a `repeat` field too: the head counts it in the place of 「필수 입력 완료」, a press on the save leads to the control that sends the file again, and the save goes out once the file arrived or was removed. An `ActionDialog` and a `SettingsForm` also wait for an upload on its way, as a `RecordForm` does.
 - A tab of a `RecordForm` that is left while a file on it is being uploaded keeps the upload, and one with a file that could not be uploaded keeps its row: the tab's fields went with the tab, and the file with them, without a word.
 - `SiteDateField` names its trigger by the label and the chosen day: the label stood around the control, so a screen reader said the way to clear the day in the place of the day.

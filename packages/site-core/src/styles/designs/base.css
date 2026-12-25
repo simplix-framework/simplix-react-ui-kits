@@ -704,7 +704,7 @@
     @apply max-h-80;
   }
   [data-slot="site-video-player-button"][data-slot][data-s-site-video-player-button] {
-    @apply relative z-1 flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-(--site-radius-full) border-0 bg-transparent p-0 text-(--site-player-ink) outline-none transition-colors duration-(--site-duration-fast) ease-(--site-ease);
+    @apply relative z-1 flex size-[clamp(44px,calc((100cqw-3rem)/5),2.75rem)] shrink-0 cursor-pointer items-center justify-center rounded-(--site-radius-full) border-0 bg-transparent p-0 text-(--site-player-ink) outline-none transition-colors duration-(--site-duration-fast) ease-(--site-ease);
   }
   [data-slot="site-video-player-cover-disc"][data-slot][data-s-site-video-player-cover-disc] {
     @apply flex size-21 items-center justify-center rounded-(--site-radius-full) bg-(--site-player-cover) text-(--site-player-on-main) shadow-[var(--site-player-cover-shadow)];
@@ -746,7 +746,7 @@
     @apply absolute top-1/2 size-4 -translate-1/2 rounded-(--site-radius-full) bg-(--site-player-knob) shadow-[var(--site-player-knob-shadow)];
   }
   [data-slot="site-video-player-main"][data-slot][data-s-site-video-player-main] {
-    @apply relative z-1 flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-(--site-radius-full) border-0 bg-transparent p-0 text-(--site-player-on-main) outline-none;
+    @apply relative z-1 flex size-[clamp(44px,calc((100cqw-3rem)/5),2.75rem)] shrink-0 cursor-pointer items-center justify-center rounded-(--site-radius-full) border-0 bg-transparent p-0 text-(--site-player-on-main) outline-none;
   }
   [data-slot="site-video-player-percent"][data-slot][data-s-site-video-player-percent] {
     @apply min-w-11 shrink-0 text-right text-(length:--site-player-fs-time) font-(--site-fw-bold) tabular-nums;
@@ -2812,10 +2812,10 @@
     @apply hover:enabled:bg-(--site-player-hover) focus-visible:shadow-[var(--site-player-focus-ring)] disabled:cursor-default disabled:text-(--site-player-ink-disabled);
   }
   :where([data-slot="site-video-player-button"][data-mark="step"])[data-s-site-video-player-button] {
-    @apply [&_svg]:size-7;
+    @apply [&_svg]:size-7/11;
   }
   :where([data-slot="site-video-player-button"][data-mark="icon"])[data-s-site-video-player-button] {
-    @apply [&_svg]:size-5.5;
+    @apply [&_svg]:size-1/2;
   }
   :where([data-slot="site-video-player-cover-disc"])[data-s-site-video-player-cover-disc] {
     @apply @max-page-narrow/player:size-16 [&_svg]:size-[46%];
@@ -2824,7 +2824,7 @@
     @apply focus-visible:shadow-[var(--site-player-focus-ring-inset)];
   }
   :where([data-slot="site-video-player-dock"])[data-s-site-video-player-dock] {
-    @apply @max-page-narrow/player:flex-wrap @max-page-narrow/player:gap-x-1 @max-page-narrow/player:gap-y-0 @max-page-narrow/player:px-3 @max-page-narrow/player:pt-2.5 @max-page-narrow/player:pb-1;
+    @apply @max-page-narrow/player:flex-wrap @max-page-narrow/player:gap-x-0 @max-page-narrow/player:gap-y-0 @max-page-narrow/player:px-(--site-radius-xl) @max-page-narrow/player:pt-2.5 @max-page-narrow/player:pb-1;
   }
   :where([data-slot="site-video-player-frame"])[data-s-site-video-player-frame] {
     @apply @max-page-narrow/player:rounded-(--site-radius-xl);
@@ -2839,7 +2839,7 @@
     @apply focus-visible:shadow-[var(--site-player-focus-ring)];
   }
   :where([data-slot="site-video-player-group"][data-place="lead"])[data-s-site-video-player-group] {
-    @apply @max-page-narrow/player:flex-1 @max-page-narrow/player:gap-0.5;
+    @apply @max-page-narrow/player:grow @max-page-narrow/player:gap-0.5;
   }
   :where([data-slot="site-video-player-group"][data-place="end"])[data-s-site-video-player-group] {
     @apply @max-page-narrow/player:gap-0;
@@ -2848,7 +2848,7 @@
     @apply forced-colors:bg-[ButtonText] @max-page-narrow/player:size-3.75;
   }
   :where([data-slot="site-video-player-main"])[data-s-site-video-player-main] {
-    @apply before:absolute before:inset-1 before:rounded-(--site-radius-full) before:bg-(--site-player-main) focus-visible:shadow-[var(--site-player-focus-ring)] [&_svg]:relative [&_svg]:size-4.5;
+    @apply before:absolute before:inset-1/11 before:rounded-(--site-radius-full) before:bg-(--site-player-main) focus-visible:shadow-[var(--site-player-focus-ring)] [&_svg]:relative [&_svg]:size-9/22;
   }
   :where([data-slot="site-video-player-percent"])[data-s-site-video-player-percent] {
     @apply @max-page-narrow/player:min-w-9.5 @max-page-narrow/player:text-(length:--site-player-fs-time-narrow);
