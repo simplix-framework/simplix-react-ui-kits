@@ -1,4 +1,5 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { onlineManager } from "@tanstack/react-query";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const dispatched = vi.hoisted(() => vi.fn());
 vi.mock("../../error", () => ({ dispatchError: dispatched }));
@@ -59,6 +60,26 @@ describe("createConsoleQueryClient", () => {
     const retry = retryOf(createConsoleQueryClient());
     if (typeof retry !== "function") throw new Error("the retry rule is a function");
     expect([retry(0, rejection), retry(1, rejection)]).toEqual([true, false]);
+  });
+
+  describe("while the browser says offline", () => {
+    beforeEach(() => onlineManager.setOnline(false));
+    afterEach(() => onlineManager.setOnline(true));
+
+    it("sends a command at once, which fails, and holds none back for the connection to return", async () => {
+      const client = createConsoleQueryClient();
+      const send = vi.fn().mockRejectedValue(Object.assign(new TypeError("Failed to fetch"), { path: "/visits", method: "POST", timedOut: false }));
+      await expect(client.getMutationCache().build(client, { mutationFn: send }).execute(undefined)).rejects.toThrow("Failed to fetch");
+      onlineManager.setOnline(true);
+      await Promise.resolve();
+      expect(send).toHaveBeenCalledTimes(1);
+    });
+
+    it("tells a read as failed, and not as one still waiting", async () => {
+      const client = createConsoleQueryClient();
+      const read = vi.fn().mockRejectedValue(new TypeError("Failed to fetch"));
+      await expect(client.fetchQuery({ queryKey: ["visit"], queryFn: read, retry: false })).rejects.toThrow("Failed to fetch");
+    });
   });
 
   describe("a request that met no answer", () => {

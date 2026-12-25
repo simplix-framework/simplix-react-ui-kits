@@ -136,8 +136,16 @@ export function createConsoleQueryClient({ answered }: ConsoleQueryClientOptions
     // nobody can see from the outside, and the four screens that most needed to be right are the
     // ones nobody thought to set it on. Where a read genuinely must be held — a value that cannot
     // change within a session — that exception is declared here with its reason, not in the screen.
+    //
+    // <p><b>Every request is sent, whatever the browser says of the network</b> (`networkMode`).
+    // The library's default holds a request back while the browser says offline and sends it when the
+    // connection returns: a form the reader had closed in the meantime was saved minutes later, with
+    // its mails, and a record opened offline was neither loading nor failed. Sent, it fails at once as
+    // a request that met no answer, which every screen already says, and what was typed stays.
     defaultOptions: {
+      mutations: { networkMode: "always" },
       queries: {
+        networkMode: "always",
         staleTime: 0,
         gcTime: 0,
         refetchOnMount: "always",

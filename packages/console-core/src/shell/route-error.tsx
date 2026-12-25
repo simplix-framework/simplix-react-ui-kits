@@ -1,4 +1,4 @@
-import { ScreenErrorPage, ServerErrorPage, WindowScreen } from "../error";
+import { ScreenErrorPage, ScreenLoadErrorPage, ServerErrorPage, WindowScreen } from "../error";
 
 /**
  * Whether an error is the browser failing to load a screen's file: a lazily loaded route chunk a
@@ -32,27 +32,32 @@ export function routeFailureOf(
 }
 
 /**
+ * What a route that failed draws in place of its screen, with the console around it: the router's
+ * `defaultErrorComponent`. Left to the root route's boundary, one screen that failed took the menu
+ * with it, which is the way to every other screen.
+ *
+ * <p><b>The page says whose failure it was.</b> A render crash is the screen's, and a page that
+ * blames the server with a 500 under it sends the reader to a system that answered nothing wrong.
+ * A file that could not be loaded is neither (`ScreenLoadErrorPage`).
+ */
+export function RouteFailure({ error, reset }: { error: Error; reset?: () => void }) {
+  console.error(error);
+  const failure = routeFailureOf(error);
+  if (failure.kind === "server") return <ServerErrorPage reset={reset} code={failure.code} />;
+  return failure.kind === "load" ? <ScreenLoadErrorPage /> : <ScreenErrorPage reset={reset} />;
+}
+
+/**
  * A root route's error boundary, which replaces the whole layout rather than filling it.
  *
  * <p><b>The screen height is supplied here.</b> A failure page centres inside the height it is
  * given, and a root route is the one mount that gives it none: there is no console around it to
  * fill.
- *
- * <p><b>The page says whose failure it was.</b> A render crash is the screen's, and a page that
- * blames the server with a 500 under it sends the reader to a system that answered nothing wrong.
- * A file that could not be loaded is neither: trying again loads the page anew, which fetches the
- * file a deploy replaced.
  */
 export function RouteErrorFallback({ error, reset }: { error: Error; reset?: () => void }) {
-  console.error(error);
-  const failure = routeFailureOf(error);
   return (
     <WindowScreen>
-      {failure.kind === "server" ? (
-        <ServerErrorPage reset={reset} code={failure.code} />
-      ) : (
-        <ScreenErrorPage reset={reset} loadFailed={failure.kind === "load"} />
-      )}
+      <RouteFailure error={error} reset={reset} />
     </WindowScreen>
   );
 }

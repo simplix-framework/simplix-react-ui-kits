@@ -132,7 +132,7 @@ export function NotFoundPage() {
 }
 
 /** What the failure page offers after a failure: the way home and the way to try again. */
-function FailureActions({ reset, reload = false }: { reset?: () => void; reload?: boolean }) {
+function FailureActions({ reset }: { reset?: () => void }) {
   const { t } = useTranslation(PACKAGE_NAMESPACE + "/features");
   return (
     <>
@@ -142,8 +142,7 @@ function FailureActions({ reset, reload = false }: { reset?: () => void; reload?
           {t("error.goHome")}
         </Button>
       </Link>
-      {/* A file that could not be loaded is fetched again only by loading the page anew. */}
-      <Button onClick={() => (reset && !reload ? reset() : window.location.reload())}>
+      <Button onClick={() => (reset ? reset() : window.location.reload())}>
         <RefreshCw />
         {t("error.tryAgain")}
       </Button>
@@ -166,21 +165,19 @@ export function ServerErrorPage({ reset, code = "500" }: { reset?: () => void; c
 }
 
 /**
- * The screen itself failed in the browser: it threw while it was being drawn, or its file could
- * not be loaded (`loadFailed`: a deploy replaced the file, or the connection dropped). The server
- * answered nothing wrong, so the page names neither the server nor a status, which would send the
- * reader to the wrong place. Trying again after a failed load loads the page anew, which fetches
- * the replaced file.
+ * The screen itself failed in the browser: it threw while it was being drawn. The server answered
+ * nothing wrong, so the page names neither the server nor a status, which would send the reader to
+ * the wrong place. A screen whose file could not be loaded is `ScreenLoadErrorPage`.
  */
-export function ScreenErrorPage({ reset, loadFailed = false }: { reset?: () => void; loadFailed?: boolean }) {
+export function ScreenErrorPage({ reset }: { reset?: () => void }) {
   return (
     <ErrorPageLayout
       code=""
       icon={<AlertTriangle />}
       iconTint="red"
-      titleKey={loadFailed ? "error.screenLoadTitle" : "error.screenErrorTitle"}
-      descriptionKey={loadFailed ? "error.screenLoadDescription" : "error.screenErrorDescription"}
-      actions={<FailureActions reset={reset} reload={loadFailed} />}
+      titleKey="error.screenErrorTitle"
+      descriptionKey="error.screenErrorDescription"
+      actions={<FailureActions reset={reset} />}
     />
   );
 }
