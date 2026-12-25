@@ -13,6 +13,7 @@ version and date, then opens a fresh `Unreleased` section for the following deve
 
 ### Added
 
+- A text value of a list or a record takes `muted`, which draws it in the muted ink: a word that stands where a name would and is none ("Whole company" where a grant names no person).
 - The `datetime` field of `RecordForm` takes `min` and `max`, the earliest and the latest instant that can be picked: a day outside them cannot be pressed, nor an hour or a minute of a day they cut, read on the clock of the field's zone.
 - `useFieldFailed(key, failed)`, the twin of `useFieldBusy`: a part of a record form that uploads on its own tells the form that a file it was given could not be uploaded, and the form takes it as an error of the field.
 - The `repeat` field of `RecordForm` takes `rowName`, the noun one row is called by (`step`): its buttons then say 「단계 추가」, "Add step" and 「ステップを追加」, and the ones that remove and move a row name it the same way. Without it they say row, as before.

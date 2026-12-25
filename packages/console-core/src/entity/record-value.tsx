@@ -88,6 +88,12 @@ export type RecordValue =
       readonly text: string;
       readonly sub?: string;
       readonly badge?: RecordBadge;
+      /**
+       * Draws the text in the muted ink: a word that stands where a name or a value would, and is
+       * none (「협력사 전체」 where a grant names no person). Without it the word reads as one more
+       * name in the column. A text drawn as code or as a block keeps its own ink.
+       */
+      readonly muted?: boolean;
       /** Draws the person the text names beside it, tinted by this seed (their id). */
       readonly avatar?: string;
       /**
@@ -435,6 +441,10 @@ export function RecordValueView({ value, label }: { readonly value: RecordValue;
             <code {...slotAttributes(recordCodeDisplayStyle, {})}>{value.text}</code>
           ) : value.code ? (
             <Text as="code" font="mono" className={TEXT_FITS}>
+              {value.text}
+            </Text>
+          ) : value.muted ? (
+            <Text as="span" tone="muted" className={TEXT_FITS}>
               {value.text}
             </Text>
           ) : (
