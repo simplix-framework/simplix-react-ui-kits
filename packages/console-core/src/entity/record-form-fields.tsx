@@ -130,7 +130,7 @@ export function fieldErrorText(t: TranslateFunction, field: RecordFormField, val
 }
 
 function FieldBody({ field, value, onChange, error, liveError, warning, errorsShown, serverError, values, refusedPaths, onUnitChange, controlId, describedBy, previous, tracksPrevious }: RecordFieldViewProps) {
-  const { t } = useTranslation(PACKAGE_NAMESPACE + "/features");
+  const { t, locale } = useTranslation(PACKAGE_NAMESPACE + "/features");
   const previousId = useId();
   // A number says its own limit wherever it is drawn (a form, a repeat row, a sheet cell), so a value kept outside the bounds is never left without a word.
   const code = error ?? (outsideBounds(field, value, values ?? {}) ? "outOfRange" : undefined);
@@ -157,13 +157,13 @@ function FieldBody({ field, value, onChange, error, liveError, warning, errorsSh
       // The chosen option's meaning reads under the field; before a choice the field's own hint does.
       const chosen = field.options.find((option) => option.value === value)?.description;
       const options = field.options.map(({ value: optionValue, label }) => ({ value: optionValue, label }));
-      return <FormFields.SelectField {...common} description={fieldDescription(field.disabled, chosen ?? field.hint)} value={value as string} onChange={onChange} options={options} clearable={field.clearable} clearLabel={field.clearLabel} placeholder={field.placeholder ?? choicePrompt(t, field.options)} />;
+      return <FormFields.SelectField {...common} description={fieldDescription(field.disabled, chosen ?? field.hint)} value={value as string} onChange={onChange} options={options} clearable={field.clearable} clearLabel={field.clearLabel} placeholder={field.placeholder ?? choicePrompt(t, field.options, locale)} />;
     }
     case "radio":
       if (field.cards) return <ChoiceCardsField field={field} common={labelled} value={(value as string) ?? ""} onChange={onChange} />;
       return <FormFields.RadioGroupField {...common} direction="row" value={(value as string) ?? ""} onChange={onChange} options={[...field.options]} />;
     case "multi":
-      return <FormFields.MultiSelectField {...common} value={[...((value as string[]) ?? [])]} onChange={onChange} options={[...field.options]} placeholder={field.placeholder ?? choicePrompt(t, field.options)} />;
+      return <FormFields.MultiSelectField {...common} value={[...((value as string[]) ?? [])]} onChange={onChange} options={[...field.options]} placeholder={field.placeholder ?? choicePrompt(t, field.options, locale)} />;
     case "tree":
       return (
         <TreeSelectField<RecordTreeChoice>

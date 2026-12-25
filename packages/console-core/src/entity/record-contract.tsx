@@ -341,7 +341,7 @@ export function useRecordContract(entity: string, overrides: ContractOverrides =
   );
 
   /** One field's value as plain text, drawn as its kind draws it: for a notice, a title, a sentence. */
-  const text = useCallback((field: ContractField, row: Row | undefined): string => recordValueText(value(field, row)), [value]);
+  const text = useCallback((field: ContractField, row: Row | undefined): string => recordValueText(value(field, row), locale), [value, locale]);
 
   /** An instant written in the zone of the entity's records and the reader's language, or `""` for none or one that does not parse. */
   const instantText = useCallback((iso: string | null | undefined): string => (iso ? (zoneDateTimeText(zone, iso, locale) ?? "") : ""), [locale, zone]);

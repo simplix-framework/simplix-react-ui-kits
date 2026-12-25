@@ -1,6 +1,16 @@
 import { describe, expect, it } from "vitest";
 
-import { parseTime } from "../record-form-field-values";
+import { choicePrompt, parseTime } from "../record-form-field-values";
+
+describe("choicePrompt", () => {
+  const t = (key: string, values?: Record<string, string>) => (values ? `${key}: ${values.examples}` : key);
+
+  it("names the first two choices, set apart as the reader's language does", () => {
+    const options = [{ label: "A" }, { label: "B" }, { label: "C" }];
+    expect(["ko", "en", "ja", undefined].map((locale) => choicePrompt(t, options, locale))).toEqual(["A, B", "A, B", "A\u3001B", "A, B"].map((examples) => `recordForm.choosePromptWithExamples: ${examples}`));
+    expect(choicePrompt(t, [], "ja")).toBe("recordForm.choosePrompt");
+  });
+});
 
 describe("parseTime", () => {
   it("reads the time the field wrote and the one a server answers it with, seconds included", () => {

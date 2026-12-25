@@ -156,12 +156,12 @@ function isBlankValue(value: unknown): boolean {
 }
 
 /** A filled value as one line: a period as 「from ~ to」, a list joined; null when the cell is empty. */
-function filledText(value: unknown): string | null {
+function filledText(value: unknown, locale: string): string | null {
   if (value && typeof value === "object" && !Array.isArray(value) && ("from" in value || "to" in value)) {
     const range = value as { from?: string; to?: string };
     return range.from || range.to ? `${range.from ?? ""} ~ ${range.to ?? ""}` : null;
   }
-  const text = derivedText(value);
+  const text = derivedText(value, locale);
   return text.kind === "value" && text.text.trim() ? text.text : null;
 }
 
@@ -174,7 +174,7 @@ interface SheetCellProps {
 }
 
 export function SheetCell({ field, access, sheet, required, error }: SheetCellProps) {
-  const { t } = useTranslation(`${PACKAGE_NAMESPACE}/features`);
+  const { t, locale } = useTranslation(`${PACKAGE_NAMESPACE}/features`);
   const value = sheet.values[field.sourceId];
 
   if (access.kind === "static") {
@@ -182,7 +182,7 @@ export function SheetCell({ field, access, sheet, required, error }: SheetCellPr
     return lines.length === 1 ? <SourceLine text={lines[0] ?? ""} /> : <SourceText lines={lines} />;
   }
   if (access.kind === "derived") {
-    const shown = derivedText(value);
+    const shown = derivedText(value, locale);
     return (
       <Stack gap="none">
         {field.labelHidden ? null : (
@@ -239,7 +239,7 @@ export function SheetCell({ field, access, sheet, required, error }: SheetCellPr
 
   // A filled cell the viewer cannot change reads as its value, the way the record's own fields do;
   // a disabled box around it would ask for input nobody here can give.
-  const shown = filledText(value);
+  const shown = filledText(value, locale);
   if (access.kind !== "editable" && shown && field.control && READ_AS_TEXT.has(field.control.kind)) {
     return (
       <Stack gap="none" data-record-field={field.sourceId}>

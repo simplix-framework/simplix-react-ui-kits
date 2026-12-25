@@ -1,3 +1,4 @@
+import { listSeparator } from "@simplix-react/i18n";
 import { decodeInstant, type TimeValue } from "@simplix-react/ui";
 
 /** A time of day to the picker's value: 「HH:mm」 as the field writes it, or with the seconds a server answers a stored one with. */
@@ -31,7 +32,7 @@ export function zoneClockDate(instant: string | undefined, zone: string): Date |
 }
 
 /** The prompt an empty select shows when the field names none: what to do, and the first choices as examples. */
-export function choicePrompt(t: (key: string, options?: Record<string, string>) => string, options: readonly { readonly label: string }[]): string {
-  const examples = options.slice(0, 2).map((option) => option.label).join(", ");
+export function choicePrompt(t: (key: string, options?: Record<string, string>) => string, options: readonly { readonly label: string }[], locale?: string): string {
+  const examples = options.slice(0, 2).map((option) => option.label).join(listSeparator(locale));
   return examples ? t("recordForm.choosePromptWithExamples", { examples }) : t("recordForm.choosePrompt");
 }

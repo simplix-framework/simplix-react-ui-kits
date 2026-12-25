@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { listSeparator } from "@simplix-react/i18n";
 import { useLocale, useTranslation } from "@simplix-react/i18n/react";
 import { Heading, Text } from "@simplix-react/ui";
 import { partAttributes, slotAttributes } from "@simplix-react/ui/design";
@@ -75,15 +76,15 @@ export function reviewTextOf(
     case "radio":
       return labelOf(field.options, value);
     case "multi":
-      return (value as readonly string[]).map((one) => labelOf(field.options, one)).join(", ");
+      return (value as readonly string[]).map((one) => labelOf(field.options, one)).join(listSeparator(locale));
     case "tree":
       return treeLabels(field.nodes, [String(value)]).join("");
     case "treeMulti":
-      return treeLabels(field.nodes, value as readonly string[]).join(", ");
+      return treeLabels(field.nodes, value as readonly string[]).join(listSeparator(locale));
     case "reference":
       return labelOf(field.search.options, value);
     case "referenceMulti":
-      return (value as readonly string[]).map((one) => labelOf(field.search.options, one)).join(", ");
+      return (value as readonly string[]).map((one) => labelOf(field.search.options, one)).join(listSeparator(locale));
     case "datetime":
       return new Intl.DateTimeFormat(locale, { dateStyle: "medium", timeStyle: "short", timeZone: field.zone }).format(new Date(String(value)));
     case "range": {

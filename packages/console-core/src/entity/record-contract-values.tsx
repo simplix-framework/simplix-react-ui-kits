@@ -1,3 +1,4 @@
+import { listSeparator } from "@simplix-react/i18n";
 import type { EntityFacet, StatusTone } from "@simplix-react/ui";
 import { resolveBootEnum } from "@simplix-react-ext/simplix-boot-utils";
 
@@ -425,8 +426,8 @@ export function carriesState(field: Pick<ContractField, "kind" | "keep" | "tones
   return field.keep === undefined && field.kind === "enum" && Object.values(field.tones ?? {}).some((tone) => tone !== "neutral");
 }
 
-/** The text a drawn value reads as, or `""` where it draws nothing. */
-export function recordValueText(value: RecordValue): string {
+/** The text a drawn value reads as, or `""` where it draws nothing; `locale` separates the lines of a value that has several. */
+export function recordValueText(value: RecordValue, locale?: string): string {
   if (value === null || value === undefined) return "";
   if (typeof value === "string" || typeof value === "number") return String(value);
   if ("text" in value) return value.text;
@@ -437,7 +438,7 @@ export function recordValueText(value: RecordValue): string {
   if ("phone" in value) return value.phone;
   if ("meter" in value) return value.meter.text ?? `${value.meter.value} / ${value.meter.total}`;
   if ("badges" in value) return value.badges.map((badge) => badge.label).join(" ");
-  if ("lines" in value) return value.lines.map(recordValueText).filter(Boolean).join(", ");
+  if ("lines" in value) return value.lines.map((line) => recordValueText(line, locale)).filter(Boolean).join(listSeparator(locale));
   if ("place" in value) return isPlace(value.place) ? `${value.place.latitude}, ${value.place.longitude}` : "";
   if ("badge" in value) return value.badge.label;
   return "";
@@ -448,7 +449,7 @@ export function recordValueText(value: RecordValue): string {
  * unless the screen names another) with the parts that draw nothing left out.
  */
 export function recordNameOf(values: readonly RecordValue[], separator: string = " "): string {
-  return values.map(recordValueText).filter((part) => part !== "").join(separator);
+  return values.map((value) => recordValueText(value)).filter((part) => part !== "").join(separator);
 }
 
 /**

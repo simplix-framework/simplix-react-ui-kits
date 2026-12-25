@@ -1,3 +1,5 @@
+import { listSeparator } from "@simplix-react/i18n";
+
 import { outsideBounds, validateField, type FieldErrorCode } from "../entity/record-form-rules";
 import type { RecordFormField } from "../entity/record-form-types";
 import type { PaperSize } from "./print-preview";
@@ -287,13 +289,14 @@ export type DerivedText = { readonly kind: "value"; readonly text: string } | { 
  * How a derived cell's value is drawn. A missing value is held, never drawn as 0 or as empty.
  *
  * @param value - The computed value.
+ * @param locale - The reader's language, which separates the members of a list.
  * @returns The text to draw, or held.
  */
-export function derivedText(value: unknown): DerivedText {
+export function derivedText(value: unknown, locale?: string): DerivedText {
   if (value === null || value === undefined || (typeof value === "number" && Number.isNaN(value))) return { kind: "held" };
   if (Array.isArray(value)) {
     const parts = value.filter((part) => part !== null && part !== undefined).map(String);
-    return parts.length === 0 ? { kind: "held" } : { kind: "value", text: parts.join(", ") };
+    return parts.length === 0 ? { kind: "held" } : { kind: "value", text: parts.join(listSeparator(locale)) };
   }
   if (typeof value === "object") return { kind: "held" };
   return { kind: "value", text: String(value) };

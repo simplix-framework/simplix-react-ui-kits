@@ -20,6 +20,7 @@ describe("reviewTextOf", () => {
   it("names every option a multi-select holds, in the order picked", () => {
     const options = [{ value: "A", label: "Alpha" }, { value: "B", label: "Beta" }];
     expect(read({ ...base, kind: "multi", options }, ["B", "A"])).toBe("Beta, Alpha");
+    expect(read({ ...base, kind: "multi", options }, ["B", "A"], "ja")).toBe("Beta\u3001Alpha");
   });
 
   it("names a picked record through the options its search holds, and falls back to the value", () => {
