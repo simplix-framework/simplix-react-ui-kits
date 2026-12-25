@@ -1,4 +1,5 @@
 import { createContext, Fragment, useContext, useMemo, useRef, useState } from "react";
+import { SearchIcon } from "lucide-react";
 import { useTranslation } from "@simplix-react/i18n/react";
 import {
   Button,
@@ -31,6 +32,7 @@ import { CardModeAware, RecordListSortMenu, sortChoicesOf } from "./record-list-
 import { enumValueOf } from "./record-contract";
 import { missingTileFacets, useTileFacets } from "./tile-facets";
 import { namingColumnKeys, tableColumnsOf } from "./column-priority";
+import { quickSearchIconStyle } from "./list-quick-search.style";
 import { useRememberedView } from "./list-view-memory";
 import { listTotal } from "./list-total";
 import {
@@ -244,19 +246,30 @@ export function RecordList<Row>({
     ...tileFacets.map((facet): FilterDef => ({ type: "faceted", field: facet.field, label: facet.label, options: [...facet.options], multiSelect: true })),
   ]);
   const filtered = on("filters") && filterDefs.length > 0;
+  // A page's own hint names the fields the box looks in and no longer says that it searches, so the
+  // magnifier says it, as in the quick search. With `keyboard` the framework draws one of its own.
+  const magnified = searchPlaceholder !== undefined && !keyboard;
   const search = on("search") ? (
     <div
       data-flip-key="search"
       className={
         filtered
-          ? "min-w-0 max-w-60 flex-1 basis-28 @max-md/record-list:max-w-none [&_input]:max-w-none"
-          : "w-60 shrink-0 @max-md/record-list:w-auto @max-md/record-list:min-w-0 @max-md/record-list:basis-full [&_input]:max-w-none"
+          ? `relative min-w-0 ${searchPlaceholder ? "max-w-72" : "max-w-60"} flex-1 basis-28 @max-md/record-list:max-w-none [&_input]:max-w-none`
+          : `relative ${searchPlaceholder ? "w-72" : "w-60"} shrink-0 @max-md/record-list:w-auto @max-md/record-list:min-w-0 @max-md/record-list:basis-full [&_input]:max-w-none`
       }
     >
+      {magnified ? (
+        <SearchIcon
+          aria-hidden
+          className="pointer-events-none absolute start-2.5 top-1/2 size-4 -translate-y-1/2"
+          {...slotAttributes(quickSearchIconStyle, {})}
+        />
+      ) : null}
       <CrudList.Search
         value={list.filters.search}
         onChange={list.filters.setSearch}
         placeholder={searchPlaceholder}
+        className={magnified ? "ps-8" : undefined}
         shortcut={keyboard ? "/" : undefined}
       />
     </div>

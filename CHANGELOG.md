@@ -82,6 +82,7 @@ version and date, then opens a fresh `Unreleased` section for the following deve
 
 ### Fixed
 
+- The search box of `RecordList` draws the magnifier and is wider while `searchPlaceholder` is set: a hint that names the fields it looks in no longer said that the box searches.
 - `ConsoleCommandPalette` marks its list `aria-busy` while a source is still asked, so a screen reader is told how many rows matched, or that none did, only once every source has answered: the framework's `CommandList` now tells it.
 - `SiteSearch` points its box at the active match (`aria-activedescendant`), which a screen reader did not hear move, and tells `foundLabel` or `emptyLabel` once the typing stops.
 - The fields of `RecordForm` the kit draws itself (a one-time code, a month, an amount with its unit, a choice drawn as cards) tie their refusal and their hint to their control, the refusal first, as the framework's fields do.
