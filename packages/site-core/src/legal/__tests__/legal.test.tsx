@@ -47,7 +47,12 @@ describe("the legal head parts", () => {
     expect(bySlot(info, "site-banner")[0]?.attributes["data-tone"]).toBe("info");
     expect(bySlot(info, "site-banner-title")[0]?.attributes.role).toBe("status");
     expect(bySlot(info, "site-action")[0]?.attributes["data-size"]).toBe("sm");
-    expect(bySlot(renderToStaticMarkup(<NoticeBanner tone="warn" title="Old version" />), "site-banner-title")[0]?.attributes.role).toBe("alert");
+    const failed = renderToStaticMarkup(<NoticeBanner tone="bad" title="Not signed in" actions={[{ id: "again", label: "Try again" }]}>Check the connection.</NoticeBanner>);
+    expect(bySlot(failed, "site-banner-words")[0]?.attributes.role, "the reason is spoken with the title").toBe("alert");
+    expect(bySlot(failed, "site-banner-title")[0]?.attributes.role).toBeUndefined();
+    expect(failed.match(/role="alert"[^]*?<\/div><\/div>/)?.[0], "and the buttons are not").not.toContain("Try again");
+    expect(failed).toMatch(/role="alert"[^]*Not signed in[^]*Check the connection\./);
+    expect(bySlot(renderToStaticMarkup(<NoticeBanner tone="warn" title="Old version" />), "site-banner-words")[0]?.attributes.role).toBe("alert");
     expect(unmarked(info)).toEqual([]);
   });
 

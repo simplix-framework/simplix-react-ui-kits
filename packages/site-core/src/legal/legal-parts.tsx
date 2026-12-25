@@ -6,7 +6,7 @@ import { SiteAction, type SiteActionSpec, type SiteReason, useRefusal } from "..
 import { siteCaptionStyle } from "../page/site-page.style";
 
 import { siteDocActionStyle } from "../help/article.style";
-import { siteBannerTextStyle, siteBannerActionsStyle, siteBannerMarkStyle, siteClauseTextStyle, siteChangeLinkStyle, siteClauseStyle, siteInfoCardStyle, siteBannerStyle, siteInfoCardTitleStyle, siteChangeLegendStyle, siteFieldGapStyle, siteClauseListStyle, siteChangeListTitleStyle, sitePlainSummaryStyle, siteValueStyle, siteLegalArticleNoStyle, siteChangeWhatStyle, siteChangeListStyle, siteClauseMarkStyle, siteKeyValuesStyle, siteChangeItemsStyle, siteKeyStyle, siteLegalArticleHeadingStyle, siteDiffAddedStyle, siteLegalArticleStyle, siteBannerBodyStyle, siteChangeListHeadStyle, siteChangeNoStyle, sitePlainSummaryTextStyle, siteKeyValueStyle, siteChangeItemStyle, siteToggleFieldStyle, siteBannerTitleStyle, sitePlainSummaryLabelStyle, siteLegalArticleWasStyle, siteDiffRemovedStyle, siteInfoGridStyle } from "./legal-parts.style";
+import { siteBannerTextStyle, siteBannerActionsStyle, siteBannerMarkStyle, siteClauseTextStyle, siteChangeLinkStyle, siteClauseStyle, siteInfoCardStyle, siteBannerStyle, siteInfoCardTitleStyle, siteChangeLegendStyle, siteFieldGapStyle, siteClauseListStyle, siteChangeListTitleStyle, sitePlainSummaryStyle, siteValueStyle, siteLegalArticleNoStyle, siteChangeWhatStyle, siteChangeListStyle, siteClauseMarkStyle, siteKeyValuesStyle, siteChangeItemsStyle, siteKeyStyle, siteLegalArticleHeadingStyle, siteDiffAddedStyle, siteLegalArticleStyle, siteBannerBodyStyle, siteChangeListHeadStyle, siteChangeNoStyle, sitePlainSummaryTextStyle, siteKeyValueStyle, siteChangeItemStyle, siteToggleFieldStyle, siteBannerTitleStyle, siteBannerWordsStyle, sitePlainSummaryLabelStyle, siteLegalArticleWasStyle, siteDiffRemovedStyle, siteInfoGridStyle } from "./legal-parts.style";
 
 /** Which text a legal clause is drawn as: this version, the previous one, or both with the changes marked. */
 export type SiteDiffMode = "current" | "previous" | "diff";
@@ -96,7 +96,10 @@ export interface NoticeBannerProps {
   readonly tone?: "info" | "good" | "warn" | "bad";
   /** The glyph that says the tone, which the product draws. */
   readonly mark?: ReactNode;
-  /** The line a screen reader speaks: as a status for info and good, as an alert for warn and bad. */
+  /**
+   * What the notice says first. A screen reader speaks it as a status for info and good. For warn and bad it
+   * speaks the title and `children` as one alert, since the reason of a failure stands in its text.
+   */
   readonly title: ReactNode;
   readonly children?: ReactNode;
   readonly actions?: readonly SiteActionSpec[];
@@ -105,6 +108,7 @@ export interface NoticeBannerProps {
 /** A notice across the column on its tone's soft ground: the glyph, the title, the words and its actions. */
 export function NoticeBanner({ tone = "info", mark, title, children, actions = [] }: NoticeBannerProps) {
   const urgent = tone === "warn" || tone === "bad";
+  const text = children !== undefined ? <div {...slotAttributes(siteBannerTextStyle, {})}>{children}</div> : null;
   return (
     <div {...slotAttributes(siteBannerStyle, { tone })}>
       {mark !== undefined ? (
@@ -113,10 +117,19 @@ export function NoticeBanner({ tone = "info", mark, title, children, actions = [
         </span>
       ) : null}
       <div {...slotAttributes(siteBannerBodyStyle, {})}>
-        <p {...slotAttributes(siteBannerTitleStyle, {})} role={urgent ? "alert" : "status"}>
-          {title}
-        </p>
-        {children !== undefined ? <div {...slotAttributes(siteBannerTextStyle, {})}>{children}</div> : null}
+        {urgent ? (
+          <div {...slotAttributes(siteBannerWordsStyle, {})} role="alert">
+            <p {...slotAttributes(siteBannerTitleStyle, {})}>{title}</p>
+            {text}
+          </div>
+        ) : (
+          <>
+            <p {...slotAttributes(siteBannerTitleStyle, {})} role="status">
+              {title}
+            </p>
+            {text}
+          </>
+        )}
         {actions.length > 0 ? (
           <div {...slotAttributes(siteBannerActionsStyle, {})}>
             {actions.map((action) => (

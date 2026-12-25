@@ -39,7 +39,15 @@ export const siteBannerBodyStyle = defineSlotStyle({
   defaultVariants: {},
 });
 
-/** The banner's title, the line a screen reader speaks. */
+/** The words of a warning or a failure, title and text together: what a screen reader speaks of it at once. */
+export const siteBannerWordsStyle = defineSlotStyle({
+  slot: "site-banner-words",
+  base: "flex min-w-0 flex-col gap-1",
+  variants: {},
+  defaultVariants: {},
+});
+
+/** The banner's title: alone, the line a screen reader speaks of an info or a good notice. */
 export const siteBannerTitleStyle = defineSlotStyle({
   slot: "site-banner-title",
   base: "m-0 text-(length:--site-fs-body-pane) leading-(--site-lh-body-pane) font-(--site-fw-strong)",

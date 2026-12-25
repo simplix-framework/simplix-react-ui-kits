@@ -1681,6 +1681,9 @@
   [data-slot="site-banner-title"][data-slot][data-s-site-banner-title] {
     @apply m-0 text-(length:--site-fs-body-pane) leading-(--site-lh-body-pane) font-(--site-fw-strong);
   }
+  [data-slot="site-banner-words"][data-slot][data-s-site-banner-words] {
+    @apply flex min-w-0 flex-col gap-1;
+  }
   [data-slot="site-change-item"][data-slot][data-s-site-change-item] {
     @apply min-w-0;
   }
