@@ -13,6 +13,7 @@ version and date, then opens a fresh `Unreleased` section for the following deve
 
 ### Added
 
+- `ActionDialog` takes `derive`, as `RecordForm` does: what a change of one field writes into others, such as one press that ticks every person a dialog lists.
 - A column of `RecordList` takes `hideable`: `false` marks one that names the row, which the columns menu does not let the reader switch off. Where no column says so, the leading one is held that way.
 - `RecordList` names its list to the framework by `viewKey` (else by the key derived from its columns), so a product that gives a `ColumnChoiceProvider` keeps the columns a reader switched on or off per list.
 - A `date` field of `RecordForm` takes `min` and `max`, the first and the last day that can be picked: the calendar's way to another month stops at theirs.

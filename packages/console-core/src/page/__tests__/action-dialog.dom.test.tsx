@@ -57,6 +57,20 @@ function type(input: HTMLInputElement, value: string) {
 const reasonField = [{ key: "reason", title: "Why", fields: [{ key: "reason", kind: "text" as const, label: "Reason", value: "" }] }];
 
 describe("a decision with an input", () => {
+  it("writes what one field decides for others, and hands every value over", async () => {
+    const onSubmit = vi.fn().mockResolvedValue(1);
+    const people = [{ key: "who", fields: [{ key: "all", kind: "tick" as const, label: "All" }, { key: "ada", kind: "tick" as const, label: "Ada" }, { key: "ben", kind: "tick" as const, label: "Ben" }] }];
+    mount({ fields: people, derive: (values, changed) => (changed === "all" ? { ada: values.all, ben: values.all } : undefined), submit: { label: "Let out", onSubmit } });
+    const box = (key: string) => dialog().querySelector(`[data-record-field="${key}"] [role="checkbox"]`) as HTMLButtonElement;
+    press(box("all"));
+    expect(box("ada").getAttribute("aria-checked")).toBe("true");
+    press(box("ben"));
+    expect(box("ada").getAttribute("aria-checked")).toBe("true");
+    press(named("Let out"));
+    await settle();
+    expect(onSubmit).toHaveBeenCalledWith(expect.objectContaining({ ada: true, ben: false }));
+  });
+
   it("holds on its running word while the server answers, and refuses to close", async () => {
     let answer: (value: unknown) => void = () => undefined;
     const closed = mount({ fields: reasonField, submit: { label: "Revoke", runningLabel: "Revoking...", onSubmit: () => new Promise((accept) => (answer = accept)) } });

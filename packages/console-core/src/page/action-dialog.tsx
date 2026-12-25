@@ -7,9 +7,10 @@ import { useActionConfirm } from "../entity/action-confirm";
 import { PACKAGE_NAMESPACE } from "../entity/locales";
 import { RecordNote, RecordNoticeMenu, RecordNotices, RefusalNotice, standingNoticeKeys, verbAsBarAction, type RecordNotice, type RecordVerb } from "../entity/record-blocks";
 import type { RecordSection } from "../entity/record-detail";
-import { fieldLabelsOf, initialValues, RecordFormSections, refusalOf, refusalStandsAlone, useRecordFormValues, valuesChanged, type RecordFormSection } from "../entity/record-form";
+import { fieldLabelsOf, initialValues, RecordFormSections, refusalOf, refusalStandsAlone, useRecordFormValues, valuesChanged, type RecordFormProps, type RecordFormSection } from "../entity/record-form";
 import { RecordValueView } from "../entity/record-value";
 import { useSubmitRefusal } from "../entity/submit-refusal";
+import { useUnsavedInput } from "../entity/unsaved-input";
 import { BoundedDialogContent } from "../layout/bounded-dialog-content";
 
 /** One step of what the decision sets in motion. */
@@ -35,6 +36,12 @@ export interface ActionDialogProps {
    * The values stay the dialog's; the screen only reads them here.
    */
   readonly onValuesChange?: (values: Readonly<Record<string, unknown>>) => void;
+  /**
+   * What a change of one field writes into others, as {@link RecordFormProps.derive} does in a form:
+   * one press that ticks every person listed. Called with the values as the change leaves them and
+   * the key of the field that changed, it returns the fields to overwrite, or nothing.
+   */
+  readonly derive?: RecordFormProps["derive"];
   /** Where the request stands, with the step being decided now. */
   readonly steps?: { readonly items: readonly ActionStep[]; readonly current: string; readonly done?: readonly string[] };
   readonly note?: string;
@@ -156,13 +163,14 @@ function ActionDialogBody({
   guardInput = true,
   leaveQuestion,
   onValuesChange,
+  derive,
   pending,
   setPending,
   requestClose,
 }: ActionDialogProps & { readonly pending: boolean; readonly setPending: (pending: boolean) => void; readonly requestClose: { current: (() => void) | undefined } }) {
   const { t } = useTranslation(`${PACKAGE_NAMESPACE}/features`);
   const { t: tUi } = useTranslation("simplix/ui");
-  const form = useRecordFormValues(fields);
+  const form = useRecordFormValues(fields, derive);
   // The screen is told the values after the render that holds them, by whichever callback it passes now.
   const told = useRef(onValuesChange);
   told.current = onValuesChange;
@@ -176,7 +184,9 @@ function ActionDialogBody({
   // runs, so a decision that moves the address itself (a choice that opens a form on a new address)
   // is not held by it. A refusal brings the guard back, since the typed input is still there.
   const [deciding, setDeciding] = useState(false);
-  const dirty = guardInput && valuesChanged(baseline, form.values) && !pending && !deciding;
+  const typed = guardInput && valuesChanged(baseline, form.values);
+  useUnsavedInput(typed);
+  const dirty = typed && !pending && !deciding;
   const { guardedNavigate, dialog: unsavedDialog } = useUnsavedChanges({ isDirty: dirty });
   const leaving = useActionConfirm<true>({
     title: leaveQuestion?.title ?? "",
