@@ -790,6 +790,18 @@
   [data-slot="site-video-player-track"][data-slot][data-s-site-video-player-track] {
     @apply absolute inset-x-0 top-1/2 h-1.5 -translate-y-1/2 rounded-(--site-radius-full) bg-(--site-player-track);
   }
+  [data-slot="site-video-player-wait-disc"][data-slot][data-s-site-video-player-wait-disc] {
+    @apply flex size-16 items-center justify-center rounded-(--site-radius-full) bg-(--site-player-stage)/60;
+  }
+  [data-slot="site-video-player-wait-ring"][data-slot][data-s-site-video-player-wait-ring] {
+    @apply size-9 animate-spin rounded-(--site-radius-full) border-3 border-(--site-player-track) border-t-(--site-player-ink);
+  }
+  [data-slot="site-video-player-wait"][data-slot][data-s-site-video-player-wait] {
+    @apply pointer-events-none absolute inset-0 flex size-full items-center justify-center;
+  }
+  [data-slot="site-video-player-wait-text"][data-slot][data-s-site-video-player-wait-text] {
+    @apply sr-only;
+  }
   [data-slot="site-checkbox-badge"][data-slot][data-s-site-checkbox-badge] {
     @apply mr-1 text-(length:--site-fs-label) leading-(--site-lh-label) font-(--site-fw-strong) tracking-(--site-tracking-label) not-italic text-(--site-accent-text);
   }
@@ -2873,6 +2885,9 @@
   }
   :where([data-slot="site-video-player-track"])[data-s-site-video-player-track] {
     @apply @max-page-narrow/player:h-1.25;
+  }
+  :where([data-slot="site-video-player-wait-ring"])[data-s-site-video-player-wait-ring] {
+    @apply motion-reduce:animate-none;
   }
   :where([data-slot="site-radio-card"])[data-s-site-radio-card] {
     @apply focus-visible:shadow-[var(--site-focus-ring)] disabled:cursor-not-allowed disabled:opacity-(--site-dim);

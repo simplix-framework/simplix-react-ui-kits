@@ -34,7 +34,7 @@ export const siteVideoPlayerFrameStyle = defineSlotStyle({
 /**
  * Where the video plays, at 16:9 and never under 200px tall (YouTube's least player size). The
  * service's element fills it (YouTube puts its frame in the place of the element it was given);
- * nothing but the file's play cover is drawn over it. The video and the cover both fill the stage,
+ * nothing but the file's play cover and its mark of waiting is drawn over it. The video and the cover both fill the stage,
  * so their order in it decides which is on top: a source puts its element first, and
  * the cover, drawn after it, takes the press.
  */
@@ -65,6 +65,43 @@ export const siteVideoPlayerCoverDiscStyle = defineSlotStyle({
   slot: "site-video-player-cover-disc",
   base:
     "flex size-21 items-center justify-center rounded-(--site-radius-full) bg-(--site-player-cover) text-(--site-player-on-main) shadow-[var(--site-player-cover-shadow)] @max-page-narrow/player:size-16 [&_svg]:size-[46%]",
+  variants: {},
+  defaultVariants: {},
+});
+
+/**
+ * The mark of a playing file that waits for its data: a ring in a dark disc, in the place of the play
+ * cover, so it reads over a light picture and over the black of a file that has not opened. A press
+ * goes through it.
+ */
+export const siteVideoPlayerWaitStyle = defineSlotStyle({
+  slot: "site-video-player-wait",
+  base: "pointer-events-none absolute inset-0 flex size-full items-center justify-center",
+  variants: {},
+  defaultVariants: {},
+});
+
+/** The disc under the ring. */
+export const siteVideoPlayerWaitDiscStyle = defineSlotStyle({
+  slot: "site-video-player-wait-disc",
+  base: "flex size-16 items-center justify-center rounded-(--site-radius-full) bg-(--site-player-stage)/60",
+  variants: {},
+  defaultVariants: {},
+});
+
+/** The ring that turns, and stands still for a reader who asked for less motion. */
+export const siteVideoPlayerWaitRingStyle = defineSlotStyle({
+  slot: "site-video-player-wait-ring",
+  base:
+    "size-9 animate-spin rounded-(--site-radius-full) border-3 border-(--site-player-track) border-t-(--site-player-ink) motion-reduce:animate-none",
+  variants: {},
+  defaultVariants: {},
+});
+
+/** The words of the wait, for a screen reader alone. */
+export const siteVideoPlayerWaitTextStyle = defineSlotStyle({
+  slot: "site-video-player-wait-text",
+  base: "sr-only",
   variants: {},
   defaultVariants: {},
 });

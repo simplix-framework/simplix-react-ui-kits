@@ -25,6 +25,10 @@ import {
   siteVideoPlayerTipStyle,
   siteVideoPlayerTotalStyle,
   siteVideoPlayerTrackStyle,
+  siteVideoPlayerWaitDiscStyle,
+  siteVideoPlayerWaitRingStyle,
+  siteVideoPlayerWaitStyle,
+  siteVideoPlayerWaitTextStyle,
 } from "./video-player.style";
 import {
   advance,
@@ -46,6 +50,8 @@ import {
 export const VIDEO_ARROW_SECONDS = 5;
 /** How long the tip that says a move was held back stays up, in milliseconds. */
 export const VIDEO_TIP_MS = 1800;
+/** How often a playing file is asked whether it waits for its data, in milliseconds. */
+export const VIDEO_DATA_TICK_MS = 250;
 
 /** What the player reports on every change of the position, the watched part or the playing state. */
 export interface SiteVideoProgress {
@@ -56,6 +62,14 @@ export interface SiteVideoProgress {
   /** The watched share as a whole percent, 0 while the length is not known. */
   percent: number;
   playing: boolean;
+}
+
+/** What a product's rule answers of a file's wait for its data ({@link SiteVideoPlayerProps.dataWait}). */
+export interface SiteVideoDataWait {
+  /** The mark of waiting is drawn, and `labels.waiting` said. */
+  readonly shown: boolean;
+  /** The file stopped coming: its playback ends as one that failed. */
+  readonly stopped: boolean;
 }
 
 /** Props for {@link SiteVideoPlayer}. */
@@ -91,7 +105,18 @@ export interface SiteVideoPlayerProps {
     exitFullscreen: string;
     position: string;
     seekBlocked: string;
+    /** Said to a screen reader while the mark of waiting is drawn; give it with `dataWait`. */
+    waiting?: string;
   };
+  /**
+   * The product's rule for a playing file that waits for its data: how soon the wait is shown, and how
+   * long no byte may come before the file is given up. It is asked every {@link VIDEO_DATA_TICK_MS} while
+   * the file plays, with its own last answer (null when playing begins), whether the file waits, a
+   * number that changes with every byte, and the time in milliseconds. A file given up is paused and
+   * told to `onError` as one that failed. Without it no wait is judged and none is drawn; the frames of
+   * YouTube and Vimeo draw their own and are never asked.
+   */
+  dataWait?(held: SiteVideoDataWait | null, now: { waiting: boolean; received: number; at: number }): SiteVideoDataWait;
   readonly onProgress?: (state: SiteVideoProgress) => void;
   /** Only when the end was reached by watching. */
   readonly onEnded?: () => void;
@@ -142,6 +167,9 @@ const sourceKey = (source: SiteVideoSource) => JSON.stringify(source);
  * past it stops there and says `labels.seekBlocked` for a moment, and a rate other than 1 is put
  * back. The page going hidden pauses the video. A completed course (`restricted` false) moves
  * freely, keeps any rate and shows no share.
+ *
+ * A file whose data comes late says so by a turning mark over the picture, and one whose data stops
+ * ends as a playback that failed, both by the product's rule (`dataWait`).
  */
 export function SiteVideoPlayer(props: SiteVideoPlayerProps) {
   const { source, restricted, labels } = props;
@@ -160,6 +188,7 @@ export function SiteVideoPlayer(props: SiteVideoPlayerProps) {
   const [muted, setMuted] = useState(false);
   const [dragAt, setDragAt] = useState<number | null>(null);
   const [tip, setTip] = useState(false);
+  const [waiting, setWaiting] = useState(false);
   const [fullscreen, setFullscreen] = useState(false);
   const [canFullscreen, setCanFullscreen] = useState(false);
 
@@ -240,6 +269,33 @@ export function SiteVideoPlayer(props: SiteVideoPlayerProps) {
       credit(position, Date.now());
       return position;
     };
+    // The wait of a playing file for its data, as the product's rule judged it last.
+    let wait: SiteVideoDataWait | null = null;
+    let waitTimer: ReturnType<typeof setInterval> | undefined;
+    const endWait = () => {
+      clearInterval(waitTimer);
+      waitTimer = undefined;
+      wait = null;
+      setWaiting(false);
+    };
+    const failed = () => {
+      const wasPlaying = playing.current;
+      const position = settle();
+      playing.current = false;
+      endWait();
+      publish(position);
+      latest.current.onError?.(wasPlaying);
+    };
+    const judgeWait = () => {
+      const data = adapter.data?.();
+      const judged = data && latest.current.dataWait?.(wait, { ...data, at: performance.now() });
+      if (!judged) return;
+      wait = judged;
+      setWaiting(judged.shown);
+      if (!judged.stopped) return;
+      failed();
+      adapter.pause();
+    };
     const offs = [
       adapter.on("time", () => {
         const now = Date.now();
@@ -257,6 +313,8 @@ export function SiteVideoPlayer(props: SiteVideoPlayerProps) {
           }
         }
         publish(position);
+        // The picture goes on: the mark leaves with the report and not at the next judgement.
+        if (waitTimer !== undefined) judgeWait();
       }),
       adapter.on("play", () => {
         // The pause before it is no time watched: counting starts again where the video stands.
@@ -264,15 +322,20 @@ export function SiteVideoPlayer(props: SiteVideoPlayerProps) {
         watch.current = rebase(watch.current, position, Date.now());
         playing.current = true;
         publish(position);
+        endWait();
+        waitTimer = setInterval(judgeWait, VIDEO_DATA_TICK_MS);
+        judgeWait();
       }),
       adapter.on("pause", () => {
         const position = settle();
         playing.current = false;
+        endWait();
         publish(position);
       }),
       adapter.on("ended", () => {
         const position = settle();
         playing.current = false;
+        endWait();
         publish(position);
         if (reachedEnd(watch.current, adapter.duration())) latest.current.onEnded?.();
       }),
@@ -283,18 +346,13 @@ export function SiteVideoPlayer(props: SiteVideoPlayerProps) {
       adapter.on("rate", () => {
         if (latest.current.restricted && adapter.rate() !== 1) adapter.setRate(1);
       }),
-      adapter.on("error", () => {
-        const wasPlaying = playing.current;
-        const position = settle();
-        playing.current = false;
-        publish(position);
-        latest.current.onError?.(wasPlaying);
-      }),
+      adapter.on("error", failed),
     ];
     return () => {
       for (const off of offs) off();
       adapter.destroy();
       player.current = null;
+      endWait();
       clearTimeout(tipTimer.current);
       setTip(false);
     };
@@ -403,6 +461,13 @@ export function SiteVideoPlayer(props: SiteVideoPlayerProps) {
               </span>
             </button>
           ) : null}
+          {waiting && view.playing ? (
+            <span {...slotAttributes(siteVideoPlayerWaitStyle, {})} aria-hidden="true">
+              <span {...slotAttributes(siteVideoPlayerWaitDiscStyle, {})}>
+                <span {...slotAttributes(siteVideoPlayerWaitRingStyle, {})} />
+              </span>
+            </span>
+          ) : null}
         </div>
         <div {...slotAttributes(siteVideoPlayerDockStyle, {})}>
           <div {...slotAttributes(siteVideoPlayerGroupStyle, { place: "lead" })}>
@@ -471,6 +536,10 @@ export function SiteVideoPlayer(props: SiteVideoPlayerProps) {
           </div>
         </div>
       </div>
+      {/* The region stands before its words do, so a screen reader hears them come. */}
+      <span {...slotAttributes(siteVideoPlayerWaitTextStyle, {})} role="status">
+        {waiting && view.playing ? labels.waiting : ""}
+      </span>
     </div>
   );
 }

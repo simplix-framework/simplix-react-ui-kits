@@ -10,8 +10,8 @@ export {
   siteMediaStyle,
   siteScrollFrameStyle,
 } from "./content.style";
-export { SiteVideoPlayer, VIDEO_ARROW_SECONDS, VIDEO_TIP_MS } from "./video-player";
-export type { SiteVideoPlayerProps, SiteVideoProgress } from "./video-player";
+export { SiteVideoPlayer, VIDEO_ARROW_SECONDS, VIDEO_DATA_TICK_MS, VIDEO_TIP_MS } from "./video-player";
+export type { SiteVideoDataWait, SiteVideoPlayerProps, SiteVideoProgress } from "./video-player";
 export {
   createVideoSource,
   createVimeoPlayer,
@@ -26,6 +26,7 @@ export {
 export type {
   SiteVideoSource,
   VideoSourceAdapter,
+  VideoSourceData,
   VideoSourceEvent,
   VimeoFactory,
   VimeoPlayerLike,
@@ -57,4 +58,8 @@ export {
   siteVideoPlayerTipStyle,
   siteVideoPlayerTotalStyle,
   siteVideoPlayerTrackStyle,
+  siteVideoPlayerWaitDiscStyle,
+  siteVideoPlayerWaitRingStyle,
+  siteVideoPlayerWaitStyle,
+  siteVideoPlayerWaitTextStyle,
 } from "./video-player.style";

@@ -14,6 +14,14 @@ import type VimeoPlayer from "@vimeo/player";
  */
 export type VideoSourceEvent = "time" | "play" | "pause" | "ended" | "rate" | "error" | "rebase";
 
+/** How a playing video stands with its data. */
+export interface VideoSourceData {
+  /** It plays, and has no picture to go on with. A paused or an ended video waits for nothing. */
+  waiting: boolean;
+  /** A number that is another one once more of the file came; what it counts says nothing. */
+  received: number;
+}
+
 /** One playing video, whatever plays it. */
 export interface VideoSourceAdapter {
   /**
@@ -34,6 +42,11 @@ export interface VideoSourceAdapter {
   rate(): number;
   /** Puts the rate back to normal speed. */
   setRate(rate: 1): void;
+  /**
+   * How a playing video stands with its data now. Only a file answers it: the frame of a service draws
+   * its own mark while it waits, and ends its own load.
+   */
+  data?(): VideoSourceData;
   /** Listens to `event` until the returned function is called. */
   on(event: VideoSourceEvent, listener: () => void): () => void;
   /** Stops listening and takes the video out of the page. */
@@ -96,6 +109,9 @@ function screenLanguage(element: HTMLElement): string | undefined {
   return element.ownerDocument.documentElement.lang || undefined;
 }
 
+/** `HTMLMediaElement.HAVE_FUTURE_DATA`: from here on the element holds a picture to go on with. */
+const HAVE_FUTURE_DATA = 3;
+
 /**
  * An uploaded file, played by the browser's own video element with none of its controls; `title`
  * names the element.
@@ -116,6 +132,10 @@ export function fileSource(src: string, title?: string): VideoSourceAdapter {
     ["seeking", "rebase"],
   ];
   const handlers = forwarded.map(([name, event]) => [name, () => events.emit(event)] as const);
+  // The browser reports `progress` for bytes alone, before the length is known too, when `buffered` is
+  // still empty: a file that comes slowly is told from one that stopped by it.
+  let reports = 0;
+  const cameMore = () => void (reports += 1);
   // The browser's own menu would offer to save the file.
   const noMenu = (event: Event) => event.preventDefault();
   return {
@@ -128,6 +148,7 @@ export function fileSource(src: string, title?: string): VideoSourceAdapter {
       created.playsInline = true;
       created.disablePictureInPicture = true;
       for (const [name, handler] of handlers) created.addEventListener(name, handler);
+      created.addEventListener("progress", cameMore);
       created.addEventListener("contextmenu", noMenu);
       placeUnder(element, created);
       video = created;
@@ -149,6 +170,12 @@ export function fileSource(src: string, title?: string): VideoSourceAdapter {
     position: () => video?.currentTime ?? 0,
     duration: () => video?.duration ?? Number.NaN,
     rate: () => video?.playbackRate ?? 1,
+    data() {
+      if (!video) return { waiting: false, received: reports };
+      const { buffered } = video;
+      const end = buffered.length > 0 ? buffered.end(buffered.length - 1) : 0;
+      return { waiting: !video.paused && !video.ended && video.readyState < HAVE_FUTURE_DATA, received: reports + end };
+    },
     setRate(rate) {
       if (video) video.playbackRate = rate;
     },
@@ -157,6 +184,7 @@ export function fileSource(src: string, title?: string): VideoSourceAdapter {
       events.clear();
       if (!video) return;
       for (const [name, handler] of handlers) video.removeEventListener(name, handler);
+      video.removeEventListener("progress", cameMore);
       video.removeEventListener("contextmenu", noMenu);
       video.pause();
       // Without a source and a fresh load the element would keep the connection to the file open.

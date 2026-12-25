@@ -13,6 +13,7 @@ version and date, then opens a fresh `Unreleased` section for the following deve
 
 ### Added
 
+- `SiteVideoPlayer` takes `dataWait`, the product's rule for a playing file that waits for its data: while the rule shows the wait, a ring turns over the picture and `labels.waiting` is said to a screen reader, and a file whose bytes stopped is paused and told to `onError` as one that failed, where the picture stood still for good. A video source answers how it stands with its data through `data()`; the frames of YouTube and Vimeo draw their own mark and are never asked.
 - `holdsUnsavedInput()` answers whether a form on screen holds input nobody saved, for what ends a screen from outside it: a session that ran out, or another account that signed in. `RecordForm` and `ActionDialog` say so themselves, while a save is on its way too, and a screen with a draft of its own says it with `useUnsavedInput(held)`.
 - `ActionDialog` takes `derive`, as `RecordForm` does: what a change of one field writes into others, such as one press that ticks every person a dialog lists.
 - A column of `RecordList` takes `hideable`: `false` marks one that names the row, which the columns menu does not let the reader switch off. Where no column says so, the leading one is held that way.
