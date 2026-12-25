@@ -1,4 +1,4 @@
-import { useState, type KeyboardEvent, type MouseEvent, type ReactNode } from "react";
+import { useEffect, useState, type KeyboardEvent, type MouseEvent, type ReactNode } from "react";
 import { slotAttributes } from "@simplix-react/ui/design";
 
 import { SiteAction, type SiteActionSpec } from "../action/site-action";
@@ -6,7 +6,7 @@ import {
   siteLinkMarkStyle,
   siteLinkTextStyle,
 } from "./help.style";
-import { siteSearchStyle, siteSuggestionsStyle, siteSearchHeroInnerStyle, siteSearchOptionStyle, siteSearchFoundStyle, siteSearchKeysStyle, siteSearchOptionTitleStyle, siteSearchHeadStyle, siteSearchEmptyStyle, siteSearchHeroTitleStyle, siteStatusLineStyle, siteSearchHeroLedeStyle, siteSuggestionsLabelStyle, siteSearchInputStyle, siteStatusDotStyle, siteSearchResultsStyle, siteSearchHeroStyle, siteSearchOptionMetaStyle } from "./search-hero.style";
+import { siteSearchStyle, siteSuggestionsStyle, siteSearchHeroInnerStyle, siteSearchOptionStyle, siteSearchFoundStyle, siteSearchKeysStyle, siteSearchOptionTitleStyle, siteSearchHeadStyle, siteSearchEmptyStyle, siteSearchStatusStyle, siteSearchHeroTitleStyle, siteStatusLineStyle, siteSearchHeroLedeStyle, siteSuggestionsLabelStyle, siteSearchInputStyle, siteStatusDotStyle, siteSearchResultsStyle, siteSearchHeroStyle, siteSearchOptionMetaStyle } from "./search-hero.style";
 
 /** Props for {@link StatusLine}. */
 export interface StatusLineProps {
@@ -94,6 +94,9 @@ export interface SiteSearchProps {
   readonly initialActive?: number;
 }
 
+/** How long the typing stops before a screen reader is told what matched, as the framework's lists wait. */
+const SEARCH_TOLD_AFTER_MS = 700;
+
 /** The match the arrow keys move to from `active`, held to the list's ends; `null` for any other key. */
 export function searchKeyTarget(active: number, count: number, key: string): number | null {
   if (count === 0) return null;
@@ -109,6 +112,13 @@ export function searchKeyTarget(active: number, count: number, key: string): num
 export function SiteSearch({ label, placeholder, value, onValueChange, matches, onPick, foundLabel, keysLabel, emptyLabel, listId, mark, initialActive = 0 }: SiteSearchProps) {
   const [active, setActive] = useState(initialActive);
   const open = value.trim() !== "";
+  // The text the typing came to rest on: every key told on its own would talk over the reader.
+  const [settled, setSettled] = useState("");
+  useEffect(() => {
+    const timer = setTimeout(() => setSettled(value), SEARCH_TOLD_AFTER_MS);
+    return () => clearTimeout(timer);
+  }, [value]);
+  const optionId = (index: number) => `${listId}-${index}`;
   const onKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
     const target = searchKeyTarget(active, matches.length, event.key);
     if (target !== null) {
@@ -128,6 +138,7 @@ export function SiteSearch({ label, placeholder, value, onValueChange, matches, 
         aria-label={label}
         aria-expanded={open && matches.length > 0}
         aria-controls={listId}
+        aria-activedescendant={open && matches[active] !== undefined ? optionId(active) : undefined}
         aria-autocomplete="list"
         autoComplete="off"
         placeholder={placeholder}
@@ -138,6 +149,9 @@ export function SiteSearch({ label, placeholder, value, onValueChange, matches, 
         }}
         onKeyDown={onKeyDown}
       />
+      <span {...slotAttributes(siteSearchStatusStyle, {})} role="status">
+        {open && settled === value ? (matches.length === 0 ? emptyLabel : foundLabel) : null}
+      </span>
       {open ? (
         <div {...slotAttributes(siteSearchResultsStyle, {})} id={listId} role="listbox" aria-label={label}>
           {matches.length === 0 ? (
@@ -153,6 +167,7 @@ export function SiteSearch({ label, placeholder, value, onValueChange, matches, 
                   key={match.key}
                   {...slotAttributes(siteSearchOptionStyle, { active: index === active })}
                   type="button"
+                  id={optionId(index)}
                   role="option"
                   aria-selected={index === active}
                   onClick={(event: MouseEvent<HTMLButtonElement>) => {

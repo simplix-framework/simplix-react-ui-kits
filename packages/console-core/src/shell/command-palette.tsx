@@ -362,7 +362,8 @@ export function ConsoleCommandPalette({ open, onOpenChange, commands, records, r
               <ConsoleKeyCap>Esc</ConsoleKeyCap>
             </span>
           </div>
-          <CommandList className="max-h-[52vh]" {...partAttributes(paletteListStyle, {})}>
+          {/* While a source is still asked the rows are not the answer yet, so a screen reader is not told their number. */}
+          <CommandList className="max-h-[52vh]" aria-busy={stillLooking || undefined} {...partAttributes(paletteListStyle, {})}>
             {nothing && <CommandEmpty>{t("palette.empty", { query: trimmed })}</CommandEmpty>}
             {recentRows.length > 0 && (
               <CommandGroup heading={t("palette.groups.recent")}>

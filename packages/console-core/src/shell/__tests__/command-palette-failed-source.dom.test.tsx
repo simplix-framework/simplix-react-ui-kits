@@ -58,6 +58,32 @@ describe("a record source that could not be searched", () => {
     expect(list()).not.toContain("palette.empty");
   });
 
+  it("marks the rows as no answer yet until every source has answered or failed", async () => {
+    const onOpenChange = vi.fn();
+    let answer: (rows: unknown[]) => void = () => undefined;
+    const records: FederatedSearchSource[] = [
+      { key: "visitor", label: "Visitors", search: () => new Promise((resolve) => { answer = resolve as typeof answer; }), toResult: () => ({ id: "1", title: "Kim Minsu", href: "/visitors?id=1" }) },
+    ];
+    host = document.createElement("div");
+    document.body.append(host);
+    root = createRoot(host);
+    act(() => root?.render(createElement(UIProvider, { children: createElement(ConsoleCommandPalette, { open: true, onOpenChange, commands: [VISITORS], records }) })));
+    const busy = () => document.querySelector("[cmdk-list]")?.getAttribute("aria-busy");
+    expect(busy()).toBeNull();
+    const field = document.querySelector("input") as HTMLInputElement;
+    act(() => {
+      Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")?.set?.call(field, "kim");
+      field.dispatchEvent(new Event("input", { bubbles: true }));
+    });
+    await act(async () => vi.advanceTimersByTimeAsync(300));
+    expect(busy()).toBe("true");
+    await act(async () => {
+      answer([{ id: "1" }]);
+      await vi.advanceTimersByTimeAsync(0);
+    });
+    expect(busy()).toBeNull();
+  });
+
   it("is asked again by a press on its line, alone and with the palette left open", async () => {
     const { visitors, staff, onOpenChange } = await search([]);
     expect(failedRow().getAttribute("aria-disabled")).not.toBe("true");

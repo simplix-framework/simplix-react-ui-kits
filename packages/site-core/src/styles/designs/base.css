@@ -1375,6 +1375,9 @@
   [data-slot="site-search-results"][data-slot][data-s-site-search-results] {
     @apply flex min-w-0 flex-col overflow-hidden rounded-(--site-radius-xl) border border-(--site-line) bg-(--site-surface) shadow-[var(--site-shadow-float)];
   }
+  [data-slot="site-search-status"][data-slot][data-s-site-search-status] {
+    @apply sr-only;
+  }
   [data-slot="site-search"][data-slot][data-s-site-search] {
     @apply relative flex min-w-0 flex-col gap-2;
   }

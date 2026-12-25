@@ -48,6 +48,7 @@ describe("SearchHero and SiteSearch", () => {
     expect(input?.attributes.role).toBe("combobox");
     expect(input?.attributes["aria-expanded"]).toBe("true");
     expect(input?.attributes["aria-controls"]).toBe("results");
+    expect(input?.attributes["aria-activedescendant"]).toBe(bySlot(html, "site-search-option")[0]?.attributes.id);
     expect(bySlot(html, "site-search-results")[0]?.attributes.role).toBe("listbox");
     expect(bySlot(html, "site-search-option").map((option) => [option.attributes["aria-selected"], option.attributes["data-active"]])).toEqual([
       ["true", "true"],

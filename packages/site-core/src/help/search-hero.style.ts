@@ -159,3 +159,11 @@ export const siteSearchEmptyStyle = defineSlotStyle({
   variants: {},
   defaultVariants: {},
 });
+
+/** What the typed text left, told to a screen reader once the typing stops. */
+export const siteSearchStatusStyle = defineSlotStyle({
+  slot: "site-search-status",
+  base: "sr-only",
+  variants: {},
+  defaultVariants: {},
+});

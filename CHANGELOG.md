@@ -82,6 +82,8 @@ version and date, then opens a fresh `Unreleased` section for the following deve
 
 ### Fixed
 
+- `ConsoleCommandPalette` marks its list `aria-busy` while a source is still asked, so a screen reader is told how many rows matched, or that none did, only once every source has answered: the framework's `CommandList` now tells it.
+- `SiteSearch` points its box at the active match (`aria-activedescendant`), which a screen reader did not hear move, and tells `foundLabel` or `emptyLabel` once the typing stops.
 - The fields of `RecordForm` the kit draws itself (a one-time code, a month, an amount with its unit, a choice drawn as cards) tie their refusal and their hint to their control, the refusal first, as the framework's fields do.
 - `RecordList` and `RecordTree` name a row to the framework as its naming column draws it, which is how a screen reader hears whose the row's buttons are and is told of a move of that row. `useRecordTreeMoves` closes the reorder of a row that stands alone at its level and says why: it opened a dialog that said only that there was nothing to reorder.
 - A save refused because the session had ended says so in the form, in the reader's language (`failure.signedOut`): the sentence of the auth stack is English and names its attempts.
