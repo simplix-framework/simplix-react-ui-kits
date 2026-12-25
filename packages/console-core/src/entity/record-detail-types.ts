@@ -23,8 +23,13 @@ export interface RecordField {
   readonly value: RecordValue;
   /** Spans the section's full width, for a sentence rather than a value. */
   readonly wide?: boolean;
-  /** The value is one the reader carries elsewhere: a control beside it copies it, and a toast says so. */
-  readonly copy?: boolean;
+  /**
+   * The value is one the reader carries elsewhere: a control beside it copies it, and a toast says so.
+   *
+   * <p>An object copies another text than the one drawn, the key a name was read for: `text` goes to
+   * the clipboard and `name` says what it is (「대결자 ID」), since the field's own label names the value drawn.
+   */
+  readonly copy?: boolean | { readonly text: string; readonly name: string };
   /**
    * The one act over this value alone (reading the original of a masked one), drawn beside it by a
    * {@link RecordDetail}: what the act answers then stands where the reader pressed. An act over the

@@ -90,21 +90,23 @@ function Sections({ sections }: { readonly sections?: readonly RecordSection[] }
     <>
       {sections.map((section) => (
         <CrudDetail.Section key={section.key} title={section.title} variant="flat" layout="two-column">
-          {section.fields.map((field, index) =>
+          {section.fields.map((field, index) => {
+            const other = typeof field.copy === "object" ? field.copy : undefined;
+            const copied = field.copy ? (other?.text ?? copyTextOf(field.value)) : undefined;
             // The position is part of the key: two rows may carry the same label (one per session
             // of the same application), and a repeated key draws neither of them reliably.
             // A value the contract draws as an object (an excerpt, a code, a block) carries its text
             // inside it, and the copy control takes that text while the row draws the object.
-            field.copy && copyTextOf(field.value) !== undefined ? (
-              <CopyableDetailField key={`${index}:${field.label}`} label={field.label} layout="inline" value={copyTextOf(field.value)} className={field.wide ? WIDE_FIELD : undefined}>
-                {field.verb ? <ValueWithVerb field={field} verb={field.verb} /> : typeof field.value === "string" ? undefined : <RecordValueView value={field.value} label={field.label} />}
+            return copied !== undefined ? (
+              <CopyableDetailField key={`${index}:${field.label}`} label={field.label} layout="inline" value={copied} copyName={other?.name} className={field.wide ? WIDE_FIELD : undefined}>
+                {field.verb ? <ValueWithVerb field={field} verb={field.verb} /> : typeof field.value === "string" && !other ? undefined : <RecordValueView value={field.value} label={field.label} />}
               </CopyableDetailField>
             ) : (
               <DetailFieldWrapper key={`${index}:${field.label}`} label={field.label} layout="inline" className={field.wide ? WIDE_FIELD : undefined}>
                 {field.verb ? <ValueWithVerb field={field} verb={field.verb} /> : <RecordValueView value={field.value} label={field.label} />}
               </DetailFieldWrapper>
-            ),
-          )}
+            );
+          })}
         </CrudDetail.Section>
       ))}
     </>

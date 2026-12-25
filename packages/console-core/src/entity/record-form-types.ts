@@ -324,8 +324,13 @@ export type RecordFormField =
    * (「영업1팀 3명」). `limit`: the most values chosen at once, counted under the tree as `n / limit`.
    */
   | ({ readonly kind: "treeMulti"; readonly value?: readonly string[]; readonly nodes: readonly RecordTreeChoice[]; readonly reveal?: string; readonly cascade?: boolean; readonly limit?: number; readonly countUnit?: string } & RecordTreeRead & FieldCommon)
-  /** `dayState` closes days and marks them, each with its reason, as the framework calendar's `dayState` does. */
-  | ({ readonly kind: "date"; readonly value?: string; readonly dayState?: RecordDayState } & FieldCommon)
+  /**
+   * A calendar day 「yyyy-MM-dd」. `dayState` closes days and marks them, each with its reason, as the framework
+   * calendar's `dayState` does. `min` and `max` are the first and the last day that can be picked, and the way to
+   * another month stops at theirs: a day closed by them says no reason, so a day whose reason is worth reading
+   * is closed by `dayState` and the bound is put outside it.
+   */
+  | ({ readonly kind: "date"; readonly value?: string; readonly min?: string; readonly max?: string; readonly dayState?: RecordDayState } & FieldCommon)
   /** A place picked on a map: its coordinates. A required one asks for a place other than zero and zero. */
   | ({ readonly kind: "place"; readonly value?: RecordPlace | null } & FieldCommon)
   /**

@@ -45,7 +45,7 @@ import type { RecordFormFile } from "./record-form-file";
 import { ImageField } from "./record-form-field-image";
 import { UnitNumberField } from "./record-form-field-units";
 import { SealedFileField } from "./record-form-field-sealed-file";
-import { choicePrompt, encodeInstant, formatLocalDate, pad, parseTime, zoneClockDate } from "./record-form-field-values";
+import { choicePrompt, encodeInstant, formatLocalDate, pad, parseLocalDate, parseTime, zoneClockDate } from "./record-form-field-values";
 import type { RecordPlace } from "./record-place";
 import type { RecordTreeChoice } from "./record-tree-choice";
 
@@ -203,7 +203,7 @@ function FieldBody({ field, value, onChange, error, liveError, warning, errorsSh
         />
       );
     case "date":
-      return <FormFields.DateField {...common} value={(value as string) || null} onChange={(next) => onChange(formatLocalDate(next ?? undefined) ?? "")} dayState={field.dayState} placeholder={field.placeholder} />;
+      return <FormFields.DateField {...common} value={(value as string) || null} onChange={(next) => onChange(formatLocalDate(next ?? undefined) ?? "")} minDate={parseLocalDate(field.min)} maxDate={parseLocalDate(field.max)} dayState={field.dayState} placeholder={field.placeholder} />;
     case "switch":
       return <FormFields.SwitchField {...common} value={Boolean(value)} onChange={onChange} />;
     case "i18nText":

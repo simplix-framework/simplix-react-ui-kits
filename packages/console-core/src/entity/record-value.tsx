@@ -94,6 +94,11 @@ export type RecordValue =
        * name in the column. A text drawn as code or as a block keeps its own ink.
        */
       readonly muted?: boolean;
+      /**
+       * Shown when the text is pointed at: a name cut by its column in full, or the key a name was
+       * read for. A touch screen and a keyboard do not reach it, so nothing is said here alone.
+       */
+      readonly title?: string;
       /** Draws the person the text names beside it, tinted by this seed (their id). */
       readonly avatar?: string;
       /**
@@ -283,12 +288,13 @@ const TEXT_FITS = "min-w-0 overflow-clip text-ellipsis";
  * A long text read as prose, on the verbatim block's surface: a region named by the field's label,
  * focusable while its text overflows so the keyboard can scroll it, and not a tab stop otherwise.
  */
-function ProseBlock({ text, label }: { readonly text: string; readonly label?: string }): ReactNode {
+function ProseBlock({ text, label, title }: { readonly text: string; readonly label?: string; readonly title?: string }): ReactNode {
   const ref = useRef<HTMLDivElement | null>(null);
   const overflow = useOverflows(ref, text);
   return (
     <div
       ref={ref}
+      title={title}
       {...(label ? { role: "region", "aria-label": label } : {})}
       {...(overflow ? { tabIndex: 0 } : {})}
       {...partAttributes(noticeBoxStyle, { tone: "quiet" })}
@@ -425,12 +431,12 @@ export function RecordValueView({ value, label }: { readonly value: RecordValue;
     if (value.onClick && value.href === undefined) return <PeekableReference text={value.link} name={name} opens={value.opens} onPeek={value.onClick} />;
     return <ReferenceLink name={name} label={linkLabel(value.link, value.opens)} onClick={value.onClick} href={value.href} />;
   }
-  if ("text" in value && value.block === "prose") return <ProseBlock text={value.text} label={label} />;
+  if ("text" in value && value.block === "prose") return <ProseBlock text={value.text} label={label} title={value.title} />;
   if ("text" in value && value.block === "markdown") return <MarkdownBlock text={value.text} label={label} />;
   if ("text" in value && value.block) return <MonoBlock className="w-full">{value.text}</MonoBlock>;
   if ("text" in value) {
     const lines = (
-      <Flex direction="column" gap="none" minSize>
+      <Flex direction="column" gap="none" minSize title={value.title}>
         <Flex align="center" gap="xs">
           {value.icon ? (
             <span aria-hidden {...(value.iconHue ? slotAttributes(recordIconTileStyle, { hue: value.iconHue }) : slotAttributes(recordValueIconStyle, {}))}>

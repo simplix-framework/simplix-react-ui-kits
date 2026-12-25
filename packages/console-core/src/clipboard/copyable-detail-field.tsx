@@ -20,6 +20,8 @@ export interface CopyableDetailFieldProps extends Omit<WrapperProps, "children">
    * still copies `value`.
    */
   children?: ReactNode;
+  /** What the copy control copies, where that is not the value the label names (the key beside a name). */
+  copyName?: string;
   /** What stands in when there is no value. */
   fallback?: string;
 }
@@ -63,10 +65,10 @@ export function copyControlName(label: unknown, generic: string, named: (label: 
  *
  * @param props the value, plus whatever {@link DetailFieldWrapper} takes
  */
-export function CopyableDetailField({ value, fallback, children, ...wrapper }: CopyableDetailFieldProps) {
+export function CopyableDetailField({ value, fallback, children, copyName, ...wrapper }: CopyableDetailFieldProps) {
   const { t } = useTranslation(PACKAGE_NAMESPACE + "/features");
   const copy = useCopyToClipboard();
-  const controlName = copyControlName(wrapper.label, t("clipboard.copyAction"), (label) => t("clipboard.copyNamed", { label }));
+  const controlName = copyControlName(copyName ?? wrapper.label, t("clipboard.copyAction"), (label) => t("clipboard.copyNamed", { label }));
 
   const hasValue = value != null && value !== "";
 

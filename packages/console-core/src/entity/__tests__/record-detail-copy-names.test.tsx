@@ -42,6 +42,16 @@ describe("the copy controls of one record", () => {
   });
 });
 
+describe("a copy control that carries another text than the one drawn", () => {
+  it("is named by what it copies, beside the value as it was drawn", () => {
+    const fields = [{ label: "Proxy", value: "Kim Minsu", copy: { text: "01a2-key", name: "Proxy ID" } }];
+    expect(copyNames(fields)).toEqual(["clipboard.copyNamed[Proxy ID]"]);
+    const out = renderToStaticMarkup(createElement(UIProvider, { children: createElement(RecordDetail, { title: "Record", sections: [{ key: "main", title: "Main", fields }] }) }));
+    expect(out).toContain("Kim Minsu");
+    expect(out).not.toContain(">01a2-key<");
+  });
+});
+
 describe("copyControlName", () => {
   const generic = "Copy to clipboard";
   const named = (label: string) => `Copy ${label}`;

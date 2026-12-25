@@ -52,3 +52,16 @@ describe("the days a date field of a form closes", () => {
     expect(document.querySelector('[data-slot="calendar-legend"]')?.textContent).toBe("25 Christmas Day");
   });
 });
+
+describe("the bounds of a date field of a form", () => {
+  const bounded = { key: "day", label: "Day", kind: "date", value: "2024-12-10", min: "2024-12-05", max: "2024-12-20" } as Field;
+  const closed = async (field: Field, day: string) => ((await openedDay(field, day)) as HTMLButtonElement).disabled;
+
+  it.each([["4", true], ["5", false], ["20", false], ["21", true]] as const)("close the days outside them (%s)", async (day, expected) => {
+    expect(await closed(bounded, day)).toBe(expected);
+  });
+
+  it("leave every day open where none is given", async () => {
+    expect(await closed({ key: "day", label: "Day", kind: "date", value: "2024-12-10" }, "4")).toBe(false);
+  });
+});
