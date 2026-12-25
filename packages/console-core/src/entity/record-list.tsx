@@ -30,7 +30,7 @@ import { RecordValueView } from "./record-value";
 import { CardModeAware, RecordListSortMenu, sortChoicesOf } from "./record-list-sort";
 import { enumValueOf } from "./record-contract";
 import { missingTileFacets, useTileFacets } from "./tile-facets";
-import { tableColumnsOf } from "./column-priority";
+import { namingColumnKeys, tableColumnsOf } from "./column-priority";
 import { useRememberedView } from "./list-view-memory";
 import { listTotal } from "./list-total";
 import {
@@ -169,8 +169,10 @@ export function RecordList<Row>({
   const viewToggle = offersViewSwitch(presentation, viewToggleAsked);
   // The view the list opens in: the presentation, unless the reader's saved choice replaces it where
   // the switch is offered. A list with no switch never reads a saved view.
-  const remembered = useRememberedView(viewToggle ? (viewKey ?? derivedViewKey(columns)) : undefined);
+  const listKey = viewKey ?? derivedViewKey(columns);
+  const remembered = useRememberedView(viewToggle ? listKey : undefined);
   const openView = openingView(presentation, viewToggle, remembered.saved);
+  const naming = useMemo(() => namingColumnKeys(columns), [columns]);
   // Decided over the page's rows, so a label holds the same cell on every card.
   const wideCards = wideColumns(
     lineColumns.map((column) => column.key),
@@ -271,7 +273,7 @@ export function RecordList<Row>({
     // `data-pager="off"` marks a pager the caller turned off, so a check can tell it from a lost one.
     <div ref={rootRef} className="@container/record-list" data-pager={on("pagination") ? undefined : "off"} {...slotAttributes(recordListStyle, { nested })}>
     <TableCardFrameContext.Provider value={listFrame}>
-    <CrudList defaultViewMode={openView} onViewModeChange={viewToggle ? remembered.remember : undefined}>
+    <CrudList listKey={listKey} defaultViewMode={openView} onViewModeChange={viewToggle ? remembered.remember : undefined}>
       {/* The sort menu stands only over cards, which the list knows inside its own context: over a
           table it adds nothing, so a toolbar group is never opened for it there. */}
       <CardModeAware>
@@ -460,6 +462,7 @@ export function RecordList<Row>({
             width={column.width}
             minWidth={column.width === undefined ? column.minWidth : undefined}
             minTableWidth={column.minTableWidth}
+            hideable={!naming.has(column.key)}
             fitContent={wholeColumns.has(column.key)}
             align={column.align}
             sortable={on("sort") && column.field !== undefined && column.sortable !== false}

@@ -17,6 +17,20 @@ export interface PrioritisedColumn {
   readonly minTableWidth?: number;
   /** A column the screen keeps on screen at every width. */
   readonly keep?: boolean;
+  /** `false` on a column that names the row, which the reader cannot switch off. */
+  readonly hideable?: boolean;
+}
+
+/**
+ * The keys of the columns the columns menu does not let the reader switch off: the ones the screen
+ * says name the row (`hideable: false`), and the leading one where it says none.
+ *
+ * <p>Only the naming columns, and not every column that stays at any width: a reader who does not
+ * need a kept state or the sorted time switches it off, as before.
+ */
+export function namingColumnKeys(columns: readonly PrioritisedColumn[]): ReadonlySet<string> {
+  const named = columns.filter((column) => column.hideable === false);
+  return new Set((named.length > 0 ? named : columns.slice(0, NAMING_COLUMNS)).map((column) => column.key));
 }
 
 /** The width a column asks for in a table. */

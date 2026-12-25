@@ -13,6 +13,8 @@ version and date, then opens a fresh `Unreleased` section for the following deve
 
 ### Added
 
+- A column of `RecordList` takes `hideable`: `false` marks one that names the row, which the columns menu does not let the reader switch off. Where no column says so, the leading one is held that way.
+- `RecordList` names its list to the framework by `viewKey` (else by the key derived from its columns), so a product that gives a `ColumnChoiceProvider` keeps the columns a reader switched on or off per list.
 - A `date` field of `RecordForm` takes `min` and `max`, the first and the last day that can be picked: the calendar's way to another month stops at theirs.
 - A text value of a list or a record takes `title`, shown when it is pointed at: a name its column cuts, in full, or the key a name was read for. A field of a record's section takes `copy` as an object (`text`, `name`) to put such a key on the clipboard in place of the name drawn, under a control that says so.
 - A text value of a list or a record takes `muted`, which draws it in the muted ink: a word that stands where a name would and is none ("Whole company" where a grant names no person).

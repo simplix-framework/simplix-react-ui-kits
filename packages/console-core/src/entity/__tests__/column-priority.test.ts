@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { ALWAYS_DRAWN_COLUMNS } from "../record-contract";
-import { keepColumnsDrawn, ladderColumns, tableColumnsOf, type PrioritisedColumn } from "../column-priority";
+import { keepColumnsDrawn, ladderColumns, namingColumnKeys, tableColumnsOf, type PrioritisedColumn } from "../column-priority";
 
 /** Eight columns the way the generator tiers them: the first four always draw, the rest by running width. */
 function generated(widths: readonly number[], names: readonly string[]): PrioritisedColumn[] {
@@ -173,5 +173,18 @@ describe("tableColumnsOf over the leading block", () => {
       const shown = table(laddered, pane);
       expect(shown === null || widthOf(shown) + actions <= pane).toBe(true);
     }
+  });
+});
+
+describe("namingColumnKeys", () => {
+  const columns: readonly PrioritisedColumn[] = [{ key: "status", keep: true }, { key: "visitors" }, { key: "startAt" }];
+
+  it("holds the leading column where the screen names none", () => {
+    expect([...namingColumnKeys(columns)]).toEqual(["status"]);
+    expect([...namingColumnKeys([])]).toEqual([]);
+  });
+
+  it("holds the ones the screen says name the row, and lets the leading state go", () => {
+    expect([...namingColumnKeys(columns.map((column) => (column.key === "status" ? column : { ...column, hideable: false })))]).toEqual(["visitors", "startAt"]);
   });
 });

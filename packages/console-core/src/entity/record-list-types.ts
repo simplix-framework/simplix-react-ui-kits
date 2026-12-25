@@ -51,6 +51,11 @@ export interface RecordColumn<Row> {
    * without which another drawn column reads wrong (a withdrawal beside "granted").
    */
   readonly keep?: boolean;
+  /**
+   * `false` on a column that names the row: the columns menu lists it checked and does not let the
+   * reader switch it off. Where no column says so, the leading one is held that way.
+   */
+  readonly hideable?: boolean;
   /** Whether the header sorts the rows; on for a column with a field unless said otherwise. */
   readonly sortable?: boolean;
   /**
@@ -282,8 +287,12 @@ export interface RecordListProps<Row> {
   readonly viewToggle?: boolean;
   /**
    * What names this list among the lists of the product, for the browser to remember the reader's
-   * view under. Absent, the key is derived from the list's columns ({@link derivedViewKey}), so a
-   * list that offers the switch remembers the choice without a key set by hand.
+   * view and the columns the reader switched on or off under. Absent, the key is derived from the
+   * list's columns ({@link derivedViewKey}), so a list remembers both without a key set by hand.
+   *
+   * <p>A derived key changes with the columns, and what was remembered is then left behind: name a
+   * list whose readers' columns have to outlive a column added or taken out. The columns are kept
+   * only where the product gives the framework a store (`ColumnChoiceProvider`).
    */
   readonly viewKey?: string;
   /**
