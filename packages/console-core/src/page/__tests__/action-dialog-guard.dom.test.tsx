@@ -3,6 +3,7 @@ import { createRoot, type Root } from "react-dom/client";
 import { RouterContext, UIProvider, type RouterAdapter, type RouterBlockRequest } from "@simplix-react/ui";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 
+import { holdsUnsavedInput } from "../../entity/unsaved-input";
 import { ActionDialog, type ActionDialogProps } from "../action-dialog";
 
 /**
@@ -66,6 +67,16 @@ describe("a decision that moves the address", () => {
     mount({ fields: kindField, guardInput: false, submit: { label: "Add", onSubmit: () => undefined } });
     choose("Zone");
     expect(asked?.enabled ?? false).toBe(false);
+  });
+
+  it("says that it holds unsaved input until the server took the decision, though leaving is no longer asked about", async () => {
+    mount({ fields: kindField, submit: { label: "Add", onSubmit: () => new Promise(() => undefined) } });
+    expect(holdsUnsavedInput()).toBe(false);
+    choose("Zone");
+    act(() => void named("Add").click());
+    await settle();
+    expect(asked?.enabled).toBe(false);
+    expect(holdsUnsavedInput()).toBe(true);
   });
 
   it("runs its decision with the guard stood down, so the move it makes is not held", () => {

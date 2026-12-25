@@ -21,6 +21,7 @@ import { RecordSettingRow, RecordSettingRows } from "./record-form-setting-row";
 import { RecordFormReview, type RecordFormStepOptions } from "./record-form-steps";
 import { stepFlowStyle } from "./record-form-steps.style";
 import { failureKind, failureSentence, useSubmitRefusal } from "./submit-refusal";
+import { useUnsavedInput } from "./unsaved-input";
 import { fieldShown, firstMissingRequired, formFieldErrors, infoOf, initialFieldValue, missingRequired, requiredProgress, sectionFieldsDrawn } from "./record-form-rules";
 import type { RecordFieldNotice, RecordFormField, RecordFormSection, RecordMarkTone } from "./record-form-types";
 
@@ -790,7 +791,9 @@ export function RecordForm({ title, titleHidden = false, sections, notices, note
   });
   // Leaving with typed input asks first, whether by the cancel button or the panel's close, and
   // closing the tab warns too. A save in flight is not unsaved, so it never asks.
-  const { guardedNavigate, dialog } = useUnsavedChanges({ isDirty: valuesChanged(form.baseline, form.values) && !pending });
+  const typed = valuesChanged(form.baseline, form.values);
+  const { guardedNavigate, dialog } = useUnsavedChanges({ isDirty: typed && !pending });
+  useUnsavedInput(typed);
   const leave = onCancel ? () => guardedNavigate(onCancel) : undefined;
   // A stepped form's footer is Back and Next: it holds none of the three.
   const holdsOnChange = !stepped && submitWhen === "changed";

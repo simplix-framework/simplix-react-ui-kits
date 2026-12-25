@@ -4,6 +4,7 @@ import { RouterContext, UIProvider, type RouterAdapter, type RouterBlockRequest 
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 
 import { RecordForm, type RecordFormProps } from "../record-form";
+import { holdsUnsavedInput } from "../unsaved-input";
 
 /**
  * A form with typed input holds the navigation that would discard it: a menu link, Back, or a tab
@@ -86,5 +87,21 @@ describe("a RecordForm and the navigation that would leave it", () => {
     expect(asked?.enabled).toBe(true);
     act(() => submitButton().click());
     expect(asked?.enabled).toBe(false);
+  });
+});
+
+describe("what ends a screen from outside it asks whether a form holds unsaved input", () => {
+  it("is told yes from the first difference on, while a save is on its way too, and no once the form is gone", () => {
+    mount({ onSubmit: () => new Promise(() => undefined) });
+    expect(holdsUnsavedInput()).toBe(false);
+    type("Grace");
+    expect(holdsUnsavedInput()).toBe(true);
+    type("Ada");
+    expect(holdsUnsavedInput()).toBe(false);
+    type("Grace");
+    act(() => submitButton().click());
+    expect(holdsUnsavedInput()).toBe(true);
+    act(() => root?.unmount());
+    expect(holdsUnsavedInput()).toBe(false);
   });
 });

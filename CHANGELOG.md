@@ -13,6 +13,7 @@ version and date, then opens a fresh `Unreleased` section for the following deve
 
 ### Added
 
+- `holdsUnsavedInput()` answers whether a form on screen holds input nobody saved, for what ends a screen from outside it: a session that ran out, or another account that signed in. `RecordForm` and `ActionDialog` say so themselves, while a save is on its way too, and a screen with a draft of its own says it with `useUnsavedInput(held)`.
 - `ActionDialog` takes `derive`, as `RecordForm` does: what a change of one field writes into others, such as one press that ticks every person a dialog lists.
 - A column of `RecordList` takes `hideable`: `false` marks one that names the row, which the columns menu does not let the reader switch off. Where no column says so, the leading one is held that way.
 - `RecordList` names its list to the framework by `viewKey` (else by the key derived from its columns), so a product that gives a `ColumnChoiceProvider` keeps the columns a reader switched on or off per list.
