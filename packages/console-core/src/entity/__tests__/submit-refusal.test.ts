@@ -34,8 +34,15 @@ describe("the reason a command failed", () => {
     expect(failureSentence(new TypeError("Failed to fetch"), t)).toBe("failure.unreachable");
   });
 
+  it("says of a command the ended session refused to sign in again, never the auth stack's own words", () => {
+    const ended = Object.assign(new Error("All refresh attempts failed"), { code: "REFRESH_FAILED" });
+    expect(failureSentence(ended, t)).toBe("failure.signedOut");
+    // It was refused and nothing was stored, so nothing is left to look up.
+    expect(failureKind(ended)).toBeUndefined();
+  });
+
   it("is written in every language the kit ships", () => {
-    for (const catalog of [ko, en, ja]) for (const kind of ["unreachable", "unansweredChange", "unansweredSend", "broken"] as const) expect(catalog.failure[kind]).toBeTruthy();
+    for (const catalog of [ko, en, ja]) for (const kind of ["unreachable", "unansweredChange", "unansweredSend", "broken", "signedOut"] as const) expect(catalog.failure[kind]).toBeTruthy();
   });
 });
 

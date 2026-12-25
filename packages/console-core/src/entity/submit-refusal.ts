@@ -2,6 +2,7 @@ import { useCallback, useMemo, useState } from "react";
 import { getErrorMessage, getHttpStatus, isServerBreakdown, serverMessage, unansweredRequest } from "@simplix-react/api";
 
 import type { SubmitRefusal } from "./record-form";
+import { isSessionExpiry } from "./session-expiry";
 
 /**
  * What a failed command left the reader without: `unreachable`, the server was not reached or its
@@ -31,12 +32,15 @@ function unreachableKey(error: unknown): string {
 
 /**
  * The sentence a failed command is told by: the server's own where it refused, the kit's where the
- * server was not reached or broke, and the screen's where the screen raised the error itself.
+ * server was not reached or broke or the session had ended, and the screen's where the screen raised the
+ * error itself.
  *
  * @param error whatever the command rejected with
  * @param t the translate function of the kit's entity catalog
  */
 export function failureSentence(error: unknown, t: (key: string) => string): string | undefined {
+  // The auth stack says so in a sentence of its own, which is English and names its attempts.
+  if (isSessionExpiry(error)) return t("failure.signedOut");
   const kind = failureKind(error);
   if (kind !== undefined) return t(kind === "unreachable" ? unreachableKey(error) : `failure.${kind}`);
   const stated = serverMessage(error);
