@@ -45,6 +45,11 @@ describe("StageBoard", () => {
     expect(bands(drawn).map((band) => band.querySelector("span")?.textContent)).toEqual(["10", "4/10"]);
   });
 
+  it("draws a dash for a count that is being read, and no whole beside it", () => {
+    const drawn = board([column({ key: "a", count: null }), column({ key: "b", count: null, of: 10 })]);
+    expect(bands(drawn).map((band) => band.querySelector("span")?.textContent)).toEqual(["-", "-"]);
+  });
+
   it("says a stage lists nothing in the caller's words", () => {
     const drawn = board([column({ empty: "No request matches" })]);
     expect(drawn.querySelector('[data-slot="console-stage-empty"]')?.textContent).toBe("No request matches");

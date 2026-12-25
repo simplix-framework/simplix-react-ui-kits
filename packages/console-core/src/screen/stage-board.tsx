@@ -63,8 +63,8 @@ export interface StageColumn {
   readonly label: string;
   /** What the stage means, shown on pointing at its band. */
   readonly tip?: string;
-  /** How many stand in the stage, or how many of them the chosen view counts. */
-  readonly count: number;
+  /** How many stand in the stage, or how many of them the chosen view counts; `null` while the question it answers is being read, drawn as a dash. */
+  readonly count: number | null;
   /** The whole of the stage, where the count is a part of it. */
   readonly of?: number;
   /** Whether the count changed a moment ago; it is then drawn rolling in once. */
@@ -127,9 +127,9 @@ export function StageBoard({ label, columns, motionKey = 0 }: StageBoardProps) {
               </h3>
               <span className="inline-flex shrink-0 items-baseline">
                 <span key={column.rolled ? `roll-${motionKey}` : "count"} className="inline-block" {...slotAttributes(stageBandCountStyle, { rolled: Boolean(column.rolled) })}>
-                  {column.count}
+                  {column.count ?? "-"}
                 </span>
-                {column.of === undefined ? null : <span {...slotAttributes(stageBandOfStyle, {})}>/{column.of}</span>}
+                {column.of === undefined || column.count === null ? null : <span {...slotAttributes(stageBandOfStyle, {})}>/{column.of}</span>}
               </span>
             </div>
             {/* raw layout: the cards are a list that scrolls within the column; size containment

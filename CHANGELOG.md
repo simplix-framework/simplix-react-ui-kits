@@ -88,6 +88,7 @@ version and date, then opens a fresh `Unreleased` section for the following deve
 
 ### Fixed
 
+- `StageBoard` of console-core draws a dash for a stage whose `count` is `null`, while the question it answers is being read.
 - **A `number` field of `RecordForm` and of a form sheet takes whole numbers alone** unless it says `decimals`, and says so at once of any other, as it says its limits: a server that keeps a whole number dropped the rest of 30.5 without a word. An amount of money, a score and a setting of the catalogue take decimals as before.
 - A message of the screen (`fieldErrors`) waits while the reader types in its field and is drawn once they leave it or ask to save. It stood under the first letter of an address, which is no address yet.
 - The command palette opened a record of the text before when Enter followed the typed text at once. Enter opens no record until the text typed now has been asked for.
