@@ -90,8 +90,9 @@ export function ListQuickSearch({
 
   return (
     <Flex align="center" gap="xs" className="relative">
+      {/* Over the box: a focused control takes a `z-index`, which counts for a flex item and would cover the icon. */}
       <SearchIcon
-        className="pointer-events-none absolute start-2 size-3.5"
+        className="pointer-events-none absolute start-2 z-10 size-3.5"
         aria-hidden
         {...slotAttributes(quickSearchIconStyle, {})}
       />

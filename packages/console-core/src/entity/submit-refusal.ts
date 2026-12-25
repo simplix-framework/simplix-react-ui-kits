@@ -1,6 +1,8 @@
 import { useCallback, useMemo, useState } from "react";
 import { getErrorMessage, getHttpStatus, isServerBreakdown, serverMessage, unansweredRequest } from "@simplix-react/api";
+import { useTranslation } from "@simplix-react/i18n/react";
 
+import { PACKAGE_NAMESPACE } from "./locales";
 import type { SubmitRefusal } from "./record-form";
 import { isSessionExpiry } from "./session-expiry";
 
@@ -48,6 +50,19 @@ export function failureSentence(error: unknown, t: (key: string) => string): str
   // An error with a status and no sentence says 「HTTP 409」, which is nothing to a reader.
   if (getHttpStatus(error) !== null) return undefined;
   return error instanceof Error ? getErrorMessage(error).trim() || undefined : undefined;
+}
+
+/**
+ * {@link failureSentence} in the reader's language, for a screen that catches the failure of a command
+ * and tells it in a place of its own (a question that stays open, a notice, a toast). The words of a
+ * command without an answer are then the ones the kit's own form and dialog use, and the screen's
+ * sentence stands only where this answers none: `sentence(error) ?? t("notSaved")`.
+ *
+ * @returns `(error) => sentence`, `undefined` where nothing states a reason
+ */
+export function useFailureSentence(): (error: unknown) => string | undefined {
+  const { t } = useTranslation(`${PACKAGE_NAMESPACE}/features`);
+  return useCallback((error) => failureSentence(error, t), [t]);
 }
 
 type Values = Readonly<Record<string, unknown>>;

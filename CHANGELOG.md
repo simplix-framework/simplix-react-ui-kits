@@ -13,9 +13,11 @@ version and date, then opens a fresh `Unreleased` section for the following deve
 
 ### Added
 
+- `useFailureSentence()` answers the sentence of a failed command in the reader's language (`sentence(error)`), for a screen that catches the failure itself and tells it in a place of its own: a command that met no answer is told there as the kit's form tells it, as one that may have gone through.
 - `SiteSelect` takes `opensAt`, the option its list opens at while nothing is chosen: it stands in the middle of the open list and the keyboard starts there (a birth year forty years back among a hundred and twenty). It is never a value: nothing is chosen, marked or reported for it.
 - `SiteComboboxControl` takes `lead`, the options offered first and set apart from the rest while nothing is typed, `loading` for options still being read, and `keywords` on an option (`SiteComboboxOption`), what else finds it by the start of a word: a name in another language, a code. A query is compared whatever the case, the width and the accents, a Korean syllable still being typed finds what it is the start of, and hiragana finds a name in katakana. An option whose label or keyword is the query itself comes first, then the labels that begin with it.
 - `SiteComboboxControl`, `SiteCountryControl` and `SiteCountryField` take `search`, the application's own rule for a typed query: it answers the values found, in the order to draw them. The kit keeps no table of the names people call a country by.
+- `SiteVideoPlayer` says that the player of YouTube or Vimeo is on its way: a turning ring and `labels.waiting` stand in its place, under the service's frame, until it can be driven (`ready()` and the `ready` event of a video source), where the place was black with no words. A YouTube API whose first or second script does not come within 15 seconds (`YOUTUBE_API_WAIT_MS`) ends as a playback error, and the next player loads it anew, where the player stood empty until the page was loaded again.
 - `SiteVideoPlayer` takes `dataWait`, the product's rule for a playing file that waits for its data: while the rule shows the wait, a ring turns over the picture and `labels.waiting` is said to a screen reader, and a file whose bytes stopped is paused and told to `onError` as one that failed, where the picture stood still for good. A video source answers how it stands with its data through `data()`; the frames of YouTube and Vimeo draw their own mark and are never asked.
 - `holdsUnsavedInput()` answers whether a form on screen holds input nobody saved, for what ends a screen from outside it: a session that ran out, or another account that signed in. `RecordForm` and `ActionDialog` say so themselves, while a save is on its way too, and a screen with a draft of its own says it with `useUnsavedInput(held)`.
 - `ActionDialog` takes `derive`, as `RecordForm` does: what a change of one field writes into others, such as one press that ticks every person a dialog lists.
@@ -82,6 +84,7 @@ version and date, then opens a fresh `Unreleased` section for the following deve
 
 ### Fixed
 
+- The magnifier in a list's search box stands over the box while the box has the focus: a focused control takes a `z-index` and covered it.
 - The search box of `RecordList` draws the magnifier and is wider while `searchPlaceholder` is set: a hint that names the fields it looks in no longer said that the box searches.
 - `ConsoleCommandPalette` marks its list `aria-busy` while a source is still asked, so a screen reader is told how many rows matched, or that none did, only once every source has answered: the framework's `CommandList` now tells it.
 - `SiteSearch` points its box at the active match (`aria-activedescendant`), which a screen reader did not hear move, and tells `foundLabel` or `emptyLabel` once the typing stops.
