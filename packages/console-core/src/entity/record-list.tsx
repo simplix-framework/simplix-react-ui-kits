@@ -25,7 +25,7 @@ import { BulkActionBar } from "@simplix-react/ui/interaction";
 import { useConsoleChips } from "../identity/console-product";
 import { useReflowFlip } from "../layout/use-reflow-flip";
 import { PACKAGE_NAMESPACE } from "./locales";
-import { recordChipDotStyle, recordListStyle, recordListToolbarStyle } from "./record-list.style";
+import { recordChipDotStyle, recordListHintedSearchStyle, recordListStyle, recordListToolbarStyle } from "./record-list.style";
 import { CARD_LINES_GRID, CARD_LINE_WIDE_VALUE, cardLayout, isBadge, isEmpty, keptColumns, packedLines, wideColumns } from "./record-card";
 import { RecordValueView } from "./record-value";
 import { CardModeAware, RecordListSortMenu, sortChoicesOf } from "./record-list-sort";
@@ -34,7 +34,7 @@ import { missingTileFacets, useTileFacets } from "./tile-facets";
 import { namingColumnKeys, tableColumnsOf } from "./column-priority";
 import { quickSearchIconStyle } from "./list-quick-search.style";
 import { useRememberedView } from "./list-view-memory";
-import { listTotal } from "./list-total";
+import { ListWaitStatus, useListWait } from "./list-wait";
 import {
   ACTION_CELL_INSET,
   ACTION_WIDTH,
@@ -146,7 +146,7 @@ export function RecordList<Row>({
 
   const counted = features.count === "filtered" ? isNarrowed(list, rows.length, serverList !== undefined) : on("count");
   // The total is drawn as unknown until the read has answered, by the badge and the pager alike.
-  const total = listTotal(list);
+  const { reading, total, totalPages } = useListWait(list);
 
   const rowActions: RowActionDef<Row>[] = on("rowActions") ? actions.map(toRowAction) : [];
 
@@ -257,6 +257,7 @@ export function RecordList<Row>({
           ? `relative min-w-0 ${searchPlaceholder ? "max-w-72" : "max-w-60"} flex-1 basis-28 @max-md/record-list:max-w-none [&_input]:max-w-none`
           : `relative ${searchPlaceholder ? "w-72" : "w-60"} shrink-0 @max-md/record-list:w-auto @max-md/record-list:min-w-0 @max-md/record-list:basis-full [&_input]:max-w-none`
       }
+      {...(magnified ? partAttributes(recordListHintedSearchStyle, {}) : {})}
     >
       {magnified ? (
         <SearchIcon
@@ -269,7 +270,6 @@ export function RecordList<Row>({
         value={list.filters.search}
         onChange={list.filters.setSearch}
         placeholder={searchPlaceholder}
-        className={magnified ? "ps-8" : undefined}
         shortcut={keyboard ? "/" : undefined}
       />
     </div>
@@ -286,6 +286,7 @@ export function RecordList<Row>({
   return (
     // `data-pager="off"` marks a pager the caller turned off, so a check can tell it from a lost one.
     <div ref={rootRef} className="@container/record-list" data-pager={on("pagination") ? undefined : "off"} {...slotAttributes(recordListStyle, { nested })}>
+    <ListWaitStatus reading={reading} />
     <TableCardFrameContext.Provider value={listFrame}>
     <CrudList listKey={listKey} defaultViewMode={openView} onViewModeChange={viewToggle ? remembered.remember : undefined}>
       {/* The sort menu stands only over cards, which the list knows inside its own context: over a
@@ -388,6 +389,7 @@ export function RecordList<Row>({
         emptyReason={list.emptyReason}
         onRetry={list.retry}
         isLoading={list.isLoading}
+        busy={reading}
         emptyState={empty}
         filteredEmptyState={filteredEmpty}
         slots={
@@ -491,7 +493,7 @@ export function RecordList<Row>({
           page={list.pagination.page}
           pageSize={list.pagination.pageSize}
           total={total}
-          totalPages={list.pagination.totalPages}
+          totalPages={totalPages}
           onPageChange={list.pagination.setPage}
           onPageSizeChange={list.pagination.setPageSize}
         />

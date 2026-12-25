@@ -13,6 +13,7 @@ version and date, then opens a fresh `Unreleased` section for the following deve
 
 ### Added
 
+- `useWaitedLong(waiting)` answers whether a wait has lasted long enough to be told (`NOTICED_WAIT_MS`, 300 ms), for a part of a screen's own that keeps what it had while a changed question is read. A wait is one however often the question changes during it.
 - `useFailureSentence()` answers the sentence of a failed command in the reader's language (`sentence(error)`), for a screen that catches the failure itself and tells it in a place of its own: a command that met no answer is told there as the kit's form tells it, as one that may have gone through.
 - `SiteSelect` takes `opensAt`, the option its list opens at while nothing is chosen: it stands in the middle of the open list and the keyboard starts there (a birth year forty years back among a hundred and twenty). It is never a value: nothing is chosen, marked or reported for it.
 - `SiteComboboxControl` takes `lead`, the options offered first and set apart from the rest while nothing is typed, `loading` for options still being read, and `keywords` on an option (`SiteComboboxOption`), what else finds it by the start of a word: a name in another language, a code. A query is compared whatever the case, the width and the accents, a Korean syllable still being typed finds what it is the start of, and hiragana finds a name in katakana. An option whose label or keyword is the query itself comes first, then the labels that begin with it.
@@ -85,6 +86,7 @@ version and date, then opens a fresh `Unreleased` section for the following deve
 ### Fixed
 
 - The command palette opened a record of the text before when Enter followed the typed text at once. Enter opens no record until the text typed now has been asked for.
+- `RecordList` and `PanelList` say that they are reading once a changed search, chip, sort or page has not been answered for 300 ms: the rows stand one step back and stay pressable, the total and the pages of the question before are unknown, and a screen reader hears one line (`recordList.readingAnew`). The pressed chip stood over rows it had not narrowed, beside their total.
 - A YouTube video whose API stops half way ends as a playback that failed: the script a page adds only adds a second one, and where that one was refused or never came the player stood empty for good. Each of the two has 15 seconds (`YOUTUBE_API_WAIT_MS`), and the next player asks for the API again.
 - The magnifier in a list's search box stands over the box while the box has the focus: a focused control takes a `z-index` and covered it.
 - The search box of `RecordList` draws the magnifier and is wider while `searchPlaceholder` is set: a hint that names the fields it looks in no longer said that the box searches.

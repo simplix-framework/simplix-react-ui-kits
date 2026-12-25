@@ -31,6 +31,7 @@ export { RECORD_READ_META } from "./record-read-meta";
 export { RecordReadFailure, readFailureNotice } from "./record-read-failure";
 export type { ReadFailureWords, RecordReadFailureProps } from "./record-read-failure";
 export type { ListTotalOptions, ListTotalSource } from "./list-total";
+export { NOTICED_WAIT_MS, useWaitedLong } from "./use-waited-long";
 export { declareListAddress, declaredFilterKeys, filterControlsOf, narrowAddressedFilters } from "./list-address";
 export type { ListAddress, ListAddressDeclaration, ListAddressOptions } from "./list-address";
 export { RecordList, countedChips, openingView, orderUpdates, splitCardColumns, useAnnounceOutcome } from "./record-list";

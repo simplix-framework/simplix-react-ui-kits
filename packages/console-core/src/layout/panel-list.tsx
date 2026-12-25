@@ -8,7 +8,7 @@ import {
 } from "@simplix-react/ui";
 
 import { filteredEmptySlots } from "../entity/filtered-empty-slots";
-import { listTotal } from "../entity/list-total";
+import { ListWaitStatus, useListWait } from "../entity/list-wait";
 
 /** Props for {@link PanelList}. */
 export interface PanelListProps<T> {
@@ -91,12 +91,14 @@ export function PanelList<T>({
   activeRowId,
   toolbar,
 }: PanelListProps<T>) {
+  const { reading, total, totalPages } = useListWait(list);
   return (
     <CrudList ref={rootRef}>
+      <ListWaitStatus reading={reading} />
       <CrudList.FilterBar
         maxBadges={3}
-        count={listTotal(list)}
-        countLoading={listTotal(list) === undefined}
+        count={total}
+        countLoading={total === undefined}
         filters={filters}
         state={list.filters}
         trailing={toolbar}
@@ -106,6 +108,7 @@ export function PanelList<T>({
         resizableColumns={resizableColumns}
         data={list.data}
         isLoading={list.isLoading}
+        busy={reading}
         emptyReason={list.emptyReason}
         emptyState={emptyState}
         // A list narrowed to nothing is not an empty collection, and the two read identically
@@ -136,8 +139,8 @@ export function PanelList<T>({
         <CrudList.Pagination
           page={list.pagination.page}
           pageSize={list.pagination.pageSize}
-          total={listTotal(list)}
-          totalPages={list.pagination.totalPages}
+          total={total}
+          totalPages={totalPages}
           onPageChange={list.pagination.setPage}
           onPageSizeChange={list.pagination.setPageSize}
         />

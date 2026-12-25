@@ -19,6 +19,15 @@ export const recordListStyle = defineSlotStyle({
   defaultVariants: { nested: false },
 });
 
+/** The list's search box where a page's own hint stands in it: its text is inset past the magnifier. */
+export const recordListHintedSearchStyle = defineSlotStyle({
+  slot: "console-record-list-hinted-search",
+  as: "part",
+  base: "[&_input]:ps-8",
+  variants: {},
+  defaultVariants: {},
+});
+
 /** The toolbar of a list with no filters: the count, the chips and the search, at the table's inset. */
 export const recordListToolbarStyle = defineSlotStyle({
   slot: "console-record-list-toolbar",

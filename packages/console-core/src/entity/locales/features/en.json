@@ -166,6 +166,7 @@
     "reorderDone": "Done",
     "more": "Show more",
     "loadingMore": "Loading…",
+    "readingAnew": "Loading the list again.",
     "chipCount": "{{label}} · {{count}}",
     "ungrouped": "Not set",
     "openRow": "Open",
