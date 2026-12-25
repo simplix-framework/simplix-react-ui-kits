@@ -14,7 +14,7 @@ import {
   Stack,
   Text,
 } from "@simplix-react/ui";
-import { isServerBreakdown, type ErrorCategory, type ServerErrorEvent } from "@simplix-react/api";
+import { isServerBreakdown, unansweredRequest, type ErrorCategory, type ServerErrorEvent } from "@simplix-react/api";
 import type { ReactNode } from "react";
 import {
   useErrorStore,
@@ -108,7 +108,9 @@ export function ErrorDialog({ detail }: ErrorDialogProps) {
   // own message, which says no more than that validation failed. Those lines are the only thing
   // that tells somebody what to change, so they lead when they are there.
   const fieldReasons = isGateway ? undefined : current.validationErrors;
-  const reason = isGateway ? t("error.serviceUnavailable") : errorReason(current.message, generic, t(`error.detail.${config.kind}`), current.category === "network" || isServerBreakdown(current.raw ?? current));
+  // A POST that met no answer may have been carried out: sent again unseen, it can stand twice.
+  const kind = current.category === "network" && unansweredRequest(current.raw)?.method === "POST" ? "networkSend" : config.kind;
+  const reason = isGateway ? t("error.serviceUnavailable") : errorReason(current.message, generic, t(`error.detail.${kind}`), current.category === "network" || isServerBreakdown(current.raw ?? current));
   const stated = isGateway ? undefined : detail?.(current);
 
   return (

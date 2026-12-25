@@ -74,6 +74,17 @@ describe("the error dialog's detail", () => {
     expect(dialogText()).toContain("error.detail.network");
   });
 
+  it("asks to look first where a POST met no answer", () => {
+    mount();
+    const unanswered = (method: string) => Object.assign(new TypeError("Failed to fetch"), { path: "/items", method, timedOut: true });
+    fail({ category: "network", message: "Failed to fetch", raw: unanswered("POST") });
+    expect(dialogText()).toContain("error.detail.networkSend");
+    act(() => dismissAllErrors());
+    fail({ category: "network", message: "Failed to fetch", raw: unanswered("PUT") });
+    expect(dialogText()).toContain("error.detail.network");
+    expect(dialogText()).not.toContain("networkSend");
+  });
+
   it("does not ask the product about a gateway failure", () => {
     const detail = vi.fn(() => "never drawn");
     mount(detail);

@@ -1,5 +1,5 @@
 import { useCallback, useMemo, useState } from "react";
-import { getErrorMessage, getHttpStatus, isServerBreakdown, serverMessage } from "@simplix-react/api";
+import { getErrorMessage, getHttpStatus, isServerBreakdown, serverMessage, unansweredRequest } from "@simplix-react/api";
 
 import type { SubmitRefusal } from "./record-form";
 
@@ -19,6 +19,17 @@ export function failureKind(error: unknown): "unreachable" | "broken" | undefine
 }
 
 /**
+ * The key of the sentence for a server out of reach. A command that met no answer may have been carried
+ * out all the same: one that changes a record can be sent once more, and one sent as a `POST` (a new
+ * record, a decision) may stand twice, so its reader is asked to look first.
+ */
+function unreachableKey(error: unknown): string {
+  const method = unansweredRequest(error)?.method;
+  if (method === undefined || method === "GET" || method === "HEAD") return "failure.unreachable";
+  return method === "POST" ? "failure.unansweredSend" : "failure.unansweredChange";
+}
+
+/**
  * The sentence a failed command is told by: the server's own where it refused, the kit's where the
  * server was not reached or broke, and the screen's where the screen raised the error itself.
  *
@@ -27,7 +38,7 @@ export function failureKind(error: unknown): "unreachable" | "broken" | undefine
  */
 export function failureSentence(error: unknown, t: (key: string) => string): string | undefined {
   const kind = failureKind(error);
-  if (kind !== undefined) return t(`failure.${kind}`);
+  if (kind !== undefined) return t(kind === "unreachable" ? unreachableKey(error) : `failure.${kind}`);
   const stated = serverMessage(error);
   if (stated !== undefined) return stated;
   // An error with a status and no sentence says 「HTTP 409」, which is nothing to a reader.

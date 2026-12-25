@@ -25,8 +25,17 @@ describe("the reason a command failed", () => {
     expect(failureSentence(undefined, t)).toBeUndefined();
   });
 
+  it("says of a command without an answer that it may have gone through, and of a new record to look first", () => {
+    const unanswered = (method: string) => Object.assign(new TypeError("Failed to fetch"), { path: "/items", method, timedOut: true });
+    expect(failureKind(unanswered("POST"))).toBe("unreachable");
+    expect(failureSentence(unanswered("POST"), t)).toBe("failure.unansweredSend");
+    for (const method of ["PUT", "PATCH", "DELETE"]) expect(failureSentence(unanswered(method), t)).toBe("failure.unansweredChange");
+    expect(failureSentence(unanswered("GET"), t)).toBe("failure.unreachable");
+    expect(failureSentence(new TypeError("Failed to fetch"), t)).toBe("failure.unreachable");
+  });
+
   it("is written in every language the kit ships", () => {
-    for (const catalog of [ko, en, ja]) for (const kind of ["unreachable", "broken"] as const) expect(catalog.failure[kind]).toBeTruthy();
+    for (const catalog of [ko, en, ja]) for (const kind of ["unreachable", "unansweredChange", "unansweredSend", "broken"] as const) expect(catalog.failure[kind]).toBeTruthy();
   });
 });
 

@@ -369,6 +369,7 @@ export function RecordList<Row>({
         // With no rows the table says why: the page's own empty state, or inside a record (where the
         // list is one part of the panel) the compact sentence centred in the list's place.
         emptyReason={list.emptyReason}
+        onRetry={list.retry}
         isLoading={list.isLoading}
         emptyState={empty}
         filteredEmptyState={filteredEmpty}

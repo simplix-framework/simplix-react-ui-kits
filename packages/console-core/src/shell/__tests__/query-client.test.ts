@@ -56,6 +56,30 @@ describe("createConsoleQueryClient", () => {
   });
 
   it("tries a failed read once more when the product answers none", () => {
-    expect(retryOf(createConsoleQueryClient())).toBe(1);
+    const retry = retryOf(createConsoleQueryClient());
+    if (typeof retry !== "function") throw new Error("the retry rule is a function");
+    expect([retry(0, rejection), retry(1, rejection)]).toEqual([true, false]);
+  });
+
+  describe("a request that met no answer", () => {
+    const unanswered = (method: string, timedOut: boolean) => Object.assign(new TypeError("Failed to fetch"), { path: "/items", method, timedOut });
+
+    it("does not repeat unseen a read that ran out of its time, and repeats one whose connection was lost", () => {
+      const retry = retryOf(createConsoleQueryClient());
+      if (typeof retry !== "function") throw new Error("the retry rule is a function");
+      expect(retry(0, unanswered("GET", true))).toBe(false);
+      expect(retry(0, unanswered("GET", false))).toBe(true);
+    });
+
+    it("reads the screen again after a command, one a form tells itself included", async () => {
+      const client = createConsoleQueryClient();
+      const read = vi.spyOn(client, "invalidateQueries").mockResolvedValue();
+      const run = (error: unknown) => client.getMutationCache().config.onError?.(error as Error, undefined, undefined, { meta: { handledByForm: true } } as never, {} as never);
+      run(unanswered("POST", true));
+      expect(read).toHaveBeenCalledTimes(1);
+      run(rejection);
+      expect(read).toHaveBeenCalledTimes(1);
+      expect(dispatched).not.toHaveBeenCalled();
+    });
   });
 });

@@ -12,6 +12,7 @@
     "detail": {
       "server": "The server had a problem, so whether your request went through could not be confirmed. Try again in a moment. Tell a system administrator if it keeps happening.",
       "client": "The server did not accept the request. Check what was sent and try again.",
+      "networkSend": "No answer came from the server. It may have gone through already, so look in the list or on the record first. Sent again at once, it can go through twice.",
       "network": "The server could not be reached, so whether your request went through could not be confirmed. Check the network and try again.",
       "auth": "This account holds no permission for this action. Ask a system administrator if you need one.",
       "validation": "A value was not accepted. Check what you entered and try again.",

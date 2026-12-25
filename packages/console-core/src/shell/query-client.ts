@@ -1,4 +1,4 @@
-import { classifyError } from "@simplix-react/api";
+import { classifyError, unansweredRequest } from "@simplix-react/api";
 import { MutationCache, QueryCache, QueryClient } from "@tanstack/react-query";
 
 import { dispatchError } from "../error";
@@ -49,6 +49,10 @@ export interface ConsoleQueryClientOptions {
 export function createConsoleQueryClient({ answered }: ConsoleQueryClientOptions = {}): QueryClient {
   const mutationCache = new MutationCache({
     onError: (error, _variables, _onMutateResult, mutation) => {
+      // A command that met no answer may have been carried out, whoever tells the reader: what is on
+      // the screen is read again, so that the reader sees what became of it.
+      if (unansweredRequest(error)) void client.invalidateQueries();
+
       // The product has already told the reader.
       if (answered?.(error)) return;
       // Form hooks handle their own errors (validation → field errors, others → submitError).
@@ -110,7 +114,7 @@ export function createConsoleQueryClient({ answered }: ConsoleQueryClientOptions
     },
   });
 
-  return new QueryClient({
+  const client = new QueryClient({
     queryCache,
     mutationCache,
     // **이 콘솔은 읽는 값을 캐시하지 않는다.** Every read goes to the server and what is drawn is
@@ -139,9 +143,12 @@ export function createConsoleQueryClient({ answered }: ConsoleQueryClientOptions
         refetchOnMount: "always",
         refetchOnReconnect: "always",
         refetchOnWindowFocus: "always",
-        // One more try for a failure that may pass; none for one the product answered.
-        retry: answered ? (failureCount, error) => !answered(error) && failureCount < 1 : 1,
+        // One more try for a failure that may pass; none for one the product answered, nor for a read the
+        // server left without an answer for its whole time: the reader would wait twice as long before the
+        // screen said a word, and the screen offers the read again itself.
+        retry: (failureCount, error) => !answered?.(error) && unansweredRequest(error)?.timedOut !== true && failureCount < 1,
       },
     },
   });
+  return client;
 }
