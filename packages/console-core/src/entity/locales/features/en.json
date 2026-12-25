@@ -13,7 +13,7 @@
     "unansweredChange": "No answer came from the server. It may have gone through already. Check the network connection and try again.",
     "unansweredSend": "No answer came from the server. It may have gone through already, so look in the list or on the record first. Sent again at once, it can go through twice.",
     "broken": "The server had a problem. Try again in a moment. Tell a system administrator if it keeps happening.",
-    "signedOut": "The session had expired, so this did not go through. Sign in again, then try once more."
+    "signedOut": "The session had expired. Sign in again, then try once more."
   },
   "option": {
     "unnamed": "No name"
