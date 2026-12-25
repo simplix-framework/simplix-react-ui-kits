@@ -3,12 +3,15 @@ import { countryFromTimezone, useCountryOptions, type CountryOption } from "@sim
 
 import { SiteAction } from "../action/site-action";
 
+import { SiteComboboxControl, type SiteComboboxOption } from "./combobox";
 import { FieldInline } from "./fields";
-import { SiteSelect, type SiteSelectOption } from "./select";
 
-/** The countries as the options of a select: each by its code, under its name in the reader's language. */
-export function countrySelectOptions(countries: readonly Pick<CountryOption, "code" | "localName">[]): SiteSelectOption<string>[] {
-  return countries.map((country) => ({ value: country.code, label: country.localName }));
+/** A country as a list of countries needs it; its English name is what a reader of another script may type. */
+export type SiteCountry = Pick<CountryOption, "code" | "localName"> & Partial<Pick<CountryOption, "englishName">>;
+
+/** The countries as the options of a list: each by its code, under its name in the reader's language, and found by its English name and its code as well. */
+export function countrySelectOptions(countries: readonly SiteCountry[]): SiteComboboxOption<string>[] {
+  return countries.map(({ code, localName, englishName }) => ({ value: code, label: localName, keywords: englishName === undefined ? [code] : [englishName, code] }));
 }
 
 /** The country of the time zone the browser reports, or undefined where the zone names none. */
@@ -18,31 +21,54 @@ export function countryOfBrowserZone(): string | undefined {
 
 /** Props for {@link SiteCountryControl}. */
 export interface SiteCountryControlProps {
-  /** The countries to choose from. */
-  readonly countries: readonly Pick<CountryOption, "code" | "localName">[];
+  /** The countries to choose from. An empty list is one still being read. */
+  readonly countries: readonly SiteCountry[];
   /** ISO 3166-1 alpha-2 code of the chosen country, or `null`. */
   readonly value: string | null;
-  readonly onValueChange: (code: string) => void;
-  /** The select's accessible name; the field's visible name stands over it in a `FormField as="group"`. */
+  /** Called with the code of the picked country, or with `null` when the reader clears the choice. */
+  readonly onValueChange: (code: string | null) => void;
+  /** The control's accessible name; the field's visible name stands over it in a `FormField as="group"`. */
   readonly label: string;
-  readonly placeholder?: string;
-  readonly disabled?: boolean;
   /**
-   * Offers the country of the reader's time zone beside the select: the action's accessible name
-   * and its glyph, which the product draws. Left out, the field is the select alone.
+   * The codes of the countries offered first and set apart (the country of the page's language, the one the site
+   * stands in), since a list of every country ends far from most readers' own. None is chosen for the reader.
+   */
+  readonly lead?: readonly string[];
+  readonly placeholder?: string;
+  /** What the list says while the typed query finds no country. */
+  readonly emptyMessage?: string;
+  readonly disabled?: boolean;
+  /** Draws the control line in the refusal ink. */
+  readonly invalid?: boolean;
+  /**
+   * Offers the country of the reader's time zone beside the list: the action's accessible name
+   * and its glyph, which the product draws. Left out, the field is the list alone.
    */
   readonly detect?: { readonly name: string; readonly glyph: ReactNode };
   /** The country the detect action chooses; `undefined` where it cannot tell, and the action is then left out. */
   readonly detected?: string;
 }
 
-/** A country chosen from a list, with the way to take the one the reader's time zone names. */
-export function SiteCountryControl({ countries, value, onValueChange, label, placeholder, disabled = false, detect, detected }: SiteCountryControlProps) {
-  const select = <SiteSelect label={label} placeholder={placeholder} value={value} options={countrySelectOptions(countries)} onValueChange={onValueChange} disabled={disabled} block />;
-  if (detect === undefined || detected === undefined || disabled) return select;
+/** A country chosen from a list the reader narrows by typing, with the way to take the one the reader's time zone names. */
+export function SiteCountryControl({ countries, value, onValueChange, label, lead, placeholder, emptyMessage, disabled = false, invalid = false, detect, detected }: SiteCountryControlProps) {
+  const list = (
+    <SiteComboboxControl
+      label={label}
+      placeholder={placeholder}
+      emptyMessage={emptyMessage}
+      loading={countries.length === 0}
+      value={value}
+      options={countrySelectOptions(countries)}
+      lead={lead}
+      onValueChange={onValueChange}
+      disabled={disabled}
+      invalid={invalid}
+    />
+  );
+  if (detect === undefined || detected === undefined || disabled) return list;
   return (
     <FieldInline>
-      {select}
+      {list}
       <SiteAction id="detectCountry" label={detect.glyph} name={detect.name} tone="secondary" onSelect={() => onValueChange(detected)} />
     </FieldInline>
   );
@@ -53,7 +79,7 @@ export type SiteCountryFieldProps = Omit<SiteCountryControlProps, "countries" | 
 
 /**
  * A country kept as its ISO 3166-1 alpha-2 code: the framework's list of countries, named in the
- * reader's language, drawn as a site select.
+ * reader's language, drawn as a site list with its search.
  */
 export function SiteCountryField(props: SiteCountryFieldProps) {
   const countries = useCountryOptions();

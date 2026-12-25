@@ -1,5 +1,6 @@
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@simplix-react/ui";
 import { partAttributes, slotAttributes } from "@simplix-react/ui/design";
+import { useRef } from "react";
 
 import { siteSelectMenuStyle, siteSelectValueStyle, siteSelectOptionStyle, siteSelectStyle } from "./select.style";
 
@@ -33,7 +34,22 @@ export interface SiteSelectProps<T extends string> {
    * beside its number), so the row's other control gives the width and the value is not cut.
    */
   readonly fit?: boolean;
+  /**
+   * The option the list opens at while nothing is chosen: it stands in the middle of the open list and the keyboard
+   * starts from it (a birth year among a hundred and twenty, the newest first). It says where the list opens and is
+   * never a value: nothing is chosen, marked or reported for it. Left out, the list opens at its first option.
+   */
+  readonly opensAt?: T;
   readonly disabled?: boolean;
+}
+
+/** Scrolls the open list, and nothing around it, so that the option stands in its middle. */
+function centreInList(option: HTMLElement, list: HTMLElement): void {
+  for (let box = option.parentElement; box !== null; box = box === list ? null : box.parentElement) {
+    if (box.scrollHeight <= box.clientHeight) continue;
+    const above = option.getBoundingClientRect().top - box.getBoundingClientRect().top;
+    box.scrollTop += above - (box.clientHeight - option.offsetHeight) / 2;
+  }
 }
 
 /**
@@ -42,12 +58,19 @@ export interface SiteSelectProps<T extends string> {
  * The trigger shows the chosen option's words itself, so it reads the same before and after the
  * page hydrates.
  */
-export function SiteSelect<T extends string>({ options, value, onValueChange, label, placeholder, size, block = false, fit = false, disabled = false }: SiteSelectProps<T>) {
+export function SiteSelect<T extends string>({ options, value, onValueChange, label, placeholder, size, block = false, fit = false, opensAt, disabled = false }: SiteSelectProps<T>) {
   const chosen = options.find((option) => option.value === value);
+  const place = useRef<HTMLDivElement>(null);
+  // The framework's list puts the focus on its first option once it stands in its place, which is the moment the
+  // focus and the scroll are taken on to `opensAt`. From then on both are the reader's.
+  const opening = useRef(false);
   return (
     <Select
       value={chosen?.value}
       disabled={disabled}
+      onOpenChange={(open) => {
+        opening.current = open && chosen === undefined && opensAt !== undefined;
+      }}
       onValueChange={(next) => {
         const picked = options.find((option) => option.value === next);
         if (picked !== undefined) onValueChange(picked.value);
@@ -58,9 +81,17 @@ export function SiteSelect<T extends string>({ options, value, onValueChange, la
           {chosen?.short ?? chosen?.label}
         </SelectValue>
       </SelectTrigger>
-      <SelectContent {...partAttributes(siteSelectMenuStyle, {})}>
+      <SelectContent
+        {...partAttributes(siteSelectMenuStyle, {})}
+        onFocus={(event) => {
+          if (!opening.current || place.current === null) return;
+          opening.current = false;
+          place.current.focus({ preventScroll: true });
+          centreInList(place.current, event.currentTarget);
+        }}
+      >
         {options.map((option) => (
-          <SelectItem key={option.value} {...partAttributes(siteSelectOptionStyle, {})} value={option.value} disabled={option.disabled === true}>
+          <SelectItem key={option.value} ref={option.value === opensAt ? place : undefined} {...partAttributes(siteSelectOptionStyle, {})} value={option.value} disabled={option.disabled === true}>
             {option.label}
           </SelectItem>
         ))}

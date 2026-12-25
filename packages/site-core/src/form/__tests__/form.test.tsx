@@ -335,18 +335,18 @@ describe("phone and country", () => {
   });
 
   const countries = [
-    { code: "KR", localName: "South Korea" },
-    { code: "JP", localName: "Japan" },
+    { code: "KR", localName: "대한민국", englishName: "South Korea" },
+    { code: "JP", localName: "일본" },
   ];
 
-  it("lists the countries by code under their names", () => {
+  it("lists the countries by code under their names, found by the English name and the code too", () => {
     expect(countrySelectOptions(countries)).toEqual([
-      { value: "KR", label: "South Korea" },
-      { value: "JP", label: "Japan" },
+      { value: "KR", label: "대한민국", keywords: ["South Korea", "KR"] },
+      { value: "JP", label: "일본", keywords: ["JP"] },
     ]);
     const html = renderToStaticMarkup(<SiteCountryControl countries={countries} value="JP" onValueChange={() => {}} label="Nationality" />);
-    expect(html).toContain(">Japan<");
-    expect(byPart(html, "site-select")[0]?.attributes["data-part-block"]).toBe("true");
+    expect(html).toContain(">일본<");
+    expect(byPart(html, "site-combobox")).toHaveLength(1);
     expect(bySlot(html, "site-field-inline")).toHaveLength(0);
   });
 

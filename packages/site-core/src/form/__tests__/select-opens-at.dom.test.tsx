@@ -1,0 +1,67 @@
+import { act, createElement } from "react";
+import { createRoot, type Root } from "react-dom/client";
+import { UIProvider } from "@simplix-react/ui";
+import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
+
+import { SiteSelect } from "../select";
+
+let root: Root | undefined;
+let host: HTMLElement | undefined;
+
+beforeAll(() => {
+  vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
+  vi.stubGlobal("ResizeObserver", class { observe() {} unobserve() {} disconnect() {} });
+  Element.prototype.scrollIntoView = () => {};
+  Element.prototype.hasPointerCapture = () => false;
+});
+
+afterEach(() => {
+  act(() => root?.unmount());
+  host?.remove();
+});
+
+const YEARS = Array.from({ length: 10 }, (_, at) => ({ value: String(2026 - at), label: String(2026 - at) }));
+
+async function open(value: string | null, opensAt?: string) {
+  const onValueChange = vi.fn();
+  host = document.createElement("div");
+  document.body.append(host);
+  root = createRoot(host);
+  act(() => root?.render(createElement(UIProvider, { children: createElement(SiteSelect<string>, { label: "Year", placeholder: "Year", options: YEARS, value, onValueChange, opensAt }) })));
+  const trigger = document.querySelector<HTMLButtonElement>('[role="combobox"]');
+  await act(async () => void trigger?.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true })));
+  await act(async () => new Promise((done) => setTimeout(done, 30)));
+  return { onValueChange, trigger };
+}
+const focused = () => document.activeElement?.textContent;
+
+describe("where the list of a SiteSelect opens", () => {
+  it("is the option `opensAt` names while nothing is chosen, which chooses nothing", async () => {
+    const { onValueChange, trigger } = await open(null, "2022");
+    expect(focused()).toBe("2022");
+    expect(document.querySelectorAll('[role="option"][data-state="checked"]')).toHaveLength(0);
+    expect(onValueChange).not.toHaveBeenCalled();
+    expect(trigger?.textContent).toBe("Year");
+  });
+
+  it("leaves the keyboard to the reader from there on", async () => {
+    await open(null, "2022");
+    const key = async (name: string) => {
+      await act(async () => void document.activeElement?.dispatchEvent(new KeyboardEvent("keydown", { key: name, bubbles: true })));
+      await act(async () => new Promise((done) => setTimeout(done, 5)));
+    };
+    await key("ArrowDown");
+    expect(focused()).toBe("2021");
+    await key("Home");
+    expect(focused()).toBe("2026");
+  });
+
+  it("is the chosen option once there is one, and the first option where nothing is named", async () => {
+    await open("2024", "2022");
+    expect(focused()).toBe("2024");
+    act(() => root?.unmount());
+    host?.remove();
+    await open(null);
+    expect(focused()).toBe("2026");
+  });
+});

@@ -3,7 +3,7 @@ import { createRoot, type Root } from "react-dom/client";
 import { UIProvider } from "@simplix-react/ui";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 
-import { SiteComboboxControl } from "../combobox";
+import { SiteComboboxControl, type SiteComboboxControlProps } from "../combobox";
 
 let root: Root | undefined;
 let host: HTMLElement | undefined;
@@ -99,5 +99,72 @@ describe("SiteComboboxControl", () => {
     host?.remove();
     draw();
     expect(document.querySelector('[role="combobox"]')?.hasAttribute("aria-invalid")).toBe(false);
+  });
+});
+
+const COUNTRIES = [
+  { value: "GH", label: "가나", keywords: ["Ghana", "GH"] },
+  { value: "JP", label: "일본", keywords: ["Japan", "JP"] },
+  { value: "KR", label: "대한민국", keywords: ["South Korea", "KR"] },
+];
+
+function drawCountries(props: Partial<SiteComboboxControlProps<string>> = {}) {
+  host = document.createElement("div");
+  document.body.append(host);
+  root = createRoot(host);
+  act(() =>
+    root?.render(createElement(UIProvider, { children: createElement(SiteComboboxControl<string>, { label: "Country", options: COUNTRIES, value: null, onValueChange: () => {}, lead: ["KR"], ...props }) })),
+  );
+}
+const search = () => document.querySelector<HTMLInputElement>('input[type="search"]');
+const press = (key: string) => act(() => void search()?.dispatchEvent(new KeyboardEvent("keydown", { key, bubbles: true })));
+
+describe("the list of a SiteComboboxControl", () => {
+  it("opens in the popover the kit draws, with the focus in its search box", () => {
+    drawCountries();
+    open();
+    const menu = document.querySelector('[data-part="site-combobox-menu"]');
+    expect(menu?.getAttribute("data-slot")).toBe("popover-content");
+    expect(menu?.contains(search())).toBe(true);
+    expect(document.activeElement).toBe(search());
+  });
+
+  it("offers the options of `lead` first and set apart, and chooses none of them", () => {
+    drawCountries();
+    open();
+    expect(rows()).toEqual(["대한민국", "가나", "일본"]);
+    expect(document.querySelector('[data-slot="site-combobox-lead-end"]')?.closest('[role="option"]')?.textContent).toBe("대한민국");
+    expect(document.querySelectorAll('[role="option"][aria-selected="true"]')).toHaveLength(0);
+  });
+
+  it("finds an option by its keywords, and reports it by the keyboard", () => {
+    const onValueChange = vi.fn();
+    drawCountries({ onValueChange });
+    open();
+    type("jp");
+    expect(rows()).toEqual(["일본"]);
+    expect(document.querySelector('[data-slot="site-combobox-lead-end"]')).toBeNull();
+    press("Enter");
+    expect(onValueChange).toHaveBeenCalledWith("JP");
+  });
+
+  it("opens whole again after a pick and after a search that was left", () => {
+    drawCountries();
+    open();
+    type("gh");
+    press("Enter");
+    open();
+    expect(rows()).toHaveLength(3);
+    type("gh");
+    act(() => void search()?.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true })));
+    open();
+    expect(search()?.value).toBe("");
+    expect(rows()).toHaveLength(3);
+  });
+
+  it("says that the options are being read, not that none was found", () => {
+    drawCountries({ options: [], loading: true, emptyMessage: "No country" });
+    open();
+    expect(document.querySelector('[role="listbox"]')?.textContent).not.toContain("No country");
   });
 });
