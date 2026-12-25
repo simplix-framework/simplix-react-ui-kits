@@ -65,6 +65,8 @@ export { entityPageHref, entityPeek } from "./entity-peek";
 export type { RecordRowTarget } from "./record-row-record";
 export type { EntityPeekSpec } from "./entity-peek";
 export type { ReferenceTarget } from "./reference-value";
+export { RecordComparison } from "./record-comparison";
+export type { RecordComparisonColumn, RecordComparisonProps, RecordComparisonRow } from "./record-comparison";
 export { RecordDetail, RecordTabBody } from "./record-detail";
 export type { RecordDetailProps, RecordField, RecordHeadFigure, RecordSection, RecordTab, RecordTabContent, RecordTabList, RecordTabToggle } from "./record-detail";
 export { HISTORY_ASIDE_FROM, historyIsRoomy } from "./record-history-layout";

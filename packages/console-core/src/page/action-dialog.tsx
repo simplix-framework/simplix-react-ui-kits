@@ -6,6 +6,7 @@ import { ActionBar, CrudDetail, DetailFieldWrapper, Dialog, DialogFooter, Dialog
 import { useActionConfirm } from "../entity/action-confirm";
 import { PACKAGE_NAMESPACE } from "../entity/locales";
 import { RecordNote, RecordNoticeMenu, RecordNotices, RefusalNotice, standingNoticeKeys, verbAsBarAction, type RecordNotice, type RecordVerb } from "../entity/record-blocks";
+import { RecordComparison } from "../entity/record-comparison";
 import type { RecordSection } from "../entity/record-detail";
 import { fieldLabelsOf, initialValues, RecordFormSections, refusalOf, refusalStandsAlone, useRecordFormValues, valuesChanged, type RecordFormProps, type RecordFormSection } from "../entity/record-form";
 import { RecordValueView } from "../entity/record-value";
@@ -240,6 +241,7 @@ function ActionDialogBody({
                   <RecordValueView value={field.value} label={field.label} />
                 </DetailFieldWrapper>
               ))}
+              {section.comparison ? <RecordComparison {...section.comparison} /> : null}
             </CrudDetail.Section>
           ))}
           {fields.length > 0 ? <RecordFormSections sections={fields} form={form} flat refusal={refusal} /> : null}

@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 
 import { CountedTab } from "../layout/page-tabs";
 import type { RecordNotice, RecordVerb } from "./record-blocks";
+import type { RecordComparisonProps } from "./record-comparison";
 import type { PermissionMatrixProps } from "./permission-matrix";
 import type { RecordListProps } from "./record-list";
 import type { RecordBadge, RecordValue } from "./record-value";
@@ -43,6 +44,8 @@ export interface RecordSection {
   readonly key: string;
   readonly title?: string;
   readonly fields: readonly RecordField[];
+  /** Records set beside each other, value by value, drawn under the fields; `fields` may be empty beside it. */
+  readonly comparison?: RecordComparisonProps;
 }
 
 /** One of the sub-collections a tab holds together, see {@link RecordTabContent.lists}. */

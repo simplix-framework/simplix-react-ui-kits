@@ -13,6 +13,7 @@ version and date, then opens a fresh `Unreleased` section for the following deve
 
 ### Added
 
+- A section of a record or of an `ActionDialog` takes `comparison` (`RecordComparison`): two or more records side by side, a column for each and a row for each thing that tells them apart, with the row's name over its values on a phone. A decision between two records of one name shows which is which.
 - An option of `SiteSelect` takes `note`, a line under its words in the open list and part of what a screen reader says of it: what is to be known before it is chosen, such as the pair that already holds it. The trigger does not show it.
 - `SiteSelect` takes `heading`, the first line of its open list: what is being chosen for. The list opens upwards where it finds no room below, over the name that stands above the control.
 - `SiteDialog` takes `size="wide"` for what is looked at rather than answered, such as a picture: the window's width up to 45rem, where a question keeps its 20rem.

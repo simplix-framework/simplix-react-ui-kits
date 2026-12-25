@@ -27,6 +27,7 @@ import { RecordPaneContext, useUnreadRead } from "../layout/record-pane";
 import { UnreadableRecord } from "../layout/unreadable-record";
 import { useSteadyDialogHeight } from "../layout/use-steady-dialog-height";
 import { READ_FAILED_NOTICE_KEY, raisedRecordNotices, RecordNote, RecordNoticeMenu, RecordNotices, RecordVerbButton, RecordVerbs, standingNoticeKeys, verbAsBarAction, type RecordVerb } from "./record-blocks";
+import { RecordComparison } from "./record-comparison";
 import { PermissionMatrix } from "./permission-matrix";
 import {
   recordBodyStyle,
@@ -107,6 +108,7 @@ function Sections({ sections }: { readonly sections?: readonly RecordSection[] }
               </DetailFieldWrapper>
             );
           })}
+          {section.comparison ? <RecordComparison {...section.comparison} /> : null}
         </CrudDetail.Section>
       ))}
     </>
