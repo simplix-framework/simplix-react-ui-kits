@@ -24,11 +24,11 @@ const TREE_PARAMS = {} as NonNullable<Parameters<typeof {{hookTree}}>[0]>;
 
 /**
  * The {{entity}} tree as the server answers it: its roots, each with the rows under it. A failed
- * read is told by the page's own notice, so the error dialog leaves it alone.
+ * read is told in the tree's own place, with the retry, so the error dialog leaves it alone.
  */
 export function use{{EntityPascal}}Tree() {
-  const { data, isLoading, isError } = {{hookTree}}({{#if treeTakesParams}}TREE_PARAMS, {{/if}}{ query: { meta: RECORD_READ_META } });
-  return { rows: (data ?? []) as readonly {{EntityPascal}}Row[], isLoading, isError };
+  const { data, isLoading, isError, refetch } = {{hookTree}}({{#if treeTakesParams}}TREE_PARAMS, {{/if}}{ query: { meta: RECORD_READ_META } });
+  return { rows: (data ?? []) as readonly {{EntityPascal}}Row[], isLoading, isError, retry: () => void refetch() };
 }
 
 export interface {{EntityPascal}}TreeProps {
@@ -125,6 +125,7 @@ export function {{EntityPascal}}Tree({ tree, activeRowId, onRowClick, actions }:
     <RecordTree<{{EntityPascal}}Row>
       rows={tree.rows}
       isLoading={tree.isLoading}
+      failure={tree.isError ? { onRetry: tree.retry } : undefined}
       columns={generated}
       idField="{{rowIdField}}"
       childrenField={CHILDREN_FIELD}

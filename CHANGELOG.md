@@ -37,6 +37,7 @@ version and date, then opens a fresh `Unreleased` section for the following deve
 
 ### Changed
 
+- A generated CRUD page opens the record a create made (`nav.showDetail`), as it does after a saved edit, where it went back to the list: the generated form hands the new record's id to `onSuccess(createdId?)`. A page hands over no form its reader may not use, so an address with `mode=new` or `mode=edit` opens the list or the record for a reader without the permission. A generated tree that could not be read says so in its place with the way to read again (`RecordTree` `failure`). Run `simplix-react generated --all` to bring screens written before to this form.
 - A reference whose record the reader may not open is drawn as its name alone, in the ink of any other value: a crossed-out eye stood after it, which read as if the value were hidden. The hover still says why it does not open, and a deleted record keeps its icon.
 - The `image` field of `RecordForm` states the name, the type and the size of the picture the record brought, read from the list of its attachment group as the `file` field reads it: a stored picture read 「등록된 이미지 · 이미지」 whatever it was. Fields of one group ask for the list once.
 - A form or a dialog with one field says a refusal of it at the field alone: the summary of errors over it, which said the same beside it, is drawn from two fields on.

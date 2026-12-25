@@ -55,7 +55,7 @@ describe("the generated form for a contract that edits and never creates", () =>
 
   it("keeps both branches when the contract creates too", async () => {
     const out = await render("form.hbs", context);
-    expect(out).toContain("else await create.mutateAsync");
+    expect(out).toContain("else createdId = createdRecordId(await create.mutateAsync(");
   });
 });
 

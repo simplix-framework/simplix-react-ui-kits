@@ -242,12 +242,15 @@ export function {{EntityPascal}}CrudPage({ search, onNavigate }: {{EntityPascal}
         )}
 {{/if}}
 {{#if hasCreate}}
-        renderNew={(nav) => <{{EntityPascal}}Form onClose={nav.closePanel} onSuccess={nav.showList} onCancel={nav.showList} />}
+        // A created record opens, as a saved edit does. A reader who may not create has no new form, and
+        // an address that asks for it opens the list.
+        renderNew={canCreate ? (nav) => <{{EntityPascal}}Form onClose={nav.closePanel} onSuccess={(createdId?: string) => (createdId ? nav.showDetail(createdId) : nav.showList())} onCancel={nav.showList} /> : undefined}
 {{/if}}
 {{#if hasUpdate}}
-        renderEdit={(id, nav) => (
+        // Nor has a reader who may not edit an edit form: an address that asks for it opens the record.
+        renderEdit={canEdit ? (id, nav) => (
           <{{EntityPascal}}Form {{entity}}Id={id} onClose={nav.closePanel} onSuccess={() => nav.showDetail(id)} onCancel={() => nav.showDetail(id)} />
-        )}
+        ) : undefined}
 {{/if}}
       />
 {{#if hasDelete}}

@@ -6,7 +6,7 @@
  * here, in this file, and a later template change is merged into it three ways.
  */
 import { RecordForm, useAnnounceOutcome, useRecordContract, useScreenWords, type ContractField, type RecordFormField } from "{{@kit.package}}/entity";
-import { QueryFallback, useInvalidateEntity } from "@simplix-react/ui";
+import { {{#if hookCreate}}createdRecordId, {{/if}}QueryFallback, useInvalidateEntity } from "@simplix-react/ui";
 {{#each formPickerImports}}
 import { {{{this.hooks}}} } from "{{this.from}}";
 {{/each}}
@@ -29,7 +29,8 @@ export interface {{EntityPascal}}FormProps {
   readonly parentId?: string;
 {{/if}}
   readonly onClose?: () => void;
-  readonly onSuccess?: () => void;
+  /** Called once the save was answered; a create hands over the id of the record it made, so the page opens it. */
+  readonly onSuccess?: (createdId?: string) => void;
   readonly onCancel?: () => void;
 }
 
@@ -104,18 +105,19 @@ export function {{EntityPascal}}Form(props: {{EntityPascal}}FormProps) {
 {{/if}}
 {{#if hasUpdate}}
 {{#if hookCreate}}
+        let createdId: string | undefined;
         if (editing && props.{{entity}}Id) await update.mutateAsync({ {{#if updatePathParam}}{{updatePathParam}}{{else}}id{{/if}}: props.{{entity}}Id, data: body } as never);
-        else await create.mutateAsync({ data: body } as never);
+        else createdId = createdRecordId(await create.mutateAsync({ data: body } as never), "{{rowIdField}}");
 {{else}}
         // The contract has no create, so the form only ever edits a record that exists.
         if (props.{{entity}}Id) await update.mutateAsync({ {{#if updatePathParam}}{{updatePathParam}}{{else}}id{{/if}}: props.{{entity}}Id, data: body } as never);
 {{/if}}
 {{else}}
-        await create.mutateAsync({ data: body } as never);
+        const createdId = createdRecordId(await create.mutateAsync({ data: body } as never), "{{rowIdField}}");
 {{/if}}
         // A saved record says so where the reader is looking; the panel closing is not an answer.
         announce({ message: editing ? words.saved : words.created });
-        props.onSuccess?.();
+        props.onSuccess?.({{#if hookCreate}}createdId{{/if}});
       }}
     />
   );

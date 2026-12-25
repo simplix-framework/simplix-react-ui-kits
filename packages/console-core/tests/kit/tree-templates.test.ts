@@ -72,7 +72,7 @@ import type { useAllowed } from "@simplix-react-ui-kits/console-clarity/entity";
 type Rule = Parameters<typeof useAllowed>[0];
 export interface UnitRowDTO { readonly unitId: string; readonly name?: string; readonly code?: string; readonly headcount?: number; readonly parentUnitId?: string; readonly sortOrder?: number; readonly children?: UnitRowDTO[] }
 export interface UnitDetail { readonly unitId: string; readonly name?: string; readonly createdAt?: string; readonly updatedAt?: string }
-export declare function useGetUnitTree(params?: { fullTree?: boolean }, options?: unknown): { readonly data?: UnitRowDTO[]; readonly isLoading: boolean; readonly isError: boolean };
+export declare function useGetUnitTree(params?: { fullTree?: boolean }, options?: unknown): { readonly data?: UnitRowDTO[]; readonly isLoading: boolean; readonly isError: boolean; readonly refetch: () => Promise<unknown> };
 export declare function useGetUnit(id: string, options?: unknown): { readonly data?: UnitDetail; readonly isLoading: boolean; readonly isError: boolean };
 export declare function useGetUnitForEdit(id: string, options?: unknown): { readonly data?: UnitDetail; readonly isLoading: boolean };
 export declare function getUnitForEdit(id: string): Promise<UnitDetail>;
@@ -137,6 +137,15 @@ describe("tree.hbs", () => {
     expect(bare).toContain("useGetUnitTree({ query: { meta: RECORD_READ_META } })");
   });
 
+  // The page's notice stood over an empty tree that said there were no records, and could be closed.
+  it("says a failed read in the tree's own place, with the retry, and leaves the page no notice of it", () => {
+    const { tree, page } = screen();
+    expect(tree).toContain("isLoading, isError, retry: () => void refetch() };");
+    expect(tree).toContain("failure={tree.isError ? { onRetry: tree.retry } : undefined}");
+    expect(page).not.toContain("tree-read-failed");
+    expect(page).toContain("notices={blocks.notices?.(tree)}");
+  });
+
   it("exports the tree and its columns through the entity's index, and no list", () => {
     const index = render("feature-index.hbs", context);
     expect(index).toContain('export { UnitTree, useUnitColumns, useUnitTree } from "./tree";');
@@ -182,7 +191,6 @@ describe("tree-crud-page.hbs row verbs", () => {
   it("carries nothing of a paged list: no address filters, no figures, no time range", () => {
     const { page } = screen();
     for (const absent of ["useUnitList", "search.filters", "tileFilters", "timeRange", "figures"]) expect(page, absent).not.toContain(absent);
-    expect(page).toContain("when: tree.isError");
   });
 });
 
