@@ -112,6 +112,8 @@ export function ImageField({ field, common, value, onChange }: { readonly field:
           setRefused(t("recordForm.file.notPicture", limits));
           return;
         }
+        // A picture uploaded in this edit and replaced by this one belongs to no record: nothing else would delete it.
+        if (known?.attachmentId) void api.delete(known.attachmentId).catch(() => undefined);
         setStored(record);
         setLocal({ attachmentId: record.attachmentId ?? "", url: URL.createObjectURL(picked) });
         onChange(record.attachmentId ?? "");
@@ -126,6 +128,7 @@ export function ImageField({ field, common, value, onChange }: { readonly field:
   };
 
   const disabled = Boolean(common.disabled);
+  const taking = disabled ? undefined : { onPick: upload, onSeveral: () => setRefused(t("recordForm.file.oneAtATime")) };
   // The picture as the reader knows it, whether this edit uploaded it or the record brought it.
   const record = known ?? (brought && brought.attachmentId === value ? brought : null);
   const name = record?.originalName ?? t("recordForm.image.stored");
@@ -170,7 +173,7 @@ export function ImageField({ field, common, value, onChange }: { readonly field:
     <FieldWrapper {...common} error={(failed ? refused : null) ?? common.error ?? refused ?? undefined}>
       <Stack gap="xs">
         {value ? (
-          <FileRow mark={local && local.attachmentId === value ? <PictureThumbnail src={local.url} size="xs" /> : <AttachmentThumbnail address={address} size="xs" />} name={name} caption={record ? factsOf(record.originalName ?? undefined, record) : t("recordForm.image.kind")}>
+          <FileRow mark={local && local.attachmentId === value ? <PictureThumbnail src={local.url} size="xs" /> : <AttachmentThumbnail address={address} size="xs" />} name={name} caption={record ? factsOf(record.originalName ?? undefined, record) : t("recordForm.image.kind")} taking={uploading ? undefined : taking}>
             <FileAction buttonRef={viewOpener} name={t("recordForm.file.preview")} icon={<EyeIcon />} onClick={() => setViewing(true)} />
             <FileAction name={t("recordForm.file.download")} icon={<DownloadIcon />} onClick={save} />
             <FileAction name={t("recordForm.image.remove")} icon={<XIcon />} disabled={disabled} onClick={requestRemove} />
@@ -182,7 +185,7 @@ export function ImageField({ field, common, value, onChange }: { readonly field:
           </FileRow>
         ) : null}
         {failed && !uploading ? (
-          <FileRow state="failed" mark={<FileTile hue="violet">{fileMark(failed.name, failed.type).ending}</FileTile>} name={failed.name} caption={t("recordForm.file.failed")}>
+          <FileRow state="failed" mark={<FileTile hue="violet">{fileMark(failed.name, failed.type).ending}</FileTile>} name={failed.name} caption={t("recordForm.file.failed")} taking={taking}>
             <FileAction tone="destructive" name={t("recordForm.file.retry")} icon={<RotateCwIcon />} disabled={disabled} onClick={() => upload(failed)} />
             <FileAction
               name={t("recordForm.file.dismiss")}
@@ -195,7 +198,7 @@ export function ImageField({ field, common, value, onChange }: { readonly field:
           </FileRow>
         ) : null}
         {!value && !uploading && !failed ? (
-          <FileDrop name={t("recordForm.file.upload")} takes={t("recordForm.file.takes", limits)} disabled={disabled} onPick={upload} onOpen={() => input.current?.click()} />
+          <FileDrop name={t("recordForm.file.upload")} takes={t("recordForm.file.takes", limits)} disabled={disabled} taking={{ onPick: upload, onSeveral: () => setRefused(t("recordForm.file.oneAtATime")) }} onOpen={() => input.current?.click()} />
         ) : null}
       </Stack>
       <input

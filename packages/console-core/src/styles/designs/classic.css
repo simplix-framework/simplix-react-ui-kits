@@ -703,6 +703,9 @@
   [data-slot="console-form-file-row"][data-state="failed"][data-s-console-form-file-row] {
     @apply border-destructive/50 bg-destructive/5;
   }
+  [data-slot="console-form-file-row"][data-dragging="true"][data-s-console-form-file-row] {
+    @apply border-dashed border-upload bg-upload-soft;
+  }
   [data-slot="console-form-file-spin"][data-slot][data-s-console-form-file-spin] {
     @apply size-4 shrink-0 animate-spin text-upload;
   }

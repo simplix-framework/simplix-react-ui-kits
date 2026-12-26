@@ -8,7 +8,7 @@
     },
     "open": "Show {{kind}} cards",
     "openHidden": "Show {{kind}} cards - one is hidden",
-    "hide": "Hide the {{title}} card",
+    "hide": "Hide the \"{{title}}\" card",
     "hideShort": "Hide",
     "show": "Show again"
   }

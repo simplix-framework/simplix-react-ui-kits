@@ -112,8 +112,12 @@ export const fileRetryStyle = defineSlotStyle({
 export const fileRowStyle = defineSlotStyle({
   slot: "console-form-file-row",
   base: "relative flex min-h-15 min-w-0 items-center gap-3 overflow-hidden rounded-lg border bg-card px-3 py-2",
-  variants: { state: { stored: "border-border", uploading: "border-border", failed: "border-destructive/50 bg-destructive/5" } },
-  defaultVariants: { state: "stored" },
+  variants: {
+    state: { stored: "border-border", uploading: "border-border", failed: "border-destructive/50 bg-destructive/5" },
+    // A file held over the row is about to take the place of the row's own.
+    dragging: { true: "border-dashed border-upload bg-upload-soft", false: "" },
+  },
+  defaultVariants: { state: "stored", dragging: false },
 });
 
 /** The name of a file over the line of its facts; it gives way to the mark and the controls beside it. */

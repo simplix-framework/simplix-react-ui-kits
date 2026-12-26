@@ -46,7 +46,7 @@ describe("the words of a notice card and its header control", () => {
         }),
       }),
     );
-    expect(out).toContain('aria-label="점검 안내 숨기기"');
+    expect(out).toContain('aria-label="“점검” 안내 숨기기"');
     expect(out).toContain('title="숨기기"');
     expect(out).not.toContain("notice.hide");
   });

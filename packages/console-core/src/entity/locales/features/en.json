@@ -142,6 +142,7 @@
       "cancel": "Cancel upload",
       "dismiss": "Clear",
       "notPicture": "This file is named as a picture, but its content is not one. Choose a {{types}} file.",
+      "oneAtATime": "Only one file can be uploaded here. Combine several pages into one file.",
       "removeNow": "{{name}} will be deleted. It has not been saved yet, so it is deleted now and cannot be restored.",
       "preview": "Preview",
       "download": "Download",
