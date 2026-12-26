@@ -91,6 +91,7 @@ version and date, then opens a fresh `Unreleased` section for the following deve
 
 ### Fixed
 
+- An `email` field of `RecordForm` takes an address typed in full-width characters as the half-width address it stands for, as the phone field does. Text under composition is left as the input method types it.
 - `SiteSelect`, `SiteComboboxControl`, `SiteCountryControl` and `SiteCountryField` take `open` and `onOpenChange`, as the date field does, so that a phone's back closes the open list and not the step behind it. A search list is opened by its own control alone: `open={false}` closes it.
 - `SiteVideoPlayer` draws a stored share of a video as it was stored, whatever the video's length: 33% of 20 seconds was drawn as 32%.
 - `NoticeBanner` speaks the title and the text of a `warn` or `bad` notice as one alert. The title alone was announced, so a screen reader said that something had failed without the reason under it. The buttons stay outside the alert.

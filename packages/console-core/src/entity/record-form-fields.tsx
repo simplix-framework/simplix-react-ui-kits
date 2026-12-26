@@ -40,6 +40,7 @@ import {
   SignatureField,
   VerdictField,
 } from "./record-form-field-parts";
+import { EmailField } from "./record-form-field-email";
 import { FileField } from "./record-form-field-file";
 import type { RecordFormFile } from "./record-form-file";
 import { ImageField } from "./record-form-field-image";
@@ -336,10 +337,10 @@ function FieldBody({ field, value, onChange, error, liveError, warning, errorsSh
       const offer = "offer" in field ? field.offer : undefined;
       const suggestions = "suggestions" in field ? offeredSuggestions(field.suggestions) : [];
       if (suggestions.length > 0) return <SuggestedTextField common={labelled} email={field.kind === "email"} value={(value as string) ?? ""} onChange={onChange} placeholder={field.placeholder} suggestions={suggestions} bound={bound} />;
+      const TextBox = field.kind === "email" ? EmailField : FormFields.TextField;
       return (
-        <FormFields.TextField
+        <TextBox
           {...labelled}
-          type={field.kind === "email" ? "email" : "text"}
           value={(value as string) ?? ""}
           onChange={onChange}
           placeholder={field.placeholder}
@@ -363,9 +364,10 @@ function FieldBody({ field, value, onChange, error, liveError, warning, errorsSh
  */
 function SuggestedTextField({ common, email, value, onChange, placeholder, suggestions, bound }: { readonly bound: { readonly id?: string; readonly "aria-describedby"?: string }; readonly common: Common; readonly email: boolean; readonly value: string; readonly onChange: (value: unknown) => void; readonly placeholder?: string; readonly suggestions: readonly string[] }) {
   const listId = useId();
+  const TextBox = email ? EmailField : FormFields.TextField;
   return (
     <>
-      <FormFields.TextField {...common} type={email ? "email" : "text"} value={value} onChange={onChange} placeholder={placeholder} inputProps={{ ...(bound.id || bound["aria-describedby"] ? bound : {}), list: listId, autoComplete: "off" }} />
+      <TextBox {...common} value={value} onChange={onChange} placeholder={placeholder} inputProps={{ ...(bound.id || bound["aria-describedby"] ? bound : {}), list: listId, autoComplete: "off" }} />
       <datalist id={listId}>
         {suggestions.map((suggestion) => (
           <option key={suggestion} value={suggestion} />
