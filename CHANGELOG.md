@@ -13,6 +13,7 @@ version and date, then opens a fresh `Unreleased` section for the following deve
 
 ### Added
 
+- `RecordColumn` takes `foldsInto`, the key of the column whose cell states this one's value under its own, with its header, while `minTableWidth` leaves it no room. A row with no value for it states nothing.
 - **console-core**: a column of `RecordList` takes `leadsBelow`, the table width under which it is drawn ahead of the others, for the column that names the row of a list that leads with a state or a time. The last line of a tile that leads to a list no longer runs under the arrow in its corner.
 - **console-core**: `ConsoleNotificationsDialog` and `NotificationMessageRows` take `shown`, the key of the message they were opened for, which is marked and takes the focus and the middle of the list.
 - `RecordTree` takes `searchPredicate`, the application's own rule for a typed word, beside `searchFields` or in their place.

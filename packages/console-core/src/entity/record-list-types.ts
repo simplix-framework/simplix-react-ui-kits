@@ -58,6 +58,13 @@ export interface RecordColumn<Row> {
    */
   readonly leadsBelow?: number;
   /**
+   * The key of the column whose cell states this value under its own, with this column's header,
+   * while {@link minTableWidth} leaves this one no room: a value the row is read for at every width.
+   * A row with no value for this column states nothing.
+   * A column marked {@link keep} is always drawn and never folds.
+   */
+  readonly foldsInto?: string;
+  /**
    * `false` on a column that names the row: the columns menu lists it checked and does not let the
    * reader switch it off. Where no column says so, the leading one is held that way.
    */

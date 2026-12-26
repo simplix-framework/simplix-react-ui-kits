@@ -10,19 +10,25 @@ import { RecordList, type RecordColumn } from "../record-list";
 
 /**
  * A list that leads with a state draws the column that names the row first once its pane is narrow
- * (`leadsBelow`), and in its place in a wide one.
+ * (`leadsBelow`), and in its place in a wide one. A column that folds (`foldsInto`) is stated under the value it names
+ * while the pane has no room for it.
  */
 
 interface Row {
   readonly id: string;
   readonly status: string;
   readonly name: string;
+  readonly expires: string;
 }
 
-const ROWS: readonly Row[] = [{ id: "1", status: "Active", name: "Alpha" }];
+const ROWS: readonly Row[] = [
+  { id: "1", status: "Active", name: "Alpha", expires: "18:00" },
+  { id: "2", status: "Ended", name: "Beta", expires: "" },
+];
 const columns: readonly RecordColumn<Row>[] = [
   { key: "status", header: "Status", field: "status" },
   { key: "name", header: "Name", field: "name", keep: true, hideable: false, leadsBelow: 440 },
+  { key: "expires", header: "Expires", field: "expires", minTableWidth: 440, foldsInto: "status" },
 ];
 
 let width = 1200;
@@ -86,5 +92,19 @@ describe("the column that names a row in a narrow list", () => {
 
   it("stands where it was declared in a wide list", () => {
     expect(headsAt(900)).toEqual(["Status", "Name"]);
+  });
+});
+
+describe("a column that folds in a narrow list", () => {
+  const cells = () => [...(host?.querySelectorAll("tbody td") ?? [])].map((cell) => cell.textContent);
+
+  it("is stated under the value of the column it names", () => {
+    headsAt(300);
+    expect(cells()).toEqual(["Alpha", "ActiveExpires 18:00", "Beta", "Ended"]);
+  });
+
+  it("is a column of its own in a wide list", () => {
+    headsAt(900);
+    expect(cells().slice(0, 3)).toEqual(["Active", "Alpha", "18:00"]);
   });
 });
