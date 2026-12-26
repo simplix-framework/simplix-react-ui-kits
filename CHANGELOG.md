@@ -92,6 +92,7 @@ version and date, then opens a fresh `Unreleased` section for the following deve
 
 ### Fixed
 
+- **console-core**: a record tab of several lists opens on the first list that holds rows when the screen names none (`openingTabList`).
 - A row of a repeated field of `RecordForm` is a group named by its number and the noun the field gives (`rowName`): its fields carry the same names in every row, and a screen reader could not tell which row a field belonged to.
 - `ConsoleNotificationsDialog` draws the title and the body of a message whole: it shared the bell's rows, which are cut at two lines, so a longer message could be read nowhere.
 - `console-core`: the English texts of an empty list and of the delete question quote a name in straight marks, as every other text does.

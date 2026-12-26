@@ -45,6 +45,19 @@ export function chosenTabList(lists: readonly RecordTabList[], picked: string | 
 }
 
 /**
+ * The list a tab opens on where the screen names none: the first that holds rows, while every list before it is known to
+ * hold none, so a tab that counts rows does not open on an empty list.
+ */
+export function openingTabList(lists: readonly RecordTabList[]): string | undefined {
+  for (const entry of lists) {
+    const count = tabListCount(entry);
+    if (count === undefined) return undefined;
+    if (count > 0) return entry.key;
+  }
+  return undefined;
+}
+
+/**
  * A tab's lists drawn one at a time: the control that names each with its count (two columns on a
  * phone), the chosen list's verbs beside it, and the chosen list under them. Each list is its own sub-list, so a list drawn
  * as the main table does not leave the next one chosen drawn as one too.
@@ -56,7 +69,9 @@ export function TabLists({ content, label }: { readonly content: RecordTabConten
   const grouped = useGroupedFigure();
   const lists = content.lists ?? [];
   const [picked, setPicked] = useState<string | undefined>(undefined);
-  const chosen = chosenTabList(lists, picked, content.defaultList);
+  // Judged as the tab opens: a list that empties or fills under the reader does not change places with another.
+  const [opened] = useState(() => openingTabList(lists));
+  const chosen = chosenTabList(lists, picked, content.defaultList ?? opened);
   if (!chosen) return null;
   const options = lists.map((entry) => {
     const count = tabListCount(entry);

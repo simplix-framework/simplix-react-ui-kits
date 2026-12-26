@@ -4,7 +4,7 @@ import { UIProvider } from "@simplix-react/ui";
 import { describe, expect, it, vi } from "vitest";
 
 import type { RecordDetailProps, RecordTabList } from "../record-detail";
-import { chosenTabList, tabListCount, tabListsCount } from "../record-tab-lists";
+import { chosenTabList, openingTabList, tabListCount, tabListsCount } from "../record-tab-lists";
 
 // The detail's import graph reads the browser's storage when it loads, and this suite renders on the server.
 vi.hoisted(() => {
@@ -63,6 +63,22 @@ describe("the list a tab keeps chosen", () => {
     expect(chosenTabList([grants, documents], "gone", "documents")?.key).toBe("documents");
     expect(chosenTabList([grants, documents], undefined, "gone")?.key).toBe("grants");
     expect(chosenTabList([], undefined, undefined)).toBeUndefined();
+  });
+});
+
+describe("the list a tab opens on where the screen names none", () => {
+  const none = rowsList("requests", "Requests", []);
+
+  it("is the first that holds rows, and the first of all while a count before it is not known", () => {
+    expect(openingTabList([none, documents])).toBe("documents");
+    expect(openingTabList([grants, documents])).toBe("grants");
+    expect(openingTabList([none, none])).toBeUndefined();
+    expect(openingTabList([{ ...none, count: undefined }, documents])).toBeUndefined();
+  });
+
+  it("draws it, and the list the screen names first where it names one", () => {
+    expect(html({ tabs: [{ key: "account", label: "Account", lists: [none, documents] }] })).toContain("Document one");
+    expect(html({ tabs: [{ key: "account", label: "Account", defaultList: "requests", lists: [none, documents] }] })).not.toContain("Document one");
   });
 });
 
