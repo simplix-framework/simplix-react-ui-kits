@@ -49,6 +49,8 @@
     "moveNamedRowUp": "{{row, number}}番目の{{name}}を上へ移動",
     "moveNamedRowDown": "{{row, number}}番目の{{name}}を下へ移動",
     "addNamedRow": "{{name}}を追加",
+    "row": "{{row, number}}行目",
+    "namedRow": "{{row, number}}番目の{{name}}",
     "rowLabel": "{{label}} {{row, number}}",
     "rowsLeftOut": "{{max, number}}件まで入力できるため、{{count, number}}件は入力していません。",
     "addEvidence": "添付",

@@ -54,6 +54,8 @@
     "moveNamedRowUp": "Move {{name}} {{row, number}} up",
     "moveNamedRowDown": "Move {{name}} {{row, number}} down",
     "addNamedRow": "Add {{name}}",
+    "row": "Row {{row, number}}",
+    "namedRow": "{{name}} {{row, number}}",
     "rowLabel": "{{label}} {{row, number}}",
     "rowsLeftOut_one": "The list takes {{max, number}}, so 1 line was left out.",
     "rowsLeftOut_other": "The list takes {{max, number}}, so {{count, number}} lines were left out.",

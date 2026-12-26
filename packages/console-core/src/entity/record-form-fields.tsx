@@ -461,7 +461,8 @@ function RepeatField({ field, common, checked, errorsShown, refused, value, onCh
     // Rows have no identity of their own until saved; the position is what the reader sees.
     // oxlint-disable-next-line no-array-index-key
     // A ruled row, not a card: the form section is already the frame, and a box per row is a box in a box.
-    <div key={index} data-repeat-row={index} onKeyDown={(event) => onKeyDown(event, index)} onPaste={(event) => onPaste(event, index)} {...partAttributes(repeatRowStyle, {})}>
+    // Its fields carry the same names in every row, so the row is a group that says which one it is.
+    <div key={index} data-repeat-row={index} role="group" aria-label={field.rowName ? t("recordForm.namedRow", { name: field.rowName, row: index + 1 }) : t("recordForm.row", { row: index + 1 })} onKeyDown={(event) => onKeyDown(event, index)} onPaste={(event) => onPaste(event, index)} {...partAttributes(repeatRowStyle, {})}>
       <Flex gap="sm" align="start">
         {/* The grid sits in a container-query wrapper, which takes no width of its own in this flex
             line: the stack takes the row's spare width and the wrapper fills it. */}
