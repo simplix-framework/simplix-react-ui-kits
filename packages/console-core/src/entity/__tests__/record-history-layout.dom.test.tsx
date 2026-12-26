@@ -103,7 +103,7 @@ describe("a RecordDetail with a progress history", () => {
     });
     for (const when of ["a", "b"]) {
       const date = aside()?.querySelector(`[data-when="${when}"]`) as HTMLElement;
-      const heading = date.parentElement?.querySelector("h6") as HTMLElement;
+      const heading = date.parentElement?.querySelector("h4") as HTMLElement;
       // The date is a sibling of the heading's line, never inside it.
       expect(heading.parentElement?.contains(date)).toBe(false);
     }

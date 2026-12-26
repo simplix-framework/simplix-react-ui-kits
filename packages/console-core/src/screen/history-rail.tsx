@@ -157,7 +157,7 @@ export function HistoryRail({ nodes, trailPlacement = "beside" }: HistoryRailPro
                   thing the rail exists to say. `active` is the step the reader is looking for, so
                   it is the one that is emphasised; `pending` and `skip` are quieter because
                   nothing has happened at them yet. */}
-              <Heading level={6} tone={HEADING_TONE[node.state]}>
+              <Heading level={6} as="h4" tone={HEADING_TONE[node.state]}>
                 {node.label}
               </Heading>
               {trailPlacement === "beside" ? node.trail : null}
