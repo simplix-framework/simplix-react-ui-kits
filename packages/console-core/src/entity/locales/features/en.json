@@ -96,7 +96,7 @@
     "refusedCheck": "Some values cannot be saved.",
     "refusedWhole": "The server did not accept this.",
     "unconfirmed": "Whether this was saved could not be confirmed.",
-    "saving": "Saving…",
+    "saving": "Saving",
     "uploadHold": "Uploading · you can save when it finishes",
     "secretKeep": "Leave blank to keep the stored value",
     "stepProgress": "Step {{step, number}} of {{total, number}} · {{label}}",
@@ -124,7 +124,7 @@
       "remove": "Delete {{name}}",
       "removeTitle": "Delete the file",
       "removeConfirm": "Delete",
-      "removing": "Deleting…",
+      "removing": "Deleting",
       "listFailed": "The files could not be read.",
       "removeFailed": "The file could not be deleted.",
       "uploadFailed": "The file could not be uploaded.",
@@ -157,7 +157,7 @@
     "unreadHint": "Reload the page to read them again. A figure that could not be read is drawn empty, which does not mean there is nothing to count."
   },
   "actionDialog": {
-    "running": "Working…",
+    "running": "Working",
     "refused": "The server did not accept this.",
     "refusedCheck": "Some values cannot be accepted.",
     "unconfirmed": "Whether this went through could not be confirmed."
@@ -214,7 +214,7 @@
     "deleteTitle": "Delete {{entity}}",
     "deleteDescription": "Delete \"{{name}}\"? This cannot be undone.",
     "cancel": "Cancel",
-    "deleting": "Deleting…",
+    "deleting": "Deleting",
     "created": "{{entity}} registered.",
     "saved": "{{entity}} saved.",
     "deleted": "{{entity}} deleted.",
@@ -227,7 +227,7 @@
   },
   "exportAction": {
     "label": "Export",
-    "running": "Exporting...",
+    "running": "Exporting",
     "failed": "The file could not be exported.",
     "format": {
       "csv": "CSV (.csv)",

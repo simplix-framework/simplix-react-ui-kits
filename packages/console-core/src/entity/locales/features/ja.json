@@ -89,7 +89,7 @@
     "refusedCheck": "保存できない値があります。",
     "refusedWhole": "サーバーがこの内容を受け付けませんでした。",
     "unconfirmed": "保存されたか確認できませんでした。",
-    "saving": "保存しています…",
+    "saving": "保存中",
     "uploadHold": "アップロード中 · 完了後に保存できます",
     "secretKeep": "空欄のままにすると保存済みの値を保持します",
     "stepProgress": "ステップ {{step, number}} / {{total, number}} · {{label}}",
@@ -117,7 +117,7 @@
       "remove": "{{name}}を削除",
       "removeTitle": "ファイルの削除",
       "removeConfirm": "削除",
-      "removing": "削除中…",
+      "removing": "削除中",
       "listFailed": "ファイル一覧を読み込めませんでした。",
       "removeFailed": "ファイルを削除できませんでした。",
       "uploadFailed": "ファイルをアップロードできませんでした。",
@@ -150,7 +150,7 @@
     "unreadHint": "画面を再読み込みしてもう一度お試しください。読み込めなかった数値は空で表示され、該当がないという意味ではありません。"
   },
   "actionDialog": {
-    "running": "処理しています…",
+    "running": "処理中",
     "refused": "サーバーがこの内容を受け付けませんでした。",
     "refusedCheck": "受け付けられない値があります。",
     "unconfirmed": "処理されたか確認できませんでした。"
@@ -205,7 +205,7 @@
     "deleteTitle": "{{entity}}を削除",
     "deleteDescription": "「{{name}}」を削除します。元に戻せません。",
     "cancel": "キャンセル",
-    "deleting": "削除しています…",
+    "deleting": "削除中",
     "created": "{{entity}}を登録しました。",
     "saved": "{{entity}}を保存しました。",
     "deleted": "{{entity}}を削除しました。",
@@ -218,7 +218,7 @@
   },
   "exportAction": {
     "label": "エクスポート",
-    "running": "エクスポート中...",
+    "running": "エクスポート中",
     "failed": "ファイルをエクスポートできませんでした。",
     "format": {
       "csv": "CSV (.csv)",

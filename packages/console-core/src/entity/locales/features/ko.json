@@ -89,7 +89,7 @@
     "refusedCheck": "저장할 수 없는 값이 있습니다.",
     "refusedWhole": "서버가 이 내용을 받지 않았습니다.",
     "unconfirmed": "저장되었는지 확인하지 못했습니다.",
-    "saving": "저장하는 중…",
+    "saving": "저장하는 중",
     "uploadHold": "업로드 중 · 완료 후 저장 가능",
     "secretKeep": "비워 두면 저장된 값을 그대로 둡니다",
     "stepProgress": "{{step, number}} / {{total, number}} 단계 · {{label}}",
@@ -117,7 +117,7 @@
       "remove": "{{name}} 삭제",
       "removeTitle": "파일 삭제",
       "removeConfirm": "삭제",
-      "removing": "삭제 중…",
+      "removing": "삭제하는 중",
       "listFailed": "파일 목록을 불러오지 못했습니다.",
       "removeFailed": "파일을 삭제하지 못했습니다.",
       "uploadFailed": "파일 업로드에 실패했습니다.",
@@ -150,7 +150,7 @@
     "unreadHint": "화면을 새로 고쳐 다시 불러와 주세요. 불러오지 못한 수치는 비어 있는 것으로 표시되며, 해당하는 항목이 없다는 뜻이 아닙니다."
   },
   "actionDialog": {
-    "running": "처리하는 중…",
+    "running": "처리하는 중",
     "refused": "서버가 이 요청을 받지 않았습니다.",
     "refusedCheck": "받을 수 없는 값이 있습니다.",
     "unconfirmed": "요청이 처리되었는지 확인하지 못했습니다."
@@ -205,7 +205,7 @@
     "deleteTitle": "{{entity}} 삭제",
     "deleteDescription": "“{{name}}” 항목을 삭제합니다. 되돌릴 수 없습니다.",
     "cancel": "취소",
-    "deleting": "삭제하는 중…",
+    "deleting": "삭제하는 중",
     "created": "{{entity, josa(을/를)}} 등록했습니다.",
     "saved": "{{entity, josa(을/를)}} 저장했습니다.",
     "deleted": "{{entity, josa(을/를)}} 삭제했습니다.",
@@ -218,7 +218,7 @@
   },
   "exportAction": {
     "label": "내보내기",
-    "running": "내보내는 중...",
+    "running": "내보내는 중",
     "failed": "파일을 내보내지 못했습니다.",
     "format": {
       "csv": "CSV (.csv)",

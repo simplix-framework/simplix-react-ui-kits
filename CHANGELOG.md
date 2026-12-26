@@ -94,6 +94,7 @@ version and date, then opens a fresh `Unreleased` section for the following deve
 
 ### Fixed
 
+- The words a button of `RecordForm`, a delete, a command and an export show while they run end without dots ("Saving", 「저장하는 중」, 「保存中」), and every running word of Korean and Japanese has one form.
 - **console-core**: an `ActionDialog` whose `onSubmit` throws at once draws the refusal, as one whose promise rejects does: the error left the click before the dialog read it, and the press did nothing.
 - **console-core**: the steps of a history are headed by an `h4`, one level under its title: they stood at `h6` by the size they are drawn in, which is the same.
 - **console-core**: a record and a form are titled by an `h2`, their lists, steps and histories by an `h3` like their sections, and the product's name in the top bar is no heading: the titles stood at `h4`, `h5` and `h6` by the size they are drawn in, so a reader going by headings met the sections of a record ahead of the record. The sizes are the same.
