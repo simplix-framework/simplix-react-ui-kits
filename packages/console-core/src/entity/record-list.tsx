@@ -15,6 +15,7 @@ import {
   SearchOperator,
   filtersOutsideForced,
   useCrudList,
+  useRowSelection,
   type FilterDef,
   type ListHook,
   type RowActionDef,
@@ -276,10 +277,12 @@ export function RecordList<Row>({
   ) : null;
 
   const selectable = bulkActions !== undefined && bulkActions.length > 0;
-  const selectedRows = selectable ? [...list.selection.selected].sort((a, b) => a - b).flatMap((index) => (list.data[index] === undefined ? [] : [list.data[index]!])) : [];
+  // By record: a page turned, a chip pressed or a new record at the top of the list never moves the ticks onto other rows.
+  const selection = useRowSelection(list.data, rowId);
   const runBulk = (action: RecordBulkAction<Row>) => {
-    const outcome = action.run(selectedRows);
-    list.selection.clear();
+    const outcome = action.run(selection.rows, selection.clear);
+    // An action that only asked keeps the rows, for a reader who closes its question; one that could do nothing does too.
+    if (outcome && outcome.tone !== "warning") selection.clear();
     if (outcome) announceOutcome(outcome, t("recordList.undo"));
   };
 
@@ -352,9 +355,9 @@ export function RecordList<Row>({
         activeRowId={activeRowId ?? null}
         onRowClick={onRowClick}
         selectable={selectable}
-        selectedIndices={selectable ? list.selection.selected : undefined}
-        onSelectionChange={selectable ? list.selection.toggle : undefined}
-        onSelectAll={selectable ? () => list.selection.toggleAll(list.data) : undefined}
+        selectedIndices={selectable ? selection.selected : undefined}
+        onSelectionChange={selectable ? selection.toggle : undefined}
+        onSelectAll={selectable ? selection.toggleAll : undefined}
         keyboardNav={keyboard}
         density="compact"
         sort={on("sort") && list.sort.field ? { field: list.sort.field, direction: list.sort.direction } : null}
@@ -513,9 +516,9 @@ export function RecordList<Row>({
       // as wide as the half to its right, and its buttons fell to a second line.
       <div className="pointer-events-none fixed bottom-12 left-1/2 z-40 w-max max-w-screen -translate-x-1/2 [&>[data-open=true]]:pointer-events-auto">
       <BulkActionBar
-        count={selectedRows.length}
+        count={selection.rows.length}
         countLabel={t("recordList.selected")}
-        onClear={list.selection.clear}
+        onClear={selection.clear}
         clearLabel={t("recordList.clearSelection")}
       >
         {bulkActions.map((action) => (

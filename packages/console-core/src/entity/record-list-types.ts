@@ -167,10 +167,14 @@ export interface RecordBulkAction<Row> {
   readonly label: string;
   readonly icon?: ReactNode;
   /**
-   * Runs on the selected rows, which are then let go. Returning an outcome reports it in a toast;
-   * an action that asks first (a dialog) reports through {@link announceOutcome} once it has run.
+   * Runs on the selected rows. Returning an outcome reports it in a toast and lets the rows go; one
+   * of tone `warning` says that nothing was done, so the rows stay selected.
+   *
+   * <p>An action that asks first (a dialog) returns nothing: the rows stay selected under its
+   * question, for a reader who closes it. Once it has run it reports through
+   * {@link announceOutcome} and calls `letGo`. Rows it deleted leave the list and need no call.
    */
-  readonly run: (rows: readonly Row[]) => RecordOutcome | void;
+  readonly run: (rows: readonly Row[], letGo: () => void) => RecordOutcome | void;
 }
 
 /**

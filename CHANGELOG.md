@@ -93,6 +93,7 @@ version and date, then opens a fresh `Unreleased` section for the following deve
 
 ### Fixed
 
+- The rows a reader ticks in `RecordList` are kept by the record and not by where they stand: a page turned, a chip pressed, another sort or a new record at the top moved the ticks onto other rows, and an action of `bulkActions` (a delete among them) asked about records nobody had chosen. A bulk action that only asks keeps the rows ticked under its question, so closing it loses nothing; `run` receives `letGo` to end the selection once the action was done, and an outcome of tone `warning` keeps the rows too.
 - **console-core**: a picture field and a sealed-file field take none of several files dropped at once and say that one is taken, where they took the first and left the others out in silence; a file dropped on the row of a stored file takes its place, where the browser opened it in a new tab. The button that hides a notice quotes its title
 - **console-core**: a record tab of several lists opens on the first list that holds rows when the screen names none (`openingTabList`).
 - A row of a repeated field of `RecordForm` is a group named by its number and the noun the field gives (`rowName`): its fields carry the same names in every row, and a screen reader could not tell which row a field belonged to.
