@@ -278,10 +278,14 @@ export const tileGoStyle = defineSlotStyle({
   defaultVariants: {},
 });
 
-/** A tile that leads to its list: the link over the card carries the card's radius and the shared halo. */
+/**
+ * A tile that leads to its list: the link over the card carries the card's radius and the shared
+ * halo. The card's last line ends before the arrow in its corner ({@link tileGoStyle}): a line that
+ * just fits the card ran under it.
+ */
 export const tileLinkStyle = defineSlotStyle({
   slot: "console-tile-link",
-  base: "rounded-lg focus-visible:outline-none focus-visible:shadow-[var(--focus-halo)]",
+  base: "rounded-lg [&_[data-slot=stat-card-footer]]:pe-4 focus-visible:outline-none focus-visible:shadow-[var(--focus-halo)]",
   variants: {},
   defaultVariants: {},
 });

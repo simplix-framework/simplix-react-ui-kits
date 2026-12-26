@@ -3133,7 +3133,7 @@
     @apply hover:bg-accent hover:text-foreground;
   }
   :where([data-slot="console-tile-link"])[data-s-console-tile-link] {
-    @apply focus-visible:outline-none focus-visible:shadow-[var(--focus-halo)];
+    @apply [&_[data-slot=stat-card-footer]]:pe-4 focus-visible:outline-none focus-visible:shadow-[var(--focus-halo)];
   }
   :where([data-slot="console-tile-press"])[data-s-console-tile-press] {
     @apply focus-visible:outline-none focus-visible:shadow-[var(--focus-halo)];

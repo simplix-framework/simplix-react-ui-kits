@@ -52,6 +52,12 @@ export interface RecordColumn<Row> {
    */
   readonly keep?: boolean;
   /**
+   * The table width below which the column is drawn ahead of the others: the one that names the row
+   * of a list that leads with a state or a time, which a narrow pane beside a record leaves no room
+   * for the name after. The columns menu and a card keep the declared order.
+   */
+  readonly leadsBelow?: number;
+  /**
    * `false` on a column that names the row: the columns menu lists it checked and does not let the
    * reader switch it off. Where no column says so, the leading one is held that way.
    */

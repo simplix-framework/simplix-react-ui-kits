@@ -482,6 +482,7 @@ export function RecordList<Row>({
             width={column.width}
             minWidth={column.width === undefined ? column.minWidth : undefined}
             minTableWidth={column.minTableWidth}
+            leadsBelow={column.leadsBelow}
             hideable={!naming.has(column.key)}
             fitContent={wholeColumns.has(column.key)}
             align={column.align}
