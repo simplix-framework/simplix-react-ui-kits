@@ -100,13 +100,20 @@ export interface SubmitSettling {
 }
 
 /**
- * Follows a decision after it was run: a plain return is done at once; a promise is pending until
- * it settles, then done on success and refused on rejection.
+ * Runs a decision and follows it: a plain return is done at once, a throw is refused, and a promise
+ * is pending until it settles, then done on success and refused on rejection.
  *
- * @param sent what the decision's `onSubmit` returned
+ * @param send runs the decision's `onSubmit`
  * @param on what to do as it moves
  */
-export function settleSubmit(sent: void | Promise<unknown>, on: SubmitSettling): void {
+export function settleSubmit(send: () => void | Promise<unknown>, on: SubmitSettling): void {
+  let sent: void | Promise<unknown>;
+  try {
+    sent = send();
+  } catch (error) {
+    on.refused(error);
+    return;
+  }
   if (!sent || typeof (sent as Promise<unknown>).then !== "function") {
     on.done();
     return;
@@ -256,7 +263,7 @@ function ActionDialogBody({
               const values = form.values;
               // The render that switches the guard off happens before the decision runs.
               flushSync(() => setDeciding(true));
-              settleSubmit(submit.onSubmit(values), {
+              settleSubmit(() => submit.onSubmit(values), {
                 pending: setPending,
                 done: () => onOpenChange(false),
                 // The typed reason stays in the form, which this dialog still holds.

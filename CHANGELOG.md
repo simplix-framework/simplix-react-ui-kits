@@ -93,6 +93,7 @@ version and date, then opens a fresh `Unreleased` section for the following deve
 
 ### Fixed
 
+- **console-core**: an `ActionDialog` whose `onSubmit` throws at once draws the refusal, as one whose promise rejects does: the error left the click before the dialog read it, and the press did nothing.
 - **console-core**: the steps of a history are headed by an `h4`, one level under its title: they stood at `h6` by the size they are drawn in, which is the same.
 - **console-core**: a record and a form are titled by an `h2`, their lists, steps and histories by an `h3` like their sections, and the product's name in the top bar is no heading: the titles stood at `h4`, `h5` and `h6` by the size they are drawn in, so a reader going by headings met the sections of a record ahead of the record. The sizes are the same.
 - The rows a reader ticks in `RecordList` are kept by the record and not by where they stand: a page turned, a chip pressed, another sort or a new record at the top moved the ticks onto other rows, and an action of `bulkActions` (a delete among them) asked about records nobody had chosen. A bulk action that only asks keeps the rows ticked under its question, so closing it loses nothing; `run` receives `letGo` to end the selection once the action was done, and an outcome of tone `warning` keeps the rows too.

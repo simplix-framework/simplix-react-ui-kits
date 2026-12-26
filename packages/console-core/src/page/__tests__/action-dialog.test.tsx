@@ -9,7 +9,7 @@ import { settleSubmit } from "../action-dialog";
 /** Records what `settleSubmit` told its caller, in order. */
 function follow(sent: void | Promise<unknown>) {
   const told: string[] = [];
-  settleSubmit(sent, {
+  settleSubmit(() => sent, {
     pending: (pending) => told.push(`pending:${pending}`),
     done: () => told.push("done"),
     refused: (error) => told.push(`refused:${(error as Error).message}`),
@@ -42,6 +42,15 @@ describe("settleSubmit", () => {
     await Promise.resolve();
     expect(told).toEqual(["pending:true", "pending:false", "refused:Already revoked"]);
     expect(told).not.toContain("done");
+  });
+
+  it("takes a throw for a refusal too, which said nothing on the dialog before", () => {
+    const told: string[] = [];
+    const gone = () => {
+      throw new Error("Already checked in");
+    };
+    settleSubmit(gone, { pending: () => told.push("pending"), done: () => told.push("done"), refused: (error) => told.push(`refused:${(error as Error).message}`) });
+    expect(told).toEqual(["refused:Already checked in"]);
   });
 });
 
