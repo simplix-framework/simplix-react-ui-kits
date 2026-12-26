@@ -884,7 +884,7 @@ export function RecordForm({ title, titleHidden = false, sections, notices, note
         // form knows how much is still below. A hidden title with nothing beside it leaves no header.
         headed ? (
           <Stack gap="none" minSize>
-            <Heading level={4} className={titleHidden ? "sr-only" : undefined}>{title}</Heading>
+            <Heading level={4} as="h2" className={titleHidden ? "sr-only" : undefined}>{title}</Heading>
             {stepped ? (
               <Text as="span" size="caption" tone="muted" aria-live="polite" data-form-progress>
                 {t("recordForm.stepProgress", { step: step + 1, total: sections.length + 1, label: stepLabels[step] })}
@@ -961,7 +961,7 @@ export function RecordForm({ title, titleHidden = false, sections, notices, note
       }
     >
       {headed ? null : (
-        <Heading level={4} className="sr-only">
+        <Heading level={4} as="h2" className="sr-only">
           {title}
         </Heading>
       )}

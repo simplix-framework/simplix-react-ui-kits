@@ -59,6 +59,6 @@ describe("RecordDetail title", () => {
     const out = html({ title: "subscription.updated", titleCode: true, sections });
     expect(out).toMatch(/<code[^>]*>subscription\.updated<\/code>/);
     // The code face sits inside the heading, so the head keeps its place and truncation.
-    expect(out).toMatch(/<h4[^>]*><code/);
+    expect(out).toMatch(/<h2[^>]*><code/);
   });
 });

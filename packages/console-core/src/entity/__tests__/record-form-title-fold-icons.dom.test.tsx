@@ -62,7 +62,7 @@ function visibleText(element: Element): string {
 }
 
 const header = () => host?.querySelector('[data-crud-slot="header"]');
-const titleHeading = () => [...(host?.querySelectorAll("h4") ?? [])].find((one) => one.textContent === "Policy");
+const titleHeading = () => [...(host?.querySelectorAll("h2") ?? [])].find((one) => one.textContent === "Policy");
 
 describe("the fold-all controls", () => {
   it("are icon buttons named by the kit's words, in the verb's icon-only form", () => {

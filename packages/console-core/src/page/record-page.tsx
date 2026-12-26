@@ -53,8 +53,9 @@ function Head({ header, back, close, flow = true }: { readonly header: RecordPag
     <Stack gap="xs" minSize flex>
       {back ? <BackControl back={back} close={close} /> : null}
       <Flex align="center" gap="sm" wrap minSize>
-        {/* As a page the record's identifier is the page's heading; in a panel it heads the panel. */}
-        <Heading level={back ? 1 : 4}>{header.title}</Heading>
+        {/* As a page the record's identifier is the page's heading; in a panel it heads the panel, one step over the
+            sections of the record, whatever size it is drawn in. */}
+        <Heading level={back ? 1 : 4} as={back ? "h1" : "h2"}>{header.title}</Heading>
         {header.badges.length > 0 ? <RecordValueView value={{ badges: header.badges }} /> : null}
       </Flex>
       {header.subtitle ? (

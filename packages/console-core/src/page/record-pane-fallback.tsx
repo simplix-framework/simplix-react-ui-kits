@@ -28,7 +28,7 @@ export function RecordPaneFallback({ isLoading, isError, onRetry, notFoundMessag
   useToldInPane(pane?.recordId);
   const error = unread ? unread.error : isError ? undefined : NO_RECORD;
   return (
-    <CrudDetail header={pane ? <Heading level={4}>{pane.title}</Heading> : undefined} onClose={pane?.close} footer={<CrudDetail.DefaultActions onClose={pane?.close} />}>
+    <CrudDetail header={pane ? <Heading level={4} as="h2">{pane.title}</Heading> : undefined} onClose={pane?.close} footer={<CrudDetail.DefaultActions onClose={pane?.close} />}>
       {isLoading ? (
         // Inside the frame the framework draws its own spinner.
         <QueryFallback isLoading />

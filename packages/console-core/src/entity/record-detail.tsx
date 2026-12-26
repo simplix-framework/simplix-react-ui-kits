@@ -182,7 +182,7 @@ export function RecordTabBody({ content, count, label }: { readonly content: Rec
       {content.list ? (
         content.listTitle ? (
           <Stack gap="xs">
-            <Heading level={5}>{content.listTitle}</Heading>
+            <Heading level={5} as="h3">{content.listTitle}</Heading>
             <SubList list={content.list} count={count} />
           </Stack>
         ) : (
@@ -192,7 +192,7 @@ export function RecordTabBody({ content, count, label }: { readonly content: Rec
       {content.lists && content.lists.length > 0 ? <TabLists content={content} label={label} /> : null}
       {content.matrix ? (
         <Stack gap="xs">
-          {content.matrix.title ? <Heading level={5}>{content.matrix.title}</Heading> : null}
+          {content.matrix.title ? <Heading level={5} as="h3">{content.matrix.title}</Heading> : null}
           <PermissionMatrix corner={content.matrix.corner} columns={content.matrix.columns} rows={content.matrix.rows} onToggle={content.matrix.onToggle} />
         </Stack>
       ) : null}
@@ -352,7 +352,7 @@ export function RecordDetail({
 
   if (unread) {
     return (
-      <CrudDetail header={namedByDialog ? undefined : <Heading level={4}>{title}</Heading>} onClose={onClose} footer={<CrudDetail.DefaultActions {...(onBack ? { onBack } : { onClose })} />}>
+      <CrudDetail header={namedByDialog ? undefined : <Heading level={4} as="h2">{title}</Heading>} onClose={onClose} footer={<CrudDetail.DefaultActions {...(onBack ? { onBack } : { onClose })} />}>
         <div role="alert">
           <UnreadableRecord record={tTiles("unreadable.record")} error={unread.error} size="sm" onRetry={unread.retry} />
         </div>
@@ -368,7 +368,7 @@ export function RecordDetail({
           {avatar !== undefined ? <InitialsAvatar name={title} seed={avatar} size="lg" /> : null}
           <Stack gap="none" minSize>
             <Flex align="center" gap="sm" wrap minSize>
-              {namedByDialog ? null : <Heading level={4}>{titleCode ? <Text as="code" font="mono">{title}</Text> : title}</Heading>}
+              {namedByDialog ? null : <Heading level={4} as="h2">{titleCode ? <Text as="code" font="mono">{title}</Text> : title}</Heading>}
               {status ? <RecordValueView value={{ badge: status }} /> : null}
             </Flex>
             {subtitle ? <span {...slotAttributes(recordHeadSubtitleStyle, {})}>{subtitle}</span> : null}

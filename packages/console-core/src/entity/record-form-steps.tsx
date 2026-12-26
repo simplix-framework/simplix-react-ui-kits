@@ -125,7 +125,7 @@ export function RecordFormReview({
         if (rows.length === 0) return null;
         return (
           <section key={section.key} aria-label={section.title ?? section.key}>
-            {section.title ? <Heading level={5}>{section.title}</Heading> : null}
+            {section.title ? <Heading level={5} as="h3">{section.title}</Heading> : null}
             <dl {...partAttributes(stepReviewRowsStyle, {})}>
               {rows.map((field) => (
                 <div key={field.key} {...partAttributes(stepReviewRowStyle, {})}>

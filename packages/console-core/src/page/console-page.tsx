@@ -254,7 +254,7 @@ export function ConsolePage({
           ))}
         </Flex>
       ) : null}
-      {spec.bodyTitle ? <Heading level={3}>{spec.bodyTitle}</Heading> : null}
+      {spec.bodyTitle ? <Heading level={3} as="h2">{spec.bodyTitle}</Heading> : null}
       {body}
       {spec.dialogs}
     </Stack>,

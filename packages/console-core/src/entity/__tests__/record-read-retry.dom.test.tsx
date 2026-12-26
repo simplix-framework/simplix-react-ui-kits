@@ -69,7 +69,7 @@ describe("the failed-read notice of a record", () => {
     expect(read).toHaveBeenCalledTimes(2);
     // The record answered: the notice is gone and the record is titled by its name.
     expect(noticeText()).not.toContain("unreadable");
-    expect(host?.querySelector("h4")?.textContent).toBe("Tea");
+    expect(host?.querySelector("h2")?.textContent).toBe("Tea");
   });
 
   it("keeps the action its screen gave it", async () => {

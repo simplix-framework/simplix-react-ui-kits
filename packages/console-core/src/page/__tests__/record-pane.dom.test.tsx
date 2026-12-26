@@ -89,7 +89,7 @@ const settle = () => act(async () => void (await new Promise((resolve) => setTim
 // With no translation adapter the kit's words are their keys.
 const pane = () => document.body.querySelector('[data-testid="crud-detail"]');
 const button = (name: string) => [...(pane()?.querySelectorAll("button") ?? [])].find((one) => (one.getAttribute("aria-label") ?? one.textContent?.trim()) === name);
-const title = () => pane()?.querySelector("h4")?.textContent;
+const title = () => pane()?.querySelector("h2")?.textContent;
 
 describe("a form whose record is not there", () => {
   it.each(["dialog", "panel", "drawer", "page"] as const)("says so under the page's title with the way back, as a %s", async (presentation) => {

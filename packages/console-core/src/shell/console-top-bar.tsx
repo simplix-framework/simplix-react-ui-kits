@@ -274,9 +274,12 @@ export function ConsoleTopBar({
             const brand = (
               <Flex align="center" gap="xs" shrink={false} {...partAttributes(previewBrandStyle, {})}>
                 {mark}
-                <Heading level={6} {...partAttributes(previewTitleStyle, {})}>
-                  {title}
-                </Heading>
+                {/* The product's name in a heading's look: it heads nothing, and a mark that says it leaves it out. */}
+                {title ? (
+                  <Heading level={6} role="none" {...partAttributes(previewTitleStyle, {})}>
+                    {title}
+                  </Heading>
+                ) : null}
                 {badge && <span {...slotAttributes(previewBadgeStyle, {})}>{badge}</span>}
               </Flex>
             );

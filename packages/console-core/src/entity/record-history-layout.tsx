@@ -74,7 +74,7 @@ export function RecordHistoryLayout({
       {layout.wide ? (
         <aside aria-label={history.title} {...slotAttributes(historyAsideStyle, { bleed: inPeek, roomy: historyIsRoomy(history) })}>
           <div {...partAttributes(historyAsideLeadStyle, {})}>
-            <Heading level={5}>{history.title}</Heading>
+            <Heading level={5} as="h3">{history.title}</Heading>
             {history.description ? (
               <Text size="caption" tone="muted">
                 {history.description}
