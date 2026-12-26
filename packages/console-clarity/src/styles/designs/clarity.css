@@ -2068,6 +2068,9 @@
   [data-slot="console-notifications-message"][data-unread="true"][data-s-console-notifications-message] {
     @apply bg-[color-mix(in_srgb,var(--action-confirm)_6%,var(--card))];
   }
+  [data-slot="console-notifications-message"][data-shown="true"][data-s-console-notifications-message] {
+    @apply outline-2 -outline-offset-2 outline-[var(--action-confirm)];
+  }
   [data-slot="console-notifications-remove"][data-slot][data-s-console-notifications-remove] {
     @apply pr-1 text-muted-foreground;
   }

@@ -23,6 +23,8 @@ afterEach(() => {
 
 type Props = ConsoleNotificationsDialogProps<"all" | "unread", "today" | "week", "any" | "visit">;
 
+let redraw: (next: Partial<Props>) => void;
+
 function draw(props: Partial<Props>) {
   host = document.createElement("div");
   document.body.append(host);
@@ -37,7 +39,8 @@ function draw(props: Partial<Props>) {
     empty: "No messages",
     pagination: { page: 1, totalPages: 0, range: "0 / 0", previous: "Previous", next: "Next", onPageChange: () => undefined },
   };
-  act(() => root?.render(createElement(UIProvider, { children: createElement(ConsoleNotificationsDialog<"all" | "unread", "today" | "week", "any" | "visit">, { ...base, ...props }) })));
+  redraw = (next) => act(() => root?.render(createElement(UIProvider, { children: createElement(ConsoleNotificationsDialog<"all" | "unread", "today" | "week", "any" | "visit">, { ...base, ...next }) })));
+  redraw(props);
   return document.body;
 }
 
@@ -59,6 +62,26 @@ describe("ConsoleNotificationsDialog", () => {
     expect(body()).toBe("true");
     act(() => root?.render(createElement(UIProvider, { children: createElement(NotificationMessageRows, { messages: [message] }) })));
     expect(body()).toBe("false");
+  });
+
+  it("leads to the message it was opened for, once, also where its page is read after the opening", () => {
+    const messages = ["n1", "n2", "n3"].map((key) => ({ key, title: key, onOpen: () => undefined }));
+    const rowOf = (key: string) => [...document.querySelectorAll<HTMLElement>('[data-slot="console-notifications-message"]')].find((row) => row.textContent === key)!;
+    const pagination = { page: 1, totalPages: 1, range: "1-3 / 3", previous: "Previous", next: "Next", onPageChange: () => undefined };
+    draw({ shown: "n3", messages, pagination });
+    expect(rowOf("n3").contains(document.activeElement)).toBe(true);
+    expect([rowOf("n3").dataset.shown, rowOf("n1").dataset.shown]).toEqual(["true", "false"]);
+    act(() => root?.unmount());
+    host?.remove();
+
+    const drawn = draw({ shown: "n3", messages: [], messagesUnread: { text: "Reading" }, pagination });
+    expect(drawn.querySelector('[role="dialog"]')).toBe(document.activeElement);
+    redraw({ shown: "n3", messages, pagination });
+    expect(rowOf("n3").contains(document.activeElement)).toBe(true);
+    // The focus the reader moved on stays where it is.
+    act(() => rowOf("n1").querySelector("button")!.focus());
+    redraw({ shown: "n3", messages: [...messages], pagination });
+    expect(rowOf("n1").contains(document.activeElement)).toBe(true);
   });
 
   it("lists the messages with a removing press each, and chooses a kind", () => {

@@ -76,8 +76,12 @@ export const notificationsRuleStyle = defineSlotStyle({
 export const notificationsMessageStyle = defineSlotStyle({
   slot: "console-notifications-message",
   base: "rounded-lg transition-colors duration-[var(--dur-fast)] hover:bg-muted",
-  variants: { unread: { true: "bg-[color-mix(in_srgb,var(--action-confirm)_6%,var(--card))]", false: "" } },
-  defaultVariants: { unread: false },
+  variants: {
+    unread: { true: "bg-[color-mix(in_srgb,var(--action-confirm)_6%,var(--card))]", false: "" },
+    // The message the list was opened for.
+    shown: { true: "outline-2 -outline-offset-2 outline-[var(--action-confirm)]", false: "" },
+  },
+  defaultVariants: { unread: false, shown: false },
 });
 
 /** The message's own press: its mark, title, body and time. */

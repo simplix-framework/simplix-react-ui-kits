@@ -13,6 +13,7 @@ version and date, then opens a fresh `Unreleased` section for the following deve
 
 ### Added
 
+- **console-core**: `ConsoleNotificationsDialog` and `NotificationMessageRows` take `shown`, the key of the message they were opened for, which is marked and takes the focus and the middle of the list.
 - `RecordTree` takes `searchPredicate`, the application's own rule for a typed word, beside `searchFields` or in their place.
 - A section of a form draws its `description`: under its title, or over its fields where it has none. A stepped form says it once, over the step.
 - The `password` kind of a form draws the button that shows what was typed (where it makes no `offer`), and takes `autoComplete`: `new-password` unless the form says `current-password`.

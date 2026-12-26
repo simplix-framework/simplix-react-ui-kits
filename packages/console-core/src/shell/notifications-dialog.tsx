@@ -48,6 +48,8 @@ export interface ConsoleNotificationsDialogProps<R extends string, P extends str
   readonly settleAll?: NotificationsPress;
   /** The messages of the page in force, newest first. */
   readonly messages: readonly NotificationMessage[];
+  /** The key of the message the dialog was opened for: it is marked, and takes the focus and the middle of the list. */
+  readonly shown?: string;
   /**
    * Set while the page was not read, or not again: said over the messages that stand, in the place of
    * `empty` where there are none. The foot then writes no range and moves between no pages until
@@ -88,6 +90,7 @@ export function ConsoleNotificationsDialog<R extends string, P extends string, K
   kinds,
   settleAll,
   messages,
+  shown,
   messagesUnread,
   empty,
   note,
@@ -95,7 +98,16 @@ export function ConsoleNotificationsDialog<R extends string, P extends string, K
 }: ConsoleNotificationsDialogProps<R, P, K>) {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <BoundedDialogContent width="lg">
+      <BoundedDialogContent
+        width="lg"
+        onOpenAutoFocus={(event) => {
+          if (shown === undefined) return;
+          // The message takes the focus, which waits on the dialog itself while the page is read.
+          event.preventDefault();
+          const content = event.currentTarget as HTMLElement;
+          if (!content.contains(document.activeElement)) content.focus();
+        }}
+      >
         <DialogHeader>
           <DialogTitle>
             {/* The title keeps its own slot, so the bell and the name are laid out inside it. */}
@@ -123,7 +135,7 @@ export function ConsoleNotificationsDialog<R extends string, P extends string, K
         {messages.length > 0 || messagesUnread ? (
           <div className="flex min-w-0 flex-col" {...slotAttributes(notificationsDialogListStyle, {})}>
             {messagesUnread ? <NotificationsUnreadLine unread={messagesUnread} /> : null}
-            {messages.length > 0 ? <NotificationMessageRows messages={messages} settleAll={settleAll} whole /> : null}
+            {messages.length > 0 ? <NotificationMessageRows messages={messages} settleAll={settleAll} whole shown={shown} /> : null}
           </div>
         ) : (
           <div className="flex flex-col items-center" {...slotAttributes(notificationsEmptyStyle, {})}>

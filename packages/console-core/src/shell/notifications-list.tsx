@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { BellIcon, BellOffIcon, CheckCheckIcon, ChevronRightIcon, ClipboardListIcon, InboxIcon, Trash2Icon } from "lucide-react";
 import { Badge, Button } from "@simplix-react/ui";
 import { slotAttributes } from "@simplix-react/ui/design";
@@ -225,9 +225,19 @@ function WaitingRows({ areas }: { readonly areas: readonly NotificationArea[] })
  * removed carries its own removing press at its end. The press that settles every message stands at
  * the end of the first heading, right over the list, so it costs no line of its own; messages with
  * no day give it a line of its own. A title and a body are cut at two lines, except where the list is the place they are
- * read in (`whole`).
+ * read in (`whole`). The message the reader came for (`shown`, its key) is marked, and takes the focus and the middle of
+ * the list once, when it first stands.
  */
-export function NotificationMessageRows({ messages, settleAll, whole = false }: { readonly messages: readonly NotificationMessage[]; readonly settleAll?: NotificationsPress; readonly whole?: boolean }) {
+export function NotificationMessageRows({ messages, settleAll, whole = false, shown }: { readonly messages: readonly NotificationMessage[]; readonly settleAll?: NotificationsPress; readonly whole?: boolean; readonly shown?: string }) {
+  const shownRow = useRef<HTMLButtonElement>(null);
+  const led = useRef<string | undefined>(undefined);
+  const stands = shown !== undefined && messages.some((message) => message.key === shown);
+  useEffect(() => {
+    if (!stands || led.current === shown) return;
+    led.current = shown;
+    shownRow.current?.focus({ preventScroll: true });
+    shownRow.current?.scrollIntoView?.({ block: "center" });
+  }, [stands, shown]);
   const press = settleAll ? <ConsoleNotificationsSettleAll settleAll={settleAll} /> : null;
   return (
     <>
@@ -248,8 +258,8 @@ export function NotificationMessageRows({ messages, settleAll, whole = false }: 
                 {withPress ? press : null}
               </div>
             ) : null}
-            <div className="flex min-w-0 items-center" {...slotAttributes(notificationsMessageStyle, { unread })}>
-              <button type="button" className="flex min-w-0 flex-1 items-center" onClick={message.onOpen} {...slotAttributes(notificationsMessageBodyStyle, {})}>
+            <div className="flex min-w-0 items-center" {...slotAttributes(notificationsMessageStyle, { unread, shown: message.key === shown })}>
+              <button ref={message.key === shown ? shownRow : undefined} type="button" className="flex min-w-0 flex-1 items-center" onClick={message.onOpen} {...slotAttributes(notificationsMessageBodyStyle, {})}>
                 {/* The unread dot sits on the kind's mark, so the time keeps the middle of the row. */}
                 <span aria-hidden className="relative flex shrink-0 items-center justify-center" {...slotAttributes(notificationsKindStyle, { tone: message.tone ?? "neutral" })}>
                   {message.icon ?? null}
