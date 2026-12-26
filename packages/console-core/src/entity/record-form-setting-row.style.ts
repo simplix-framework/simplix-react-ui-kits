@@ -50,10 +50,10 @@ export const settingRowFactsStyle = defineSlotStyle({
   defaultVariants: {},
 });
 
-/** What the setting covers, one item per line behind a small dot. */
+/** What the setting covers, one item per line behind a small dot, which stands on the first line of an item that wraps. */
 export const settingRowCoversStyle = defineSlotStyle({
   slot: "console-setting-row-covers",
-  base: "flex flex-col gap-0.5 text-sm text-muted-foreground [&_li]:flex [&_li]:items-center [&_li]:gap-2 [&_li]:before:size-1 [&_li]:before:rounded-full [&_li]:before:bg-(--border-strong) [&_li]:before:content-[''] @xl:col-start-1 @3xl:col-start-2 @3xl:row-start-1",
+  base: "flex flex-col gap-0.5 text-sm text-muted-foreground [&_li]:flex [&_li]:items-start [&_li]:gap-2 [&_li]:before:mt-[calc((1lh-0.25rem)/2)] [&_li]:before:size-1 [&_li]:before:shrink-0 [&_li]:before:rounded-full [&_li]:before:bg-(--border-strong) [&_li]:before:content-[''] @xl:col-start-1 @3xl:col-start-2 @3xl:row-start-1",
   variants: {},
   defaultVariants: {},
 });
