@@ -95,6 +95,7 @@ version and date, then opens a fresh `Unreleased` section for the following deve
 
 ### Fixed
 
+- `RecordColumn.foldsInto` finds its column by key where the key and the field differ.
 - The words a button of `RecordForm`, a delete, a command and an export show while they run end without dots ("Saving", 「저장하는 중」, 「保存中」), and every running word of Korean and Japanese has one form.
 - **console-core**: an `ActionDialog` whose `onSubmit` throws at once draws the refusal, as one whose promise rejects does: the error left the click before the dialog read it, and the press did nothing.
 - **console-core**: the steps of a history are headed by an `h4`, one level under its title: they stood at `h6` by the size they are drawn in, which is the same.

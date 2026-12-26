@@ -161,6 +161,11 @@ export function RecordList<Row>({
   // columns, which it places by shape.
   const sortedBy = on("sort") ? list.sort.field : null;
   const tableColumns = useMemo(() => tableColumnsOf(columns, sortedBy), [columns, sortedBy]);
+  /** The name the table knows a column by: its field, or its key where it has none. */
+  const drawnKeyOf = (key: string | undefined) => {
+    const target = tableColumns.find((column) => column.key === key);
+    return target?.field ?? target?.key;
+  };
   // A fixed column whose rows draw badges draws them whole: the width is a floor a longer label
   // widens, never a box that cuts the badge (the table then drops a tier or scrolls sideways).
   const wholeColumns = useMemo(
@@ -483,7 +488,7 @@ export function RecordList<Row>({
             minWidth={column.width === undefined ? column.minWidth : undefined}
             minTableWidth={column.minTableWidth}
             leadsBelow={column.leadsBelow}
-            foldsInto={column.foldsInto === undefined ? undefined : (row) => (isEmpty(valueOf(column, row)) ? undefined : column.foldsInto)}
+            foldsInto={column.foldsInto === undefined ? undefined : (row) => (isEmpty(valueOf(column, row)) ? undefined : drawnKeyOf(column.foldsInto))}
             hideable={!naming.has(column.key)}
             fitContent={wholeColumns.has(column.key)}
             align={column.align}

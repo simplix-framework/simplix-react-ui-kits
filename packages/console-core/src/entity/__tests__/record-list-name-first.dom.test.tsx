@@ -26,9 +26,9 @@ const ROWS: readonly Row[] = [
   { id: "2", status: "Ended", name: "Beta", expires: "" },
 ];
 const columns: readonly RecordColumn<Row>[] = [
-  { key: "status", header: "Status", field: "status" },
+  { key: "standing", header: "Status", field: "status" },
   { key: "name", header: "Name", field: "name", keep: true, hideable: false, leadsBelow: 440 },
-  { key: "expires", header: "Expires", field: "expires", minTableWidth: 440, foldsInto: "status" },
+  { key: "expires", header: "Expires", field: "expires", minTableWidth: 440, foldsInto: "standing" },
 ];
 
 let width = 1200;
