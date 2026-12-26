@@ -95,7 +95,7 @@ describe("the toast words of a save", () => {
     Object.assign(entity, { _label: "Release file", _plural: "Release files" });
     try {
       const words = wordsIn("en");
-      expect([words.created, words.saved, words.deleted]).toEqual(["Release file registered", "Release file saved", "Release file deleted"]);
+      expect([words.created, words.saved, words.deleted]).toEqual(["Release file registered.", "Release file saved.", "Release file deleted."]);
     } finally {
       Object.assign(entity, saved);
     }
