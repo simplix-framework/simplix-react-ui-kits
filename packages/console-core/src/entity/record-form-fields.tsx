@@ -314,6 +314,8 @@ function FieldBody({ field, value, onChange, error, liveError, warning, errorsSh
       return <FormFields.PhoneField {...common} value={(value as string) ?? ""} onChange={onChange} defaultCountry={field.defaultCountry} placeholder={field.placeholder} />;
     case "password": {
       const offer = field.offer;
+      const autoComplete = field.autoComplete ?? "new-password";
+      if (!offer) return <FormFields.PasswordField {...common} value={(value as string) ?? ""} onChange={onChange} placeholder={field.placeholder} inputProps={{ autoComplete }} />;
       return (
         <FormFields.TextField
           {...common}
@@ -321,12 +323,11 @@ function FieldBody({ field, value, onChange, error, liveError, warning, errorsSh
           value={(value as string) ?? ""}
           onChange={onChange}
           placeholder={field.placeholder}
+          inputProps={{ autoComplete }}
           suffixControl={
-            offer ? (
-              <Button type="button" size="sm" variant="outline" disabled={Boolean(field.disabled)} onClick={() => writeOffer(offer, onChange)}>
-                {offer.label}
-              </Button>
-            ) : undefined
+            <Button type="button" size="sm" variant="outline" disabled={Boolean(field.disabled)} onClick={() => writeOffer(offer, onChange)}>
+              {offer.label}
+            </Button>
           }
         />
       );

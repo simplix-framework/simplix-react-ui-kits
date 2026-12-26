@@ -39,6 +39,14 @@ export const formStickyStyle = defineSlotStyle({
   defaultVariants: {},
 });
 
+/** What a section without a title is for, over its fields and across both of its columns. */
+export const formSectionDescriptionStyle = defineSlotStyle({
+  slot: "console-form-section-description",
+  base: "col-span-full text-sm text-muted-foreground",
+  variants: {},
+  defaultVariants: {},
+});
+
 /** The line beside Save that says why it is held, or how many values changed. */
 export const formStatusStyle = defineSlotStyle({
   slot: "console-form-status",

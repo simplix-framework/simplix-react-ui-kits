@@ -270,10 +270,13 @@ export type RecordFormField =
   /** A phone number, written with the calling code of a country the reader picks; `defaultCountry` is the one it opens on. */
   | ({ readonly kind: "phone"; readonly value?: string; readonly defaultCountry?: string } & FieldCommon)
   /**
-   * A value written and never read back: drawn as a password input, opened empty every time.
-   * `offer` writes a value the reader does not make up themselves (a key the server generates).
+   * A value written and never read back: drawn as a password input, opened empty every time, with
+   * the button that shows what was typed. `offer` writes a value the reader does not make up
+   * themselves (a key the server generates), and its button stands in that one's place.
+   * `autoComplete` is what the browser's password manager is told of the value: a new password unless
+   * said otherwise, so that it never fills the reader's own sign-in into a key or a new account.
    */
-  | ({ readonly kind: "password"; readonly value?: string; readonly offer?: RecordFieldOffer } & FieldCommon)
+  | ({ readonly kind: "password"; readonly value?: string; readonly offer?: RecordFieldOffer; readonly autoComplete?: "new-password" | "current-password" } & FieldCommon)
   /** One text per content language, edited a language at a time; filled when any language is. */
   /**
    * `languageSelectorPlacement` overrides the installation's choice (`UIProvider`

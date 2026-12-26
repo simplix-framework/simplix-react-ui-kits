@@ -742,6 +742,9 @@
   [data-slot="console-form-progress"][data-alert="true"][data-s-console-form-progress] {
     @apply bg-destructive/10 text-destructive;
   }
+  [data-slot="console-form-section-description"][data-slot][data-s-console-form-section-description] {
+    @apply col-span-full text-sm text-muted-foreground;
+  }
   [data-slot="console-form-status"][data-slot][data-s-console-form-status] {
     @apply text-sm text-muted-foreground;
   }

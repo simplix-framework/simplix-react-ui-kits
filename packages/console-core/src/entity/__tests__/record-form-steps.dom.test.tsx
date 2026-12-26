@@ -84,7 +84,8 @@ describe("a stepped RecordForm", () => {
     // Only the first section is drawn; the others wait for their turn.
     expect(input("name")).not.toBeNull();
     expect(input("axis")).toBeNull();
-    expect(text()).toContain("Pick the account");
+    // Once, as the lede of the step, and not again under the heading of its section.
+    expect(text().split("Pick the account")).toHaveLength(2);
     expect(submitButton().textContent).toBe("recordForm.next");
   });
 

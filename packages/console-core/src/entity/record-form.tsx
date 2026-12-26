@@ -12,7 +12,7 @@ import { RecordNote, RecordNotices, RecordVerbButton, RefusalNotice, verbAsBarAc
 import { FormErrorSummary } from "./form-error-summary";
 import { RecordFieldOwnerContext, RecordFormReportContext, type RecordFieldReport } from "./record-form-busy";
 import { PACKAGE_NAMESPACE } from "./locales";
-import { formMoreStyle, formProgressStyle, formStatusCountStyle, formStatusStyle, formStickyStyle } from "./record-form.style";
+import { formMoreStyle, formProgressStyle, formSectionDescriptionStyle, formStatusCountStyle, formStatusStyle, formStickyStyle } from "./record-form.style";
 import { RecordFieldInfoButton } from "./record-field-info";
 import { fieldErrorText, RecordFieldView } from "./record-form-fields";
 import { RecordBadgeRow, RecordFoldSection } from "./record-form-fold";
@@ -512,7 +512,9 @@ export function RecordFormSections({
             </>
           ) : undefined;
         return [
-          <CrudForm.Section key={section.key} title={section.title} trailing={trailing} variant={flat ? "flat" : undefined} layout={section.rows || section.columns !== 2 ? "single-column" : "two-column"}>
+          <CrudForm.Section key={section.key} title={section.title} description={section.title ? section.description : undefined} trailing={trailing} variant={flat ? "flat" : undefined} layout={section.rows || section.columns !== 2 ? "single-column" : "two-column"}>
+            {/* Without a title the section draws no head, so what it is for opens its fields. */}
+            {section.description && !section.title ? <p {...slotAttributes(formSectionDescriptionStyle, {})}>{section.description}</p> : null}
             {section.rows ? <RecordSettingRows>{fields}</RecordSettingRows> : fields}
           </CrudForm.Section>,
         ];
@@ -729,7 +731,8 @@ export function RecordForm({ title, titleHidden = false, sections, notices, note
   const active = stepped && !reviewing ? sections[step] : undefined;
   const activeKeys = (active ? sectionFieldsDrawn(active, form.values) : []).map((field) => field.key);
   // A stepped form shows one section at a time, so none of them folds.
-  const drawnSections = stepped ? (active ? [{ ...active, foldable: false }] : []) : sections;
+  // The step says what it is for over its fields, so the section it draws does not say it again.
+  const drawnSections = stepped ? (active ? [{ ...active, foldable: false, description: undefined }] : []) : sections;
   // The errors of the steps that are not on the screen are not the reader's to read yet.
   const drawnForm = stepped
     ? {
