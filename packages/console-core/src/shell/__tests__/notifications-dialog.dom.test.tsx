@@ -4,6 +4,7 @@ import { UIProvider } from "@simplix-react/ui";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 
 import { ConsoleNotificationsDialog, type ConsoleNotificationsDialogProps } from "../notifications-dialog";
+import { NotificationMessageRows } from "../notifications-list";
 
 let root: Root | undefined;
 let host: HTMLElement | undefined;
@@ -49,6 +50,15 @@ describe("ConsoleNotificationsDialog", () => {
     expect(drawn.textContent).toContain("Kept 90 days");
     act(() => ([...drawn.querySelectorAll('[role="tablist"][aria-label="Read state"] [role="tab"]')][1] as HTMLButtonElement).click());
     expect(onRead).toHaveBeenCalledWith("unread");
+  });
+
+  it("draws a message whole, which the bell's list cuts at two lines", () => {
+    const message = { key: "n1", title: "Visit host changed", body: "One. Two. Three.", onOpen: () => undefined };
+    const drawn = draw({ messages: [message], pagination: { page: 1, totalPages: 1, range: "1-1 / 1", previous: "Previous", next: "Next", onPageChange: () => undefined } });
+    const body = () => drawn.querySelector('[data-slot="console-notifications-body"]')?.getAttribute("data-whole");
+    expect(body()).toBe("true");
+    act(() => root?.render(createElement(UIProvider, { children: createElement(NotificationMessageRows, { messages: [message] }) })));
+    expect(body()).toBe("false");
   });
 
   it("lists the messages with a removing press each, and chooses a kind", () => {

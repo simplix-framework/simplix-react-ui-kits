@@ -96,20 +96,20 @@ export const notificationsUnreadStyle = defineSlotStyle({
   defaultVariants: { unread: false },
 });
 
-/** What the message says first: strong while it is unread, over two lines at most. */
+/** What the message says first: strong while it is unread, over two lines at most unless it is drawn whole. */
 export const notificationsTitleStyle = defineSlotStyle({
   slot: "console-notifications-title",
-  base: "line-clamp-2 text-sm leading-snug text-foreground",
-  variants: { unread: { true: "font-semibold", false: "font-medium" } },
-  defaultVariants: { unread: false },
+  base: "text-sm leading-snug text-foreground",
+  variants: { unread: { true: "font-semibold", false: "font-medium" }, whole: { true: "break-words", false: "line-clamp-2" } },
+  defaultVariants: { unread: false, whole: false },
 });
 
-/** The message's body, over two lines at most, in a softer ink than its title. */
+/** The message's body, in a softer ink than its title: over two lines at most unless it is drawn whole. */
 export const notificationsBodyStyle = defineSlotStyle({
   slot: "console-notifications-body",
-  base: "mt-0.5 line-clamp-2 text-xs font-normal leading-snug text-muted-foreground",
-  variants: {},
-  defaultVariants: {},
+  base: "mt-0.5 text-xs font-normal leading-snug text-muted-foreground",
+  variants: { whole: { true: "break-words", false: "line-clamp-2" } },
+  defaultVariants: { whole: false },
 });
 
 /** When a message came, at its end. */

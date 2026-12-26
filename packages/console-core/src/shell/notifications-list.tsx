@@ -224,9 +224,10 @@ function WaitingRows({ areas }: { readonly areas: readonly NotificationArea[] })
  * unread, a title strong while unread, the body under it, and the time at the end, in the row's middle. A message that can be
  * removed carries its own removing press at its end. The press that settles every message stands at
  * the end of the first heading, right over the list, so it costs no line of its own; messages with
- * no day give it a line of its own.
+ * no day give it a line of its own. A title and a body are cut at two lines, except where the list is the place they are
+ * read in (`whole`).
  */
-export function NotificationMessageRows({ messages, settleAll }: { readonly messages: readonly NotificationMessage[]; readonly settleAll?: NotificationsPress }) {
+export function NotificationMessageRows({ messages, settleAll, whole = false }: { readonly messages: readonly NotificationMessage[]; readonly settleAll?: NotificationsPress; readonly whole?: boolean }) {
   const press = settleAll ? <ConsoleNotificationsSettleAll settleAll={settleAll} /> : null;
   return (
     <>
@@ -255,8 +256,8 @@ export function NotificationMessageRows({ messages, settleAll }: { readonly mess
                   <span className="absolute" {...slotAttributes(notificationsUnreadStyle, { unread })} />
                 </span>
                 <span className="flex min-w-0 flex-1 flex-col">
-                  <span {...slotAttributes(notificationsTitleStyle, { unread })}>{message.title}</span>
-                  {message.body ? <span {...slotAttributes(notificationsBodyStyle, {})}>{message.body}</span> : null}
+                  <span {...slotAttributes(notificationsTitleStyle, { unread, whole })}>{message.title}</span>
+                  {message.body ? <span {...slotAttributes(notificationsBodyStyle, { whole })}>{message.body}</span> : null}
                 </span>
                 {message.at ? <span className="shrink-0" {...slotAttributes(notificationsSideStyle, {})}>{message.at}</span> : null}
               </button>

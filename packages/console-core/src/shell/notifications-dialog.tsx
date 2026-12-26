@@ -123,7 +123,7 @@ export function ConsoleNotificationsDialog<R extends string, P extends string, K
         {messages.length > 0 || messagesUnread ? (
           <div className="flex min-w-0 flex-col" {...slotAttributes(notificationsDialogListStyle, {})}>
             {messagesUnread ? <NotificationsUnreadLine unread={messagesUnread} /> : null}
-            {messages.length > 0 ? <NotificationMessageRows messages={messages} settleAll={settleAll} /> : null}
+            {messages.length > 0 ? <NotificationMessageRows messages={messages} settleAll={settleAll} whole /> : null}
           </div>
         ) : (
           <div className="flex flex-col items-center" {...slotAttributes(notificationsEmptyStyle, {})}>

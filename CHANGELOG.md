@@ -92,6 +92,7 @@ version and date, then opens a fresh `Unreleased` section for the following deve
 
 ### Fixed
 
+- `ConsoleNotificationsDialog` draws the title and the body of a message whole: it shared the bell's rows, which are cut at two lines, so a longer message could be read nowhere.
 - `console-core`: the English texts of an empty list and of the delete question quote a name in straight marks, as every other text does.
 - The dot before an item of what a setting covers stands on the first line of an item that takes two.
 - The notices of a record registered, saved or deleted end with a full stop, as every other notice of a finished command does.
