@@ -3007,7 +3007,7 @@
     @apply focus-visible:outline-none focus-visible:shadow-[var(--focus-halo)];
   }
   :where([data-slot="console-setting-row-covers"])[data-s-console-setting-row-covers] {
-    @apply [&_li]:flex [&_li]:items-center [&_li]:gap-2 [&_li]:before:size-1 [&_li]:before:rounded-full [&_li]:before:bg-(--border-strong) [&_li]:before:content-[''] @xl:col-start-1 @3xl:col-start-2 @3xl:row-start-1;
+    @apply [&_li]:flex [&_li]:items-start [&_li]:gap-2 [&_li]:before:mt-[calc((1lh-0.25rem)/2)] [&_li]:before:size-1 [&_li]:before:shrink-0 [&_li]:before:rounded-full [&_li]:before:bg-(--border-strong) [&_li]:before:content-[''] @xl:col-start-1 @3xl:col-start-2 @3xl:row-start-1;
   }
   :where([data-slot="console-setting-row-facts"])[data-s-console-setting-row-facts] {
     @apply [&_dd]:min-w-0 [&_dd]:text-foreground [&_div]:flex [&_div]:gap-1 [&_dt]:shrink-0;
