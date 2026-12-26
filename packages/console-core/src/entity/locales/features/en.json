@@ -209,7 +209,7 @@
     "timeline": "Timeline",
     "delete": "Delete",
     "deleteTitle": "Delete {{entity}}",
-    "deleteDescription": "Delete “{{name}}”? This cannot be undone.",
+    "deleteDescription": "Delete \"{{name}}\"? This cannot be undone.",
     "cancel": "Cancel",
     "deleting": "Deleting…",
     "created": "{{entity}} registered.",
