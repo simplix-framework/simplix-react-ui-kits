@@ -28,6 +28,12 @@ export interface RecordTreeProps<Row> {
   readonly onRowClick?: (row: Row) => void;
   /** The fields the search box looks in. */
   readonly searchFields?: readonly (keyof Row & string)[];
+  /**
+   * The application's own rule for a typed word, beside `searchFields` or in their place: a row is kept when every
+   * word typed is found by one of the two. The fields are compared by the letters as they are typed, in either case;
+   * a rule that reads a half-typed syllable or a wide digit is the application's.
+   */
+  readonly searchPredicate?: (row: Row, word: string) => boolean;
   readonly searchPlaceholder?: string;
   /** A chip row; a node stays when it or anything beneath it matches a lit chip. */
   readonly chips?: {
@@ -75,6 +81,7 @@ export function RecordTree<Row>({
   activeRowId,
   onRowClick,
   searchFields,
+  searchPredicate,
   searchPlaceholder,
   chips,
   actions = [],
@@ -138,6 +145,7 @@ export function RecordTree<Row>({
           isLoading={isLoading}
           tree={{ idField, childrenField, initialExpandedDepth }}
           searchFields={searchFields ? [...searchFields] : undefined}
+          searchPredicate={searchPredicate}
           density="compact"
           activeRowId={activeRowId ?? null}
           onRowClick={onRowClick}

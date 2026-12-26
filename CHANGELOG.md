@@ -13,6 +13,7 @@ version and date, then opens a fresh `Unreleased` section for the following deve
 
 ### Added
 
+- `RecordTree` takes `searchPredicate`, the application's own rule for a typed word, beside `searchFields` or in their place.
 - A section of a form draws its `description`: under its title, or over its fields where it has none. A stepped form says it once, over the step.
 - The `password` kind of a form draws the button that shows what was typed (where it makes no `offer`), and takes `autoComplete`: `new-password` unless the form says `current-password`.
 - A section of a record or of an `ActionDialog` takes `comparison` (`RecordComparison`): two or more records side by side, a column for each and a row for each thing that tells them apart, with the row's name over its values on a phone. A decision between two records of one name shows which is which.
