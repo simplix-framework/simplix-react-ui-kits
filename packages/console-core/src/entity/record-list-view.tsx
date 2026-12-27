@@ -137,7 +137,7 @@ function plainCellOf<Row>(column: RecordColumn<Row>, row: Row): ReactNode {
  * a wrapping one breaks onto more lines, any other ellipsizes at the column's edge.
  */
 export function cellIn<Row>(column: RecordColumn<Row>, row: Row): ReactNode {
-  if (column.wrap) return <div className="whitespace-normal break-words">{cellOf(column, row)}</div>;
+  if (column.wrap) return <div className="min-w-0 whitespace-normal break-words">{cellOf(column, row)}</div>;
   if (column.minWidth !== undefined) return <div className="block truncate-halo">{cellOf(column, row)}</div>;
   return cellOf(column, row);
 }

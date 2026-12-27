@@ -95,6 +95,7 @@ version and date, then opens a fresh `Unreleased` section for the following deve
 
 ### Fixed
 
+- **console-core**: a `wrap` column folded under another breaks a word longer than its line, where it was cut.
 - **console-core**: the title in a record's head takes two lines before it is cut, where it was cut on its first.
 - **console-core**: the review step of a record form, a form sheet's cell and a rule's range join their two ends by `joinRange` of `@simplix-react/headless`, so an English reader reads an en dash.
 - **console-core**: the `subtitle` of an `AuthCard` notice takes any node, so a notice can give each of several reasons a line of its own.
