@@ -104,13 +104,14 @@ export function ErrorDialog({ detail }: ErrorDialogProps) {
   const generic = codeKey ? tOr(codeKey, "") : "";
   // A gateway error's raw message is just "HTTP 502" — replace it with an actionable
   // "temporarily unavailable, retry" line rather than surfacing the status shell.
-  // A rejected request answers "which field, and by which rule" one level below the envelope's
-  // own message, which says no more than that validation failed. Those lines are the only thing
-  // that tells somebody what to change, so they lead when they are there.
-  const fieldReasons = isGateway ? undefined : current.validationErrors;
   // A POST that met no answer may have been carried out: sent again unseen, it can stand twice.
   const kind = current.category === "network" && unansweredRequest(current.raw)?.method === "POST" ? "networkSend" : config.kind;
   const reason = isGateway ? t("error.serviceUnavailable") : errorReason(current.message, generic, t(`error.detail.${kind}`), current.category === "network" || isServerBreakdown(current.raw ?? current));
+  // A rejected request answers "which field, and by which rule" one level below the envelope's
+  // own message, which mostly says no more than that validation failed: those lines are what tells
+  // somebody what to change. A server that refuses one field by one rule may state that rule as its
+  // own message as well: it is then said once.
+  const fieldReasons = isGateway ? undefined : current.validationErrors?.filter((field) => field.message.trim() !== reason.trim());
   const stated = isGateway ? undefined : detail?.(current);
 
   return (

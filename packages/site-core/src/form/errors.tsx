@@ -44,7 +44,7 @@ export interface SiteErrorsCopy {
 export interface SiteErrorView {
   readonly title: string;
   readonly description: string;
-  /** Each field's reason a rejected request names. */
+  /** Each field's reason a rejected request names, without the one the description already says. */
   readonly fields: readonly string[];
   /** The label of the action closing every waiting failure, when more than one waits. */
   readonly closeAll?: string;
@@ -64,16 +64,19 @@ function fieldReason(field: NonNullable<SiteErrorEvent["validationErrors"]>[numb
  * kind, the server's own sentence (which names the rule that refused the request, so it leads), then
  * each field's reason. A server not answering is told calmly, without the bare status it sent, and
  * a server that broke or was not reached by the product's `fallback`, without its generic sentence.
+ * A server that refuses one field by one rule states that rule both as its own sentence and as the
+ * field's reason: it is said once.
  */
 export function siteErrorView(errors: readonly SiteErrorEvent[], copy: SiteErrorsCopy): SiteErrorView | undefined {
   const current = errors[0];
   if (current === undefined) return undefined;
   const kind = siteErrorKind(current);
   const stated = current.category === "network" || isServerBreakdown(current.raw ?? current) ? undefined : current.message;
+  const description = kind === "gateway" ? copy.unavailable : stated || (typeof copy.fallback === "function" ? copy.fallback(current) : copy.fallback);
   return {
     title: copy.titles[kind],
-    description: kind === "gateway" ? copy.unavailable : stated || (typeof copy.fallback === "function" ? copy.fallback(current) : copy.fallback),
-    fields: kind === "gateway" ? [] : (current.validationErrors ?? []).map(fieldReason),
+    description,
+    fields: kind === "gateway" ? [] : (current.validationErrors ?? []).filter((field) => field.message.trim() !== description.trim()).map(fieldReason),
     ...(errors.length > 1 ? { closeAll: copy.closeAll(errors.length) } : {}),
   };
 }

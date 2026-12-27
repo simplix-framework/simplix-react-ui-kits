@@ -1,4 +1,4 @@
-import { removeToast, useToastStore, type Toast } from "@simplix-react/ui";
+import { removeToast, toastHoldProps, useToastStore, type Toast } from "@simplix-react/ui";
 import { slotAttributes } from "@simplix-react/ui/design";
 
 import { SiteLink } from "../link/site-link";
@@ -30,7 +30,7 @@ export function SiteToastList({ toasts, onAction = runAction }: SiteToastListPro
   return (
     <div {...slotAttributes(siteToastsStyle, {})} role="status" aria-live="polite">
       {toasts.map((toast) => (
-        <div key={toast.id} {...slotAttributes(siteToastStyle, { action: toast.action !== undefined })}>
+        <div key={toast.id} {...slotAttributes(siteToastStyle, { action: toast.action !== undefined })} {...toastHoldProps(toast.id)}>
           <span {...slotAttributes(siteToastDotStyle, { tone: toneOf(toast.type) })} aria-hidden="true" />
           <span {...slotAttributes(siteToastMessageStyle, {})}>{toast.message}</span>
           {toast.action === undefined ? null : "href" in toast.action ? (

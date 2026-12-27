@@ -8,5 +8,5 @@
     "page": { "label": "Full page", "hint": "Read a record with many tabs and fields at full width" }
   },
   "remember": "Remember in this browser",
-  "rememberHint": "On, the next visit opens the same way; off, the choice lasts for this visit only"
+  "rememberHint": "On, the records of every list open this way from now on; off, the choice lasts until you leave this menu"
 }

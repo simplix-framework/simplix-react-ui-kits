@@ -95,6 +95,7 @@ version and date, then opens a fresh `Unreleased` section for the following deve
 
 ### Fixed
 
+- The attachment viewer stays inside a low window; an error window says a field reason that equals its description once; the view settings say how long a choice lasts; a site toast stays while the pointer or the focus is on it.
 - A record beside its list takes the width its design names for the window as it is now: the page reads it again when the window changes, where a record opened in a wide window kept that width in a narrower one and left the list at its least width. A width the reader dragged stays.
 - `RecordColumn.foldsInto` finds its column by key where the key and the field differ.
 - The words a button of `RecordForm`, a delete, a command and an export show while they run end without dots ("Saving", 「저장하는 중」, 「保存中」), and every running word of Korean and Japanese has one form.

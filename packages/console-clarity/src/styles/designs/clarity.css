@@ -17,7 +17,7 @@
     @apply size-full object-contain;
   }
   [data-slot="console-attachment-viewer-fact"][data-slot][data-s-console-attachment-viewer-fact] {
-    @apply inline-flex h-7 items-center gap-1.5 rounded-full border border-border bg-background px-2.5 text-xs tabular-nums text-muted-foreground;
+    @apply inline-flex h-7 shrink-0 items-center whitespace-nowrap gap-1.5 rounded-full border border-border bg-background px-2.5 text-xs tabular-nums text-muted-foreground;
   }
   [data-slot="console-attachment-viewer-facts"][data-slot][data-s-console-attachment-viewer-facts] {
     @apply m-0 mr-auto flex min-w-0 flex-wrap items-center gap-2;
@@ -2245,7 +2245,7 @@
     @apply min-h-0 flex-1;
   }
   :where([data-part="console-attachment-viewer-stage"][data-part-maximized="false"])[data-part][data-p-console-attachment-viewer-stage] {
-    @apply h-[76vh];
+    @apply h-[min(76vh,calc(100dvh-14rem))] min-h-32;
   }
   :where([data-part="console-attachment-viewer-title"])[data-part][data-p-console-attachment-viewer-title] {
     @apply truncate pr-16;

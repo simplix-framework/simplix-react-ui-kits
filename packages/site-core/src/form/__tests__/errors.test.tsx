@@ -48,6 +48,18 @@ describe("siteErrorView", () => {
     expect(view?.fields).toEqual(["Company: Enter a name", "Enter an email address"]);
   });
 
+  it("says a rule once where the server states it both as its sentence and as the field's reason", () => {
+    const refused = event({
+      category: "validation",
+      message: "Check the date of birth",
+      validationErrors: [
+        { field: "birthDate", label: "Date of birth", message: "Check the date of birth" },
+        { field: "email", message: "Enter an email address" },
+      ],
+    });
+    expect(siteErrorView([refused], copy)).toMatchObject({ description: "Check the date of birth", fields: ["Enter an email address"] });
+  });
+
   it("words a failure without a sentence by the failure itself where the product does", () => {
     const worded: SiteErrorsCopy = { ...copy, fallback: (failure) => (failure.errorCode === "GEN_CONFLICT" ? "This clashes with what is stored." : "The request could not be finished.") };
     expect(siteErrorView([event({ errorCode: "GEN_CONFLICT" })], worded)?.description).toBe("This clashes with what is stored.");

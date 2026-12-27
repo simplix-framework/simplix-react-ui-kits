@@ -9,13 +9,17 @@ export const attachmentViewerTitleStyle = defineSlotStyle({
   defaultVariants: {},
 });
 
-/** The room the file is drawn in: a fixed share of the window, or the whole frame once the dialog is maximized. */
+/**
+ * The room the file is drawn in: a share of the window that leaves the dialog's title and footer their own, or the
+ * whole frame once the dialog is maximized. By the share alone the dialog of a low window (a laptop of 640px, a
+ * phone held sideways) stood over both edges with its close button outside.
+ */
 export const attachmentViewerStageStyle = defineSlotStyle({
   slot: "console-attachment-viewer-stage",
   as: "part",
   base: "w-full overflow-auto",
   variants: {
-    maximized: { true: "min-h-0 flex-1", false: "h-[76vh]" },
+    maximized: { true: "min-h-0 flex-1", false: "h-[min(76vh,calc(100dvh-14rem))] min-h-32" },
   },
   defaultVariants: { maximized: false },
 });
@@ -47,7 +51,7 @@ export const attachmentViewerFactsStyle = defineSlotStyle({
 /** One fact of the file: its label in the muted ink and its value in bold, in a rounded mark. */
 export const attachmentViewerFactStyle = defineSlotStyle({
   slot: "console-attachment-viewer-fact",
-  base: "inline-flex h-7 items-center gap-1.5 rounded-full border border-border bg-background px-2.5 text-xs tabular-nums text-muted-foreground [&>dd]:m-0 [&>dd]:font-bold [&>dd]:text-foreground",
+  base: "inline-flex h-7 shrink-0 items-center whitespace-nowrap gap-1.5 rounded-full border border-border bg-background px-2.5 text-xs tabular-nums text-muted-foreground [&>dd]:m-0 [&>dd]:font-bold [&>dd]:text-foreground",
   variants: {},
   defaultVariants: {},
 });

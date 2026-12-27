@@ -85,6 +85,21 @@ describe("the error dialog's detail", () => {
     expect(dialogText()).not.toContain("networkSend");
   });
 
+  it("says a rule once where the server states it both as its message and as the field's reason", () => {
+    mount();
+    fail({
+      category: "validation",
+      status: 400,
+      message: "Check the date of birth",
+      validationErrors: [
+        { field: "birthDate", message: "Check the date of birth" },
+        { field: "email", message: "Enter an email address" },
+      ],
+    });
+    expect(dialogText().split("Check the date of birth")).toHaveLength(2);
+    expect(dialogText()).toContain("Enter an email address");
+  });
+
   it("does not ask the product about a gateway failure", () => {
     const detail = vi.fn(() => "never drawn");
     mount(detail);
