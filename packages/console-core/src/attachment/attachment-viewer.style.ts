@@ -43,7 +43,7 @@ export const attachmentViewerFrameStyle = defineSlotStyle({
 /** The facts of the file at the start of the viewer's footer, apart from the buttons at its end. */
 export const attachmentViewerFactsStyle = defineSlotStyle({
   slot: "console-attachment-viewer-facts",
-  base: "m-0 mr-auto flex min-w-0 flex-wrap items-center gap-2",
+  base: "m-0 mr-auto flex min-w-0 flex-wrap items-center gap-2 pr-3",
   variants: {},
   defaultVariants: {},
 });
