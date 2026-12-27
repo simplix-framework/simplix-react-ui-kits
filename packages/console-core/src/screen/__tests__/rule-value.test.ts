@@ -22,8 +22,8 @@ describe("readRuleValue", () => {
   });
 
   it("reads ranges, including open ends", () => {
-    expect(readRuleValue(rule({ min: 2, max: 5 }, "BETWEEN"), "en")).toEqual({ kind: "value", text: "2 ~ 5 m" });
-    expect(readRuleValue(rule([2, 5], "RANGE"), "en")).toEqual({ kind: "value", text: "2 ~ 5 m" });
+    expect(readRuleValue(rule({ min: 2, max: 5 }, "BETWEEN"), "en")).toEqual({ kind: "value", text: "2 \u2013 5 m" });
+    expect(readRuleValue(rule([2, 5], "RANGE"), "ko")).toEqual({ kind: "value", text: "2 ~ 5 m" });
     expect(readRuleValue(rule({ min: 2 }, "BETWEEN"), "en")).toEqual({ kind: "value", text: "≥ 2 m" });
     expect(readRuleValue(rule({ max: 5 }, "BETWEEN"), "en")).toEqual({ kind: "value", text: "≤ 5 m" });
     expect(readRuleValue(rule({}, "BETWEEN"))).toEqual({ kind: "missing" });

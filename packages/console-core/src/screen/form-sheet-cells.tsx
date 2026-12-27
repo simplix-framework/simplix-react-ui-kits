@@ -18,6 +18,7 @@ import {
   Text,
 } from "@simplix-react/ui";
 import { partAttributes, slotAttributes } from "@simplix-react/ui/design";
+import { joinRange } from "@simplix-react/headless";
 import { useTranslation } from "@simplix-react/i18n/react";
 
 import { BoundedDialogContent } from "../layout/bounded-dialog-content";
@@ -155,11 +156,11 @@ function isBlankValue(value: unknown): boolean {
   return false;
 }
 
-/** A filled value as one line: a period as 「from ~ to」, a list joined; null when the cell is empty. */
+/** A filled value as one line: a period by its two ends, a list joined; null when the cell is empty. */
 function filledText(value: unknown, locale: string): string | null {
   if (value && typeof value === "object" && !Array.isArray(value) && ("from" in value || "to" in value)) {
     const range = value as { from?: string; to?: string };
-    return range.from || range.to ? `${range.from ?? ""} ~ ${range.to ?? ""}` : null;
+    return range.from || range.to ? joinRange(range.from ?? "", range.to ?? "", locale) : null;
   }
   const text = derivedText(value, locale);
   return text.kind === "value" && text.text.trim() ? text.text : null;

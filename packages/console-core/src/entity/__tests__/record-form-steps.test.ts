@@ -53,6 +53,6 @@ describe("reviewTextOf", () => {
 
   it("writes a number with its unit and a period with both ends", () => {
     expect(read({ ...base, kind: "number", unit: "days" }, 7)).toBe("7 days");
-    expect(read({ ...base, kind: "range", granularity: "date" }, { from: "2026-01-01", to: "2026-02-01" })).toBe("2026-01-01 ~ 2026-02-01");
+    expect(read({ ...base, kind: "range", granularity: "date" }, { from: "2026-01-01", to: "2026-02-01" }, "ko")).toBe("2026-01-01 ~ 2026-02-01");
   });
 });

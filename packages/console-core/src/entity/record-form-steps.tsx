@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { joinRange } from "@simplix-react/headless";
 import { listSeparator } from "@simplix-react/i18n";
 import { useLocale, useTranslation } from "@simplix-react/i18n/react";
 import { Heading, Text } from "@simplix-react/ui";
@@ -89,7 +90,7 @@ export function reviewTextOf(
       return new Intl.DateTimeFormat(locale, { dateStyle: "medium", timeStyle: "short", timeZone: field.zone }).format(new Date(String(value)));
     case "range": {
       const range = value as { readonly from?: string; readonly to?: string };
-      return `${range.from ?? unset} ~ ${range.to ?? unset}`;
+      return joinRange(range.from ?? unset, range.to ?? unset, locale);
     }
     case "part":
       return field.summary ? field.summary(value) : "";

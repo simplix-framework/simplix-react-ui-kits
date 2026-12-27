@@ -1,3 +1,5 @@
+import { joinRange } from "@simplix-react/headless";
+
 /** How a rule's value stands: drawn from the source, awaiting interpretation, or approved. */
 export type RuleStatus = "SOURCE" | "REVIEW_REQUIRED" | "APPROVED";
 
@@ -71,7 +73,7 @@ export function readRuleValue(rule: Pick<RuleData, "value" | "unit" | "comparato
   const ends = rangeEnds(rule.value);
   if (ends || RANGE_COMPARATORS.has(rule.comparator.toUpperCase())) {
     const [min, max] = ends ?? [undefined, undefined];
-    if (present(min) && present(max)) return { kind: "value", text: `${figure(min, locale)} ~ ${figure(max, locale)}${unit}` };
+    if (present(min) && present(max)) return { kind: "value", text: `${joinRange(figure(min, locale), figure(max, locale), locale)}${unit}` };
     if (present(min)) return { kind: "value", text: `≥ ${figure(min, locale)}${unit}` };
     if (present(max)) return { kind: "value", text: `≤ ${figure(max, locale)}${unit}` };
     return { kind: "missing" };
