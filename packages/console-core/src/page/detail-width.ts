@@ -64,18 +64,35 @@ export function detailWidthPx(presentation: string, _width: DetailWidth): number
   return detailWidthLimits(presentation).width;
 }
 
+function sameLimits(a: DetailWidthLimits, b: DetailWidthLimits): boolean {
+  return a.width === b.width && a.min === b.min && a.max === b.max;
+}
+
 /**
- * {@link detailWidthLimits}, read before the first paint and read again when the design changes,
- * so a record that opens with the page is not drawn at one width and then another.
+ * {@link detailWidthLimits}, read before the first paint and read again when the design changes or the window does,
+ * so a record that opens with the page is not drawn at one width and then another. A design may name a width per
+ * window: a record opened in a wide window kept that window's width once it was narrowed, and the list beside it
+ * stood at its least width.
  */
 export function useDetailWidthLimits(presentation: string): DetailWidthLimits {
   const [revision, setRevision] = useState(0);
   useEffect(() => {
-    if (typeof MutationObserver === "undefined") return;
-    const observer = new MutationObserver(() => setRevision((current) => current + 1));
-    observer.observe(document.documentElement, { attributes: true, attributeFilter: ["data-design", "class", "style"] });
-    return () => observer.disconnect();
-  }, []);
+    let read = detailWidthLimits(presentation);
+    // A window dragged narrower fires for every step of the way, and only a step that names another width counts.
+    const readAgain = () => {
+      const next = detailWidthLimits(presentation);
+      if (sameLimits(read, next)) return;
+      read = next;
+      setRevision((current) => current + 1);
+    };
+    const observer = typeof MutationObserver === "undefined" ? undefined : new MutationObserver(readAgain);
+    observer?.observe(document.documentElement, { attributes: true, attributeFilter: ["data-design", "class", "style"] });
+    window.addEventListener("resize", readAgain);
+    return () => {
+      observer?.disconnect();
+      window.removeEventListener("resize", readAgain);
+    };
+  }, [presentation]);
   // `revision` is not read in the body: it is the signal that the document's variables changed.
   // eslint-disable-next-line react-hooks/exhaustive-deps
   return useMemo(() => detailWidthLimits(presentation), [presentation, revision]);
