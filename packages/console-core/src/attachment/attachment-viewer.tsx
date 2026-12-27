@@ -57,6 +57,11 @@ export interface AttachmentViewerDialogProps {
   readonly facts?: readonly { readonly label: string; readonly value: string }[];
 }
 
+/** Whether {@link AttachmentViewerDialog} draws a file of this type, an image or a PDF, rather than say that it cannot. */
+export function viewerDraws(type: string): boolean {
+  return type.startsWith("image/") || type === "application/pdf";
+}
+
 /**
  * A stored file drawn in a dialog by what the browser can show: an image as an image, a PDF in a
  * frame, anything else as a sentence that points to the download.

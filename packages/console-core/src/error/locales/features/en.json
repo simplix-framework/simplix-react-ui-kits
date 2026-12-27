@@ -2,7 +2,7 @@
   "error": {
     "accessDeniedAskAdmin": "Ask a system administrator for it.",
     "accessDeniedDescription": "This account holds no permission for this screen. Ask a system administrator if you need one.",
-    "accessDeniedNeeds": "Permission needed: {{permission}}.",
+    "accessDeniedNeeds": "Permission needed: \"{{action}}\" of \"{{group}}\".",
     "accessDeniedShort": "Not permitted",
     "accessDeniedTitle": "You do not have permission for this screen",
     "authRequiredDescription": "This screen is visible once you have signed in.",

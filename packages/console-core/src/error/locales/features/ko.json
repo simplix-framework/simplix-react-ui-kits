@@ -2,7 +2,7 @@
   "error": {
     "accessDeniedAskAdmin": "시스템 관리자에게 권한을 요청하세요.",
     "accessDeniedDescription": "이 계정에는 이 화면의 권한이 없습니다. 필요하면 시스템 관리자에게 권한을 요청하세요.",
-    "accessDeniedNeeds": "필요한 권한은 {{permission}}입니다.",
+    "accessDeniedNeeds": "필요한 권한은 「{{group}}」의 「{{action}}」입니다.",
     "accessDeniedShort": "권한 부족",
     "accessDeniedTitle": "이 화면을 볼 권한이 없습니다",
     "authRequiredDescription": "로그인해야 볼 수 있는 화면입니다.",

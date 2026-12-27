@@ -184,17 +184,21 @@ export const sitePasswordRulesStyle = defineSlotStyle({
   defaultVariants: {},
 });
 
-/** One rule: the good colour and a check once met. */
+/** One rule: the good colour and a check once met, the bad colour and a cross once the whole value breaks it. */
 export const sitePasswordRuleStyle = defineSlotStyle({
   slot: "site-password-rule",
-  base: "inline-flex items-center gap-1 [&_svg]:size-3",
+  base: "inline-flex items-center gap-1 [&_svg]:size-3 [&_svg]:shrink-0",
   variants: {
     met: {
       true: "text-(--site-good)",
       false: "",
     },
+    broken: {
+      true: "font-(--site-fw-strong) text-(--site-bad)",
+      false: "",
+    },
   },
-  defaultVariants: { met: false },
+  defaultVariants: { met: false, broken: false },
 });
 
 /** What a screen reader hears after a met rule. */

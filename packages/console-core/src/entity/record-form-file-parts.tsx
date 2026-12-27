@@ -1,8 +1,11 @@
-import { useState, type DragEvent, type ReactNode, type RefObject } from "react";
-import { LoaderCircleIcon, UploadIcon } from "lucide-react";
-import { Button, Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@simplix-react/ui";
+import { useRef, useState, type DragEvent, type ReactNode, type RefObject } from "react";
+import { EyeIcon, FileUpIcon, LoaderCircleIcon, RotateCwIcon, UploadIcon, XIcon } from "lucide-react";
+import { useTranslation } from "@simplix-react/i18n/react";
+import { Button, Flex, Text, Tooltip, TooltipContent, TooltipProvider, TooltipTrigger, formatBytes } from "@simplix-react/ui";
 import { partAttributes, slotAttributes } from "@simplix-react/ui/design";
 
+import { AttachmentViewerDialog, viewerDraws } from "../attachment/attachment-viewer";
+import { PACKAGE_NAMESPACE } from "./locales";
 import type { FileHue } from "./record-form-file";
 import { fileBarFillStyle, fileBarStyle, fileCaptionStyle, fileDropStyle, fileNameStyle, filePickStyle, fileRetryStyle, fileRowBodyStyle, fileRowStyle, fileSpinStyle, fileTileStyle } from "./record-form.style";
 
@@ -23,6 +26,71 @@ export function FileAction({ name, icon, onClick, disabled, tone, buttonRef }: {
         <TooltipContent>{name}</TooltipContent>
       </Tooltip>
     </TooltipProvider>
+  );
+}
+
+/** A file that could not be uploaded, and whether the server refused the file itself. */
+export interface FailedUpload {
+  readonly file: File;
+  readonly refused: boolean;
+}
+
+/**
+ * What is done about a file that could not be uploaded: it is sent again, or another is chosen where
+ * the server refused this one, which it would refuse again. It is cleared without a question, since
+ * it is nowhere but in its row. What the row offers besides (`children`) stands after the first, which
+ * a refused save puts the focus on.
+ */
+export function FailedUploadActions({ failed, disabled, onRetry, onChoose, onDismiss, children }: { readonly failed: FailedUpload; readonly disabled?: boolean; readonly onRetry: () => void; readonly onChoose: () => void; readonly onDismiss: () => void; readonly children?: ReactNode }) {
+  const { t } = useTranslation(PACKAGE_NAMESPACE + "/features");
+  return (
+    <>
+      {failed.refused ? (
+        <FileAction tone="destructive" name={t("recordForm.file.replace")} icon={<FileUpIcon />} disabled={disabled} onClick={onChoose} />
+      ) : (
+        <FileAction tone="destructive" name={t("recordForm.file.retry")} icon={<RotateCwIcon />} disabled={disabled} onClick={onRetry} />
+      )}
+      {children}
+      <FileAction name={t("recordForm.file.dismiss")} icon={<XIcon />} onClick={onDismiss} />
+    </>
+  );
+}
+
+/**
+ * The line of a stored file taken out of the field or replaced in it: the form's save deletes it.
+ * Its way back (`onRestore`) is offered while the field holds no other file in the place.
+ */
+export function HeldRemoval({ name, onRestore }: { readonly name: string; readonly onRestore?: () => void }) {
+  const { t } = useTranslation(PACKAGE_NAMESPACE + "/features");
+  return (
+    <Flex gap="xs" align="center" wrap role="status">
+      <Text size="caption" tone="muted" className="min-w-0 break-words">
+        {t("recordForm.file.held", { name })}
+      </Text>
+      {onRestore ? (
+        <Button type="button" size="xs" variant="outline" onClick={onRestore}>
+          {t("recordForm.file.restore")}
+        </Button>
+      ) : null}
+    </Flex>
+  );
+}
+
+/**
+ * The look at a file the reader picked in this edit, drawn from the reader's own copy: the server is
+ * asked for nothing, so nothing is recorded as read, and the copy's address lives as long as the
+ * dialog is open. Nothing for a file the viewer cannot draw.
+ */
+export function PickedFilePreview({ file }: { readonly file: File }) {
+  const { t } = useTranslation(PACKAGE_NAMESPACE + "/features");
+  const [open, setOpen] = useState(false);
+  const opener = useRef<HTMLButtonElement>(null);
+  if (!viewerDraws(file.type)) return null;
+  return (
+    <>
+      <FileAction buttonRef={opener} name={t("recordForm.file.preview")} icon={<EyeIcon />} onClick={() => setOpen(true)} />
+      <AttachmentViewerDialog open={open} onClose={() => setOpen(false)} title={file.name} read={() => Promise.resolve(file)} allowDownload={false} facts={[{ label: t("recordForm.file.size"), value: formatBytes(file.size) }]} returnFocusTo={opener} />
+    </>
   );
 }
 

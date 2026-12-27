@@ -206,13 +206,15 @@ export const siteVideoPlayerKnobStyle = defineSlotStyle({
 });
 
 /**
- * What a move past the watched part is told: a tip over the gauge at the watched edge, held inside
- * the gauge's ends. It is a live region, there and empty while it says nothing.
+ * What a move past the watched part is told: a tip over the gauge at the watched edge. It is moved back
+ * by the same share of its own width, so it starts with the gauge at 0%, ends with it at 100% and
+ * never reaches past either end, however long its words are; words longer than the gauge take a second
+ * line. It is a live region, there and empty while it says nothing.
  */
 export const siteVideoPlayerTipStyle = defineSlotStyle({
   slot: "site-video-player-tip",
   base:
-    "pointer-events-none absolute bottom-full left-[clamp(12%,var(--video-player-tip-at),88%)] z-1 -translate-x-1/2 rounded-(--site-radius-sm) bg-(--site-player-tip) px-3 py-1.5 text-(length:--site-player-fs-tip) leading-(--site-lh-caption) font-(--site-fw-caption) whitespace-nowrap text-(--site-player-on-tip) shadow-[var(--site-player-tip-shadow)] transition-opacity duration-(--site-duration-fast) ease-(--site-ease) @max-page-narrow/player:left-[clamp(26%,var(--video-player-tip-at),74%)] @max-page-narrow/player:text-(length:--site-player-fs-tip-narrow)",
+    "pointer-events-none absolute bottom-full left-(--video-player-tip-at) z-1 w-max max-w-full -translate-x-(--video-player-tip-at) rounded-(--site-radius-sm) bg-(--site-player-tip) px-3 py-1.5 text-(length:--site-player-fs-tip) leading-(--site-lh-caption) font-(--site-fw-caption) text-(--site-player-on-tip) shadow-[var(--site-player-tip-shadow)] transition-opacity duration-(--site-duration-fast) ease-(--site-ease) @max-page-narrow/player:text-(length:--site-player-fs-tip-narrow)",
   variants: {
     shown: {
       true: "opacity-100",

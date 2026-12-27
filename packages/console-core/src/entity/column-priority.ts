@@ -19,6 +19,8 @@ export interface PrioritisedColumn {
   readonly keep?: boolean;
   /** `false` on a column that names the row, which the reader cannot switch off. */
   readonly hideable?: boolean;
+  /** The column whose cell states this one's value while the pane has no room for it. */
+  readonly foldsInto?: string;
 }
 
 /**
@@ -80,7 +82,11 @@ export function ladderColumns<C extends PrioritisedColumn>(columns: readonly C[]
  *   <li>a column the screen keeps (`keep`), without which another drawn column reads wrong.
  * </ul>
  *
- * The row-action column is not a list column and is always drawn by the table.
+ * The first two need no column of their own where the list says which cell states them (`foldsInto`): the
+ * value stays in every row, so the column leaves a narrow pane by its tier as any other does. Drawn at
+ * every width, a day and its time stood cut beside the name in a list ordered by that time.
+ *
+ * <p>The row-action column is not a list column and is always drawn by the table.
  *
  * <p>A kept column leaves the tier ladder, and every tier before it grows by the width the kept
  * column now always takes: a column further left is drawn only where it fits beside the kept
@@ -91,7 +97,9 @@ export function ladderColumns<C extends PrioritisedColumn>(columns: readonly C[]
  * @returns the columns with the same keys and order, and the tiers recomputed around the kept ones
  */
 export function keepColumnsDrawn<C extends PrioritisedColumn>(columns: readonly C[], sortField: string | null | undefined): C[] {
-  const kept = columns.map((column, index) => index === 0 || column.keep === true || (sortField != null && (column.field === sortField || column.key === sortField)));
+  const kept = columns.map(
+    (column, index) => column.keep === true || (column.foldsInto === undefined && (index === 0 || (sortField != null && (column.field === sortField || column.key === sortField)))),
+  );
   return columns.map((column, index) => {
     if (column.minTableWidth === undefined) return column;
     if (kept[index]) return { ...column, minTableWidth: undefined };

@@ -32,7 +32,7 @@ import type {
   VerdictValue,
 } from "./record-form-types";
 import { EntitySearchCombobox } from "./entity-search-combobox";
-import type { FieldErrorCode } from "./record-form-rules";
+import { cardsDescription, type FieldErrorCode } from "./record-form-rules";
 import { PACKAGE_NAMESPACE } from "./locales";
 import { otpDigitStyle, otpGroupStyle } from "./record-form.style";
 import { otpBackspace, otpInsert, otpMove } from "./record-form-otp";
@@ -295,10 +295,11 @@ export function ChoiceDetailField({ field, common, error, value, onChange }: { r
     <Stack gap="xs">
       <FormFields.RadioGroupField
         {...common}
+        description={cardsDescription(common.description, field.options)}
         error={error === "detailRequired" ? undefined : common.error}
         value={value.choice ?? ""}
         onChange={(choice) => onChange({ ...value, choice })}
-        options={[...field.options]}
+        options={field.options.map(({ value: key, label, description, disabled }) => ({ value: key, label, description, disabled: Boolean(disabled) }))}
       />
       {value.choice === field.otherValue ? (
         <FormFields.TextField

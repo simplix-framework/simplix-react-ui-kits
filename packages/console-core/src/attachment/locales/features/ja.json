@@ -18,6 +18,7 @@
     "unsupported": "プレビューできない形式です。ダウンロードしてご確認ください。"
   },
   "thumbnail": {
-    "unavailable": "画像を読み込めませんでした。"
+    "unavailable": "画像を読み込めませんでした。",
+    "enlarge": "{{name}}を拡大表示"
   }
 }

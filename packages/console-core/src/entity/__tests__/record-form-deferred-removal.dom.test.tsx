@@ -90,9 +90,9 @@ describe("fileFieldHoldsDescription", () => {
       box?.dispatchEvent(new Event("input", { bubbles: true }));
       await Promise.resolve();
     });
-    const save = [...(dialog?.querySelectorAll<HTMLButtonElement>("button") ?? [])].find((b) => /save/i.test(b.textContent ?? ""));
+    const apply = [...(dialog?.querySelectorAll<HTMLButtonElement>("button") ?? [])].find((b) => /apply/i.test(b.textContent ?? ""));
     await act(async () => {
-      save?.click();
+      apply?.click();
       await Promise.resolve();
     });
     return box;

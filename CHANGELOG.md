@@ -13,6 +13,11 @@ version and date, then opens a fresh `Unreleased` section for the following deve
 
 ### Added
 
+- **console-core**: a file picked in the `sealedFile` field of `RecordForm` is previewed before the form is saved, from the reader's own copy: nothing is read from the server, no download is offered, and the copy is forgotten when the form closes. A wrong or an unmasked document was found only after it was stored. The stored file is opened by the screen alone (`onView`), as before.
+- **console-core**: the picture of a record (`{ image }` of `RecordValue`) takes `opens`, what the picture is: the small picture is then a button named by it that opens the stored file whole in the attachment viewer. `AttachmentPicture` is the part that draws it.
+- An option of a plain `radio` field of `RecordForm` takes `disabled`, as one drawn as a card does: it is drawn closed, and a string says why under the field.
+- A rule of `PasswordRules` takes `broken`, for a whole value that breaks it: it is drawn in the bad colour with `brokenMark`, where it looked the same as a rule still to be met and nothing said why the form could not be sent.
+- An option of a `select` field of `RecordForm` and `ActionDialog` takes `disabled` too: it stays in the list, closed, and a string says why beside its name.
 - `RecordColumn` takes `foldsInto`, the key of the column whose cell states this one's value under its own, with its header, while `minTableWidth` leaves it no room. A row with no value for it states nothing.
 - **console-core**: a column of `RecordList` takes `leadsBelow`, the table width under which it is drawn ahead of the others, for the column that names the row of a list that leads with a state or a time. The last line of a tile that leads to a list no longer runs under the arrow in its corner.
 - **console-core**: `ConsoleNotificationsDialog` and `NotificationMessageRows` take `shown`, the key of the message they were opened for, which is marked and takes the focus and the middle of the list.
@@ -62,6 +67,11 @@ version and date, then opens a fresh `Unreleased` section for the following deve
 
 ### Changed
 
+- The leading column of a `RecordList` and the one its rows are sorted by leave a narrow pane where they name a cell to fold into (`foldsInto`), which states them in every row. They were drawn at every width, and a day with its time stood cut beside the name.
+- **console-core**: a stored picture or file taken out of the `image` or `sealedFile` field of `RecordForm` leaves a line that says it is deleted when the form is saved, with 「되돌리기」 ("Undo", 「元に戻す」), and one that could not be uploaded is taken off without a question. A file the server refused offers 「다른 파일 선택」 in the place of the retry. The sentence that holds the save names the two ways on: finish the upload or delete the file.
+- The count a chip of `RecordList` carries is grouped in the language of the screen, as the total beside it is: 「결과 대기 중 · 3,958」, never 「3958」.
+- The summary of a refused `RecordForm` names the fields in the order the form draws them, where it followed the order the server found them in; a field the form does not draw comes last.
+- **console-core**: the cards of a `RecordList` are titled by the column that leads a narrow table (`leadsBelow`) where `cardTitle` names none, and by the first column where no column leads. A list that starts with a code was read as cards of codes on a phone, while its table beside a record led with the name.
 - `SiteCountryField` and `SiteCountryControl` are drawn as a `SiteComboboxControl`: a list of 250 countries is searched by the name in the reader's language, the English name and the code, where the select showed seven rows at a time and had no search. They take `lead`, `emptyMessage` and `invalid`. The choice can be cleared, so `onValueChange` is called with `string | null`.
 - The open list of `SiteComboboxControl` is drawn as a site select's (`site-combobox-menu`): its rows take the option's measures and type, its search box the control's line and the site's focus ring, and in a low window the rows scroll between the search box and the foot, which stay in view. The trigger takes the control's type size.
 - Names and choices written in one line are set apart as the reader's language does (`listSeparator` of `@simplix-react/i18n`), "、" in Japanese: the examples of an empty select, the review of a stepped form, a value of several lines read as text and a derived cell of a form sheet.
@@ -95,6 +105,11 @@ version and date, then opens a fresh `Unreleased` section for the following deve
 
 ### Fixed
 
+- **console-core**: the notice of a refused screen (`AccessDeniedPage`) quotes the permission group and the action apart (「사용자 · 권한 역할」의 「목록 조회」). Joined by a middle dot, they read as one row of three words where the group's own name holds one.
+- The tip of `SiteVideoPlayer` that says a move was held back stays inside the gauge at every share, however long its words are: on a phone an English one was cut by the side of the player.
+- **console-core**: the name and the description of a stored file on a record, and the title of the viewer it opens in, are read whole. They were cut on one line, so on a phone neither the description nor the language of a PDF could be read anywhere; the name takes a line under the button where the pane leaves it no room beside it.
+- **console-core**: a refused save of a `RecordForm` brings the refused cell of a `part` into view, and so do the badge that counts what is left and the summary. The middle of the whole part was brought to the middle of the screen, which showed other cells where the part is taller than the screen.
+- **console-core**: an `i18nText` field refused in one language (`nameI18n.ko`) opens on that language, and a message of a language that is not on screen names it. The message stood under whichever language was open, over a text nothing was wrong with.
 - **console-core**: a `wrap` column folded under another breaks a word longer than its line, where it was cut.
 - **console-core**: the title in a record's head takes two lines before it is cut, where it was cut on its first.
 - **console-core**: the review step of a record form, a form sheet's cell and a rule's range join their two ends by `joinRange` of `@simplix-react/headless`, so an English reader reads an en dash.

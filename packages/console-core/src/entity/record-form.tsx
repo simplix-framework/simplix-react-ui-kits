@@ -110,8 +110,23 @@ function focusField(key: string | undefined): void {
     // in a multi choice, and focusing that would let the next Enter drop the value.
     const control = failed ?? marked ?? FOCUS_ORDER.map((selector) => wrapper?.querySelector<HTMLElement>(selector)).find(Boolean);
     control?.focus();
-    wrapper?.scrollIntoView({ block: "center" });
+    (placeOf(control, wrapper) ?? wrapper)?.scrollIntoView({ block: "center" });
   });
+}
+
+/**
+ * What is brought to the middle of the screen for the control the focus went to: the field, or, of a
+ * field the screen itself draws (`part`), the cell inside it. Such a part can stand higher than the
+ * screen, and its middle then shows other cells than the refused one. The control itself stands in for
+ * the cell of a field too high for the screen that frames its cells in none.
+ *
+ * @param control - The control that took the focus.
+ * @param wrapper - The frame of the field the reader is taken to.
+ */
+function placeOf(control: HTMLElement | null | undefined, wrapper: Element | null): Element | null | undefined {
+  const cell = control?.closest("[data-record-field]");
+  if (cell && cell !== wrapper) return cell;
+  return wrapper && wrapper.getBoundingClientRect().height > window.innerHeight ? control : wrapper;
 }
 
 /**
@@ -424,9 +439,11 @@ export function RecordFormSections({
     : undefined;
   const sectionsDrawn = sections.filter((section) => section.fields.some((field) => fieldShown(field, form.values)));
   const firstFoldable = sectionsDrawn.find((section) => section.foldable)?.key;
-  const fieldErrors = shownErrors && Object.keys(shownErrors).length > 0 ? shownErrors : refusal && !refusalStandsAlone(refusal) ? refusal.fields : undefined;
+  const errorsNow = shownErrors && Object.keys(shownErrors).length > 0 ? shownErrors : refusal && !refusalStandsAlone(refusal) ? refusal.fields : undefined;
   // Where one field is all there is, its own message stands right there, and a summary over it would say it twice.
   const drawnKeys = sectionsDrawn.flatMap((section) => sectionFieldsDrawn(section, form.values).map((field) => field.key));
+  // A server names what it refused in an order of its own; the summary leads through the form from its top, and names what the form does not draw last.
+  const fieldErrors = errorsNow && Object.fromEntries([...new Set([...drawnKeys.filter((key) => key in errorsNow), ...Object.keys(errorsNow)])].map((key) => [key, errorsNow[key] ?? ""]));
   const saysItself = drawnKeys.length === 1 && Object.keys(fieldErrors ?? {}).every((key) => key === drawnKeys[0]);
   return (
     <RecordFormReports report={form.report}>

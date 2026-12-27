@@ -1,6 +1,6 @@
 import { createContext, Fragment, useContext, useMemo, useRef, useState } from "react";
 import { SearchIcon } from "lucide-react";
-import { useTranslation } from "@simplix-react/i18n/react";
+import { useGroupedFigure, useTranslation } from "@simplix-react/i18n/react";
 import {
   Button,
   CrudList,
@@ -110,6 +110,8 @@ export function RecordList<Row>({
   more,
 }: RecordListProps<Row>) {
   const { t } = useTranslation(PACKAGE_NAMESPACE + "/features");
+  // A chip states its count as the list states its own beside it: grouped in the language the screen is read in.
+  const grouped = useGroupedFigure();
   // A product that tones its chips dots each one in the tone its value's badge takes in the column
   // over the same field; a chip row over a field no column draws stays plain.
   const chipTones =
@@ -226,7 +228,7 @@ export function RecordList<Row>({
       <CrudList.ChipFilter
         field={`${chips.field}.${SearchOperator.IN}`}
         state={list.filters}
-        options={countedChips(chips, (label, count) => t("recordList.chipCount", { label, count })).map((option) => {
+        options={countedChips(chips, (label, count) => t("recordList.chipCount", { label, count: grouped(count) ?? "" })).map((option) => {
           const tone = chipTones?.[option.value];
           // A dot only for a tone that says something; the chip's ground still tells a lit chip apart.
           return tone && tone !== "neutral" ? { ...option, icon: <span aria-hidden {...slotAttributes(recordChipDotStyle, { tone })} /> } : option;

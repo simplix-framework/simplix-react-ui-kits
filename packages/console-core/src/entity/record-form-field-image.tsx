@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { DownloadIcon, EyeIcon, RotateCwIcon, XIcon } from "lucide-react";
+import { DownloadIcon, EyeIcon, XIcon } from "lucide-react";
 import { useTranslation } from "@simplix-react/i18n/react";
 import { ConfirmDialog, FieldWrapper, Stack, formatBytes, saveBlob, savedFileName, type AttachmentRecord } from "@simplix-react/ui";
 import { slotAttributes } from "@simplix-react/ui/design";
@@ -9,8 +9,8 @@ import { AttachmentViewerDialog, fetchAttachmentBlob } from "../attachment/attac
 import { PACKAGE_NAMESPACE } from "./locales";
 import type { Common, FieldOf } from "./record-form-field-parts";
 import { fileMark, fileTypeNames, imageFileRefusal, pictureByNameAlone } from "./record-form-file";
-import { FileAction, FileDrop, FileRow, FileTile } from "./record-form-file-parts";
-import { useFieldBusy, useFieldFailed, uploadFailureText } from "./record-form-busy";
+import { FailedUploadActions, FileAction, FileDrop, FileRow, FileTile, HeldRemoval, type FailedUpload } from "./record-form-file-parts";
+import { useFieldBusy, useFieldFailed, uploadFailureText, uploadRefusesFile } from "./record-form-busy";
 import { useRecordFileApi } from "./use-record-file-api";
 import { imageInputStyle } from "./record-form.style";
 
@@ -40,8 +40,9 @@ function readGroup(key: string, list: () => Promise<AttachmentRecord[]>): Promis
  * and never carries it. The stored picture is drawn small with its name and facts, which the server's
  * list of the group gives for a picture the record brought (a list that cannot be read leaves it a
  * registered picture without them), opened large in place and saved from its row. An upload on its way can be
- * stopped, and one that failed stays as a row to send again. Taking away the picture the saved
- * record named when the form opened only clears the id, and the save removes it; a picture uploaded
+ * stopped, and one that failed stays as a row to send again, or to choose another for where the server
+ * refused it. Taking away the picture the saved record named when the form opened only clears the id,
+ * and the save removes it, which the field says with the way back; a picture uploaded
  * in this edit is deleted at once, after a confirmation.
  */
 export function ImageField({ field, common, value, onChange }: { readonly field: FieldOf<"image">; readonly common: Common; readonly value: string; readonly onChange: (next: string) => void }) {
@@ -50,7 +51,9 @@ export function ImageField({ field, common, value, onChange }: { readonly field:
   const input = useRef<HTMLInputElement>(null);
   const viewOpener = useRef<HTMLButtonElement>(null);
   const [uploading, setUploading] = useState<{ readonly file: File; readonly controller: AbortController } | null>(null);
-  const [failed, setFailed] = useState<File | null>(null);
+  const [failed, setFailed] = useState<FailedUpload | null>(null);
+  // The picture the record brought, once this edit took it out or put another in its place.
+  const [held, setHeld] = useState<{ readonly id: string; readonly name: string } | null>(null);
   const [refused, setRefused] = useState<string | null>(null);
   // What the upload answered, for the picture the field uploaded itself.
   const [stored, setStored] = useState<AttachmentRecord | null>(null);
@@ -114,6 +117,7 @@ export function ImageField({ field, common, value, onChange }: { readonly field:
         }
         // A picture uploaded in this edit and replaced by this one belongs to no record: nothing else would delete it.
         if (known?.attachmentId) void api.delete(known.attachmentId).catch(() => undefined);
+        if (value && !known) setHeld({ id: value, name });
         setStored(record);
         setLocal({ attachmentId: record.attachmentId ?? "", url: URL.createObjectURL(picked) });
         onChange(record.attachmentId ?? "");
@@ -121,7 +125,7 @@ export function ImageField({ field, common, value, onChange }: { readonly field:
       (reason: unknown) => {
         setUploading(null);
         if (controller.signal.aborted) return;
-        setFailed(picked);
+        setFailed({ file: picked, refused: uploadRefusesFile(reason) });
         setRefused(uploadFailureText(reason, t("recordForm.image.uploadFailed"), t));
       },
     );
@@ -143,8 +147,12 @@ export function ImageField({ field, common, value, onChange }: { readonly field:
   // the value; one uploaded in this edit (the field's own `stored`) belongs to no saved record and
   // is deleted now, after a confirmation.
   const requestRemove = () => {
-    if (known) setConfirming(true);
-    else onChange("");
+    if (known) {
+      setConfirming(true);
+      return;
+    }
+    setHeld({ id: value, name });
+    onChange("");
   };
   const remove = async () => {
     if (!known?.attachmentId) return;
@@ -185,12 +193,13 @@ export function ImageField({ field, common, value, onChange }: { readonly field:
           </FileRow>
         ) : null}
         {failed && !uploading ? (
-          <FileRow state="failed" mark={<FileTile hue="violet">{fileMark(failed.name, failed.type).ending}</FileTile>} name={failed.name} caption={t("recordForm.file.failed")} taking={taking}>
-            <FileAction tone="destructive" name={t("recordForm.file.retry")} icon={<RotateCwIcon />} disabled={disabled} onClick={() => upload(failed)} />
-            <FileAction
-              name={t("recordForm.file.dismiss")}
-              icon={<XIcon />}
-              onClick={() => {
+          <FileRow state="failed" mark={<FileTile hue="violet">{fileMark(failed.file.name, failed.file.type).ending}</FileTile>} name={failed.file.name} caption={t("recordForm.file.failed")} taking={taking}>
+            <FailedUploadActions
+              failed={failed}
+              disabled={disabled}
+              onRetry={() => upload(failed.file)}
+              onChoose={() => input.current?.click()}
+              onDismiss={() => {
                 setFailed(null);
                 setRefused(null);
               }}
@@ -200,6 +209,7 @@ export function ImageField({ field, common, value, onChange }: { readonly field:
         {!value && !uploading && !failed ? (
           <FileDrop name={t("recordForm.file.upload")} takes={t("recordForm.file.takes", limits)} disabled={disabled} taking={{ onPick: upload, onSeveral: () => setRefused(t("recordForm.file.oneAtATime")) }} onOpen={() => input.current?.click()} />
         ) : null}
+        {held && held.id !== value ? <HeldRemoval name={held.name} onRestore={value || uploading || disabled ? undefined : () => onChange(held.id)} /> : null}
       </Stack>
       <input
         ref={input}

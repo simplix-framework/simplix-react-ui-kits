@@ -49,6 +49,15 @@ describe("RecordList presentation", () => {
     expect(named.indexOf("Alpha")).toBeLessThan(named.indexOf("Open"));
   });
 
+  it("titles each card by the column that leads a narrow table, unless cardTitle names another", () => {
+    const leading = columns.map((column) => (column.key === "name" ? { ...column, leadsBelow: 440 } : column));
+    const led = html({ presentation: "cards", columns: leading });
+    expect(led.indexOf("Alpha")).toBeLessThan(led.indexOf("Open"));
+    expect(splitCardColumns(leading).lines.map((column) => column.key)).toEqual(["status"]);
+    expect(splitCardColumns(leading, "status").title?.key).toBe("status");
+    expect(splitCardColumns([])).toEqual({ title: undefined, lines: [] });
+  });
+
   it("refuses a cardTitle that names no column", () => {
     expect(() => html({ presentation: "cards", cardTitle: "missing" })).toThrow(/names no column/);
   });

@@ -12,6 +12,8 @@ vi.mock("../attachment-facts", async (original) => ({ ...(await original<typeof 
 import { ConsoleProductProvider } from "../../identity/console-product";
 import { RecordValueView, type RecordValue } from "../../entity/record-value";
 import { attachmentFactsOf } from "../attachment-facts";
+import { attachmentFileCaptionStyle, attachmentFileNameStyle, attachmentFileStyle } from "../attachment-file.style";
+import { attachmentViewerTitleStyle } from "../attachment-viewer.style";
 import en from "../locales/features/en.json";
 import ja from "../locales/features/ja.json";
 import ko from "../locales/features/ko.json";
@@ -136,6 +138,16 @@ describe("a stored file on a record", () => {
     });
 
     expect(document.querySelector('[data-slot="console-attachment-viewer-facts"]')?.textContent).toContain("2 MB");
+  });
+});
+
+describe("the lines of a stored file", () => {
+  it("keeps the name, the description and the viewer's title whole, under the button where it leaves no room", () => {
+    for (const style of [attachmentFileNameStyle, attachmentFileCaptionStyle, attachmentViewerTitleStyle]) {
+      expect(style.base).toContain("break-words");
+      expect(style.base).not.toMatch(/truncate|line-clamp/);
+    }
+    expect(attachmentFileStyle.base).toContain("flex-wrap");
   });
 });
 

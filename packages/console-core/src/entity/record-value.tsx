@@ -8,6 +8,7 @@ import { PlateViewer } from "@simplix-react/ui/plate-viewer";
 
 import { AttachmentFile } from "../attachment/attachment-file";
 import type { AttachmentAddress } from "../attachment/attachment-viewer";
+import { AttachmentPicture } from "../attachment/attachment-picture";
 import { AttachmentThumbnail, PictureThumbnail, type ThumbnailSize } from "../attachment/attachment-thumbnail";
 import { useConsoleReferences } from "../identity/console-product";
 import { InitialsAvatar } from "../identity/initials-avatar";
@@ -73,7 +74,20 @@ export interface RecordFileValue {
 }
 
 /** A stored picture a record shows: where it lives, and what it shows for a reader who cannot see it. */
-export type RecordImageValue = ({ readonly address: AttachmentAddress } | { /** An address the browser reads by itself, issued by the server for this reader. */ readonly src: string }) & {
+export type RecordImageValue = (
+  | {
+      readonly address: AttachmentAddress;
+      /**
+       * What the picture is (「문항 이미지」). With it the picture is a button named by it, which opens the
+       * stored file whole in the viewer: for a picture whose detail is what the reader came to check.
+       */
+      readonly opens?: string;
+    }
+  | {
+      /** An address the browser reads by itself, issued by the server for this reader. */
+      readonly src: string;
+    }
+) & {
   readonly alt?: string;
   /** The edge of its box: a row (`sm`), a record (`md`, the default), or a picture that is the record's evidence (`lg`). */
   readonly size?: ThumbnailSize;
@@ -328,7 +342,12 @@ export function RecordValueView({ value, label }: { readonly value: RecordValue;
   if ("phone" in value) return value.phone === "" ? <EmptyValue /> : <PhoneCell value={value.phone} />;
   if ("meter" in value) return <RecordMeter meter={value.meter} />;
   if ("rich" in value) return value.rich === "" ? <EmptyValue /> : <PlateViewer value={value.rich} />;
-  if ("image" in value) return "src" in value.image ? <PictureThumbnail src={value.image.src} alt={value.image.alt} size={value.image.size} /> : <AttachmentThumbnail address={value.image.address} alt={value.image.alt} size={value.image.size} />;
+  if ("image" in value) {
+    const { image } = value;
+    if ("src" in image) return <PictureThumbnail src={image.src} alt={image.alt} size={image.size} />;
+    if (image.opens) return <AttachmentPicture address={image.address} title={image.opens} size={image.size} />;
+    return <AttachmentThumbnail address={image.address} alt={image.alt} size={image.size} />;
+  }
   if ("lines" in value) {
     if (value.lines.length === 0) return <EmptyValue />;
     return (

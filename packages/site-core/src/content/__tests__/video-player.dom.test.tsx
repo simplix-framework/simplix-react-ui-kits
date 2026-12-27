@@ -4,7 +4,7 @@ import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vite
 
 import { createVideoSource, type VideoSourceAdapter, type VideoSourceEvent } from "../video-source";
 import { SiteVideoPlayer, type SiteVideoPlayerProps } from "../video-player";
-import { siteVideoPlayerButtonStyle, siteVideoPlayerDockStyle, siteVideoPlayerGaugeRowStyle, siteVideoPlayerGaugeStyle, siteVideoPlayerGroupStyle, siteVideoPlayerMainStyle, siteVideoPlayerScrubStyle, siteVideoPlayerTimeStyle, siteVideoPlayerTotalStyle } from "../video-player.style";
+import { siteVideoPlayerButtonStyle, siteVideoPlayerDockStyle, siteVideoPlayerGaugeRowStyle, siteVideoPlayerGaugeStyle, siteVideoPlayerGroupStyle, siteVideoPlayerMainStyle, siteVideoPlayerScrubStyle, siteVideoPlayerTimeStyle, siteVideoPlayerTipStyle, siteVideoPlayerTotalStyle } from "../video-player.style";
 
 /**
  * The course video player over a fake source: the one gauge, the number at its end, the moves held
@@ -471,6 +471,15 @@ describe("the course video player", () => {
     const tip = slot("site-video-player-tip");
     expect(tip?.getAttribute("role")).toBe("status");
     expect(gauge().contains(tip)).toBe(false);
+  });
+
+  // Centred on the edge, a tip longer than the gauge was cut by the player's side: 「You can only move within…」 at 390px.
+  it("keepsTheTipInsideTheGaugeAtEveryShare", () => {
+    opened(100, 50);
+    expect((slot("site-video-player-scrub") as HTMLElement).style.getPropertyValue("--video-player-tip-at")).toMatch(/^[\d.]+%$/);
+    const classes = siteVideoPlayerTipStyle.base.split(" ");
+    for (const name of ["left-(--video-player-tip-at)", "-translate-x-(--video-player-tip-at)", "w-max", "max-w-full"]) expect(classes).toContain(name);
+    expect(siteVideoPlayerTipStyle.base).not.toMatch(/whitespace-nowrap|-translate-x-1\/2|left-\[/);
   });
 
   it("clearsTheTipWhenTheVideoChanges", () => {

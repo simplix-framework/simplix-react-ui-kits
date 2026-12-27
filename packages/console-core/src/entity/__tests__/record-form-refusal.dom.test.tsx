@@ -4,6 +4,7 @@ import { UIProvider } from "@simplix-react/ui";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 
 import { ClientRefusal, RecordForm, refusalTitleKey, type RecordFormSection } from "../record-form";
+import { RecordFieldView } from "../record-form-fields";
 
 /**
  * A refused save is told once. A refusal that marks fields of the form is told by the summary, whose
@@ -83,6 +84,13 @@ describe("a RecordForm whose save was refused over its fields", () => {
     expect(document.activeElement).toBe(field("code").querySelector("input"));
   });
 
+  it("names them in the order the form draws them, whatever order the server found them in", async () => {
+    mount(refused({ field: "city", message: "Required", label: "City" }, { field: "code", message: "Taken" }, { field: "name", message: "Too short" }));
+    await submit();
+    expect(["Name", "Code", "City: Required"].map((one) => text().indexOf(one)).every((at, i, all) => at >= 0 && (i === 0 || at > (all[i - 1] ?? 0)))).toBe(true);
+    expect([...(host?.querySelectorAll("button") ?? [])].map((one) => one.textContent).filter((one) => one === "Name" || one === "Code")).toEqual(["Name", "Code"]);
+  });
+
   it("tells the only field there is at the field alone, and names one it does not draw", async () => {
     const only: readonly RecordFormSection[] = [{ key: "s", fields: [{ key: "code", kind: "text", label: "Code", value: "A1" }] }];
     mount(refused({ field: "code", message: "Taken" }), only);
@@ -144,6 +152,40 @@ describe("a RecordForm whose save was refused over its fields", () => {
     expect(field("cards").textContent).toContain("Twice in this list");
     type(cells()[1]!, "V-2");
     expect(field("cards").textContent).not.toContain("Twice in this list");
+  });
+
+  it("brings the refused cell of a part into view, not the middle of a part taller than the screen", async () => {
+    const exam: readonly RecordFormSection[] = [
+      {
+        key: "s",
+        title: "S",
+        fields: [
+          { key: "name", kind: "text", label: "Name", value: "Ada" },
+          {
+            key: "exam",
+            kind: "part",
+            label: "Exam",
+            value: {},
+            render: (part) => ["draw", "minimum"].map((cell) => createElement(RecordFieldView, { key: cell, field: { key: `exam:${cell}`, kind: "number", label: cell }, value: 5, serverError: part.refused[`exam.${cell}`], onChange: () => undefined })),
+          },
+        ],
+      },
+    ];
+    const scrolled: Element[] = [];
+    const scroll = vi.spyOn(Element.prototype, "scrollIntoView").mockImplementation(function (this: Element) {
+      scrolled.push(this);
+    });
+    mount(refused({ field: "exam.minimum", message: "100 at most" }), exam);
+    await submit();
+    await frame();
+    expect(document.activeElement).toBe(field("exam:minimum").querySelector("input"));
+    expect(scrolled.at(-1)).toBe(field("exam:minimum"));
+    // The badge that counts what is left leads back to the same cell.
+    scrolled.length = 0;
+    act(() => button("recordForm.progressFix")?.click());
+    await frame();
+    expect(scrolled.every((one) => one === field("exam:minimum"))).toBe(true);
+    scroll.mockRestore();
   });
 
   it("drops what it said of a list as a whole when a row is added", async () => {

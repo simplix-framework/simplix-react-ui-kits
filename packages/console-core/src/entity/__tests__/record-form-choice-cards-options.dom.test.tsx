@@ -33,9 +33,9 @@ const options = [
   { value: "CUSTOM", label: "Custom", description: "Your own values", disabled: "Change a period to use it" },
 ];
 
-function mount(value: string) {
+function mount(value: string, cards = true) {
   const sections: RecordFormProps["sections"] = [
-    { key: "standard", title: "Standard", fields: [{ key: "standard", kind: "radio", cards: true, label: "Standard", value, options }] },
+    { key: "standard", title: "Standard", fields: [{ key: "standard", kind: "radio", cards, label: "Standard", value, options }] },
   ];
   host = document.createElement("div");
   document.body.append(host);
@@ -82,6 +82,13 @@ describe("a choice card that can be disabled and carry a badge", () => {
 
   it("says why a card is disabled once, under the cards", () => {
     mount("PIPA");
+    expect(field().textContent?.split("Change a period to use it")).toHaveLength(2);
+  });
+
+  it("says why an option is disabled once under a plain radio field too", () => {
+    mount("PIPA", false);
+    expect(cards()).toHaveLength(0);
+    expect(radios()).toHaveLength(3);
     expect(field().textContent?.split("Change a period to use it")).toHaveLength(2);
   });
 

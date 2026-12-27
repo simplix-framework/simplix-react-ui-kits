@@ -54,13 +54,15 @@ export interface RecordColumn<Row> {
   /**
    * The table width below which the column is drawn ahead of the others: the one that names the row
    * of a list that leads with a state or a time, which a narrow pane beside a record leaves no room
-   * for the name after. The columns menu and a card keep the declared order.
+   * for the name after. It titles the list's cards too, unless `cardTitle` names another column. The
+   * columns menu and a card's lines keep the declared order.
    */
   readonly leadsBelow?: number;
   /**
    * The key of the column whose cell states this value under its own, with this column's header,
    * while {@link minTableWidth} leaves this one no room: a value the row is read for at every width.
-   * A row with no value for this column states nothing.
+   * A row with no value for this column states nothing. The leading column and the one the rows are
+   * sorted by, which are drawn at every width otherwise, fold too where they name a cell here.
    * A column marked {@link keep} is always drawn and never folds.
    */
   readonly foldsInto?: string;
@@ -313,8 +315,9 @@ export interface RecordListProps<Row> {
    */
   readonly viewKey?: string;
   /**
-   * The key of the column drawn as the card's title, the first column when absent. The other columns
-   * keep their order as the card's badges and labelled lines.
+   * The key of the column drawn as the card's title. Absent, the column that leads a narrow table
+   * ({@link RecordColumn.leadsBelow}) titles the card, and the first column where none does. The other
+   * columns keep their order as the card's badges and labelled lines.
    */
   readonly cardTitle?: string;
   /**

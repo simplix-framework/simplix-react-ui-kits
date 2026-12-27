@@ -6,12 +6,13 @@ import { partAttributes, slotAttributes } from "@simplix-react/ui/design";
 
 import { PACKAGE_NAMESPACE } from "./locales";
 import { RecordFieldInfoButton } from "./record-field-info";
+import { languageName } from "./record-contract-values";
 import { choiceFieldStyle, fullRowFieldStyle, repeatRowStyle, tickFieldStyle } from "./record-form.style";
 import { RecordFieldOwnerContext } from "./record-form-busy";
 import { RecordPreviousValue } from "./record-form-changes";
 import { recordFieldMarkStyle } from "./record-form-changes.style";
 import { ChoiceCardsField } from "./record-form-field-choice-cards";
-import { emptyRow, fieldDescription, fieldShown, infoOf, isBlankRow, movedRow, numberBounds, numberRefusal, offeredSuggestions, partRefusals, pastedRows, refusesRange, validateField, type FieldErrorCode } from "./record-form-rules";
+import { cardsDescription, emptyRow, fieldDescription, fieldShown, infoOf, isBlankRow, movedRow, numberBounds, numberRefusal, offeredSuggestions, partRefusals, pastedRows, refusesRange, validateField, type FieldErrorCode } from "./record-form-rules";
 import type {
   CheckPairValue,
   ChoiceDetailValue,
@@ -167,12 +168,13 @@ function FieldBody({ field, value, onChange, error, liveError, warning, errorsSh
     case "select": {
       // The chosen option's meaning reads under the field; before a choice the field's own hint does.
       const chosen = field.options.find((option) => option.value === value)?.description;
-      const options = field.options.map(({ value: optionValue, label }) => ({ value: optionValue, label }));
+      // A closed option says why beside its name, where the reader looks for it: under the field nothing would tell which one it is of.
+      const options = field.options.map(({ value: optionValue, label, disabled }) => ({ value: optionValue, label, disabled: Boolean(disabled), ...(typeof disabled === "string" ? { tag: disabled } : {}) }));
       return <FormFields.SelectField {...common} description={fieldDescription(field.disabled, chosen ?? field.hint)} value={value as string} onChange={onChange} options={options} clearable={field.clearable} clearLabel={field.clearLabel} placeholder={field.placeholder ?? choicePrompt(t, field.options, locale)} />;
     }
     case "radio":
       if (field.cards) return <ChoiceCardsField field={field} common={labelled} value={(value as string) ?? ""} onChange={onChange} />;
-      return <FormFields.RadioGroupField {...common} direction="row" value={(value as string) ?? ""} onChange={onChange} options={[...field.options]} />;
+      return <FormFields.RadioGroupField {...common} description={cardsDescription(common.description, field.options)} direction="row" value={(value as string) ?? ""} onChange={onChange} options={field.options.map(({ value: key, label, description, disabled }) => ({ value: key, label, description, disabled: Boolean(disabled) }))} />;
     case "multi":
       return <FormFields.MultiSelectField {...common} value={[...((value as string[]) ?? [])]} onChange={onChange} options={[...field.options]} placeholder={field.placeholder ?? choicePrompt(t, field.options, locale)} />;
     case "tree":
@@ -218,7 +220,7 @@ function FieldBody({ field, value, onChange, error, liveError, warning, errorsSh
     case "switch":
       return <FormFields.SwitchField {...common} value={Boolean(value)} onChange={onChange} />;
     case "i18nText":
-      return <I18nTextBody common={common} multiline={field.multiline === true} placement={field.languageSelectorPlacement} value={(value ?? {}) as Readonly<Record<string, string>>} onChange={onChange} />;
+      return <I18nTextBody common={common} multiline={field.multiline === true} placement={field.languageSelectorPlacement} refused={message === serverError ? refusedLanguages(field.key, refusedPaths) : {}} value={(value ?? {}) as Readonly<Record<string, string>>} onChange={onChange} />;
     case "textarea":
       return <FormFields.TextareaField {...common} value={(value as string) ?? ""} onChange={onChange} placeholder={field.placeholder} />;
     case "icon":
@@ -377,13 +379,37 @@ function SuggestedTextField({ common, email, value, onChange, placeholder, sugge
   );
 }
 
-/** A multilingual text, one language at a time, on the language the reader picked last. */
-function I18nTextBody({ common, multiline, placement, value, onChange }: { readonly common: Common; readonly multiline: boolean; readonly placement?: LanguageSelectorPlacement; readonly value: Readonly<Record<string, string>>; readonly onChange: (value: unknown) => void }) {
+/** What a refusal says of single languages of a multilingual text (`nameI18n.ko`), by the language's code. */
+function refusedLanguages(key: string, paths: Readonly<Record<string, string>> | undefined): Readonly<Record<string, string>> {
+  return Object.fromEntries(Object.entries(partRefusals(key, paths)).flatMap(([path, said]) => (path.startsWith(`${key}.`) ? [[path.slice(key.length + 1), said]] : [])));
+}
+
+/**
+ * A multilingual text, one language at a time, on the language the reader picked last. A refusal that
+ * names a language opens the field on it, once: from then on the reader's own choice stands, and a
+ * message of a language that is not on screen says which one it is of.
+ */
+function I18nTextBody({ common, multiline, placement, refused, value, onChange }: { readonly common: Common; readonly multiline: boolean; readonly placement?: LanguageSelectorPlacement; readonly refused: Readonly<Record<string, string>>; readonly value: Readonly<Record<string, string>>; readonly onChange: (value: unknown) => void }) {
+  const { locale } = useTranslation(PACKAGE_NAMESPACE + "/features");
   const language = useI18nEditLanguage();
+  const { selectedLanguage, onLanguageChange } = language;
+  const named = language.languages.map((one) => one.code).filter((code) => refused[code] !== undefined);
+  const told = useRef<readonly string[]>([]);
+  const namedKey = named.join(" ");
+  useEffect(() => {
+    const now = namedKey ? namedKey.split(" ") : [];
+    // Only a refusal that was not there before moves the reader: one that goes as its text is corrected moves nobody.
+    const fresh = now.filter((code) => !told.current.includes(code));
+    told.current = now;
+    if (fresh[0] !== undefined && !now.includes(selectedLanguage)) onLanguageChange(fresh[0]);
+  }, [namedKey, selectedLanguage, onLanguageChange]);
   const Field = multiline ? FormFields.I18nTextareaField : FormFields.I18nTextField;
+  const elsewhere = named.find((code) => code !== selectedLanguage);
+  const said = refused[selectedLanguage] ?? (elsewhere === undefined ? common.error : `${languageName(elsewhere, locale)}: ${refused[elsewhere]}`);
   return (
     <Field
       {...common}
+      error={said}
       value={{ ...value }}
       onChange={onChange}
       languages={language.languages}

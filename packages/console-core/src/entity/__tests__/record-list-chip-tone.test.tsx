@@ -1,9 +1,12 @@
 import { createElement, type ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
+import { I18nextAdapter } from "@simplix-react/i18n";
+import { I18nProvider } from "@simplix-react/i18n/react";
 import { UIProvider, type UseCrudListResult } from "@simplix-react/ui";
 import { describe, expect, it } from "vitest";
 
 import { ConsoleProductProvider } from "../../identity/console-product";
+import features from "../locales/features/en.json";
 import { RecordList, type RecordColumn, type RecordListProps } from "../record-list";
 
 // A product that chose toned chips (`ConsoleProduct.chips: "tone"`) draws a dot in each value's tone
@@ -45,12 +48,13 @@ const chips: RecordListProps<Row>["chips"] = {
   ],
 };
 
-function draw(chipLook?: "plain" | "tone"): string {
-  const listed = createElement(RecordList<Row>, { rows: [], list, columns, rowId: (row) => row.id, chips, features: { search: false } });
+function draw(chipLook?: "plain" | "tone", counts?: Readonly<Record<string, number>>, adapter?: I18nextAdapter): string {
+  const listed = createElement(RecordList<Row>, { rows: [], list, columns, rowId: (row) => row.id, chips: counts ? { ...chips!, counts } : chips, features: { search: false } });
   const product: ReactNode = chipLook
     ? createElement(ConsoleProductProvider, { subjects: {}, brand: null, chips: chipLook, children: listed })
     : listed;
-  return renderToStaticMarkup(createElement(UIProvider, { children: product }));
+  const drawn = createElement(UIProvider, { children: product });
+  return renderToStaticMarkup(adapter ? createElement(I18nProvider, { adapter, children: drawn }) : drawn);
 }
 
 /** The chip button whose label starts with `label`, as markup. */
@@ -82,5 +86,20 @@ describe("a chip row under a product that names no chip look", () => {
   it("draws no dot, with or without a provider", () => {
     expect(draw()).not.toContain("console-record-chip-dot");
     expect(draw("plain")).not.toContain("console-record-chip-dot");
+  });
+});
+
+describe("the count of a chip", () => {
+  it("is grouped as the list's own count beside it is", async () => {
+    const adapter = new I18nextAdapter({
+      defaultLocale: "en",
+      fallbackLocale: "en",
+      locales: [{ code: "en", name: "English", englishName: "English" }],
+      resources: { en: { "console-entity-ui/features": features as Record<string, unknown> } },
+    });
+    await adapter.initialize();
+    const html = draw("plain", { ACTIVE: 3958, SUSPENDED: 7 }, adapter);
+    expect(chip(html, "Active")).toContain("3,958");
+    expect(chip(html, "Suspended")).toContain("7");
   });
 });

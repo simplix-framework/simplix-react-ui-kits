@@ -355,6 +355,9 @@
   [data-slot="site-password-rule"][data-met="true"][data-s-site-password-rule] {
     @apply text-(--site-good);
   }
+  [data-slot="site-password-rule"][data-broken="true"][data-s-site-password-rule] {
+    @apply font-(--site-fw-strong) text-(--site-bad);
+  }
   [data-slot="site-password-rules"][data-slot][data-s-site-password-rules] {
     @apply flex flex-wrap gap-x-3 text-(--site-ink-muted);
   }
@@ -779,7 +782,7 @@
     @apply shrink-0 whitespace-nowrap text-(length:--site-player-fs-time) font-(--site-fw-caption) tabular-nums;
   }
   [data-slot="site-video-player-tip"][data-slot][data-s-site-video-player-tip] {
-    @apply pointer-events-none absolute bottom-full left-[clamp(12%,var(--video-player-tip-at),88%)] z-1 -translate-x-1/2 rounded-(--site-radius-sm) bg-(--site-player-tip) px-3 py-1.5 text-(length:--site-player-fs-tip) leading-(--site-lh-caption) font-(--site-fw-caption) whitespace-nowrap text-(--site-player-on-tip) shadow-[var(--site-player-tip-shadow)] transition-opacity duration-(--site-duration-fast) ease-(--site-ease);
+    @apply pointer-events-none absolute bottom-full left-(--video-player-tip-at) z-1 w-max max-w-full -translate-x-(--video-player-tip-at) rounded-(--site-radius-sm) bg-(--site-player-tip) px-3 py-1.5 text-(length:--site-player-fs-tip) leading-(--site-lh-caption) font-(--site-fw-caption) text-(--site-player-on-tip) shadow-[var(--site-player-tip-shadow)] transition-opacity duration-(--site-duration-fast) ease-(--site-ease);
   }
   [data-slot="site-video-player-tip"][data-shown="true"][data-s-site-video-player-tip] {
     @apply opacity-100;
@@ -2794,7 +2797,7 @@
     @apply [&_svg]:size-3.5 [&_svg]:shrink-0 [&_svg]:text-(--site-ink-muted);
   }
   :where([data-slot="site-password-rule"])[data-s-site-password-rule] {
-    @apply [&_svg]:size-3;
+    @apply [&_svg]:size-3 [&_svg]:shrink-0;
   }
   :where([data-slot="site-password-step"])[data-s-site-password-step] {
     @apply forced-colors:outline-1;
@@ -2905,7 +2908,7 @@
     @apply @max-page-narrow/player:text-(length:--site-player-fs-time-narrow);
   }
   :where([data-slot="site-video-player-tip"])[data-s-site-video-player-tip] {
-    @apply @max-page-narrow/player:left-[clamp(26%,var(--video-player-tip-at),74%)] @max-page-narrow/player:text-(length:--site-player-fs-tip-narrow);
+    @apply @max-page-narrow/player:text-(length:--site-player-fs-tip-narrow);
   }
   :where([data-slot="site-video-player-total"])[data-s-site-video-player-total] {
     @apply @max-page-narrow/player:text-(length:--site-player-fs-time-narrow);

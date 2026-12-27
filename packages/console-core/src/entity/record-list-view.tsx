@@ -35,16 +35,16 @@ export function orderUpdates<Row>(before: readonly Row[], after: readonly Row[],
  * The column a card is titled by and the columns that fill the card under it.
  *
  * @param columns the list's columns in their declared order
- * @param cardTitle the key of the title column; absent, the first column titles the card
+ * @param cardTitle the key of the title column; absent, the column that leads a narrow table
+ *   (`leadsBelow`) titles the card, the first column where none does
  * @throws Error when `cardTitle` names no column of the list
  */
 export function splitCardColumns<Row>(
   columns: readonly RecordColumn<Row>[],
   cardTitle?: string,
 ): { readonly title: RecordColumn<Row> | undefined; readonly lines: readonly RecordColumn<Row>[] } {
-  if (cardTitle === undefined) return { title: columns[0], lines: columns.slice(1) };
-  const title = columns.find((column) => column.key === cardTitle);
-  if (!title) throw new Error(`RecordList cardTitle "${cardTitle}" names no column; the columns are ${columns.map((column) => column.key).join(", ")}`);
+  const title = cardTitle === undefined ? (columns.find((column) => column.leadsBelow !== undefined) ?? columns[0]) : columns.find((column) => column.key === cardTitle);
+  if (cardTitle !== undefined && !title) throw new Error(`RecordList cardTitle "${cardTitle}" names no column; the columns are ${columns.map((column) => column.key).join(", ")}`);
   return { title, lines: columns.filter((column) => column !== title) };
 }
 

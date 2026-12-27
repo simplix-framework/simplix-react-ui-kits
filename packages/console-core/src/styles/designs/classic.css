@@ -2,16 +2,22 @@
 
 @layer components {
   [data-slot="console-attachment-file-caption"][data-slot][data-s-console-attachment-file-caption] {
-    @apply min-w-0 truncate text-xs text-muted-foreground;
+    @apply min-w-0 break-words text-xs text-muted-foreground;
   }
   [data-slot="console-attachment-file-facts"][data-slot][data-s-console-attachment-file-facts] {
-    @apply flex min-w-0 flex-col;
+    @apply flex min-w-0 grow basis-40 flex-col;
   }
   [data-slot="console-attachment-file-name"][data-slot][data-s-console-attachment-file-name] {
-    @apply min-w-0 truncate text-sm;
+    @apply min-w-0 break-words text-sm;
   }
   [data-slot="console-attachment-file"][data-slot][data-s-console-attachment-file] {
-    @apply flex min-w-0 items-center gap-3;
+    @apply flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1.5;
+  }
+  [data-slot="console-attachment-picture-mark"][data-slot][data-s-console-attachment-picture-mark] {
+    @apply absolute right-1 bottom-1 flex rounded-sm bg-background/90 p-0.5 text-foreground;
+  }
+  [data-slot="console-attachment-picture"][data-slot][data-s-console-attachment-picture] {
+    @apply relative inline-flex shrink-0 cursor-pointer rounded-md outline-none;
   }
   [data-slot="console-attachment-thumbnail-image"][data-slot][data-s-console-attachment-thumbnail-image] {
     @apply size-full object-contain;
@@ -2233,7 +2239,7 @@
     @apply h-[min(76vh,calc(100dvh-14rem))] min-h-32;
   }
   :where([data-part="console-attachment-viewer-title"])[data-part][data-p-console-attachment-viewer-title] {
-    @apply truncate pr-16;
+    @apply break-words pr-16;
   }
   :where([data-part="console-evidence-body"])[data-part][data-p-console-evidence-body] {
     @apply p-3 border-0 bg-[var(--surface-2)] shadow-none;
@@ -2873,6 +2879,12 @@
   }
   :where([data-part="console-band-top-bar"])[data-part][data-p-console-band-top-bar] {
     @apply border-b px-4 py-2;
+  }
+  :where([data-slot="console-attachment-picture-mark"])[data-s-console-attachment-picture-mark] {
+    @apply [&>svg]:size-3.5;
+  }
+  :where([data-slot="console-attachment-picture"])[data-s-console-attachment-picture] {
+    @apply hover:ring-1 hover:ring-ring focus-visible:ring-2 focus-visible:ring-ring;
   }
   :where([data-slot="console-attachment-viewer-fact"])[data-s-console-attachment-viewer-fact] {
     @apply [&>dd]:m-0 [&>dd]:font-bold [&>dd]:text-foreground;

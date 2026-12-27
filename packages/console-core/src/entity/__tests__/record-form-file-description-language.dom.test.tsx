@@ -99,7 +99,7 @@ describe("fileDescriptionFollowsTheEditLanguage", () => {
     await click(buttonNamed(dialog, /nextLanguage/));
     expect(editLanguage()).toBe("ko");
     await type(dialog.querySelector("input")!, "안내서");
-    await click(buttonNamed(dialog, /save/i));
+    await click(buttonNamed(dialog, /apply/i));
     await act(async () => {
       form.querySelector<HTMLFormElement>("form")?.requestSubmit();
       await Promise.resolve();

@@ -250,6 +250,12 @@ export interface PasswordRule {
   readonly key: string;
   readonly label: ReactNode;
   readonly met: boolean;
+  /**
+   * The value is whole and breaks this rule: the rule takes the bad colour and the {@link PasswordRulesProps.brokenMark}.
+   * Its `label` then says what cannot be used, since neither the colour nor the glyph is spoken. Left out while the
+   * value is still being typed, when a rule not met yet is no mistake.
+   */
+  readonly broken?: boolean;
 }
 
 /** Props for {@link PasswordRules}. */
@@ -257,17 +263,19 @@ export interface PasswordRulesProps {
   readonly rules: readonly PasswordRule[];
   /** The check a met rule shows, a glyph the product draws. */
   readonly mark?: ReactNode;
+  /** The cross a broken rule shows, a glyph the product draws. */
+  readonly brokenMark?: ReactNode;
   /** What a screen reader hears after a met rule ("met"). */
   readonly metLabel?: string;
 }
 
-/** The rules under a new-password field, each ticked as it is met; spoken as they change. */
-export function PasswordRules({ rules, mark, metLabel }: PasswordRulesProps) {
+/** The rules under a new-password field, each ticked as it is met and marked once the whole value breaks it; spoken as they change. */
+export function PasswordRules({ rules, mark, brokenMark, metLabel }: PasswordRulesProps) {
   return (
     <small {...slotAttributes(sitePasswordRulesStyle, {})} aria-live="polite">
       {rules.map((rule) => (
-        <span key={rule.key} {...slotAttributes(sitePasswordRuleStyle, { met: rule.met })}>
-          {rule.met ? mark : null}
+        <span key={rule.key} {...slotAttributes(sitePasswordRuleStyle, { met: rule.met, broken: !rule.met && rule.broken === true })}>
+          {rule.met ? mark : rule.broken ? brokenMark : null}
           {rule.label}
           {rule.met && metLabel !== undefined ? <span {...slotAttributes(sitePasswordMetStyle, {})}>{metLabel}</span> : null}
         </span>

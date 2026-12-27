@@ -195,16 +195,17 @@ export interface AccessDeniedPageProps {
  * what the administrator grants on the role screen.
  */
 export function AccessDeniedPage({ permission }: AccessDeniedPageProps = {}) {
-  const { t } = useTranslation(PACKAGE_NAMESPACE + "/features");
+  const { t, locale } = useTranslation(PACKAGE_NAMESPACE + "/features");
   const router = useRouter();
   const groupName = usePermissionGroupName();
 
   // The two halves of what the administrator has to grant, both in the words the role screen uses.
   // The group arrives as the constant the server compares (`PAYMENT_LEDGER`), which is not
-  // something the operator can repeat to anybody.
+  // something the operator can repeat to anybody. The sentence quotes the group and the action apart: a
+  // group whose own name holds a middle dot read as one more word of the same row. Japanese sets no space between two sentences.
   const actionLabel = permission ? t(`error.permissionAction.${permission.action}`) : "";
   const description = permission
-    ? `${t("error.accessDeniedNeeds", { permission: `${groupName(permission.subject)} · ${actionLabel}` })} ${t("error.accessDeniedAskAdmin")}`
+    ? [t("error.accessDeniedNeeds", { group: groupName(permission.subject), action: actionLabel }), t("error.accessDeniedAskAdmin")].join(locale.startsWith("ja") ? "" : " ")
     : t("error.accessDeniedDescription");
 
   return (

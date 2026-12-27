@@ -14,7 +14,10 @@ export interface RecordOption {
   readonly label: string;
   /** What choosing it means (the value it puts in force); a select draws the chosen one's under the field. */
   readonly description?: string;
-  /** A choice that cannot be made now; a string says why, under the cards. Drawn by `radio` with `cards` only. */
+  /**
+   * A choice that cannot be made now; a string says why. Drawn by `radio`, which says it under the field, and by
+   * `select`, which says it beside the option's name: a few words there (「배출기 없음」), never a sentence.
+   */
   readonly disabled?: boolean | string;
   /** A badge beside the label (기본값). Drawn by `radio` with `cards` only. */
   readonly badge?: RecordBadge;
@@ -251,7 +254,8 @@ export type RecordFormField =
   /**
    * One file the server encrypts as it stores it and issues no address for (an ID document): the
    * field draws its name and size and nothing of its content. It is uploaded when picked and
-   * deleted at once when removed, and the value is the file's id, `""` for none. `onView` opens
+   * deleted at once when removed, and the value is the file's id, `""` for none. A file picked in this
+   * edit is previewed from the reader's own copy until the form closes. `onView` opens
    * the original the way the screen does it (against a reason), for the file the saved record named
    * when the form opened; left out, no original is offered. `viewLabel` is the word on that button.
    */

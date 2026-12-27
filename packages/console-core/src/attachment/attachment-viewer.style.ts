@@ -1,10 +1,10 @@
 import { defineSlotStyle } from "@simplix-react/ui/design";
 
-/** The viewer's title: one line, clear of the maximize and close buttons the dialog draws in its corner. */
+/** The viewer's title, whole: its last words tell which file is read (a language). Clear of the maximize and close buttons the dialog draws in its corner. */
 export const attachmentViewerTitleStyle = defineSlotStyle({
   slot: "console-attachment-viewer-title",
   as: "part",
-  base: "truncate pr-16",
+  base: "break-words pr-16",
   variants: {},
   defaultVariants: {},
 });

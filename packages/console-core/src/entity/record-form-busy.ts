@@ -1,4 +1,5 @@
 import { createContext, useContext, useEffect, useId } from "react";
+import { getHttpStatus } from "@simplix-react/api";
 
 import { failureSentence } from "./submit-refusal";
 
@@ -53,6 +54,19 @@ export function useFieldBusy(key: string, busy: boolean): void {
  */
 export function useFieldFailed(key: string, failed: boolean): void {
   useFieldReport(key, "failed", failed);
+}
+
+/** The statuses by which a server says that it does not take the file it was sent. */
+const FILE_REFUSED_STATUSES: ReadonlySet<number | null> = new Set([400, 413, 415, 422]);
+
+/**
+ * Whether a failed upload is the server's answer about the file itself, which the same file gets
+ * again: such a row offers another file, where one that did not arrive is sent again.
+ *
+ * @param cause - What the upload rejected with
+ */
+export function uploadRefusesFile(cause: unknown): boolean {
+  return FILE_REFUSED_STATUSES.has(getHttpStatus(cause));
 }
 
 /**

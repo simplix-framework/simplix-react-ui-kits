@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { LockKeyholeIcon, LockKeyholeOpenIcon, RotateCwIcon, Trash2Icon, XIcon } from "lucide-react";
+import { LockKeyholeIcon, LockKeyholeOpenIcon, Trash2Icon, XIcon } from "lucide-react";
 import { useTranslation } from "@simplix-react/i18n/react";
 import { ConfirmDialog, FieldWrapper, Stack, formatBytes, type AttachmentRecord } from "@simplix-react/ui";
 import { slotAttributes } from "@simplix-react/ui/design";
@@ -7,18 +7,20 @@ import { slotAttributes } from "@simplix-react/ui/design";
 import { PACKAGE_NAMESPACE } from "./locales";
 import type { Common, FieldOf } from "./record-form-field-parts";
 import { fileMark, fileTypeNames, heldAfterDelete, imageFileRefusal, offersUpload, pictureByNameAlone, sealedFieldError, sealedHeldId, sealedViewableId } from "./record-form-file";
-import { FileAction, FileDrop, FileRow, FileTile } from "./record-form-file-parts";
-import { useFieldBusy, useFieldFailed, uploadFailureText } from "./record-form-busy";
+import { FailedUploadActions, FileAction, FileDrop, FileRow, FileTile, HeldRemoval, PickedFilePreview, type FailedUpload } from "./record-form-file-parts";
+import { useFieldBusy, useFieldFailed, uploadFailureText, uploadRefusesFile } from "./record-form-busy";
 import { useRecordFileApi } from "./use-record-file-api";
 import { imageInputStyle } from "./record-form.style";
 
 /**
  * One file the server encrypts as it stores it and issues no address for (an ID document). The
- * field draws the file's name and size and nothing of its content: no thumbnail, no preview and no
- * download: its mark is a lock. The file is uploaded when picked or dropped, and the field's value is
+ * field draws the file's name and size and nothing of its content, no thumbnail and no download: its
+ * mark is a lock. A file picked in this edit is previewed from the reader's own copy, so a wrong or an
+ * unmasked document is seen before it is saved; the field forgets the copy with the form. The file is uploaded when picked or dropped, and the field's value is
  * its id. A file uploaded in this edit is deleted at once when removed; the file the saved record
- * named when the form opened is only dropped from the value and removed by the save. An upload on its way can be stopped, and one that failed
- * stays as a row to send again. The original is opened only by the screen, through `onView`, and only for the
+ * named when the form opened is only dropped from the value and removed by the save, which the field says with the way back.
+ * An upload on its way can be stopped, and one that failed stays as a row to send again, or to choose another for where the
+ * server refused it. The original is opened only by the screen, through `onView`, and only for the
  * file the saved record named when the form opened.
  */
 export function SealedFileField({ field, common, value, onChange }: { readonly field: FieldOf<"sealedFile">; readonly common: Common; readonly value: string; readonly onChange: (next: string) => void }) {
@@ -30,7 +32,11 @@ export function SealedFileField({ field, common, value, onChange }: { readonly f
   const [state, setState] = useState<"loading" | "failed" | "ready">(entityId ? "loading" : "ready");
   const [viewable, setViewable] = useState<string | null>(null);
   const [uploading, setUploading] = useState<{ readonly name: string; readonly controller: AbortController } | null>(null);
-  const [failed, setFailed] = useState<File | null>(null);
+  const [failed, setFailed] = useState<FailedUpload | null>(null);
+  // The reader's own copy of the file uploaded in this edit, which the server answers with no address for.
+  const [own, setOwn] = useState<{ readonly attachmentId: string; readonly file: File } | null>(null);
+  // The file the saved record named, once this edit took it out or put another in its place.
+  const [heldOut, setHeldOut] = useState<{ readonly row: AttachmentRecord; readonly viewable: boolean } | null>(null);
   const [message, setMessage] = useState("");
   const [removing, setRemoving] = useState<AttachmentRecord | null>(null);
   const [deleting, setDeleting] = useState(false);
@@ -107,13 +113,17 @@ export function SealedFileField({ field, common, value, onChange }: { readonly f
       if (controller.signal.aborted) return;
       const record = await api.upload(picked, undefined, controller.signal);
       setRows((current) => [record, ...current.filter((row) => !replaced || row.attachmentId !== replaced.attachmentId)]);
-      if (record.attachmentId) tell(record.attachmentId);
+      if (record.attachmentId) {
+        setOwn({ attachmentId: record.attachmentId, file: picked });
+        tell(record.attachmentId);
+      }
+      if (replaced?.attachmentId && replaced.attachmentId === opened) setHeldOut({ row: replaced, viewable: viewable === opened });
       if (replaced?.attachmentId && replaced.attachmentId === viewable) setViewable(null);
       // The file the saved record named is removed by the save; one uploaded in this edit belongs to no record.
       if (replaced?.attachmentId && replaced.attachmentId !== opened) void api.delete(replaced.attachmentId).catch(() => undefined);
     } catch (cause) {
       if (!controller.signal.aborted) {
-        setFailed(picked);
+        setFailed({ file: picked, refused: uploadRefusesFile(cause) });
         setMessage(uploadFailureText(cause, t("recordForm.sealedFile.uploadFailed"), t));
       }
     } finally {
@@ -126,6 +136,7 @@ export function SealedFileField({ field, common, value, onChange }: { readonly f
     const remaining = rows.filter((row) => row.attachmentId !== target.attachmentId);
     setRows(remaining);
     if (viewable === target.attachmentId) setViewable(null);
+    if (own?.attachmentId === target.attachmentId) setOwn(null);
     tell(heldAfterDelete(held.current, target.attachmentId ?? "", remaining));
     setMessage("");
   };
@@ -133,8 +144,21 @@ export function SealedFileField({ field, common, value, onChange }: { readonly f
   // The file the saved record named when the form opened is removed with the save, which commits
   // the field's value; a file uploaded in this edit belongs to no saved record and is deleted now.
   const requestRemove = (row: AttachmentRecord) => {
-    if (opened && row.attachmentId === opened) drop(row);
-    else setRemoving(row);
+    if (!opened || row.attachmentId !== opened) {
+      setRemoving(row);
+      return;
+    }
+    setHeldOut({ row, viewable: viewable === opened });
+    drop(row);
+  };
+
+  // Puts the saved record's file back in the empty field, as it stood before it was taken out.
+  const restore = () => {
+    if (!heldOut) return;
+    setRows([heldOut.row]);
+    if (heldOut.viewable) setViewable(opened);
+    tell(opened);
+    setHeldOut(null);
   };
 
   const remove = async () => {
@@ -171,6 +195,7 @@ export function SealedFileField({ field, common, value, onChange }: { readonly f
             caption={[fileMark(row.originalName ?? undefined, row.mimeType ?? undefined).ending, row.fileSize != null ? formatBytes(row.fileSize) : null, t("recordForm.sealedFile.sealed")].filter(Boolean).join(" · ")}
             taking={disabled || uploading ? undefined : { onPick: (picked) => void upload(picked, row), onSeveral: several }}
           >
+            {own && row.attachmentId === own.attachmentId ? <PickedFilePreview file={own.file} /> : null}
             {onView && row.attachmentId && row.attachmentId === viewable ? <FileAction name={field.viewLabel ?? t("recordForm.sealedFile.view")} icon={<LockKeyholeOpenIcon />} onClick={() => onView(row.attachmentId ?? "")} /> : null}
             <FileAction name={t("recordForm.sealedFile.remove", { name: row.originalName ?? "" })} icon={<Trash2Icon />} disabled={disabled} onClick={() => requestRemove(row)} />
           </FileRow>
@@ -197,24 +222,28 @@ export function SealedFileField({ field, common, value, onChange }: { readonly f
                 <LockKeyholeIcon />
               </FileTile>
             }
-            name={failed.name}
+            name={failed.file.name}
             caption={t("recordForm.file.failed")}
             taking={disabled ? undefined : { onPick: (picked) => void upload(picked, rows[0]), onSeveral: several }}
           >
-            <FileAction tone="destructive" name={t("recordForm.file.retry")} icon={<RotateCwIcon />} disabled={disabled} onClick={() => void upload(failed, rows[0])} />
-            <FileAction
-              name={t("recordForm.file.dismiss")}
-              icon={<XIcon />}
-              onClick={() => {
+            <FailedUploadActions
+              failed={failed}
+              disabled={disabled}
+              onRetry={() => void upload(failed.file, rows[0])}
+              onChoose={() => input.current?.click()}
+              onDismiss={() => {
                 setFailed(null);
                 setMessage("");
               }}
-            />
+            >
+              <PickedFilePreview file={failed.file} />
+            </FailedUploadActions>
           </FileRow>
         ) : null}
         {offersUpload(state, rows.length + (uploading ? 1 : 0)) && !failed ? (
           <FileDrop name={t("recordForm.file.upload")} takes={t("recordForm.file.takes", limits)} disabled={disabled} taking={{ onPick: (picked) => void upload(picked), onSeveral: several }} onOpen={() => input.current?.click()} />
         ) : null}
+        {heldOut ? <HeldRemoval name={heldOut.row.originalName ?? t("recordForm.sealedFile.unnamed")} onRestore={rows.length > 0 || uploading || disabled ? undefined : restore} /> : null}
       </Stack>
       <input
         ref={input}
@@ -225,7 +254,8 @@ export function SealedFileField({ field, common, value, onChange }: { readonly f
           const picked = event.target.files?.[0];
           // The same file picked again after a removal has to be told again.
           event.target.value = "";
-          if (picked) void upload(picked);
+          // Where a file already stands in the field, this one was chosen for a refused one that was to take its place.
+          if (picked) void upload(picked, rows[0]);
         }}
       />
       <ConfirmDialog

@@ -1,0 +1,116 @@
+import { act, createElement } from "react";
+import { createRoot, type Root } from "react-dom/client";
+import { UIProvider, configureAttachmentTransport, type FileFieldApi } from "@simplix-react/ui";
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+
+import { RecordForm, type RecordFormProps } from "../record-form";
+
+// The attachment endpoints are replaced by one fake the tests read the calls of.
+const api = vi.hoisted(() => ({ upload: vi.fn(), list: vi.fn(), delete: vi.fn(), updateDescription: vi.fn() }));
+vi.mock("../use-record-file-api", () => ({ useRecordFileApi: () => api as FileFieldApi }));
+
+let root: Root | undefined;
+let host: HTMLElement;
+let sent = 0;
+const PNG = new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
+
+beforeAll(() => {
+  vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
+  URL.createObjectURL = vi.fn(() => "blob:picture");
+  URL.revokeObjectURL = vi.fn();
+  configureAttachmentTransport({ fetchBlob: async () => new Blob(["picture"]) });
+});
+
+beforeEach(() => {
+  sent = 0;
+  api.upload.mockReset().mockImplementation(async (file: File) => ({ attachmentId: `new-${(sent += 1)}`, originalName: file.name, mimeType: "image/png", fileSize: 10 }));
+  api.delete.mockReset().mockResolvedValue(undefined);
+  api.list.mockReset().mockResolvedValue([{ attachmentId: "f1", originalName: "front.png", mimeType: "image/png", fileSize: 10 }]);
+});
+
+afterEach(() => {
+  act(() => root?.unmount());
+  host.remove();
+  root = undefined;
+});
+
+const settle = () => act(async () => { await new Promise((resolve) => setTimeout(resolve, 0)); });
+type Kind = "image" | "sealedFile";
+
+async function mount(kind: Kind, value: string, onSubmit?: RecordFormProps["onSubmit"]) {
+  host = document.createElement("div");
+  document.body.append(host);
+  root = createRoot(host);
+  const field = { key: "fileId", kind, label: "File", value, source: { basePath: "/api/v1/document", group: "file", entityId: value ? "d1" : undefined, tempEntityId: "t1" }, accept: { maxFileSize: 1000, mimeTypes: ["image/png"] } };
+  const sections = [{ key: "s", fields: [field] }] as unknown as RecordFormProps["sections"];
+  act(() => root?.render(createElement(UIProvider, { children: createElement(RecordForm, { title: "Document", submitLabel: "Save", sections, onSubmit }) })));
+  await settle();
+}
+
+const controls = () => Array.from(host.querySelectorAll<HTMLButtonElement>("button"), (one) => one.getAttribute("aria-label") ?? one.textContent ?? "");
+const press = async (name: string) => {
+  const control = Array.from(host.querySelectorAll<HTMLButtonElement>("button")).find((one) => (one.getAttribute("aria-label") ?? one.textContent) === name);
+  if (!control) throw new Error(`no control ${name} among ${controls().join(", ")}`);
+  act(() => control.click());
+  await settle();
+};
+const pick = async (name: string) => {
+  const input = host.querySelector<HTMLInputElement>('input[type="file"]')!;
+  Object.defineProperty(input, "files", { configurable: true, value: [new File([PNG], name, { type: "image/png" })] });
+  act(() => { input.dispatchEvent(new Event("change", { bubbles: true })); });
+  await settle();
+};
+const sentValue = async (onSubmit: ReturnType<typeof vi.fn>) => {
+  await act(async () => { host.querySelector("form")?.requestSubmit(); });
+  return onSubmit.mock.lastCall?.[0].fileId;
+};
+const asks = () => document.querySelector('[role="alertdialog"], [role="dialog"]') !== null;
+
+describe.each<[Kind, string]>([["image", "recordForm.image.remove"], ["sealedFile", "recordForm.sealedFile.remove"]])("the file a saved record brought to a field of kind %s", (kind, remove) => {
+  it("is said to go with the save once it is taken out, and comes back from the same line", async () => {
+    const onSubmit = vi.fn();
+    await mount(kind, "f1", onSubmit);
+    expect(host.textContent).not.toContain("recordForm.file.held");
+    await press(remove);
+    expect(asks()).toBe(false);
+    expect(host.textContent).toContain("recordForm.file.held");
+    await press("recordForm.file.restore");
+    expect(host.textContent).not.toContain("recordForm.file.held");
+    expect(host.textContent).toContain("front.png");
+    expect(await sentValue(onSubmit)).toBe("f1");
+    expect(api.delete).not.toHaveBeenCalled();
+  });
+
+  it("is still said to go while another file stands in its place, with no way back until that one is gone", async () => {
+    const onSubmit = vi.fn();
+    await mount(kind, "f1", onSubmit);
+    await press(remove);
+    await pick("new.png");
+    expect(host.textContent).toContain("recordForm.file.held");
+    expect(controls()).not.toContain("recordForm.file.restore");
+    expect(await sentValue(onSubmit)).toBe("new-1");
+  });
+});
+
+describe.each<Kind>(["image", "sealedFile"])("a file that could not be uploaded to a field of kind %s", (kind) => {
+  it("gives way to another where the server refused it, and is cleared without a question", async () => {
+    api.upload.mockRejectedValueOnce(Object.assign(new Error("not a picture"), { status: 400 }));
+    await mount(kind, "");
+    await pick("a.png");
+    expect(controls()).toContain("recordForm.file.replace");
+    expect(controls()).not.toContain("recordForm.file.retry");
+    await press("recordForm.file.dismiss");
+    expect(asks()).toBe(false);
+    expect(host.querySelector('[data-status="error"]')).toBeNull();
+  });
+
+  it("is sent again where it did not arrive", async () => {
+    api.upload.mockRejectedValueOnce(new Error("Failed to fetch"));
+    await mount(kind, "");
+    await pick("a.png");
+    expect(controls()).not.toContain("recordForm.file.replace");
+    await press("recordForm.file.retry");
+    expect(api.upload).toHaveBeenCalledTimes(2);
+    expect(host.querySelector('[data-status="error"]')).toBeNull();
+  });
+});

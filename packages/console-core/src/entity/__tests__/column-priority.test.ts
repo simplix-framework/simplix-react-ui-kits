@@ -72,6 +72,19 @@ describe("keepColumnsDrawn", () => {
     expect(keepColumnsDrawn(flat, "b")).toEqual(flat);
   });
 
+  it("lets the leading and the sorted column leave a narrow pane where another cell states them", () => {
+    const columns: PrioritisedColumn[] = [
+      { key: "at", field: "at", width: 176, minTableWidth: 496, foldsInto: "who" },
+      { key: "who", field: "who", minWidth: 160, keep: true },
+      { key: "course", field: "course", minWidth: 160, minTableWidth: 496, foldsInto: "who" },
+      { key: "state", field: "state", width: 120, minTableWidth: 616 },
+    ];
+    expect(drawn(tableColumnsOf(columns, "at"), 360)).toEqual(["who"]);
+    expect(drawn(tableColumnsOf(columns, "at"), 500)).toEqual(["at", "who", "course"]);
+    // A column the screen keeps is drawn whatever it names.
+    expect(drawn(tableColumnsOf(columns.map((column) => (column.key === "at" ? { ...column, keep: true } : column)), "at"), 360)).toEqual(["at", "who"]);
+  });
+
   it("uses the fluid minimum for a kept column that declared no width", () => {
     const columns: PrioritisedColumn[] = [
       { key: "a", width: 100 },

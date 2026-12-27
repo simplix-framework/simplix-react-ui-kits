@@ -18,6 +18,7 @@
     "unsupported": "This format cannot be previewed. Download it to view it."
   },
   "thumbnail": {
-    "unavailable": "The picture could not be loaded."
+    "unavailable": "The picture could not be loaded.",
+    "enlarge": "{{name}}: view larger"
   }
 }

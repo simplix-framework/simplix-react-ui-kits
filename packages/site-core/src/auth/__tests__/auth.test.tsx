@@ -105,6 +105,21 @@ describe("the card's parts", () => {
     expect(bySlot(html, "glyph")).toHaveLength(1);
   });
 
+  it("marks a rule the finished password breaks by a glyph of its own, and draws none where the product hands none", () => {
+    const rules = [
+      { key: "length", label: "6 digits", met: true },
+      { key: "mix", label: "Repeated digits cannot be used", met: false, broken: true },
+      { key: "own", label: "Not your phone number", met: false },
+    ];
+    const html = renderToStaticMarkup(<PasswordRules mark={<svg data-slot="tick" />} brokenMark={<svg data-slot="cross" />} rules={rules} />);
+    expect(bySlot(html, "site-password-rule").map((tag) => tag.attributes["data-broken"])).toEqual(["false", "true", "false"]);
+    expect(html).toMatch(/data-broken="true"[^>]*><svg data-slot="cross"><\/svg>Repeated digits/);
+    expect(bySlot(html, "cross")).toHaveLength(1);
+    expect(bySlot(html, "tick")).toHaveLength(1);
+    expect(unmarked(html)).toEqual([]);
+    expect(bySlot(renderToStaticMarkup(<PasswordRules rules={rules} />), "cross")).toHaveLength(0);
+  });
+
   it("marks every element of the other parts", () => {
     const html = renderToStaticMarkup(
       <>

@@ -2,7 +2,7 @@
   "error": {
     "accessDeniedAskAdmin": "システム管理者に権限を依頼してください。",
     "accessDeniedDescription": "このアカウントにはこの画面の権限がありません。必要な場合はシステム管理者に権限を依頼してください。",
-    "accessDeniedNeeds": "必要な権限は {{permission}} です。",
+    "accessDeniedNeeds": "必要な権限は「{{group}}」の「{{action}}」です。",
     "accessDeniedShort": "権限不足",
     "accessDeniedTitle": "この画面を表示する権限がありません",
     "authRequiredDescription": "ログインすると表示できる画面です。",
