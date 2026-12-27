@@ -5,7 +5,8 @@ export const recordHeadStyle = defineSlotStyle({
   slot: "console-record-head",
   // A part: the head is a `Flex`, which owns `data-slot`.
   as: "part",
-  base: "gap-3 [&_[data-slot=heading]]:truncate [&>[data-slot=console-initials-avatar]]:shrink-0",
+  // The name takes a second line before it is cut: on a phone nothing else of the record says it whole.
+  base: "gap-3 [&_[data-slot=heading]]:line-clamp-2 [&_[data-slot=heading]]:break-words [&>[data-slot=console-initials-avatar]]:shrink-0",
   variants: {},
   defaultVariants: {},
 });

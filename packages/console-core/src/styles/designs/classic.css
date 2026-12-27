@@ -2257,7 +2257,7 @@
     @apply [&>[data-slot=console-notice-card]:first-child]:mt-2 [&>[data-slot=alert-banner]:first-child]:mt-2;
   }
   :where([data-part="console-record-head"])[data-part][data-p-console-record-head] {
-    @apply gap-3 [&_[data-slot=heading]]:truncate [&>[data-slot=console-initials-avatar]]:shrink-0;
+    @apply gap-3 [&_[data-slot=heading]]:line-clamp-2 [&_[data-slot=heading]]:break-words [&>[data-slot=console-initials-avatar]]:shrink-0;
   }
   :where([data-part="console-field-info-body"])[data-part][data-p-console-field-info-body] {
     @apply flex max-w-72 flex-col gap-2 text-xs text-muted-foreground;
