@@ -95,6 +95,7 @@ version and date, then opens a fresh `Unreleased` section for the following deve
 
 ### Fixed
 
+- **console-core**: the `subtitle` of an `AuthCard` notice takes any node, so a notice can give each of several reasons a line of its own.
 - The attachment viewer stays inside a low window; an error window says a field reason that equals its description once; the view settings say how long a choice lasts; a site toast stays while the pointer or the focus is on it.
 - A record beside its list takes the width its design names for the window as it is now: the page reads it again when the window changes, where a record opened in a wide window kept that width in a narrower one and left the list at its least width. A width the reader dragged stays.
 - `RecordColumn.foldsInto` finds its column by key where the key and the field differ.

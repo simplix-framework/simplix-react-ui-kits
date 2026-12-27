@@ -9,7 +9,8 @@ export interface AuthCardNotice {
   readonly key: string;
   readonly tone: "info" | "warning" | "danger";
   readonly title: string;
-  readonly subtitle?: string;
+  /** The line under the title, or several of them where the message lists what stands in the way. */
+  readonly subtitle?: ReactNode;
   /** The banner's glyph, where the tone's own does not say what happened. */
   readonly icon?: ComponentType<{ className?: string }>;
 }
