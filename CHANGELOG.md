@@ -9,7 +9,24 @@ Every package of this repository is released together, under one version. The to
 always the next version, marked `Unreleased`. The release workflow stamps it with the released
 version and date, then opens a fresh `Unreleased` section for the following development version.
 
-## [0.1.10] - Unreleased
+## [0.1.11] - Unreleased
+
+### Added
+
+- The `footer` of `SiteComboboxControl` may be a function of what the open list is searched by now, for a way on that takes the typed text along: text typed at an earlier opening, or erased since, is not handed.
+
+### Changed
+
+- **console-core**: the badge of `RecordForm` that says every required field is filled counts them in grey (「필수 입력 3 / 3」) while a `warning` or `danger` notice stands over the form: in green over a warning it read as its opposite.
+
+### Fixed
+
+- **console-core**: the save button of `RecordForm` keeps its own word while a question the save asked stands open (whom a revision reaches, whether to stop a type). It read as saving already, so that the cancel of the question looked too late. An instant keeps its clock with the word before it, where a narrow cell broke the line between 「오후」 and 「7:00」.
+- **console-core**: the progress badge of `RecordForm` counts a `repeat` field that may stay empty once a row of it asks for a required cell: 「필수 입력 완료」 stood in green over a row the save then refused. A `part` field takes `unsettled`, whether its body says that something is still missing for the values as they stand: the badge then counts the required fields and never says that they are complete.
+- **console-core**: a `RecordForm` opened at a multilingual field, or sent back to one, puts the focus on the text and no longer on the language chosen beside it.
+- **console-core**: in a list whose rows open a record (`rowRecord`), a column of a fixed width that carries the control is drawn wider by it. The control took the room of the value, and the hour of a time was cut away.
+
+## [0.1.10] - 2026-12-28
 
 ### Added
 
@@ -32,7 +49,6 @@ version and date, then opens a fresh `Unreleased` section for the following deve
 - `useFailureSentence()` answers the sentence of a failed command in the reader's language (`sentence(error)`), for a screen that catches the failure itself and tells it in a place of its own: a command that met no answer is told there as the kit's form tells it, as one that may have gone through.
 - `SiteSelect` takes `opensAt`, the option its list opens at while nothing is chosen: it stands in the middle of the open list and the keyboard starts there (a birth year forty years back among a hundred and twenty). It is never a value: nothing is chosen, marked or reported for it.
 - `SiteComboboxControl` takes `lead`, the options offered first and set apart from the rest while nothing is typed, `loading` for options still being read, and `keywords` on an option (`SiteComboboxOption`), what else finds it by the start of a word: a name in another language, a code. A query is compared whatever the case, the width and the accents, a Korean syllable still being typed finds what it is the start of, and hiragana finds a name in katakana. An option whose label or keyword is the query itself comes first, then the labels that begin with it.
-- The `footer` of `SiteComboboxControl` may be a function of what the open list is searched by now, for a way on that takes the typed text along: text typed at an earlier opening, or erased since, is not handed.
 - `SiteComboboxControl`, `SiteCountryControl` and `SiteCountryField` take `search`, the application's own rule for a typed query: it answers the values found, in the order to draw them. The kit keeps no table of the names people call a country by.
 - `SiteVideoPlayer` says that the player of YouTube or Vimeo is on its way: a turning ring and `labels.waiting` stand in its place, under the service's frame, until it can be driven (`ready()` and the `ready` event of a video source), where the place was black with no words. A YouTube API whose first or second script does not come within 15 seconds (`YOUTUBE_API_WAIT_MS`) ends as a playback error, and the next player loads it anew, where the player stood empty until the page was loaded again.
 - `SiteVideoPlayer` takes `dataWait`, the product's rule for a playing file that waits for its data: while the rule shows the wait, a ring turns over the picture and `labels.waiting` is said to a screen reader, and a file whose bytes stopped is paused and told to `onError` as one that failed, where the picture stood still for good. A video source answers how it stands with its data through `data()`; the frames of YouTube and Vimeo draw their own mark and are never asked.
@@ -68,7 +84,6 @@ version and date, then opens a fresh `Unreleased` section for the following deve
 
 ### Changed
 
-- **console-core**: the badge of `RecordForm` that says every required field is filled counts them in grey (「필수 입력 3 / 3」) while a `warning` or `danger` notice stands over the form: in green over a warning it read as its opposite.
 - The leading column of a `RecordList` and the one its rows are sorted by leave a narrow pane where they name a cell to fold into (`foldsInto`), which states them in every row. They were drawn at every width, and a day with its time stood cut beside the name.
 - **console-core**: a stored picture or file taken out of the `image` or `sealedFile` field of `RecordForm` leaves a line that says it is deleted when the form is saved, with 「되돌리기」 ("Undo", 「元に戻す」), and one that could not be uploaded is taken off without a question. A file the server refused offers 「다른 파일 선택」 in the place of the retry. The sentence that holds the save names the two ways on: finish the upload or delete the file.
 - The count a chip of `RecordList` carries is grouped in the language of the screen, as the total beside it is: 「결과 대기 중 · 3,958」, never 「3958」.
@@ -107,10 +122,6 @@ version and date, then opens a fresh `Unreleased` section for the following deve
 
 ### Fixed
 
-- **console-core**: the save button of `RecordForm` keeps its own word while a question the save asked stands open (whom a revision reaches, whether to stop a type). It read as saving already, so that the cancel of the question looked too late. An instant keeps its clock with the word before it, where a narrow cell broke the line between 「오후」 and 「7:00」.
-- **console-core**: the progress badge of `RecordForm` counts a `repeat` field that may stay empty once a row of it asks for a required cell: 「필수 입력 완료」 stood in green over a row the save then refused. A `part` field takes `unsettled`, whether its body says that something is still missing for the values as they stand: the badge then counts the required fields and never says that they are complete.
-- **console-core**: a `RecordForm` opened at a multilingual field, or sent back to one, puts the focus on the text and no longer on the language chosen beside it.
-- **console-core**: in a list whose rows open a record (`rowRecord`), a column of a fixed width that carries the control is drawn wider by it. The control took the room of the value, and the hour of a time was cut away.
 - **console-core**: a `RecordTree` with no record states its `empty` sentence in the card of the table, in place of column heads over nothing and a second card under them.
 - `RecordList` brings the row of an open record into sight when it is first drawn, so a record opened from a notice or a link shows its row in a long list
 - **console-core**: the name of a record the reader may not open wraps in a record's field, where a linked name does, in place of losing its end; and the sentences a field says under itself are joined without a blank after a full-width mark.
