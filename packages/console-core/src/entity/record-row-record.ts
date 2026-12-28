@@ -71,6 +71,12 @@ export function useRowRecordName(): (record: RecordRowTarget) => string {
   );
 }
 
+/**
+ * The width in px the control that opens a record takes beside the text of its cell. A fixed width is the measure of
+ * the value alone (a time, an identifier), so the control took its room and the hour of a time was cut away.
+ */
+const OPEN_CONTROL_WIDTH = 28;
+
 /** The first text a row draws: what it is told by where its record gives no name of its own. */
 export function rowText<Row>(columns: readonly RecordColumn<Row>[], row: Row): string | undefined {
   for (const column of columns) {
@@ -92,12 +98,14 @@ export function rowText<Row>(columns: readonly RecordColumn<Row>[], row: Row): s
  * @param recordOf the record a row opens, from {@link useRowRecord}
  * @param open opens that record
  * @param nameOf what the control is named by, for a screen reader
+ * @param rows the rows drawn now: a column of a fixed width that carries the control of one of them is drawn wider by it
  */
 export function columnsOpeningRecord<Row>(
   columns: readonly RecordColumn<Row>[],
   recordOf: (row: Row) => RecordRowTarget | undefined,
   open: (record: RecordRowTarget) => void,
   nameOf: (record: RecordRowTarget) => string,
+  rows: readonly Row[] = [],
 ): RecordColumn<Row>[] {
   const leadOf = (row: Row, record: RecordRowTarget): { readonly key: string; readonly value: RecordValue } | undefined => {
     for (const column of columns) {
@@ -106,8 +114,14 @@ export function columnsOpeningRecord<Row>(
     }
     return undefined;
   };
+  const leadKeyOf = (row: Row): string | undefined => {
+    const record = recordOf(row);
+    return record && leadOf(row, record)?.key;
+  };
+  const leading = new Set(rows.map(leadKeyOf));
   return columns.map((column) => ({
     ...column,
+    ...(column.width !== undefined && leading.has(column.key) ? { width: column.width + OPEN_CONTROL_WIDTH } : {}),
     value: (row: Row) => {
       const record = recordOf(row);
       const lead = record ? leadOf(row, record) : undefined;
