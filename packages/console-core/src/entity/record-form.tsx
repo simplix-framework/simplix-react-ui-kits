@@ -110,7 +110,10 @@ function focusField(key: string | undefined): void {
     // in a multi choice, and focusing that would let the next Enter drop the value.
     const control = failed ?? marked ?? FOCUS_ORDER.map((selector) => wrapper?.querySelector<HTMLElement>(selector)).find(Boolean);
     control?.focus();
-    (placeOf(control, wrapper) ?? wrapper)?.scrollIntoView({ block: "center" });
+    // A field refused as a whole, with no cell of its own to show, is brought into view whole, and at its message where it is too high for that.
+    const said = failed || marked ? null : messageOf(wrapper);
+    const place = said ? (tooHigh(wrapper) ? said : wrapper) : (placeOf(control, wrapper) ?? wrapper);
+    place?.scrollIntoView({ block: "center" });
   });
 }
 
@@ -126,7 +129,22 @@ function focusField(key: string | undefined): void {
 function placeOf(control: HTMLElement | null | undefined, wrapper: Element | null): Element | null | undefined {
   const cell = control?.closest("[data-record-field]");
   if (cell && cell !== wrapper) return cell;
-  return wrapper && wrapper.getBoundingClientRect().height > window.innerHeight ? control : wrapper;
+  return wrapper && tooHigh(wrapper) ? control : wrapper;
+}
+
+/** Whether a field stands higher than what is seen of the form at once: the body that scrolls it, less the foot that stays over its end. */
+function tooHigh(wrapper: Element | null): boolean {
+  if (!wrapper) return false;
+  const body = wrapper.closest<HTMLElement>("[data-crud-slot=body]");
+  const seen = body && body.clientHeight > 0 && body.scrollHeight > body.clientHeight ? body.clientHeight : window.innerHeight;
+  return wrapper.getBoundingClientRect().height > seen;
+}
+
+/** The refusal a field draws under itself, which its frame names as its description; nothing where the field was not refused as a whole. */
+function messageOf(wrapper: Element | null): HTMLElement | null {
+  const frame = wrapper?.querySelector("fieldset[aria-describedby]");
+  const id = frame?.getAttribute("aria-describedby")?.split(" ").find((one) => one.endsWith("-status"));
+  return id ? document.getElementById(id) : null;
 }
 
 /**

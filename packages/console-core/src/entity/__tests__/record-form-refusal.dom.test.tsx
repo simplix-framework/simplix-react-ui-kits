@@ -188,6 +188,29 @@ describe("a RecordForm whose save was refused over its fields", () => {
     scroll.mockRestore();
   });
 
+  it("brings what was said of a part as a whole into view, where the part is higher than what is seen of the form", async () => {
+    const exam: readonly RecordFormSection[] = [
+      { key: "s", title: "S", fields: [{ key: "exam", kind: "part", label: "Exam", value: {}, render: () => createElement(RecordFieldView, { field: { key: "exam:name", kind: "text", label: "Section" }, value: "", onChange: () => undefined }) }] },
+    ];
+    let height = 2000;
+    const size = vi.spyOn(Element.prototype, "getBoundingClientRect").mockImplementation(() => ({ height, width: 0, top: 0, left: 0, right: 0, bottom: height, x: 0, y: 0, toJSON: () => ({}) }));
+    const scrolled: Element[] = [];
+    const scroll = vi.spyOn(Element.prototype, "scrollIntoView").mockImplementation(function (this: Element) {
+      scrolled.push(this);
+    });
+    mount(refused({ field: "exam", message: "Pick a question" }), exam);
+    await submit();
+    await frame();
+    expect(scrolled.at(-1)?.textContent).toBe("Pick a question");
+    // One that stands whole in view is brought there whole.
+    height = 100;
+    await submit();
+    await frame();
+    expect(scrolled.at(-1)).toBe(field("exam"));
+    size.mockRestore();
+    scroll.mockRestore();
+  });
+
   it("drops what it said of a list as a whole when a row is added", async () => {
     mount(refused({ field: "cards", message: "Add one more" }));
     await submit();

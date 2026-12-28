@@ -105,6 +105,7 @@ version and date, then opens a fresh `Unreleased` section for the following deve
 
 ### Fixed
 
+- **console-core**: `RecordForm` brings the message of a field refused as a whole into view where the field is higher than what is seen of the form; it showed the middle of the field, and the message stood under the foot.
 - **console-core**: the notice of a refused screen (`AccessDeniedPage`) quotes the permission group and the action apart (「사용자 · 권한 역할」의 「목록 조회」). Joined by a middle dot, they read as one row of three words where the group's own name holds one.
 - The tip of `SiteVideoPlayer` that says a move was held back stays inside the gauge at every share, however long its words are: on a phone an English one was cut by the side of the player.
 - **console-core**: the name and the description of a stored file on a record, and the title of the viewer it opens in, are read whole. They were cut on one line, so on a phone neither the description nor the language of a PDF could be read anywhere; the name takes a line under the button where the pane leaves it no room beside it.
