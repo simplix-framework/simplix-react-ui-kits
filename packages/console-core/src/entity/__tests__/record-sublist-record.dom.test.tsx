@@ -147,6 +147,15 @@ describe("a row of a record's tab that names its record", () => {
     expect(triggers()).toHaveLength(0);
   });
 
+  it("states the row in its own window as the list holds it now, and keeps one the list let go", () => {
+    draw({});
+    pressRow("Delivery");
+    draw({ rows: [rows[0]!, { ...rows[1]!, purpose: "Delivery moved" }] });
+    expect(windowed()?.textContent).toContain("Delivery moved");
+    draw({ rows: [rows[0]!] });
+    expect(windowed()?.textContent).toContain("2026-12-23 09:00");
+  });
+
   it("leaves a list that names no record as it was", () => {
     draw({});
     expect(triggers()).toHaveLength(0);

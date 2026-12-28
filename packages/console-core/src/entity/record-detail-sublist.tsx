@@ -188,9 +188,13 @@ function RecordRowDialog<Row>({
 export function SubList({ list, count }: { readonly list: RecordListProps<any>; readonly count: number | undefined }) {
   const { t } = useTranslation(PACKAGE_NAMESPACE + "/features");
   const [opened, setOpened] = useState<unknown | null>(null);
+  const rowsNow: readonly unknown[] = list.list?.data ?? list.rows ?? [];
+  // The window states the row as the list holds it now: something done to the row beside the window, or by
+  // someone else, is read by the list again. A row the list no longer holds stays as it was opened.
+  const openedNow = opened === null ? null : (rowsNow.find((row) => list.rowId(row) === list.rowId(opened)) ?? opened);
   const peek = usePeekHost();
   const nameOf = useRowRecordName();
-  const readable = useRowRecord(list.rowRecord, list.list?.data ?? list.rows ?? []);
+  const readable = useRowRecord(list.rowRecord, rowsNow);
   // The peek is titled by the name it is handed, so a record that gives none is told by the row's first text.
   const recordOf = (row: any): RecordRowTarget | undefined => {
     const record = readable(row);
@@ -229,7 +233,7 @@ export function SubList({ list, count }: { readonly list: RecordListProps<any>; 
         />
       </RecordListNestingContext.Provider>
       <RecordRowDialog
-        row={opened}
+        row={openedNow}
         columns={list.columns}
         actions={list.actions ?? []}
         // The screen's own row click is where the row's record is; inside a detail it is the dialog's verb.
