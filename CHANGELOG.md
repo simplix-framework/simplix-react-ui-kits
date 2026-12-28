@@ -105,6 +105,7 @@ version and date, then opens a fresh `Unreleased` section for the following deve
 
 ### Fixed
 
+- A badge beside a text or a link in a column of `RecordList` that wraps goes under it where the column has no room for both, where it was cut at the edge of the column.
 - A step of a vertical `ApprovalFlow` sends the word of its state to the next line where a long name leaves it no room, where the two were drawn over each other.
 - A record form keeps the tab of a stored file that was taken out mounted until the save, so the file can still be put back after a look at another tab.
 - **console-core**: a value of a record that is a link over a line of its own (`{ link, href, sub }`) is as wide as its words. It was stretched over the field, a bar with its words in the middle.

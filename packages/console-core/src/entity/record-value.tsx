@@ -299,6 +299,12 @@ export function copyTextOf(value: RecordValue): string | undefined {
 const TEXT_FITS = "min-w-0 overflow-clip text-ellipsis";
 
 /**
+ * A text and its badge in a column that wraps: a badge the row has no room for goes under the text. A badge never
+ * breaks its own words, so beside a text it was cut at the edge of the column.
+ */
+const BADGE_WRAPS = "in-data-[record-cell=wrap]:flex-wrap";
+
+/**
  * A linked name in a record's field, which wraps as the text of the field does. A button keeps its words on
  * one line, so a long name ran out of the record, where a list's cell cuts it with an ellipsis.
  */
@@ -438,7 +444,7 @@ export function RecordValueView({ value, label }: { readonly value: RecordValue;
     if (value.badge) {
       const { badge, ...name } = value;
       return (
-        <Flex align="center" gap="xs" minSize>
+        <Flex align="center" gap="xs" minSize className={BADGE_WRAPS}>
           <RecordValueView value={name} />
           <span className="shrink-0">
             <RecordBadgeView badge={badge} />
@@ -464,7 +470,7 @@ export function RecordValueView({ value, label }: { readonly value: RecordValue;
   if ("text" in value) {
     const lines = (
       <Flex direction="column" gap="none" minSize title={value.title}>
-        <Flex align="center" gap="xs">
+        <Flex align="center" gap="xs" className={BADGE_WRAPS}>
           {value.icon ? (
             <span aria-hidden {...(value.iconHue ? slotAttributes(recordIconTileStyle, { hue: value.iconHue }) : slotAttributes(recordValueIconStyle, {}))}>
               {value.icon}
