@@ -48,7 +48,9 @@ describe("a tree whose read failed", () => {
     expect(drawn.textContent).toContain("Main gate");
   });
 
-  it("says that there is none only for a read that answered", () => {
-    expect(draw({}).textContent).toContain("No places");
+  it("says that there is none only for a read that answered, in the place of the table", () => {
+    const drawn = draw({});
+    expect(drawn.textContent).toContain("No places");
+    expect(drawn.querySelector("table")).toBeNull();
   });
 });

@@ -123,6 +123,10 @@ export function RecordTree<Row>({
       </CrudTree>
     );
 
+  // A tree with no record says so in the table's own card: column heads over nothing, with the sentence in a card of its
+  // own under them, read as two parts of which one had failed to fill.
+  const nothing = empty && rows.length === 0 && !isLoading ? empty : undefined;
+
   return (
     <CrudTree>
       <CrudTree.Toolbar
@@ -140,26 +144,29 @@ export function RecordTree<Row>({
         {on("expand") ? <CrudTree.ExpandToggle /> : null}
       </CrudTree.Toolbar>
       <CrudTree.TableCard fill>
-        <CrudTree.Table<Row>
-          data={shown}
-          isLoading={isLoading}
-          tree={{ idField, childrenField, initialExpandedDepth }}
-          searchFields={searchFields ? [...searchFields] : undefined}
-          searchPredicate={searchPredicate}
-          density="compact"
-          activeRowId={activeRowId ?? null}
-          onRowClick={onRowClick}
-          rowName={(row: Row) => rowNameOf(columns, row)}
-          actions={rowActions.length > 0 ? rowActions : undefined}
-        >
-          {columns.map((column) => (
-            <CrudTree.Column<Row> key={column.key} field={column.field} header={column.header} width={column.width} minWidth={column.width}>
-              {column.value ? ({ row }) => <RecordValueView value={column.value?.(row)} /> : undefined}
-            </CrudTree.Column>
-          ))}
-        </CrudTree.Table>
+        {nothing ? (
+          <EmptyState title={nothing.title} description={nothing.description} className="!border-0" />
+        ) : (
+          <CrudTree.Table<Row>
+            data={shown}
+            isLoading={isLoading}
+            tree={{ idField, childrenField, initialExpandedDepth }}
+            searchFields={searchFields ? [...searchFields] : undefined}
+            searchPredicate={searchPredicate}
+            density="compact"
+            activeRowId={activeRowId ?? null}
+            onRowClick={onRowClick}
+            rowName={(row: Row) => rowNameOf(columns, row)}
+            actions={rowActions.length > 0 ? rowActions : undefined}
+          >
+            {columns.map((column) => (
+              <CrudTree.Column<Row> key={column.key} field={column.field} header={column.header} width={column.width} minWidth={column.width}>
+                {column.value ? ({ row }) => <RecordValueView value={column.value?.(row)} /> : undefined}
+              </CrudTree.Column>
+            ))}
+          </CrudTree.Table>
+        )}
       </CrudTree.TableCard>
-      {empty && rows.length === 0 && !isLoading ? <EmptyState title={empty.title} description={empty.description} /> : null}
     </CrudTree>
   );
 }

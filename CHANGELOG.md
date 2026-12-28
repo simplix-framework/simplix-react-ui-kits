@@ -105,6 +105,7 @@ version and date, then opens a fresh `Unreleased` section for the following deve
 
 ### Fixed
 
+- **console-core**: a `RecordTree` with no record states its `empty` sentence in the card of the table, in place of column heads over nothing and a second card under them.
 - `RecordList` brings the row of an open record into sight when it is first drawn, so a record opened from a notice or a link shows its row in a long list
 - **console-core**: the name of a record the reader may not open wraps in a record's field, where a linked name does, in place of losing its end; and the sentences a field says under itself are joined without a blank after a full-width mark.
 - A form field whose error repeats its hint word for word says the sentence once.
