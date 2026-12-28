@@ -13,7 +13,7 @@ import {
   approvalAvatarStyle,
   approvalMarkerStyle,
   approvalRuleStyle,
-  approvalStepStyle,
+  approvalStepHeadStyle, approvalStepStyle,
   approvalStepsStyle,
 } from "./approval-flow.style";
 
@@ -216,8 +216,8 @@ function ApprovalSteps({ steps, compact }: { readonly steps: readonly ApprovalSt
               {step.state === "done" ? <Check className="size-3.5" /> : step.state === "reject" ? <X className="size-3.5" /> : index + 1}
             </span>
             <Stack gap="none" className="min-w-0 flex-1">
-              {/* The state takes the next line where the two do not fit one: a long name ran into it. */}
-              <Flex gap="none" align="baseline" justify="between" wrap className="gap-x-2">
+              {/* raw layout: the state takes the next line where the two do not fit one, since a long name ran into it. */}
+              <div className="flex flex-wrap items-baseline justify-between" {...slotAttributes(approvalStepHeadStyle, {})}>
                 <Text size="sm" weight={step.state === "now" ? "semibold" : "medium"} tone={step.state === "wait" ? "muted" : "default"} className="min-w-0">
                   {step.label}
                 </Text>
@@ -226,7 +226,7 @@ function ApprovalSteps({ steps, compact }: { readonly steps: readonly ApprovalSt
                 <Text as="span" size="caption" tone={STATE_TONE[step.state]} className="shrink-0">
                   {compact && step.result != null ? step.result : t(`state.${step.state}`)}
                 </Text>
-              </Flex>
+              </div>
               {compact ? (
                 <>
                   {holder != null ? (

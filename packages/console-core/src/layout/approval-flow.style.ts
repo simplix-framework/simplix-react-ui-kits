@@ -32,6 +32,14 @@ export const approvalStepStyle = defineSlotStyle({
   defaultVariants: { state: "wait", compact: false },
 });
 
+/** A step's name and its state on one line, kept apart where the state follows the name closely. */
+export const approvalStepHeadStyle = defineSlotStyle({
+  slot: "console-approval-step-head",
+  base: "gap-x-2",
+  variants: {},
+  defaultVariants: {},
+});
+
 /**
  * The rule joining a step's marker to the next, drawn in the success colour once the step is done:
  * the accent is kept for the step in hand, and a red brand's accent would read as a rejection.

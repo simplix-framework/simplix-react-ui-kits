@@ -994,6 +994,9 @@
   [data-slot="console-approval-rule"][data-done="false"][data-s-console-approval-rule] {
     @apply bg-border;
   }
+  [data-slot="console-approval-step-head"][data-slot][data-s-console-approval-step-head] {
+    @apply gap-x-2;
+  }
   [data-slot="console-approval-step"][data-slot][data-s-console-approval-step] {
     @apply px-2 py-1.5 rounded-md;
   }
