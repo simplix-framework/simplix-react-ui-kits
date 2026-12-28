@@ -82,4 +82,46 @@ describe("the required progress badge", () => {
     expect(done?.getAttribute("data-done")).toBe("true");
     expect(done?.querySelector("svg")).not.toBeNull();
   });
+
+  it("counts a list that may stay empty once a row of it asks for a cell, until the cell is filled", () => {
+    const list = (rows: readonly Record<string, unknown>[]) =>
+      createElement(RecordForm, {
+        title: "Type",
+        submitLabel: "Save",
+        onSubmit: () => undefined,
+        sections: [
+          {
+            key: "s",
+            fields: [
+              { key: "name", kind: "text", label: "Name", required: true, value: "Tour" },
+              { key: "steps", kind: "repeat", label: "Steps", initialRows: 0, rows, columns: [{ key: "approver", kind: "text", label: "Approver", required: true }] },
+            ],
+          },
+        ],
+      });
+    mount(list([]));
+    expect(badge()?.getAttribute("data-done")).toBe("true");
+    act(() => root?.unmount());
+    mount(list([{ approver: "" }]));
+    expect(badge()?.tagName).toBe("BUTTON");
+    expect(badge()?.textContent).toContain("1 / 2");
+    act(() => root?.unmount());
+    mount(list([{ approver: "Kim" }]));
+    expect(badge()?.getAttribute("data-done")).toBe("true");
+  });
+
+  it("never says that everything is answered while a part of the form says that something is missing", () => {
+    const withPart = (unsettled: boolean) =>
+      createElement(RecordForm, {
+        title: "Settings",
+        submitLabel: "Save",
+        onSubmit: () => undefined,
+        sections: [{ key: "s", fields: [{ key: "name", kind: "text", label: "Name", required: true, value: "Lab" }, { key: "state", kind: "part", label: "State", unsettled: () => unsettled, render: () => "state" }] }],
+      });
+    mount(withPart(true));
+    expect(badge()?.getAttribute("data-done")).toBe("false");
+    act(() => root?.unmount());
+    mount(withPart(false));
+    expect(badge()?.getAttribute("data-done")).toBe("true");
+  });
 });

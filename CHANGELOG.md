@@ -107,6 +107,8 @@ version and date, then opens a fresh `Unreleased` section for the following deve
 
 ### Fixed
 
+- **console-core**: the progress badge of `RecordForm` counts a `repeat` field that may stay empty once a row of it asks for a required cell: 「필수 입력 완료」 stood in green over a row the save then refused. A `part` field takes `unsettled`, whether its body says that something is still missing for the values as they stand: the badge then counts the required fields and never says that they are complete.
+- **console-core**: a `RecordForm` opened at a multilingual field, or sent back to one, puts the focus on the text and no longer on the language chosen beside it.
 - **console-core**: in a list whose rows open a record (`rowRecord`), a column of a fixed width that carries the control is drawn wider by it. The control took the room of the value, and the hour of a time was cut away.
 - **console-core**: a `RecordTree` with no record states its `empty` sentence in the card of the table, in place of column heads over nothing and a second card under them.
 - `RecordList` brings the row of an open record into sight when it is first drawn, so a record opened from a notice or a link shows its row in a long list

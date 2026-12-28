@@ -90,8 +90,11 @@ export function previousValueOf(field: RecordFormField, baseline: Readonly<Recor
   return { amount, unit: field.units.options.find((option) => option.value === held)?.label ?? String(held ?? "") };
 }
 
-/** Where a field's focus lands, in order: the control that opens a choice, a typed input, then anything focusable. */
-const FOCUS_ORDER = ["[role='combobox']:not([data-part='console-unit-select'])", "input:not([type='hidden']), textarea, select", "button, [tabindex]:not([tabindex='-1'])"] as const;
+/**
+ * Where a field's focus lands, in order: the control that opens a choice, a typed input, then anything focusable. The
+ * unit of an amount and the language of a multilingual text are chosen beside what is typed, so the focus passes them.
+ */
+const FOCUS_ORDER = ["[role='combobox']:not([data-part='console-unit-select'], [data-part='field-language-inset-trigger'])", "input:not([type='hidden']), textarea, select", "button, [tabindex]:not([tabindex='-1'])"] as const;
 
 /**
  * Moves the focus to the control of a field, after the error marks have been drawn.
@@ -868,7 +871,9 @@ export function RecordForm({ title, titleHidden = false, sections, notices, note
   const holdsOnChange = !stepped && submitWhen === "changed";
   const reason = stepped ? undefined : submitDisabled;
   const erring = erringKeys(sections, form, refusal);
-  const warned = (notices ?? []).some((notice) => notice.when !== false && (notice.tone === "warning" || notice.tone === "danger"));
+  const warned =
+    (notices ?? []).some((notice) => notice.when !== false && (notice.tone === "warning" || notice.tone === "danger")) ||
+    sections.some((section) => section.fields.some((field) => field.kind === "part" && fieldShown(field, form.values) && field.unsettled?.(form.values) === true));
   const held = pending || uploading || reason !== undefined || (holdsOnChange && (form.changed.length === 0 || form.alerts.length > 0));
   const statusShown = holdsOnChange || uploading || reason !== undefined;
   // The header holds the title, or with the title hidden only what stands beside it.

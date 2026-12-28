@@ -20,6 +20,7 @@ let host: HTMLElement | undefined;
 beforeAll(() => {
   vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
   vi.stubGlobal("CSS", { escape: (value: string) => value });
+  vi.stubGlobal("ResizeObserver", class { observe() {} unobserve() {} disconnect() {} });
   Element.prototype.scrollIntoView = vi.fn();
 });
 
@@ -33,7 +34,7 @@ afterEach(async () => {
   host = undefined;
 });
 
-async function mount(onSubmit: RecordFormProps["onSubmit"]) {
+async function mount(onSubmit: RecordFormProps["onSubmit"], openAt?: string) {
   const adapter = new I18nextAdapter({
     defaultLocale: "en",
     fallbackLocale: "en",
@@ -50,7 +51,7 @@ async function mount(onSubmit: RecordFormProps["onSubmit"]) {
   root = createRoot(host);
   const value = { en: "Safety course", ko: "안전교육", ja: "安全教育" };
   await act(async () => {
-    root?.render(createElement(I18nProvider, { adapter, children: createElement(UIProvider, { children: createElement(RecordForm, { title: "Course", submitLabel: "Save", sections: [{ key: "s", fields: [{ key: "nameI18n", kind: "i18nText", label: "Name", value }, { key: "code", kind: "text", label: "Code", value: "A1" }] }], onSubmit }) }) }));
+    root?.render(createElement(I18nProvider, { adapter, children: createElement(UIProvider, { children: createElement(RecordForm, { title: "Course", submitLabel: "Save", sections: [{ key: "s", fields: [{ key: "nameI18n", kind: "i18nText", label: "Name", value, languageSelectorPlacement: "inset" }, { key: "code", kind: "text", label: "Code", value: "A1" }] }], onSubmit, openAt }) }) }));
   });
 }
 
@@ -71,6 +72,15 @@ function type(value: string) {
     input().dispatchEvent(new Event("input", { bubbles: true }));
   });
 }
+
+describe("a form opened at a multilingual text", () => {
+  it("puts the focus on the text, past the language it is typed in", async () => {
+    await mount(undefined, "nameI18n");
+    await frame();
+    expect(name().querySelector("[role='combobox']")).not.toBeNull();
+    expect(document.activeElement).toBe(input());
+  });
+});
 
 describe("a multilingual text refused in one language", () => {
   it("opens on that language and says there what was refused", async () => {

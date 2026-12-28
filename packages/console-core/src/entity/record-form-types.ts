@@ -449,9 +449,11 @@ export type RecordFormField =
    * A part of the record the screen draws itself, where no declared kind expresses it (the
    * questions of an exam, grouped and ordered). The form keeps its value with the other fields: it
    * is sent with them, a change of it is a change of the form, and a refusal that names it is
-   * handed to its body. `summary` is what a stepped form's review says of the value.
+   * handed to its body. `summary` is what a stepped form's review says of the value. `unsettled`
+   * answers whether the body says that something is still missing for the values as they stand: the
+   * form then counts its required fields and never says that they are complete over that warning.
    */
-  | ({ readonly kind: "part"; readonly value?: unknown; readonly render: (part: RecordFormPart) => ReactNode; readonly summary?: (value: unknown) => string } & FieldCommon);
+  | ({ readonly kind: "part"; readonly value?: unknown; readonly unsettled?: (values: Readonly<Record<string, unknown>>) => boolean; readonly render: (part: RecordFormPart) => ReactNode; readonly summary?: (value: unknown) => string } & FieldCommon);
 
 /** What a `part` field hands the body the screen draws. */
 export interface RecordFormPart {

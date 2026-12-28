@@ -200,6 +200,19 @@ export function formFieldErrors(sections: readonly RecordFormSection[], values: 
 }
 
 /**
+ * Whether a form's progress counts a field: one that is required and drawn, or a list that may stay
+ * empty and holds a row with a required cell, which the save asks for all the same. A switch and a
+ * tick always hold a value, so neither is counted.
+ */
+function asksAnswer(field: RecordFormField, values: Readonly<Record<string, unknown>>): boolean {
+  if (field.kind === "switch" || field.kind === "tick" || !fieldShown(field, values)) return false;
+  if (field.required) return true;
+  if (field.kind !== "repeat") return false;
+  const rows = (values[field.key] ?? []) as readonly Record<string, unknown>[];
+  return rows.some((row) => field.columns.some((column) => column.required && fieldShown(column, row)));
+}
+
+/**
  * How many of the required fields hold an answer, for the count at the head of a form.
  *
  * <p>A switch or a tick is always answered, so neither is counted. A disabled field is counted like
@@ -211,7 +224,7 @@ export function requiredProgress(sections: readonly RecordFormSection[], values:
   let filled = 0;
   for (const section of sections)
     for (const field of section.fields) {
-      if (!field.required || field.kind === "switch" || field.kind === "tick" || !fieldShown(field, values)) continue;
+      if (!asksAnswer(field, values)) continue;
       total += 1;
       if (validateField(field, values[field.key]) === null) filled += 1;
     }
@@ -230,7 +243,7 @@ export function missingRequired(sections: readonly RecordFormSection[], values: 
   const missing: string[] = [];
   for (const section of sections)
     for (const field of section.fields) {
-      if (!field.required || field.kind === "switch" || field.kind === "tick" || !fieldShown(field, values)) continue;
+      if (!asksAnswer(field, values)) continue;
       if (validateField(field, values[field.key]) !== null) missing.push(field.key);
     }
   return missing;
@@ -247,7 +260,7 @@ export function missingRequired(sections: readonly RecordFormSection[], values: 
 export function firstMissingRequired(sections: readonly RecordFormSection[], values: Readonly<Record<string, unknown>>): string | undefined {
   for (const section of sections)
     for (const field of section.fields) {
-      if (!field.required || field.kind === "switch" || field.kind === "tick" || !fieldShown(field, values)) continue;
+      if (!asksAnswer(field, values)) continue;
       if (validateField(field, values[field.key]) !== null) return field.key;
     }
   return undefined;
