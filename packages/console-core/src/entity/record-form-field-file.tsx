@@ -3,7 +3,7 @@ import { useI18nEditLanguage } from "@simplix-react/i18n/react";
 import { FormFields, type AttachmentRecord } from "@simplix-react/ui";
 
 import type { Common, FieldOf } from "./record-form-field-parts";
-import { useFieldBusy, useFieldFailed } from "./record-form-busy";
+import { useFieldBusy, useFieldFailed, useFieldHeld } from "./record-form-busy";
 import { heldFileId, ownFiles, sameFiles, type RecordFormFile } from "./record-form-file";
 import { useRecordFileApi } from "./use-record-file-api";
 
@@ -36,6 +36,9 @@ export function FileField({ field, common, value, onChange }: { readonly field: 
   // A file that could not be uploaded stays in the field and not in its value.
   const [failed, setFailed] = useState(0);
   useFieldFailed(field.key, failed > 0);
+  // A stored file taken out can be put back until the save.
+  const [heldOut, setHeldOut] = useState(0);
+  useFieldHeld(field.key, heldOut > 0);
   const [files, setFiles] = useState<AttachmentRecord[]>([]);
   // What the record already stores, or null while it is being read. A new record stores nothing.
   const [stored, setStored] = useState<AttachmentRecord[] | null>(entityId || value.fileId ? null : []);
@@ -105,6 +108,7 @@ export function FileField({ field, common, value, onChange }: { readonly field: 
       onChange={change}
       onUploadingChange={setUploading}
       onFailedCountChange={setFailed}
+      onHeldRemovalsChange={setHeldOut}
     />
   );
 }

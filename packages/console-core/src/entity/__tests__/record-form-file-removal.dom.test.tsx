@@ -35,15 +35,17 @@ afterEach(() => {
 });
 
 const settle = () => act(async () => { await new Promise((resolve) => setTimeout(resolve, 0)); });
-type Kind = "image" | "sealedFile";
+type Kind = "image" | "sealedFile" | "file";
 
-async function mount(kind: Kind, value: string, onSubmit?: RecordFormProps["onSubmit"]) {
+async function mount(kind: Kind, value: string, onSubmit?: RecordFormProps["onSubmit"], tabbed = false) {
   host = document.createElement("div");
   document.body.append(host);
   root = createRoot(host);
   const field = { key: "fileId", kind, label: "File", value, source: { basePath: "/api/v1/document", group: "file", entityId: value ? "d1" : undefined, tempEntityId: "t1" }, accept: { maxFileSize: 1000, mimeTypes: ["image/png"] } };
-  const sections = [{ key: "s", fields: [field] }] as unknown as RecordFormProps["sections"];
-  act(() => root?.render(createElement(UIProvider, { children: createElement(RecordForm, { title: "Document", submitLabel: "Save", sections, onSubmit }) })));
+  const other = { key: "o", tab: "other", fields: [{ key: "note", kind: "text", label: "Note", value: "" }] };
+  const sections = [{ key: "s", fields: [field] }, ...(tabbed ? [other] : [])] as unknown as RecordFormProps["sections"];
+  const tabs = tabbed ? { tabs: [{ key: "content", label: "Content" }, { key: "other", label: "Other" }] } : {};
+  act(() => root?.render(createElement(UIProvider, { children: createElement(RecordForm, { title: "Document", submitLabel: "Save", sections, onSubmit, ...tabs }) })));
   await settle();
 }
 
@@ -112,5 +114,27 @@ describe.each<Kind>(["image", "sealedFile"])("a file that could not be uploaded 
     await press("recordForm.file.retry");
     expect(api.upload).toHaveBeenCalledTimes(2);
     expect(host.querySelector('[data-status="error"]')).toBeNull();
+  });
+});
+
+describe.each<[Kind, string, string]>([
+  ["image", "recordForm.image.remove", "recordForm.file.held"],
+  ["sealedFile", "recordForm.sealedFile.remove", "recordForm.file.held"],
+  ["file", "file.action.delete", "file.held.message"],
+])("a stored file taken out of a field of kind %s on one tab", (kind, remove, line) => {
+  it("can still be put back after a look at another tab", async () => {
+    await mount(kind, "f1", undefined, true);
+    const open = async (label: string) => {
+      const tab = [...host.querySelectorAll<HTMLElement>('[role="tab"]')].find((one) => one.textContent?.includes(label));
+      act(() => { tab?.dispatchEvent(new MouseEvent("mousedown", { bubbles: true, button: 0 })); });
+      await settle();
+    };
+    await press(remove);
+    expect(host.textContent).toContain(line);
+
+    await open("Other");
+    await open("Content");
+    expect(host.textContent).toContain(line);
+    expect(host.querySelector('[data-record-field="fileId"]')?.closest("[hidden]")).toBeNull();
   });
 });

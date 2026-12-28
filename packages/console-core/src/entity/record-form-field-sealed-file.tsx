@@ -8,7 +8,7 @@ import { PACKAGE_NAMESPACE } from "./locales";
 import type { Common, FieldOf } from "./record-form-field-parts";
 import { fileMark, fileTypeNames, heldAfterDelete, imageFileRefusal, offersUpload, pictureByNameAlone, sealedFieldError, sealedHeldId, sealedViewableId } from "./record-form-file";
 import { FailedUploadActions, FileAction, FileDrop, FileRow, FileTile, HeldRemoval, PickedFilePreview, type FailedUpload } from "./record-form-file-parts";
-import { useFieldBusy, useFieldFailed, uploadFailureText, uploadRefusesFile } from "./record-form-busy";
+import { useFieldBusy, useFieldFailed, useFieldHeld, uploadFailureText, uploadRefusesFile } from "./record-form-busy";
 import { useRecordFileApi } from "./use-record-file-api";
 import { imageInputStyle } from "./record-form.style";
 
@@ -89,6 +89,7 @@ export function SealedFileField({ field, common, value, onChange }: { readonly f
   // The form holds its save while the file is on its way: saved now, the record would not name it.
   useFieldBusy(field.key, uploading !== null);
   useFieldFailed(field.key, failed !== null);
+  useFieldHeld(field.key, heldOut !== null);
   // An upload still running when the field goes away is stopped with it.
   useEffect(() => () => uploading?.controller.abort(), [uploading]);
 

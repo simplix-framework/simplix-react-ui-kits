@@ -10,7 +10,7 @@ import { PACKAGE_NAMESPACE } from "./locales";
 import type { Common, FieldOf } from "./record-form-field-parts";
 import { fileMark, fileTypeNames, imageFileRefusal, pictureByNameAlone } from "./record-form-file";
 import { FailedUploadActions, FileAction, FileDrop, FileRow, FileTile, HeldRemoval, type FailedUpload } from "./record-form-file-parts";
-import { useFieldBusy, useFieldFailed, uploadFailureText, uploadRefusesFile } from "./record-form-busy";
+import { useFieldBusy, useFieldFailed, useFieldHeld, uploadFailureText, uploadRefusesFile } from "./record-form-busy";
 import { useRecordFileApi } from "./use-record-file-api";
 import { imageInputStyle } from "./record-form.style";
 
@@ -88,6 +88,7 @@ export function ImageField({ field, common, value, onChange }: { readonly field:
   // The form holds its save while the picture is on its way: saved now, the record would not name it.
   useFieldBusy(field.key, uploading !== null);
   useFieldFailed(field.key, failed !== null);
+  useFieldHeld(field.key, held !== null && held.id !== value);
   // An upload still running when the field goes away is stopped with it.
   useEffect(() => () => uploading?.controller.abort(), [uploading]);
 

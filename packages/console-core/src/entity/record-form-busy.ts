@@ -3,11 +3,14 @@ import { getHttpStatus } from "@simplix-react/api";
 
 import { failureSentence } from "./submit-refusal";
 
-/** What stands between a field and its value: a file on its way, or one that could not be uploaded. */
+/**
+ * What a field holds that its value does not say: a file on its way, one that could not be uploaded, or a stored one
+ * taken out that can still be put back.
+ */
 export interface RecordFieldReport {
   /** The form's field it stands in: for a cell of a repeated field, that field and not the cell's column. */
   readonly key: string;
-  readonly state: "busy" | "failed";
+  readonly state: "busy" | "failed" | "held";
 }
 
 /**
@@ -54,6 +57,17 @@ export function useFieldBusy(key: string, busy: boolean): void {
  */
 export function useFieldFailed(key: string, failed: boolean): void {
   useFieldReport(key, "failed", failed);
+}
+
+/**
+ * Reports that a stored file taken out of the field can still be put back, for as long as it can. The way back stands
+ * in the field alone, so the form keeps the field mounted over another tab; it holds no save and is no error.
+ *
+ * @param key - The field's key, by which the form tells its fields apart
+ * @param held - Whether a file can be put back now
+ */
+export function useFieldHeld(key: string, held: boolean): void {
+  useFieldReport(key, "held", held);
 }
 
 /** The statuses by which a server says that it does not take the file it was sent. */

@@ -413,7 +413,7 @@ export function useRecordFormValues(sections: readonly RecordFormSection[], deri
     uploading: reported.some((one) => one.state === "busy"),
     /** The keys of the fields a file stands in that could not be uploaded. */
     failedKeys: failedKeys as ReadonlySet<string>,
-    /** The keys of the fields whose file is on its way or could not be uploaded: they stay mounted, since what they hold is in no value. */
+    /** The keys of the fields whose file is on its way, could not be uploaded or can still be put back: they stay mounted, since what they hold is in no value. */
     unsettledKeys: [...new Set(reported.map((one) => one.key))] as readonly string[],
   };
 }
