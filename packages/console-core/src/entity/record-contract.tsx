@@ -57,6 +57,9 @@ import { groupedNumber } from "./grouped-number";
 import { pickFields } from "./contract-pick";
 import { useReferenceValue } from "./reference-value";
 
+/** An instant with its clock held to the word it goes with: in a narrow cell the line broke between 「오후」 and 「7:00」. */
+const heldClock = (text: string | null | undefined): string | undefined => text?.replace(/(오전|오후|午前|午後) (?=\d)/, "$1\u00a0").replace(/(\d) (?=AM\b|PM\b)/, "$1\u00a0");
+
 /**
  * Draws and edits fields by their contract kind.
  *
@@ -108,7 +111,7 @@ export function useRecordContract(entity: string, overrides: ContractOverrides =
           return { badge: marked ? { ...badge, mark: raw ? "check" : "cross" } : badge };
         }
         case "instant":
-          return zoneDateTimeText(zone, String(raw), locale);
+          return heldClock(zoneDateTimeText(zone, String(raw), locale));
         case "date":
           return calendarDayLabel(String(raw), locale, "iso") || String(raw);
         case "time":
@@ -344,7 +347,7 @@ export function useRecordContract(entity: string, overrides: ContractOverrides =
   const text = useCallback((field: ContractField, row: Row | undefined): string => recordValueText(value(field, row), locale), [value, locale]);
 
   /** An instant written in the zone of the entity's records and the reader's language, or `""` for none or one that does not parse. */
-  const instantText = useCallback((iso: string | null | undefined): string => (iso ? (zoneDateTimeText(zone, iso, locale) ?? "") : ""), [locale, zone]);
+  const instantText = useCallback((iso: string | null | undefined): string => (iso ? (heldClock(zoneDateTimeText(zone, iso, locale)) ?? "") : ""), [locale, zone]);
 
   /** A calendar day (`2026-11-30`) written as the reader reads a date, or `""` for none. */
   const dateText = useCallback((day: string | null | undefined): string => (day ? calendarDayLabel(day, locale, "iso") || day : ""), [locale]);

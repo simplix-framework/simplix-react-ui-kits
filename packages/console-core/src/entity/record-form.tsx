@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { getValidationErrors } from "@simplix-react/api";
 import { useTranslation } from "@simplix-react/i18n/react";
-import { ActionBar, Button, CrudForm, Flex, Heading, Stack, StepIndicator, Tabs, TabsContent, TabsList, Text, useUnsavedChanges } from "@simplix-react/ui";
+import { ActionBar, Button, CrudForm, Flex, Heading, Stack, StepIndicator, Tabs, TabsContent, TabsList, Text, useOpenDialogCount, useUnsavedChanges } from "@simplix-react/ui";
 import { partAttributes, slotAttributes } from "@simplix-react/ui/design";
 import { CheckIcon, ChevronsDownUpIcon, ChevronsUpDownIcon } from "lucide-react";
 
@@ -780,8 +780,12 @@ export function RecordForm({ title, titleHidden = false, sections, notices, note
   // What the last submit was refused for, without what the reader has changed since.
   const { refusal, refuse, clear: clearRefusal } = useSubmitRefusal(form.values);
   // Which of the form's two ways to finish is on its way, or neither.
-  const [running, setRunning] = useState<"submit" | "also">();
+  const [running, setRunning] = useState<{ readonly way: "submit" | "also"; readonly dialogs: number }>();
   const pending = running !== undefined;
+  // A save that asks first (whom a revision reaches, whether to stop a type) waits on the reader: over an open question the
+  // button read as if the record were being saved already, and the cancel of it as too late. It keeps its own word, held.
+  const openDialogs = useOpenDialogCount();
+  const saving = running && openDialogs <= running.dialogs ? running.way : undefined;
   // A field still at work on a value the save needs (a file being uploaded): the save waits for it.
   const uploading = form.uploading;
   // A stepped form draws one section at a time and a review after the last; the values live above the
@@ -918,7 +922,7 @@ export function RecordForm({ title, titleHidden = false, sections, notices, note
     const values = form.values;
     const sent = (way === "also" ? submitAlso?.onSubmit : onSubmit)?.(values);
     if (!sent || typeof (sent as Promise<unknown>).then !== "function") return;
-    setRunning(way);
+    setRunning({ way, dialogs: openDialogs });
     (sent as Promise<unknown>)
       .catch((error: unknown) => {
         const refused = refusalOf(error, fieldKeys, fieldLabels, owners, t);
@@ -1011,18 +1015,18 @@ export function RecordForm({ title, titleHidden = false, sections, notices, note
             actions={[
               ...(stepped && step > 0 ? [{ key: "back", label: t("recordForm.back"), onClick: () => goTo(step - 1), disabled: pending }] : []),
               ...(stepped && !reviewing
-                ? [{ key: "next", label: t("recordForm.next"), tone: "emphasis" as const, type: "submit" as const, disabled: held, loading: pending, loadingText: runningLabel ?? t("recordForm.saving") }]
+                ? [{ key: "next", label: t("recordForm.next"), tone: "emphasis" as const, type: "submit" as const, disabled: held, loading: saving !== undefined, loadingText: runningLabel ?? t("recordForm.saving") }]
                 : actions.map(verbAsBarAction)),
             ]}
             remove={remove && (!stepped || reviewing) ? verbAsBarStandard(remove) : undefined}
             confirmAlso={
               submitAlso && (!stepped || reviewing)
-                ? { label: submitAlso.label, onClick: () => finish("also"), disabled: held, loading: running === "also", loadingText: t("recordForm.saving") }
+                ? { label: submitAlso.label, onClick: () => finish("also"), disabled: held, loading: saving === "also", loadingText: t("recordForm.saving") }
                 : undefined
             }
             confirm={
               !stepped || reviewing
-                ? { label: submitLabel, type: "submit", disabled: held, loading: running === "submit", loadingText: runningLabel ?? t("recordForm.saving") }
+                ? { label: submitLabel, type: "submit", disabled: held, loading: saving === "submit", loadingText: runningLabel ?? t("recordForm.saving") }
                 : undefined
             }
             exit={onCancel ? { label: tUi("common.cancel"), onClick: leave } : undefined}

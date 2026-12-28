@@ -1,6 +1,6 @@
 import { act, createElement } from "react";
 import { createRoot, type Root } from "react-dom/client";
-import { RouterContext, UIProvider, type RouterAdapter } from "@simplix-react/ui";
+import { ConfirmDialog, RouterContext, UIProvider, type RouterAdapter } from "@simplix-react/ui";
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { RecordForm, SettingsForm, type RecordFormProps } from "../record-form";
@@ -91,6 +91,34 @@ async function press(button: Element | null | undefined) {
 }
 
 const nextFrame = () => act(async () => void (await new Promise((done) => setTimeout(done, 0))));
+
+describe("a save that asks the reader something first", () => {
+  it("keeps its own word while the question stands open, and says that it saves once it is answered", async () => {
+    let answered = () => {};
+    let saved = () => {};
+    const asking = vi.fn(async () => {
+      await new Promise<void>((done) => (answered = done));
+      await new Promise<void>((done) => (saved = done));
+    });
+    const question = (open: boolean) =>
+      render(
+        createElement("div", null, createElement(RecordForm, { title: "Policy", submitLabel: "Save", sections, onSubmit: asking }), createElement(ConfirmDialog, { open, onOpenChange: () => {}, title: "Save it?", onConfirm: () => {} })),
+      );
+    mount();
+    question(false);
+    await press(save());
+    expect(save().textContent).toContain("recordForm.saving");
+    question(true);
+    expect(save().textContent).toBe("Save");
+    expect(save().disabled).toBe(true);
+    question(false);
+    await act(async () => answered());
+    expect(save().textContent).toContain("recordForm.saving");
+    await act(async () => saved());
+    expect(save().textContent).toBe("Save");
+    expect(save().disabled).toBe(false);
+  });
+});
 
 describe("submitWhen changed", () => {
   it("holds Save on open, releases it on a change and submits", async () => {
