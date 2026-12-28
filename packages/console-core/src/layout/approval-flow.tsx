@@ -216,7 +216,8 @@ function ApprovalSteps({ steps, compact }: { readonly steps: readonly ApprovalSt
               {step.state === "done" ? <Check className="size-3.5" /> : step.state === "reject" ? <X className="size-3.5" /> : index + 1}
             </span>
             <Stack gap="none" className="min-w-0 flex-1">
-              <Flex gap="sm" align="baseline" justify="between">
+              {/* The state takes the next line where the two do not fit one: a long name ran into it. */}
+              <Flex gap="none" align="baseline" justify="between" wrap className="gap-x-2">
                 <Text size="sm" weight={step.state === "now" ? "semibold" : "medium"} tone={step.state === "wait" ? "muted" : "default"} className="min-w-0">
                   {step.label}
                 </Text>

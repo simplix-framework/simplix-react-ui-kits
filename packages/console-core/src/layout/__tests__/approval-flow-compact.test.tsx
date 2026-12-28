@@ -28,6 +28,10 @@ describe("the compact vertical ApprovalFlow", () => {
     expect(drawn(false)).toContain("Approved");
   });
 
+  it("sends the state to the next line where a long name leaves it no room", () => {
+    expect(drawn(true)).toMatch(/class="[^"]*flex-wrap[^"]*"[^>]*><p[^>]*>Host</);
+  });
+
   it("keeps the general word for a step that decided nothing", () => {
     const html = drawn(true);
     const waiting = html.slice(html.indexOf("Security"));

@@ -105,6 +105,7 @@ version and date, then opens a fresh `Unreleased` section for the following deve
 
 ### Fixed
 
+- A step of a vertical `ApprovalFlow` sends the word of its state to the next line where a long name leaves it no room, where the two were drawn over each other.
 - A record form keeps the tab of a stored file that was taken out mounted until the save, so the file can still be put back after a look at another tab.
 - **console-core**: a value of a record that is a link over a line of its own (`{ link, href, sub }`) is as wide as its words. It was stretched over the field, a bar with its words in the middle.
 - **console-core**: a form that takes the reader to a refused field looks once more, 300 ms later, whether the field is still in sight, and brings it back where a tab it had just opened went on growing over it. A reader who has gone on to another control is left there.
