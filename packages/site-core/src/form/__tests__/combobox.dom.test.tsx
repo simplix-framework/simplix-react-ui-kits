@@ -1,4 +1,4 @@
-import { act, createElement, useState } from "react";
+import { act, createElement, useState, type ReactNode } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { UIProvider } from "@simplix-react/ui";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
@@ -28,12 +28,12 @@ const options = [
   { value: "c2", label: "Daehan Logistics" },
 ] as const;
 
-function draw(onValueChange: (value: string | null) => void = () => {}, footer?: string, invalid = false) {
+function draw(onValueChange: (value: string | null) => void = () => {}, footer?: string | ((query: string) => ReactNode), invalid = false) {
   host = document.createElement("div");
   document.body.append(host);
   root = createRoot(host);
   act(() =>
-    root?.render(createElement(UIProvider, { children: createElement(SiteComboboxControl<string>, { label: "Company", options, value: null, onValueChange, invalid, footer: footer === undefined ? undefined : createElement("p", { "data-testid": "footer" }, footer) }) })),
+    root?.render(createElement(UIProvider, { children: createElement(SiteComboboxControl<string>, { label: "Company", options, value: null, onValueChange, invalid, footer: typeof footer === "string" ? createElement("p", { "data-testid": "footer" }, footer) : footer }) })),
   );
 }
 
@@ -74,6 +74,22 @@ describe("SiteComboboxControl", () => {
     const list = document.querySelector('[role="listbox"]');
     expect(footer?.textContent).toBe("More results");
     expect(list?.compareDocumentPosition(footer as Node)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+  });
+
+  it("asks a footer what the open list is searched by now, and never by an earlier opening", () => {
+    draw(() => {}, (query) => createElement("p", { "data-testid": "footer" }, `[${query}]`));
+    const footer = () => document.querySelector('[data-testid="footer"]')?.textContent;
+    open();
+    expect(footer()).toBe("[]");
+    type("Sejin");
+    expect(footer()).toBe("[Sejin]");
+    type("");
+    expect(footer()).toBe("[]");
+    type("Dae");
+    open();
+    expect(footer()).toBeUndefined();
+    open();
+    expect(footer()).toBe("[]");
   });
 
   it("reports the picked value", () => {

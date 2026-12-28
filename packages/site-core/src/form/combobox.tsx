@@ -35,8 +35,11 @@ export interface SiteComboboxControlProps<T extends string> {
   readonly emptyMessage?: string;
   /** The options are still being read: the open list says so in place of `emptyMessage`. */
   readonly loading?: boolean;
-  /** Drawn under the option list (a hint that the list is cut, or the way to enter a value of one's own). */
-  readonly footer?: ReactNode;
+  /**
+   * Drawn under the option list (a hint that the list is cut, or the way to enter a value of one's own). A function is
+   * asked with what the open list is searched by now, empty where nothing is typed, for a way on that takes it along.
+   */
+  readonly footer?: ReactNode | ((query: string) => ReactNode);
   readonly disabled?: boolean;
   /** Draws the control line in the refusal ink. */
   readonly invalid?: boolean;
@@ -125,7 +128,7 @@ export function SiteComboboxControl<T extends string>({ options, value, onValueC
             loading={loading}
             placeholder={placeholder}
             emptyMessage={emptyMessage}
-            footer={footer}
+            footer={typeof footer === "function" ? footer(query) : footer}
             disabled={disabled}
           />
         </UIProvider>
