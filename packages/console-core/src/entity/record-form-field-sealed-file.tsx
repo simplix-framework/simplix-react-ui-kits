@@ -6,7 +6,7 @@ import { slotAttributes } from "@simplix-react/ui/design";
 
 import { PACKAGE_NAMESPACE } from "./locales";
 import type { Common, FieldOf } from "./record-form-field-parts";
-import { fileMark, fileTypeNames, heldAfterDelete, imageFileRefusal, offersUpload, pictureByNameAlone, sealedFieldError, sealedHeldId, sealedViewableId } from "./record-form-file";
+import { fileMark, fileTypeNames, heldAfterDelete, imageFileRefusal, offersUpload, pictureByNameAlone, refusedOf, sealedFieldError, sealedHeldId, sealedViewableId } from "./record-form-file";
 import { FailedUploadActions, FileAction, FileDrop, FileRow, FileTile, HeldRemoval, PickedFilePreview, type FailedUpload } from "./record-form-file-parts";
 import { useFieldBusy, useFieldFailed, useFieldHeld, uploadFailureText, uploadRefusesFile } from "./record-form-busy";
 import { useRecordFileApi } from "./use-record-file-api";
@@ -99,7 +99,7 @@ export function SealedFileField({ field, common, value, onChange }: { readonly f
   const upload = async (picked: File, replaced?: AttachmentRecord) => {
     const refusal = imageFileRefusal(picked, field.accept);
     if (refusal) {
-      setMessage(t(`recordForm.sealedFile.${refusal}`, limits));
+      setMessage(refusedOf(picked, t(`recordForm.sealedFile.${refusal}`, limits)));
       return;
     }
     const controller = new AbortController();
@@ -108,7 +108,7 @@ export function SealedFileField({ field, common, value, onChange }: { readonly f
     setUploading({ name: picked.name, controller });
     try {
       if (await pictureByNameAlone(picked)) {
-        setMessage(t("recordForm.file.notPicture", limits));
+        setMessage(refusedOf(picked, t("recordForm.file.notPicture", limits)));
         return;
       }
       if (controller.signal.aborted) return;

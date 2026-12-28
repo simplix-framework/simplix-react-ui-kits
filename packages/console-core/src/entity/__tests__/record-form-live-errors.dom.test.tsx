@@ -116,6 +116,17 @@ describe("the screen's live errors", () => {
     expect(fieldOf("name").textContent).toContain("recordForm.errors.required");
   });
 
+  it("says a required field's own sentence where it has one, on the field and in the summary", async () => {
+    act(() => root?.unmount());
+    host?.remove();
+    const either = { ...name, required: true, requiredText: "Name a company or a visitor" } as const;
+    mount({ sections: [{ key: "s", fields: [either, keep] }] });
+    expect(fieldOf("name").textContent).not.toContain("Name a company or a visitor");
+    await press(submitButton());
+    expect(fieldOf("name").querySelector('[role="alert"]')?.textContent).toContain("Name a company or a visitor");
+    expect(host?.textContent).not.toContain("recordForm.errors.required");
+  });
+
   it("ignores a message for a key no drawn field holds", async () => {
     type(nameInput(), "Ada");
     await press(submitButton());

@@ -45,6 +45,11 @@ export interface FieldCommon {
   /** What to know before filling it in, under the field. */
   readonly hint?: string;
   readonly required?: boolean;
+  /**
+   * What a required field says once a save was pressed with nothing in it, in place of the kit's own word: a rule over
+   * more than one field (a record that names a company or a visitor) is one thing left to do, told on the first of them.
+   */
+  readonly requiredText?: string;
   readonly placeholder?: string;
   /**
    * Whether the field takes input. A string both disables it and says why, shown as the field's

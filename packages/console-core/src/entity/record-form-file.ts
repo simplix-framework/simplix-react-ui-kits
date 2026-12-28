@@ -106,6 +106,17 @@ export function imageFileRefusal(picked: { readonly size: number; readonly type:
   return undefined;
 }
 
+/**
+ * The refusal of a picked file, with the file named in front of it. The field may still hold the row of an earlier file
+ * whose upload failed, and a refusal under that row was read as the reason of the earlier one.
+ *
+ * @param picked the file that was refused
+ * @param reason why, in the reader's language
+ */
+export function refusedOf(picked: Pick<File, "name">, reason: string): string {
+  return `${picked.name}: ${reason}`;
+}
+
 /** How the content of a picture starts, for the types a browser names a file by its ending alone. */
 const PICTURE_SIGNATURE: Readonly<Record<string, (head: Uint8Array) => boolean>> = {
   "image/png": (head) => [0x89, 0x50, 0x4e, 0x47].every((byte, at) => head[at] === byte),

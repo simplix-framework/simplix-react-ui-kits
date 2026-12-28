@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { imageFileRefusal, heldFileId, ownFiles, pictureByNameAlone, sameFiles, fileMark } from "../record-form-file";
+import { imageFileRefusal, heldFileId, ownFiles, pictureByNameAlone, sameFiles, fileMark, refusedOf } from "../record-form-file";
 
 const a = { attachmentId: "a", originalName: "a.pdf" };
 const b = { attachmentId: "b", originalName: "b.pdf" };
@@ -54,6 +54,9 @@ describe("imageFileRefusal", () => {
   it("refuses a picture larger than the field takes", () => {
     expect(imageFileRefusal({ size: 1001, type: "image/jpeg" }, rule)).toBe("tooLarge");
   });
+
+  it("is told with the name of the file it is about, since another one's failed row may stand over it", () =>
+    expect(refusedOf({ name: "photo-large.png" }, "Up to 10 MB")).toBe("photo-large.png: Up to 10 MB"));
 
   it("takes any type where the field names none", () => {
     expect(imageFileRefusal({ size: 10, type: "image/webp" }, { maxFileSize: 1000, mimeTypes: [] })).toBeUndefined();

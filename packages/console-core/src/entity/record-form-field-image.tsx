@@ -8,7 +8,7 @@ import { AttachmentThumbnail, PictureThumbnail } from "../attachment/attachment-
 import { AttachmentViewerDialog, fetchAttachmentBlob } from "../attachment/attachment-viewer";
 import { PACKAGE_NAMESPACE } from "./locales";
 import type { Common, FieldOf } from "./record-form-field-parts";
-import { fileMark, fileTypeNames, imageFileRefusal, pictureByNameAlone } from "./record-form-file";
+import { fileMark, fileTypeNames, imageFileRefusal, pictureByNameAlone, refusedOf } from "./record-form-file";
 import { FailedUploadActions, FileAction, FileDrop, FileRow, FileTile, HeldRemoval, type FailedUpload } from "./record-form-file-parts";
 import { useFieldBusy, useFieldFailed, useFieldHeld, uploadFailureText, uploadRefusesFile } from "./record-form-busy";
 import { useRecordFileApi } from "./use-record-file-api";
@@ -97,7 +97,7 @@ export function ImageField({ field, common, value, onChange }: { readonly field:
   const upload = (picked: File) => {
     const refusal = imageFileRefusal(picked, field.accept);
     if (refusal) {
-      setRefused(refusal === "wrongType" && field.accept.typeRefusal ? field.accept.typeRefusal : t(`recordForm.image.${refusal}`, limits));
+      setRefused(refusedOf(picked, refusal === "wrongType" && field.accept.typeRefusal ? field.accept.typeRefusal : t(`recordForm.image.${refusal}`, limits)));
       return;
     }
     const controller = new AbortController();
@@ -113,7 +113,7 @@ export function ImageField({ field, common, value, onChange }: { readonly field:
       (record) => {
         setUploading(null);
         if (!record) {
-          setRefused(t("recordForm.file.notPicture", limits));
+          setRefused(refusedOf(picked, t("recordForm.file.notPicture", limits)));
           return;
         }
         // A picture uploaded in this edit and replaced by this one belongs to no record: nothing else would delete it.

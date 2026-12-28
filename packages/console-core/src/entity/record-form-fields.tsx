@@ -141,6 +141,7 @@ export function fieldErrorText(t: TranslateFunction, field: RecordFormField, val
     const sentence = min !== undefined && max !== undefined ? "outOfRange" : min !== undefined ? "belowMin" : "aboveMax";
     return unit ? t(`recordForm.errors.${sentence}`, { min: min ?? "", max: max ?? "", unit }) : t(`recordForm.errors.${sentence}Plain`, { min: min ?? "", max: max ?? "" });
   }
+  if (code === "required" && field.requiredText) return field.requiredText;
   return t(`recordForm.errors.${code}`);
 }
 
