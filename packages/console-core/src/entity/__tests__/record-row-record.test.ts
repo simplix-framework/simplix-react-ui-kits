@@ -7,6 +7,7 @@ interface Row {
   readonly id: string;
   readonly at: string;
   readonly who: string;
+  readonly until?: string;
 }
 
 const columns: readonly RecordColumn<Row>[] = [

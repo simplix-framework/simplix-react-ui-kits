@@ -201,7 +201,7 @@ export function SubList({ list, count }: { readonly list: RecordListProps<any>; 
     return record && { ...record, name: record.name || rowText(list.columns, row) };
   };
   const openRecord = ({ kind, ...target }: RecordRowTarget) => peek.open({ kind, target });
-  const columns = list.rowRecord ? columnsOpeningRecord(list.columns, recordOf, openRecord, nameOf, rowsNow) : list.columns;
+  const columns = list.rowRecord ? columnsOpeningRecord<any>(list.columns, recordOf, openRecord, nameOf, rowsNow) : list.columns;
   // A cursor window grows as it is read, so it is the main table from its first page: its shape does
   // not change under the reader when a press brings the row count past the compact limit.
   const decided = list.more ? "full" : sublistKind(list.list?.pagination.total ?? list.rows?.length ?? 0, count);
