@@ -211,6 +211,35 @@ describe("a RecordForm whose save was refused over its fields", () => {
     scroll.mockRestore();
   });
 
+  it("looks once more where the form went on growing over the field, and leaves a reader who went on", async () => {
+    let top = 0;
+    const size = vi.spyOn(Element.prototype, "getBoundingClientRect").mockImplementation(() => ({ height: 20, width: 0, top, left: 0, right: 0, bottom: top + 20, x: 0, y: top, toJSON: () => ({}) }));
+    const scroll = vi.spyOn(Element.prototype, "scrollIntoView").mockImplementation(() => undefined);
+    const settled = () => act(async () => void (await new Promise((done) => setTimeout(done, 350))));
+    mount(refused({ field: "name", message: "Taken" }));
+    await submit();
+    await frame();
+    const once = scroll.mock.calls.length;
+    await settled();
+    expect(scroll).toHaveBeenCalledTimes(once);
+
+    await submit();
+    await frame();
+    const again = scroll.mock.calls.length;
+    top = window.innerHeight + 40;
+    await settled();
+    expect(scroll).toHaveBeenCalledTimes(again + 1);
+
+    await submit();
+    await frame();
+    const left = scroll.mock.calls.length;
+    act(() => (document.activeElement as HTMLElement).blur());
+    await settled();
+    expect(scroll).toHaveBeenCalledTimes(left);
+    size.mockRestore();
+    scroll.mockRestore();
+  });
+
   it("drops what it said of a list as a whole when a row is added", async () => {
     mount(refused({ field: "cards", message: "Add one more" }));
     await submit();

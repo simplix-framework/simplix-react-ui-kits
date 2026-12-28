@@ -114,7 +114,24 @@ function focusField(key: string | undefined): void {
     const said = failed || marked ? null : messageOf(wrapper);
     const place = said ? (tooHigh(wrapper) ? said : wrapper) : (placeOf(control, wrapper) ?? wrapper);
     place?.scrollIntoView({ block: "center" });
+    // A tab that opens for the refusal goes on growing over the field after its first frame: looked at once more,
+    // unless the reader has gone on to another control.
+    const focused = document.activeElement;
+    setTimeout(() => {
+      if (place?.isConnected && document.activeElement === focused && !inSight(place)) place.scrollIntoView({ block: "center" });
+    }, FIELD_SETTLED_MS);
   });
+}
+
+/** How long a tab or a folded section that was just opened may still move its fields. */
+const FIELD_SETTLED_MS = 300;
+
+/** Whether the middle of a part stands in what is seen of the form. */
+function inSight(part: Element): boolean {
+  const { top, bottom } = part.getBoundingClientRect();
+  const body = part.closest("[data-crud-slot=body]")?.getBoundingClientRect();
+  const middle = (top + bottom) / 2;
+  return middle >= Math.max(0, body?.top ?? 0) && middle <= Math.min(window.innerHeight, body?.bottom ?? window.innerHeight);
 }
 
 /**
