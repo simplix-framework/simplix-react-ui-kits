@@ -56,7 +56,9 @@ export function DashboardTaskList({ entries, emptyLabel }: DashboardTaskListProp
                 {entry.title}
               </span>
               {entry.sub ? (
-                <span className="truncate" {...slotAttributes(taskSubStyle, {})}>
+                // One line where cards stand side by side in rows of one height; on a narrower page the line wraps, so its
+                // last words (a time, a count) are read.
+                <span className="lg:truncate" {...slotAttributes(taskSubStyle, {})}>
                   {entry.sub}
                 </span>
               ) : null}
