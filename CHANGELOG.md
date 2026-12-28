@@ -105,6 +105,7 @@ version and date, then opens a fresh `Unreleased` section for the following deve
 
 ### Fixed
 
+- **console-core**: a value of a record that is a link over a line of its own (`{ link, href, sub }`) is as wide as its words. It was stretched over the field, a bar with its words in the middle.
 - **console-core**: a form that takes the reader to a refused field looks once more, 300 ms later, whether the field is still in sight, and brings it back where a tab it had just opened went on growing over it. A reader who has gone on to another control is left there.
 - **console-core**: `RecordForm` brings the message of a field refused as a whole into view where the field is higher than what is seen of the form; it showed the middle of the field, and the message stood under the foot.
 - **console-core**: the notice of a refused screen (`AccessDeniedPage`) quotes the permission group and the action apart (「사용자 · 권한 역할」의 「목록 조회」). Joined by a middle dot, they read as one row of three words where the group's own name holds one.

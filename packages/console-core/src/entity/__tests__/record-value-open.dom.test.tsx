@@ -88,6 +88,14 @@ describe("a reference drawn with an open button", () => {
     expect(cell.querySelector('[data-part="console-peek-trigger"]')).not.toBeNull();
   });
 
+  // Stretched over the field, the link was a bar with its words in the middle.
+  it("draws a link over a line of its own as wide as its words, from the start edge", () => {
+    const { cell } = drawInRow({ link: "No recipients", sub: "Set them at the desk.", href: "/desk" });
+    const link = cell.querySelector("a");
+    expect(link?.textContent).toBe("No recipients");
+    expect(link?.parentElement?.className.split(" ")).toContain("items-start");
+  });
+
   it("draws a reference that opens nothing, or opens an address, as it did", () => {
     for (const value of [{ link: "Mira Han" }, { link: "Mira Han", href: "/users?id=u1" }] as const) {
       const out = renderToStaticMarkup(inProduct(createElement(RecordValueView, { value }), "open"));

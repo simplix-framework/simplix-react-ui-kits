@@ -416,7 +416,8 @@ export function RecordValueView({ value, label }: { readonly value: RecordValue;
     if (value.avatar !== undefined || value.sub !== undefined) {
       const { avatar, sub, ...name } = value;
       const lines = (
-        <Flex direction="column" gap="none" minSize>
+        // From the start edge: a stretched link is a bar as wide as the field, its words in the middle.
+        <Flex direction="column" align="start" gap="none" minSize>
           <RecordValueView value={name} />
           {sub ? (
             <Text size="caption" tone="muted">
