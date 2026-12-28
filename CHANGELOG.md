@@ -67,6 +67,7 @@ version and date, then opens a fresh `Unreleased` section for the following deve
 
 ### Changed
 
+- **console-core**: the badge of `RecordForm` that says every required field is filled counts them in grey (「필수 입력 3 / 3」) while a `warning` or `danger` notice stands over the form: in green over a warning it read as its opposite.
 - The leading column of a `RecordList` and the one its rows are sorted by leave a narrow pane where they name a cell to fold into (`foldsInto`), which states them in every row. They were drawn at every width, and a day with its time stood cut beside the name.
 - **console-core**: a stored picture or file taken out of the `image` or `sealedFile` field of `RecordForm` leaves a line that says it is deleted when the form is saved, with 「되돌리기」 ("Undo", 「元に戻す」), and one that could not be uploaded is taken off without a question. A file the server refused offers 「다른 파일 선택」 in the place of the retry. The sentence that holds the save names the two ways on: finish the upload or delete the file.
 - The count a chip of `RecordList` carries is grouped in the language of the screen, as the total beside it is: 「결과 대기 중 · 3,958」, never 「3958」.

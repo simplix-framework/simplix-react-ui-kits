@@ -4,6 +4,7 @@ import { UIProvider } from "@simplix-react/ui";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 
 import { ClientRefusal, RecordForm, refusalTitleKey, type RecordFormSection } from "../record-form";
+import type { RecordNotice } from "../record-blocks";
 import { RecordFieldView } from "../record-form-fields";
 
 /**
@@ -44,11 +45,11 @@ const sections = [
   },
 ];
 
-function mount(onSubmit: () => Promise<unknown>, drawn: readonly RecordFormSection[] = sections) {
+function mount(onSubmit: () => Promise<unknown>, drawn: readonly RecordFormSection[] = sections, notices?: readonly RecordNotice[]) {
   host = document.createElement("div");
   document.body.append(host);
   root = createRoot(host);
-  act(() => root?.render(createElement(UIProvider, { children: createElement(RecordForm, { title: "Invite", submitLabel: "Send", sections: drawn, onSubmit }) })));
+  act(() => root?.render(createElement(UIProvider, { children: createElement(RecordForm, { title: "Invite", submitLabel: "Send", sections: drawn, onSubmit, notices }) })));
 }
 
 const banner = () => host?.querySelector("[data-record-refusal]") as HTMLElement | null;
@@ -130,6 +131,19 @@ describe("a RecordForm whose save was refused over its fields", () => {
     expect(text()).toContain("recordForm.progressFix");
     type(field("code").querySelector("input")!, "A2");
     expect(text()).toContain("recordForm.progressDone");
+  });
+
+  it("counts, and calls nothing done, while a warning of the form says that something is missing", () => {
+    const notice = (tone: RecordNotice["tone"], when: boolean) => [{ key: "n", tone, title: "No approver", when }];
+    mount(refused(), sections, notice("warning", true));
+    expect(text()).toContain("recordForm.progressBadge 1 / 1");
+    expect(text()).not.toContain("recordForm.progressDone");
+    for (const quiet of [notice("warning", false), notice("info", true)]) {
+      act(() => root?.unmount());
+      host?.remove();
+      mount(refused(), sections, quiet);
+      expect(text()).toContain("recordForm.progressDone");
+    }
   });
 
   it("drops what it said of a field once the field changes, and only that", async () => {

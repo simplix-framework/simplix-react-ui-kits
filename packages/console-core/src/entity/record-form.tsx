@@ -868,6 +868,7 @@ export function RecordForm({ title, titleHidden = false, sections, notices, note
   const holdsOnChange = !stepped && submitWhen === "changed";
   const reason = stepped ? undefined : submitDisabled;
   const erring = erringKeys(sections, form, refusal);
+  const warned = (notices ?? []).some((notice) => notice.when !== false && (notice.tone === "warning" || notice.tone === "danger"));
   const held = pending || uploading || reason !== undefined || (holdsOnChange && (form.changed.length === 0 || form.alerts.length > 0));
   const statusShown = holdsOnChange || uploading || reason !== undefined;
   // The header holds the title, or with the title hidden only what stands beside it.
@@ -969,6 +970,12 @@ export function RecordForm({ title, titleHidden = false, sections, notices, note
                   <button type="button" onClick={() => reveal(erring[0]!)} {...slotAttributes(formProgressStyle, { done: false, alert: true })}>
                     {t("recordForm.progressFix", { count: erring.length })}
                   </button>
+                ) : warned ? (
+                  // The form says itself that something is still missing: a green 「필수 입력 완료」 over
+                  // that warning read as its opposite, so the count stands and claims nothing.
+                  <span {...slotAttributes(formProgressStyle, { done: false })}>
+                    {t("recordForm.progressBadge")} <strong>{progress.filled}</strong> / {progress.total}
+                  </span>
                 ) : (
                   <span {...slotAttributes(formProgressStyle, { done: true })}>
                     <CheckIcon aria-hidden />
