@@ -1,4 +1,4 @@
-import { createContext, Fragment, useContext, useMemo, useRef, useState } from "react";
+import { createContext, Fragment, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { SearchIcon } from "lucide-react";
 import { useGroupedFigure, useTranslation } from "@simplix-react/i18n/react";
 import {
@@ -81,6 +81,9 @@ const TOOLBAR_ITEMS =
  */
 const NO_ROWS: readonly never[] = [];
 
+/** The marked row of a list, drawn as a table row or as a card. */
+const ACTIVE_ROW = '[data-part-active="true"], [data-slot="crud-card"][data-active="true"]';
+
 export function RecordList<Row>({
   rows = NO_ROWS,
   rowsLoading = false,
@@ -130,6 +133,17 @@ export function RecordList<Row>({
   const useRows = useMemo<ListHook<Row>>(() => () => ({ data: [...rows], total: rows.length, isLoading: rowsLoading, error: null }), [rows, rowsLoading]);
   const clientList = useCrudList(useRows, { stateMode: "client", filterMode: "immediate", defaultPageSize: more ? Number.MAX_SAFE_INTEGER : pageSize });
   const list = serverList ?? clientList;
+  // A record opened from elsewhere (a notice, a link) marks its row wherever it stands in the page, which may be far
+  // below what is in sight. It is brought into sight once, when it is first drawn: a row pressed in the list stands there already.
+  const broughtFor = useRef<string | null>(null);
+  useEffect(() => {
+    if (!activeRowId) broughtFor.current = null;
+    if (!activeRowId || broughtFor.current === activeRowId) return;
+    const row = rootRef.current?.querySelector<HTMLElement>(ACTIVE_ROW);
+    if (!row) return;
+    broughtFor.current = activeRowId;
+    row.scrollIntoView?.({ block: "nearest" });
+  }, [activeRowId, list.data]);
   const [arranging, setArranging] = useState(false);
   const arrange = (on: boolean) => {
     setArranging(on);

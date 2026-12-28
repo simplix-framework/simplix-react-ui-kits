@@ -105,6 +105,7 @@ version and date, then opens a fresh `Unreleased` section for the following deve
 
 ### Fixed
 
+- `RecordList` brings the row of an open record into sight when it is first drawn, so a record opened from a notice or a link shows its row in a long list
 - **console-core**: the name of a record the reader may not open wraps in a record's field, where a linked name does, in place of losing its end; and the sentences a field says under itself are joined without a blank after a full-width mark.
 - A form field whose error repeats its hint word for word says the sentence once.
 - A refused file is told by its name in a sealed file field and an image field, so the refusal is not read as that of an earlier file whose upload failed. A required field says its own sentence when left empty where it has one (`requiredText`).
