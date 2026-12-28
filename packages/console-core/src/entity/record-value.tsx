@@ -391,9 +391,9 @@ export function RecordValueView({ value, label }: { readonly value: RecordValue;
     const deleted = reason === "deleted";
     const lines = (
       <Flex direction="column" gap="none" minSize>
-        {/* The name ellipsizes in a narrow column; the icon of a deleted record keeps its width and is no focus stop. */}
+        {/* The name wraps in a record's field, as a linked one does, and ellipsizes in a list's cell, which keeps one line; the icon of a deleted record keeps its width and is no focus stop. */}
         <Flex align="center" gap="xs" minSize>
-          <Text as="span" {...(deleted ? { tone: "muted" as const } : {})} className="min-w-0 cursor-default truncate">
+          <Text as="span" {...(deleted ? { tone: "muted" as const } : {})} className={`${TEXT_FITS} cursor-default`}>
             {name}
           </Text>
           {deleted ? (

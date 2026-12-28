@@ -54,5 +54,7 @@ describe("fieldDescription", () => {
     expect(fieldDescription(true, "Pick the month.")).toBe("Pick the month.");
     expect(fieldDescription(false, undefined)).toBeUndefined();
     expect(fieldDescription("", "")).toBeUndefined();
+    // A full-width mark holds its own room: a blank after it stood as a gap in the middle of a Japanese line.
+    expect(fieldDescription("変更できません。", "月を選択してください。")).toBe("変更できません。月を選択してください。");
   });
 });

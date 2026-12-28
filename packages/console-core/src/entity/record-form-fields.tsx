@@ -12,7 +12,7 @@ import { RecordFieldOwnerContext } from "./record-form-busy";
 import { RecordPreviousValue } from "./record-form-changes";
 import { recordFieldMarkStyle } from "./record-form-changes.style";
 import { ChoiceCardsField } from "./record-form-field-choice-cards";
-import { cardsDescription, emptyRow, fieldDescription, fieldShown, infoOf, isBlankRow, movedRow, numberBounds, numberRefusal, offeredSuggestions, partRefusals, pastedRows, refusesRange, validateField, type FieldErrorCode } from "./record-form-rules";
+import { cardsDescription, emptyRow, fieldDescription, type FieldErrorCode, fieldShown, infoOf, isBlankRow, movedRow, numberBounds, numberRefusal, offeredSuggestions, partRefusals, pastedRows, refusesRange, sentencesTogether, validateField } from "./record-form-rules";
 import type {
   CheckPairValue,
   ChoiceDetailValue,
@@ -446,7 +446,7 @@ function RepeatField({ field, common, checked, errorsShown, refused, value, onCh
   // A message that lands on a drawn cell is said there and not repeated here.
   const drawnCells = new Set(value.flatMap((row, index) => field.columns.filter((column) => fieldShown(column, row)).map((column) => `${field.key}[${index}].${column.key}`)));
   const strays = [...new Set(Object.entries(refused).filter(([path]) => path !== field.key && !drawnCells.has(path)).map(([, message]) => message))];
-  const saidOfList = refused[field.key] ?? (strays.length > 0 ? strays.join(" ") : undefined);
+  const saidOfList = refused[field.key] ?? (strays.length > 0 ? sentencesTogether(strays) : undefined);
   const serverSaid = Object.keys(refused).length > 0;
   const single = field.columns.length === 1 ? field.columns[0] : undefined;
   const full = field.maxRows !== undefined && value.length >= field.maxRows;

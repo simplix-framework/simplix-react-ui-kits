@@ -298,14 +298,22 @@ export function disabledReason(disabled: boolean | string | undefined): string |
  */
 export function fieldDescription(disabled: boolean | string | undefined, own: string | undefined): string | undefined {
   const said = [disabledReason(disabled), own].filter((part): part is string => part !== undefined && part !== "");
-  return said.length > 0 ? said.join(" ") : undefined;
+  return said.length > 0 ? sentencesTogether(said) : undefined;
+}
+
+/** What a sentence of Japanese or Chinese ends in. */
+const FULL_WIDTH_END = /[。！？]$/u;
+
+/** Sentences as one text: a blank between two of them, and none after one that ends in a full-width mark, which holds its own room. */
+export function sentencesTogether(said: readonly string[]): string {
+  return said.reduce((text, one) => (text === "" ? one : `${text}${FULL_WIDTH_END.test(text) ? "" : " "}${one}`), "");
 }
 
 /** The field's own description followed by the reasons its disabled options give, once each. */
 export function cardsDescription(own: string | undefined, options: readonly RecordOption[]): string | undefined {
   const reasons = options.map((option) => disabledReason(option.disabled));
   const said = [own, ...reasons].filter((part, at, all): part is string => part !== undefined && part !== "" && all.indexOf(part) === at);
-  return said.length > 0 ? said.join(" ") : undefined;
+  return said.length > 0 ? sentencesTogether(said) : undefined;
 }
 
 /**
