@@ -16,6 +16,7 @@ const PNG = new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
 
 beforeAll(() => {
   vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
+  vi.stubGlobal("ResizeObserver", class { observe() {} unobserve() {} disconnect() {} });
   URL.createObjectURL = vi.fn(() => "blob:picture");
   URL.revokeObjectURL = vi.fn();
   configureAttachmentTransport({ fetchBlob: async () => new Blob(["picture"]) });
@@ -37,13 +38,14 @@ afterEach(() => {
 const settle = () => act(async () => { await new Promise((resolve) => setTimeout(resolve, 0)); });
 type Kind = "image" | "sealedFile" | "file";
 
-async function mount(kind: Kind, value: string, onSubmit?: RecordFormProps["onSubmit"], tabbed = false) {
+async function mount(kind: Kind, value: string, onSubmit?: RecordFormProps["onSubmit"], tabbed = false, chosen = false) {
   host = document.createElement("div");
   document.body.append(host);
   root = createRoot(host);
   const field = { key: "fileId", kind, label: "File", value, source: { basePath: "/api/v1/document", group: "file", entityId: value ? "d1" : undefined, tempEntityId: "t1" }, accept: { maxFileSize: 1000, mimeTypes: ["image/png"] } };
   const other = { key: "o", tab: "other", fields: [{ key: "note", kind: "text", label: "Note", value: "" }] };
-  const sections = [{ key: "s", fields: [field] }, ...(tabbed ? [other] : [])] as unknown as RecordFormProps["sections"];
+  const choice = { key: "source", kind: "radio", label: "Source", value: "FILE", options: [{ value: "FILE", label: "File" }, { value: "LINK", label: "Link" }] };
+  const sections = [{ key: "s", fields: chosen ? [choice, { ...field, shownWhen: { field: "source", is: ["FILE"] } }] : [field] }, ...(tabbed ? [other] : [])] as unknown as RecordFormProps["sections"];
   const tabs = tabbed ? { tabs: [{ key: "content", label: "Content" }, { key: "other", label: "Other" }] } : {};
   act(() => root?.render(createElement(UIProvider, { children: createElement(RecordForm, { title: "Document", submitLabel: "Save", sections, onSubmit, ...tabs }) })));
   await settle();
@@ -136,5 +138,32 @@ describe.each<[Kind, string, string]>([
     await open("Content");
     expect(host.textContent).toContain(line);
     expect(host.querySelector('[data-record-field="fileId"]')?.closest("[hidden]")).toBeNull();
+  });
+});
+
+describe.each<[Kind, string, string]>([
+  ["image", "recordForm.image.remove", "recordForm.file.held"],
+  ["sealedFile", "recordForm.sealedFile.remove", "recordForm.file.held"],
+  ["file", "file.action.delete", "file.held.message"],
+])("a stored file taken out of a field of kind %s that another choice hides", (kind, remove, line) => {
+  it("can still be put back once the choice is made back", async () => {
+    await mount(kind, "f1", undefined, false, true);
+    const field = () => host.querySelector('[data-record-field="fileId"]');
+    const choose = async (value: string) => {
+      act(() => host.querySelector<HTMLElement>(`[role="radio"][value="${value}"]`)?.click());
+      await settle();
+    };
+    // With nothing taken out the field goes with the choice, as any other does.
+    await choose("LINK");
+    expect(field()).toBeNull();
+    await choose("FILE");
+
+    await press(remove);
+    expect(host.textContent).toContain(line);
+    await choose("LINK");
+    expect(field()?.hasAttribute("hidden")).toBe(true);
+    await choose("FILE");
+    expect(field()?.hasAttribute("hidden")).toBe(false);
+    expect(host.textContent).toContain(line);
   });
 });

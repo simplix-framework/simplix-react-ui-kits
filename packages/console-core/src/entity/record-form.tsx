@@ -415,6 +415,8 @@ export function useRecordFormValues(sections: readonly RecordFormSection[], deri
     failedKeys: failedKeys as ReadonlySet<string>,
     /** The keys of the fields whose file is on its way, could not be uploaded or can still be put back: they stay mounted, since what they hold is in no value. */
     unsettledKeys: [...new Set(reported.map((one) => one.key))] as readonly string[],
+    /** The keys of the fields a stored file was taken out of and can still be put back to. */
+    heldKeys: [...new Set(reported.filter((one) => one.state === "held").map((one) => one.key))] as readonly string[],
   };
 }
 
@@ -504,10 +506,11 @@ export function RecordFormSections({
           if (!notice) return undefined;
           return typeof notice === "string" ? { text: notice } : notice.text ? notice : undefined;
         };
-        const drawnField = (field: RecordFormField, extra?: { readonly controlId: string; readonly describedBy: string | undefined }) => (
+        const drawnField = (field: RecordFormField, extra?: { readonly controlId: string; readonly describedBy: string | undefined }, outOfSight = false) => (
           <RecordFieldView
             key={field.key}
             {...extra}
+            outOfSight={outOfSight}
             field={noticeOf(field) ? { ...field, hint: noticeOf(field)?.tone === "warning" ? undefined : noticeOf(field)?.text } : field}
             warning={noticeOf(field)?.tone === "warning" ? noticeOf(field)?.text : undefined}
             liveError={form.liveErrors[field.key]}
@@ -529,13 +532,16 @@ export function RecordFormSections({
           const info = infoOf(field, form.values);
           return info ? <RecordFieldInfoButton label={field.label} info={info} alerted={errorShownOn(form, refusal, field.key)} /> : undefined;
         };
+        // A choice that hides a field whose stored file was taken out keeps it mounted, out of sight: the way back stands in
+        // the field alone, and the reader who chose and chose back had lost it.
+        const kept = section.rows ? [] : section.fields.filter((field) => form.heldKeys.includes(field.key) && !drawn.includes(field));
         const fields = section.rows
           ? drawn.map((field) => (
               <RecordSettingRow key={field.key} field={field} nameExtra={rowInfo(field)} mark={markOf(field)}>
                 {(ids) => drawnField({ ...field, labelHidden: true }, ids)}
               </RecordSettingRow>
             ))
-          : drawn.map((field) => drawnField(field));
+          : [...drawn.map((field) => drawnField(field)), ...kept.map((field) => drawnField(field, undefined, true))];
         const badges = section.badges?.({ values: form.values, changed: form.changed, errors: erringKeys(sections, form, refusal) });
         if (section.foldable) {
           const alerted = drawn.some((field) => errorShownOn(form, refusal, field.key));

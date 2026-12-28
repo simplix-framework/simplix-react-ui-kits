@@ -99,6 +99,8 @@ export interface RecordFieldViewProps {
    * that holds it from the start: the input keeps its place, and its focus, when the value appears.
    */
   readonly tracksPrevious?: boolean;
+  /** The field stays mounted and is drawn to nobody: what it holds beside its value would go with it. */
+  readonly outOfSight?: boolean;
 }
 
 /**
@@ -107,12 +109,13 @@ export interface RecordFieldViewProps {
  *
  * <p>A field disabled with a reason draws that reason under itself, in the field's own description.
  */
-export function RecordFieldView({ onFocusChange, ...props }: RecordFieldViewProps) {
+export function RecordFieldView({ onFocusChange, outOfSight, ...props }: RecordFieldViewProps) {
   const owner = useContext(RecordFieldOwnerContext) ?? props.field.key;
   return (
     <Stack
       gap="none"
       data-record-field={props.field.key}
+      hidden={outOfSight || undefined}
       onFocus={onFocusChange ? (event) => movedAcross(event) && onFocusChange(true) : undefined}
       onBlur={onFocusChange ? (event) => movedAcross(event) && onFocusChange(false) : undefined}
       {...(props.field.kind === "radio" && props.field.cards ? partAttributes(choiceFieldStyle, {}) : props.field.fullRow ? partAttributes(fullRowFieldStyle, {}) : props.mark ? partAttributes(recordFieldMarkStyle, { mark: props.mark }) : {})}>
