@@ -155,7 +155,8 @@ function FieldBody({ field, value, onChange, error, liveError, warning, errorsSh
   // The framework spreads `inputProps` after its own attributes, so a key it does not set is left out, not undefined.
   const described = [describedBy, previous ? previousId : undefined].filter(Boolean).join(" ");
   const bound = { ...(controlId ? { id: controlId } : {}), ...(described ? { "aria-describedby": described } : {}) };
-  const common = { label: field.label, description: fieldDescription(field.disabled, field.hint), required: field.required, disabled, error: message, ...(warning ? { warning } : {}), ...(field.labelHidden ? { layout: "hidden" as const } : {}) };
+  // A hint the error repeats word for word is not said a second time over it.
+  const common = { label: field.label, description: fieldDescription(field.disabled, field.hint === message ? undefined : field.hint), required: field.required, disabled, error: message, ...(warning ? { warning } : {}), ...(field.labelHidden ? { layout: "hidden" as const } : {}) };
   // The kinds the kit wraps itself take the info button on their label line; a hidden label line draws none.
   const info = field.labelHidden ? undefined : infoOf(field, values ?? {});
   const labelled = info ? { ...common, labelExtra: <RecordFieldInfoButton label={field.label} info={info} alerted={Boolean(message)} /> } : common;

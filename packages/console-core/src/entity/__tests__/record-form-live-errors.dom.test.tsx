@@ -119,11 +119,15 @@ describe("the screen's live errors", () => {
   it("says a required field's own sentence where it has one, on the field and in the summary", async () => {
     act(() => root?.unmount());
     host?.remove();
-    const either = { ...name, required: true, requiredText: "Name a company or a visitor" } as const;
+    const either = { ...name, required: true, requiredText: "Name a company or a visitor", hint: "Name a company or a visitor" } as const;
     mount({ sections: [{ key: "s", fields: [either, keep] }] });
-    expect(fieldOf("name").textContent).not.toContain("Name a company or a visitor");
+    const said = () => (fieldOf("name").textContent ?? "").split("Name a company or a visitor").length - 1;
+    expect(fieldOf("name").querySelector('[role="alert"]')).toBeNull();
+    expect(said()).toBe(1);
     await press(submitButton());
     expect(fieldOf("name").querySelector('[role="alert"]')?.textContent).toContain("Name a company or a visitor");
+    // The hint and the error say one thing, so it stands once.
+    expect(said()).toBe(1);
     expect(host?.textContent).not.toContain("recordForm.errors.required");
   });
 

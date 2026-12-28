@@ -105,6 +105,7 @@ version and date, then opens a fresh `Unreleased` section for the following deve
 
 ### Fixed
 
+- A form field whose error repeats its hint word for word says the sentence once.
 - A refused file is told by its name in a sealed file field and an image field, so the refusal is not read as that of an earlier file whose upload failed. A required field says its own sentence when left empty where it has one (`requiredText`).
 - A record form keeps a field another field's value hides mounted, out of sight, while a stored file taken out of it can still be put back.
 - The window a row of an in-detail list opens states the row as the list holds it now, where it kept the values it was opened with after the row had changed.
