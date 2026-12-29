@@ -18,6 +18,8 @@ interface EntitySearchComboboxProps {
   search: EntitySearch;
   error?: string;
   placeholder?: string;
+  /** What the open list says when nothing is found, in place of the framework's own word. */
+  emptyMessage?: string;
   description?: string;
   required?: boolean;
   /** Disables the picker, e.g. while a prerequisite selection is missing. */
@@ -50,7 +52,7 @@ interface EntitySearchComboboxProps {
  * label resolved whether or not that row is in the latest result page. For a bounded
  * catalogue use {@link EntityCombobox} instead — one request, filtered in the browser.
  */
-export function EntitySearchCombobox({ label, value, onChange, picked, search, error, placeholder, description, required, disabled, suffixControl, suffixReads, className, layout }: EntitySearchComboboxProps) {
+export function EntitySearchCombobox({ label, value, onChange, picked, search, error, placeholder, emptyMessage, description, required, disabled, suffixControl, suffixReads, className, layout }: EntitySearchComboboxProps) {
   const { t } = useTranslation("simplix/ui");
 
   return (
@@ -67,6 +69,7 @@ export function EntitySearchCombobox({ label, value, onChange, picked, search, e
       onRetry={search.retry}
       error={error}
       placeholder={placeholder}
+      emptyMessage={emptyMessage}
       description={description}
       required={required}
       disabled={disabled}

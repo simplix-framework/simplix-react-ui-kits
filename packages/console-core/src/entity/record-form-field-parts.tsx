@@ -182,6 +182,7 @@ export function ReferenceField({ field, common, value, onChange }: { readonly fi
       value={value}
       onChange={onChange}
       search={field.search}
+      emptyMessage={field.emptyText}
       placeholder={field.placeholder}
       // The peek opens the chosen record and writes nothing, so a field that cannot be changed still offers it.
       suffixReads
@@ -218,6 +219,7 @@ export function ReferenceMultiField({ field, common, value, onChange }: { readon
           if (id) onChange(value.includes(id) ? value.filter((other) => other !== id) : [...value, id]);
         }}
         search={field.search}
+        emptyMessage={field.emptyText}
         placeholder={field.placeholder}
       />
       {value.length > 0 ? (

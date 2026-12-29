@@ -385,14 +385,17 @@ export type RecordFormField =
   | ({ readonly kind: "row"; readonly value?: Readonly<Record<string, string>>; readonly columns: readonly RecordRowColumn[] } & FieldCommon)
   /** One tick box a paper form prints beside an item (□ 화재): ticked or not, no third answer. */
   | ({ readonly kind: "tick"; readonly value?: boolean } & FieldCommon)
-  /** One record picked through a server search; `peek` with `peekKind` draws a preview button. */
-  | ({ readonly kind: "reference"; readonly value?: string; readonly search: EntitySearch; readonly peek?: boolean; readonly peekKind?: string } & FieldCommon)
+  /**
+   * One record picked through a server search; `peek` with `peekKind` draws a preview button. `emptyText` stands in the
+   * open list in place of the kit's own word when nothing is found: a search over a part of the records says so there.
+   */
+  | ({ readonly kind: "reference"; readonly value?: string; readonly search: EntitySearch; readonly emptyText?: string; readonly peek?: boolean; readonly peekKind?: string } & FieldCommon)
   /**
    * Several records picked through a server search. The list stays open while records are picked,
    * marks what is picked, and a second press on a marked row takes the record back; Escape, a press
    * outside and the field's toggle close it.
    */
-  | ({ readonly kind: "referenceMulti"; readonly value?: readonly string[]; readonly search: EntitySearch } & FieldCommon)
+  | ({ readonly kind: "referenceMulti"; readonly value?: readonly string[]; readonly search: EntitySearch; readonly emptyText?: string } & FieldCommon)
   /**
    * Evidence attached through `onAdd`. Each of `evidenceKinds` missing from the value is drawn as
    * an empty slot, and a required field needs every one of them.
