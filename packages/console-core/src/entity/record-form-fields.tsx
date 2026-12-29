@@ -256,7 +256,7 @@ function FieldBody({ field, value, onChange, error, liveError, warning, errorsSh
   const described = [describedBy, previous ? previousId : undefined].filter(Boolean).join(" ");
   const bound = { ...(controlId ? { id: controlId } : {}), ...(described ? { "aria-describedby": described } : {}) };
   // A hint the error repeats word for word is not said a second time over it.
-  const common = { label: field.label, description: fieldDescription(field.disabled, field.hint === message ? undefined : field.hint), required: field.required, disabled, error: message, ...(warning ? { warning } : {}), ...(field.labelHidden ? { layout: "hidden" as const } : {}) };
+  const common = { label: field.label, description: fieldDescription(field.disabled, field.hint === message ? undefined : field.hint), required: field.required, disabled, error: message, ...((warning ?? languageLeft(field, value)) ? { warning: warning ?? languageLeft(field, value) } : {}), ...(field.labelHidden ? { layout: "hidden" as const } : {}) };
   // The kinds the kit wraps itself take the info button on their label line; a hidden label line draws none.
   const info = field.labelHidden ? undefined : infoOf(field, values ?? {});
   const labelled = info ? { ...common, labelExtra: <RecordFieldInfoButton label={field.label} info={info} alerted={Boolean(message)} /> } : common;
@@ -291,7 +291,7 @@ function FieldBody({ field, value, onChange, error, liveError, warning, errorsSh
     case "switch":
       return <FormFields.SwitchField {...common} value={Boolean(value)} onChange={onChange} />;
     case "i18nText":
-      return <I18nTextBody common={common} multiline={field.multiline === true} placement={field.languageSelectorPlacement} refused={message === serverError ? refusedLanguages(field.key, refusedPaths) : {}} value={(value ?? {}) as Readonly<Record<string, string>>} onChange={onChange} />;
+      return <I18nTextBody common={common} multiline={field.multiline === true} placement={field.languageSelectorPlacement} refused={message === serverError ? refusedLanguages(field.key, refusedPaths) : code === "required" && field.requiredLanguage !== undefined ? { [field.requiredLanguage]: message ?? "" } : {}} value={(value ?? {}) as Readonly<Record<string, string>>} onChange={onChange} />;
     case "textarea":
       return <FormFields.TextareaField {...common} value={(value as string) ?? ""} onChange={onChange} placeholder={field.placeholder} />;
     case "icon":
@@ -450,6 +450,12 @@ function SuggestedTextField({ common, email, value, onChange, placeholder, sugge
   );
 }
 
+/** What a text says while it is written in other languages than the one it is asked for in, which its own box does not show. */
+function languageLeft(field: RecordFormField, value: unknown): string | undefined {
+  if (field.kind !== "i18nText" || !field.required || field.requiredLanguage === undefined || validateField(field, value) === null) return undefined;
+  return Object.values((value ?? {}) as Readonly<Record<string, string>>).some((text) => text?.trim()) ? field.requiredText : undefined;
+}
+
 /** What a refusal says of single languages of a multilingual text (`nameI18n.ko`), by the language's code. */
 function refusedLanguages(key: string, paths: Readonly<Record<string, string>> | undefined): Readonly<Record<string, string>> {
   return Object.fromEntries(Object.entries(partRefusals(key, paths)).flatMap(([path, said]) => (path.startsWith(`${key}.`) ? [[path.slice(key.length + 1), said]] : [])));
@@ -457,7 +463,7 @@ function refusedLanguages(key: string, paths: Readonly<Record<string, string>> |
 
 /**
  * A multilingual text, one language at a time, on the language the reader picked last. A refusal that
- * names a language opens the field on it, once: from then on the reader's own choice stands, and a
+ * names a language, the form's own of the language it asks for included, opens the field on it, once: from then on the reader's own choice stands, and a
  * message of a language that is not on screen says which one it is of.
  */
 function I18nTextBody({ common, multiline, placement, refused, value, onChange }: { readonly common: Common; readonly multiline: boolean; readonly placement?: LanguageSelectorPlacement; readonly refused: Readonly<Record<string, string>>; readonly value: Readonly<Record<string, string>>; readonly onChange: (value: unknown) => void }) {

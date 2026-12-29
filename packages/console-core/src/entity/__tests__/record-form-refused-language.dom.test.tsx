@@ -34,7 +34,7 @@ afterEach(async () => {
   host = undefined;
 });
 
-async function mount(onSubmit: RecordFormProps["onSubmit"], openAt?: string) {
+async function mount(onSubmit: RecordFormProps["onSubmit"], openAt?: string, asked: { readonly value?: Record<string, string>; readonly required?: boolean; readonly requiredLanguage?: string; readonly requiredText?: string } = {}) {
   const adapter = new I18nextAdapter({
     defaultLocale: "en",
     fallbackLocale: "en",
@@ -51,7 +51,7 @@ async function mount(onSubmit: RecordFormProps["onSubmit"], openAt?: string) {
   root = createRoot(host);
   const value = { en: "Safety course", ko: "안전교육", ja: "安全教育" };
   await act(async () => {
-    root?.render(createElement(I18nProvider, { adapter, children: createElement(UIProvider, { children: createElement(RecordForm, { title: "Course", submitLabel: "Save", sections: [{ key: "s", fields: [{ key: "nameI18n", kind: "i18nText", label: "Name", value, languageSelectorPlacement: "inset" }, { key: "code", kind: "text", label: "Code", value: "A1" }] }], onSubmit, openAt }) }) }));
+    root?.render(createElement(I18nProvider, { adapter, children: createElement(UIProvider, { children: createElement(RecordForm, { title: "Course", submitLabel: "Save", sections: [{ key: "s", fields: [{ key: "nameI18n", kind: "i18nText", label: "Name", value, languageSelectorPlacement: "inset", ...asked }, { key: "code", kind: "text", label: "Code", value: "A1" }] }], onSubmit, openAt }) }) }));
   });
 }
 
@@ -100,5 +100,36 @@ describe("a multilingual text refused in one language", () => {
     expect(input().value).toBe("안전교육 2");
     // Another language is refused still: its message says which.
     expect(name().textContent).toContain("Japanese: Taken in Japanese");
+  });
+});
+
+// The language the reader picked last stands over every form, so these start on the Korean the refusal above opened.
+describe("a multilingual text asked for in one language", () => {
+  const progress = () => host?.querySelector('[data-slot="console-form-progress"]') as HTMLElement;
+  const ASKED = { value: { ko: "안전교육" }, required: true, requiredLanguage: "en", requiredText: "Write the name in English" };
+
+  it("is not counted while another language alone has a text, and says what is left", async () => {
+    await mount(() => undefined, undefined, ASKED);
+    expect(progress().getAttribute("data-done")).toBe("false");
+    expect(name().textContent).toContain("Write the name in English");
+  });
+
+  it("is counted once that language has one", async () => {
+    await mount(() => undefined, undefined, { ...ASKED, value: { en: "Safety course" } });
+    expect(progress().getAttribute("data-done")).toBe("true");
+    expect(name().textContent).not.toContain("Write the name in English");
+  });
+
+  it("is not sent without it, and opens on that language", async () => {
+    const sent = vi.fn();
+    await mount(sent, undefined, ASKED);
+    expect(input().value).toBe("안전교육");
+    await submit();
+    expect(sent).not.toHaveBeenCalled();
+    expect(input().value).toBe("");
+    expect(name().textContent).toContain("Write the name in English");
+    type("Safety course");
+    await submit();
+    expect(sent).toHaveBeenCalledTimes(1);
   });
 });

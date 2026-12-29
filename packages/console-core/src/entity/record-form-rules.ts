@@ -163,8 +163,8 @@ export function validateField(field: RecordFormField, value: unknown): FieldErro
       return required && blank(choice.choice) ? "required" : null;
     }
     case "i18nText":
-      // A multilingual text is filled once any language carries words.
-      return required && !Object.values((value ?? {}) as Readonly<Record<string, string>>).some((entry) => typeof entry === "string" && entry.trim() !== "") ? "required" : null;
+      // A multilingual text is filled once any language carries words, or the one it is asked for in.
+      return required && !Object.entries((value ?? {}) as Readonly<Record<string, string>>).some(([language, entry]) => (field.requiredLanguage === undefined || language === field.requiredLanguage) && typeof entry === "string" && entry.trim() !== "") ? "required" : null;
     case "otp":
       // A partial code is as unusable as none, so a required code asks for every digit.
       return required && String(value ?? "").length !== field.length ? "required" : null;

@@ -14,6 +14,7 @@ version and date, then opens a fresh `Unreleased` section for the following deve
 ### Added
 
 - **console-core**: the `unit` of a `number` field of `RecordForm` may be a function of the amount it stands beside (`RecordFieldUnit`), for a language whose unit words follow the number: `1 day`, `2 days`. The box, the value held before, the review step and the limits of the field each ask it for their own amount.
+- **console-core**: `requiredLanguage` on an `i18nText` field of `RecordForm` names the language a required text is asked for in. The form counted a text of any language as answered, said that every required field was filled, and the server then refused the save.
 - **console-core**: `copyShown` on `CopyableDetailField` draws the copy control at once instead of on hover and focus, for a row the reader is there to copy from.
 
 ### Fixed
