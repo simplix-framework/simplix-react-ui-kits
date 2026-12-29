@@ -2,7 +2,8 @@ import { act, createElement } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 
-import { holdFailedScreenLoads, ScreenLoadErrorPage } from "../screen-load";
+import { useUnsavedInput } from "../../entity/unsaved-input";
+import { holdFailedScreenLoads, ScreenLoadErrorPage, type ScreenLoadErrorPageProps } from "../screen-load";
 
 vi.mock("@tanstack/react-router", async (original) => ({ ...(await original<Record<string, unknown>>()), Link: ({ children }: { children: unknown }) => createElement("a", { href: "/" }, children as never) }));
 
@@ -32,10 +33,10 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-const open = () =>
+const open = (props: ScreenLoadErrorPageProps = {}, beside?: () => null) =>
   act(async () => {
     root = createRoot(host);
-    root.render(createElement(ScreenLoadErrorPage));
+    root.render(createElement("div", null, beside ? createElement(beside) : null, createElement(ScreenLoadErrorPage, props)));
   });
 const title = () => host.textContent ?? "";
 const connection = (now: boolean) =>
@@ -73,6 +74,37 @@ it("says that the server cannot be reached where the address does not answer", a
   await open();
   expect(reload).not.toHaveBeenCalled();
   expect(title()).toContain("error.screenLoadSilentTitle");
+});
+
+it("leaves a file still on its way to come, and loads the page on the reader's press alone", async () => {
+  await open({ late: true });
+  expect(title()).toContain("error.screenLoadTitle");
+  expect(answers).not.toHaveBeenCalled();
+  expect(reload).not.toHaveBeenCalled();
+  await pressAgain();
+  expect(reload).toHaveBeenCalledTimes(1);
+});
+
+it("says of a late file that the connection is gone, and loads the page as it returns", async () => {
+  await open({ late: true });
+  await connection(false);
+  expect(title()).toContain("error.screenLoadOfflineTitle");
+  await connection(true);
+  expect(reload).toHaveBeenCalledTimes(1);
+});
+
+it("never loads the page by itself over input nobody saved", async () => {
+  await open({}, () => {
+    useUnsavedInput(true);
+    return null;
+  });
+  expect(reload).not.toHaveBeenCalled();
+  expect(title()).toContain("error.screenLoadTitle");
+  await connection(false);
+  await connection(true);
+  expect(reload).not.toHaveBeenCalled();
+  await pressAgain();
+  expect(reload).toHaveBeenCalledTimes(1);
 });
 
 it("keeps a failed file from the router, which would load the page by itself", () => {
