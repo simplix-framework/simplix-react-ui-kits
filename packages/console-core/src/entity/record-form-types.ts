@@ -38,6 +38,13 @@ export interface RecordFieldUnits {
   readonly options: readonly RecordUnitOption[];
 }
 
+/**
+ * The unit a number is written with. A language whose unit words follow the number (1 day, 2 days) is given a function,
+ * which is asked for the word of each amount the form writes: the one in the box, the one it held before and a limit.
+ * An empty box asks with `null`.
+ */
+export type RecordFieldUnit = string | ((amount: number | null) => string);
+
 /** What every field kind carries besides its value. */
 export interface FieldCommon {
   readonly key: string;
@@ -297,7 +304,7 @@ export type RecordFormField =
    * of its own under `units.key`, the chosen option gives the amount its `min`, `max` and unit label
    * in place of the field's, and the screen's `derive` converts the amount when the unit changes.
    */
-  | ({ readonly kind: "number"; readonly value?: number | null; readonly unit?: string; readonly min?: number; readonly max?: number; readonly units?: RecordFieldUnits;
+  | ({ readonly kind: "number"; readonly value?: number | null; readonly unit?: RecordFieldUnit; readonly min?: number; readonly max?: number; readonly units?: RecordFieldUnits;
       /**
        * What becomes of a typed value outside `min` and `max`. `refuse` (the default): it stays as
        * typed, the field says the limit at once and the form is not saved while it stands; one

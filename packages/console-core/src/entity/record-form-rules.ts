@@ -10,6 +10,7 @@ import type {
   RecordOption,
   SignatureValue,
   VerdictValue,
+  RecordFieldUnit,
 } from "./record-form-types";
 import type { RecordFormFile } from "./record-form-file";
 import { isPlace, type RecordPlace } from "./record-place";
@@ -397,7 +398,17 @@ export function partRefusals(key: string, paths: Readonly<Record<string, string>
 }
 
 /**
- * The bounds and unit label an amount is held to: those of the unit chosen in the form when the
+ * The word a unit is written by beside an amount, empty where the field has none.
+ *
+ * @param unit the field's unit, or the label of the one chosen
+ * @param amount the amount it stands beside, `null` for an empty box
+ */
+export function unitWord(unit: RecordFieldUnit | undefined, amount: number | null): string {
+  return typeof unit === "function" ? unit(amount) : (unit ?? "");
+}
+
+/**
+ * The bounds and unit an amount is held to: those of the unit chosen in the form when the
  * field offers `units`, else the field's own.
  *
  * @param field the number field
@@ -406,7 +417,7 @@ export function partRefusals(key: string, paths: Readonly<Record<string, string>
 export function numberBounds(
   field: Extract<RecordFormField, { kind: "number" }>,
   values: Readonly<Record<string, unknown>>,
-): { readonly min?: number; readonly max?: number; readonly unit?: string } {
+): { readonly min?: number; readonly max?: number; readonly unit?: RecordFieldUnit } {
   if (!field.units) return { min: field.min, max: field.max, unit: field.unit };
   const chosen = field.units.options.find((option) => option.value === values[field.units!.key]);
   return chosen ? { min: chosen.min, max: chosen.max, unit: chosen.label } : { min: field.min, max: field.max, unit: field.unit };

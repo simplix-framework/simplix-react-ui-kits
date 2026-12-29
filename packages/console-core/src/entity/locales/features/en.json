@@ -1,7 +1,8 @@
 {
   "filteredEmpty": {
     "title": "Nothing matches these conditions",
-    "narrowed": "Nothing satisfies all {{count, number}} conditions you set.",
+    "narrowed_one": "Nothing satisfies the condition you set.",
+    "narrowed_other": "Nothing satisfies all {{count, number}} conditions you set.",
     "clearAll": "Clear all filters"
   },
   "formErrors": {
@@ -76,9 +77,11 @@
       "rowIncomplete": "Fill in the required fields of every row",
       "outOfRange": "Enter a value from {{min}} to {{max}} {{unit}}",
       "outOfRangePlain": "Enter a value from {{min}} to {{max}}",
-      "belowMin": "Enter {{min}} {{unit}} or more",
+      "belowMin_one": "Enter {{min}} or more",
+      "belowMin_other": "Enter {{min}} {{unit}} or more",
       "belowMinPlain": "Enter {{min}} or more",
-      "aboveMax": "Enter {{max}} {{unit}} or less",
+      "aboveMax_one": "Enter {{max}} or less",
+      "aboveMax_other": "Enter {{max}} {{unit}} or less",
       "aboveMaxPlain": "Enter {{max}} or less",
       "notWhole": "Enter a whole number"
     },
@@ -111,8 +114,10 @@
     "reviewLead": "Check what will be sent. Go back to a step to change it.",
     "notSet": "Not set",
     "entered": "Entered",
-    "rows": "{{count, number}} rows",
-    "files": "{{count, number}} files",
+    "rows_one": "{{count, number}} row",
+    "rows_other": "{{count, number}} rows",
+    "files_one": "{{count, number}} file",
+    "files_other": "{{count, number}} files",
     "image": {
       "remove": "Remove image",
       "uploadFailed": "The picture could not be uploaded.",

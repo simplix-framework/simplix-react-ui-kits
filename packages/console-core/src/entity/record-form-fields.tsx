@@ -12,7 +12,7 @@ import { RecordFieldOwnerContext } from "./record-form-busy";
 import { RecordPreviousValue } from "./record-form-changes";
 import { recordFieldMarkStyle } from "./record-form-changes.style";
 import { ChoiceCardsField } from "./record-form-field-choice-cards";
-import { cardsDescription, emptyRow, fieldDescription, type FieldErrorCode, fieldShown, infoOf, isBlankRow, movedRow, numberBounds, numberRefusal, offeredSuggestions, partRefusals, pastedRows, refusesRange, sentencesTogether, validateField } from "./record-form-rules";
+import { cardsDescription, emptyRow, fieldDescription, type FieldErrorCode, fieldShown, infoOf, isBlankRow, movedRow, numberBounds, numberRefusal, offeredSuggestions, partRefusals, pastedRows, refusesRange, sentencesTogether, unitWord, validateField } from "./record-form-rules";
 import type {
   CheckPairValue,
   ChoiceDetailValue,
@@ -139,7 +139,10 @@ export function fieldErrorText(t: TranslateFunction, field: RecordFormField, val
   if (code === "outOfRange" && field.kind === "number") {
     const { min, max, unit } = numberBounds(field, values ?? {});
     const sentence = min !== undefined && max !== undefined ? "outOfRange" : min !== undefined ? "belowMin" : "aboveMax";
-    return unit ? t(`recordForm.errors.${sentence}`, { min: min ?? "", max: max ?? "", unit }) : t(`recordForm.errors.${sentence}Plain`, { min: min ?? "", max: max ?? "" });
+    // The amount the sentence sets its unit beside, by which a language with a singular picks its form.
+    const count = max ?? min ?? 0;
+    const word = unitWord(unit, count);
+    return word ? t(`recordForm.errors.${sentence}`, { min: min ?? "", max: max ?? "", unit: word, count }) : t(`recordForm.errors.${sentence}Plain`, { min: min ?? "", max: max ?? "" });
   }
   if (code === "required" && field.requiredText) return field.requiredText;
   return t(`recordForm.errors.${code}`);
@@ -265,7 +268,7 @@ function FieldBody({ field, value, onChange, error, liveError, warning, errorsSh
       const refuse = !disabled && refusesRange(field, values ?? {});
       // The framework's wrapper puts the input in a row of its own only while it is given a prefix: a
       // field that may show its previous value always gives one, so the input never changes parent.
-      return <FormFields.NumberField {...common} value={(value as number | null) ?? null} onChange={onChange} suffix={field.unit} min={field.min} max={field.max} outOfRange={refuse ? "keep" : "clamp"} placeholder={field.placeholder} prefixControl={tracksPrevious || previous ? <RecordPreviousValue id={previousId} previous={previous} /> : undefined} inputProps={controlId || described ? bound : undefined} />;
+      return <FormFields.NumberField {...common} value={(value as number | null) ?? null} onChange={onChange} suffix={unitWord(field.unit, (value as number | null) ?? null) || undefined} min={field.min} max={field.max} outOfRange={refuse ? "keep" : "clamp"} placeholder={field.placeholder} prefixControl={tracksPrevious || previous ? <RecordPreviousValue id={previousId} previous={previous} /> : undefined} inputProps={controlId || described ? bound : undefined} />;
     }
     case "select": {
       // The chosen option's meaning reads under the field; before a choice the field's own hint does.

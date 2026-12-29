@@ -306,11 +306,13 @@ describe("a number field's bounds", () => {
     ["ko", ko],
     ["ja", ja],
   ] as const)("%s says each limit with its bounds, and with the unit where one is named", (_language, catalog) => {
-    const errors = catalog.recordForm.errors;
+    const errors: Readonly<Record<string, string>> = catalog.recordForm.errors;
+    // English has a singular of its own, which the other two say with the one form they have.
+    const more = "belowMin_other" in errors ? (["belowMin_other", "aboveMax_other"] as const) : (["belowMin", "aboveMax"] as const);
     for (const key of ["outOfRange", "outOfRangePlain"] as const) expect(errors[key]).toMatch(/\{\{min\}\}.*\{\{max\}\}/);
-    for (const key of ["belowMin", "belowMinPlain"] as const) expect(errors[key]).toContain("{{min}}");
-    for (const key of ["aboveMax", "aboveMaxPlain"] as const) expect(errors[key]).toContain("{{max}}");
-    for (const key of ["outOfRange", "belowMin", "aboveMax"] as const) expect(errors[key]).toContain("{{unit}}");
+    for (const key of [more[0], "belowMinPlain"]) expect(errors[key]).toContain("{{min}}");
+    for (const key of [more[1], "aboveMaxPlain"]) expect(errors[key]).toContain("{{max}}");
+    for (const key of ["outOfRange", ...more]) expect(errors[key]).toContain("{{unit}}");
     for (const key of ["outOfRangePlain", "belowMinPlain", "aboveMaxPlain"] as const) expect(errors[key]).not.toContain("{{unit}}");
   });
 });
