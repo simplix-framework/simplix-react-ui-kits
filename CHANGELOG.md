@@ -15,6 +15,7 @@ version and date, then opens a fresh `Unreleased` section for the following deve
 
 - **console-core**: a move or a reorder of a tree row that failed is told, whatever failed: the read the move needs first and a refusal that names fields were told by nobody, and the dialog closed as after a move that went through. `useRecordTreeMoves` runs the whole of a write as a mutation of its own (`meta.noForm`), which `createConsoleQueryClient` tells in the dialog with the fields' sentences, and takes `onFailed`, by which a generated tree screen reads the tree again. It needs a `QueryClientProvider` over it, which every console has.
 - **console-core**: a refused reorder of a list or a tree, or a refused move, no longer stands in the browser's log as an error nobody handled.
+- **site-core**: a Vimeo video no longer fails because one command was refused. Vimeo reports the refusal as the player's own `error`, with the command beside it, so a start the browser held back had `vimeoSource` load the video again and then say that it could not be played. It reports `error` for a video that is private, needs a password or cannot be played
 
 ## [0.1.11] - 2026-12-29
 

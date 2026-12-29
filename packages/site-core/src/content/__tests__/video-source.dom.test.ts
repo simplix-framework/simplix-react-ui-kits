@@ -364,11 +364,11 @@ describe("a YouTube video", () => {
 class FakeVimeoPlayer implements VimeoPlayerLike {
   length = 0;
   readonly calls: string[] = [];
-  readonly listeners = new Map<string, (data: Record<string, number>) => void>();
+  readonly listeners = new Map<string, (data: Record<string, unknown>) => void>();
   readonly on: VimeoPlayerLike["on"] = (event, listener) => {
-    this.listeners.set(event, listener as (data: Record<string, number>) => void);
+    this.listeners.set(event, listener as (data: Record<string, unknown>) => void);
   };
-  fire(event: string, data: Record<string, number> = {}) {
+  fire(event: string, data: Record<string, unknown> = {}) {
     this.listeners.get(event)?.(data);
   }
   play() {
@@ -510,6 +510,33 @@ describe("a Vimeo video", () => {
     adapter.setMuted(true);
     adapter.destroy();
     expect(player.calls).toEqual(["seek 20", "rate 1", "muted true", "destroy"]);
+  });
+
+  // Vimeo reports the refusal of a command as the player's own `error`, with the command beside it.
+  it("does not take a refused command for a failed video", async () => {
+    const player = new FakeVimeoPlayer();
+    const adapter = vimeoSource("76979871", undefined, () => Promise.resolve(player));
+    adapter.load(host);
+    const seen = counted(adapter, ["error"]);
+    await settle();
+    player.fire("error", { method: "play", name: "NotAllowedError", message: "play() can only be initiated by a user gesture." });
+    player.fire("error", { method: "play", name: "AbortError", message: "The play() request was interrupted by a call to pause()." });
+    player.fire("error", { method: "setCurrentTime", name: "RangeError", message: "The time was out of range." });
+    player.fire("error", { method: "setVolume", name: "Error", message: "The volume cannot be set." });
+    expect(seen).toEqual([]);
+  });
+
+  it("reports a video that may not be shown, or cannot be played, whichever command met it", async () => {
+    const player = new FakeVimeoPlayer();
+    const adapter = vimeoSource("76979871", undefined, () => Promise.resolve(player));
+    adapter.load(host);
+    const seen = counted(adapter, ["error"]);
+    await settle();
+    player.fire("error", { method: "getDuration", name: "PrivacyError", message: "This video is private." });
+    player.fire("error", { method: "play", name: "PasswordError", message: "This video needs a password." });
+    player.fire("error", { method: "play", name: "Error", message: "The video cannot be played." });
+    player.fire("error", { name: "Error", message: "The video stopped." });
+    expect(seen).toEqual(["error", "error", "error", "error"]);
   });
 });
 

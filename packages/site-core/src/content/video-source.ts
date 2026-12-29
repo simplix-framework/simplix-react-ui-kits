@@ -521,13 +521,29 @@ export function vimeoPlayerAddress(videoId: string, hash?: string): string {
 // own events report what did happen.
 const refusedChangesNothing = () => undefined;
 
+/** The names Vimeo gives a video this page may not show. */
+const VIMEO_WITHHELD: readonly string[] = ["PasswordError", "PrivacyError"];
+/** The names of a start the browser held back, or that another command overtook: the video still stands. */
+const VIMEO_START_HELD: readonly string[] = ["NotAllowedError", "AbortError"];
+
+/**
+ * Whether an `error` of a Vimeo player says that the video cannot be shown. Vimeo reports the refusal of a command as
+ * the same event, with the command's name beside it (`method`): a start the browser held back leaves the video where
+ * it was, for the viewer to press again, and a move or a volume the player refused stops nothing. Told as failures,
+ * they had a video loaded again that could be played.
+ */
+function vimeoFailed({ method, name = "" }: { readonly method?: string; readonly name?: string } = {}): boolean {
+  if (!method || VIMEO_WITHHELD.includes(name)) return true;
+  return method === "play" && !VIMEO_START_HELD.includes(name);
+}
+
 /**
  * A Vimeo video with Vimeo's controls, keyboard, picture-in-picture and speed menu turned off, in a
  * frame the source makes itself ({@link vimeoPlayerAddress}). An unlisted video is opened with its
- * `hash`. A player that never gets ready reports `error`. Vimeo honours `controls: false` only for a
- * video whose owner's plan allows it; elsewhere its own bar shows, and a move made there is held to
- * what was watched by the player as any other. The frame is named `title`, or by the service's name
- * while none is given: a frame without a name is read as a bare 「frame」.
+ * `hash`. A player that never gets ready reports `error`, and a refused command alone does not. Vimeo
+ * honours `controls: false` only for a video whose owner's plan allows it; elsewhere its own bar shows,
+ * and a move made there is held to what was watched by the player as any other. The frame is named
+ * `title`, or by the service's name while none is given: a frame without a name is read as a bare 「frame」.
  */
 export function vimeoSource(videoId: string, hash?: string, create: VimeoFactory = createVimeoPlayer, title?: string): VideoSourceAdapter {
   const events = listeners();
@@ -587,7 +603,9 @@ export function vimeoSource(videoId: string, hash?: string, create: VimeoFactory
             speed = data.playbackRate;
             events.emit("rate");
           });
-          built.on("error", () => events.emit("error"));
+          built.on("error", (data) => {
+            if (vimeoFailed(data)) events.emit("error");
+          });
           // The length is known before the first play, so a returning viewer's share shows at once.
           built.getDuration().then((seconds) => {
             if (gone || !(seconds > 0)) return;
