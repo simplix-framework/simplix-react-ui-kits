@@ -296,9 +296,12 @@ export type RecordFormField =
   /** One text per content language, edited a language at a time; filled when any language is. */
   /**
    * `languageSelectorPlacement` overrides the installation's choice (`UIProvider`
-   * `defaults.languageSelectorPlacement`) of where the language selector is drawn.
+   * `defaults.languageSelectorPlacement`) of where the language selector is drawn. `requiredLanguage` is the language a
+   * required text is asked for in, where the server takes no other in its place: the form counts the text as answered,
+   * and lets it be sent, only once that language has one, and a save without it opens the field on it. While another
+   * language alone holds a text, `requiredText` stands under the field, since the text on screen looks answered.
    */
-  | ({ readonly kind: "i18nText"; readonly value?: Readonly<Record<string, string>>; readonly multiline?: boolean; readonly languageSelectorPlacement?: LanguageSelectorPlacement } & FieldCommon)
+  | ({ readonly kind: "i18nText"; readonly value?: Readonly<Record<string, string>>; readonly multiline?: boolean; readonly languageSelectorPlacement?: LanguageSelectorPlacement; readonly requiredLanguage?: string } & FieldCommon)
   /**
    * A whole number, or one with decimals (`decimals`). `units` offers a unit the reader selects beside the amount: it is kept as a form value
    * of its own under `units.key`, the chosen option gives the amount its `min`, `max` and unit label

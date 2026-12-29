@@ -2896,7 +2896,10 @@
     @apply [&>dd]:m-0 [&>dd]:font-bold [&>dd]:text-foreground;
   }
   :where([data-slot="console-copyable-field"])[data-s-console-copyable-field] {
-    @apply [&>[data-slot=button]]:size-[22px] [&>[data-slot=button]]:text-muted-foreground [&>[data-slot=button]]:opacity-0 [&>[data-slot=button]]:transition-opacity [&>[data-slot=button]]:duration-[var(--dur-fast)] hover:[&>[data-slot=button]]:opacity-100 focus-within:[&>[data-slot=button]]:opacity-100 [@media(hover:none)]:[&>[data-slot=button]]:opacity-100 [&>[data-slot=button]_svg]:size-3.5;
+    @apply [&>[data-slot=button]]:size-[22px] [&>[data-slot=button]]:text-muted-foreground [&>[data-slot=button]_svg]:size-3.5;
+  }
+  :where([data-slot="console-copyable-field"][data-control="quiet"])[data-s-console-copyable-field] {
+    @apply [&>[data-slot=button]]:opacity-0 [&>[data-slot=button]]:transition-opacity [&>[data-slot=button]]:duration-[var(--dur-fast)] hover:[&>[data-slot=button]]:opacity-100 focus-within:[&>[data-slot=button]]:opacity-100 [@media(hover:none)]:[&>[data-slot=button]]:opacity-100;
   }
   :where([data-slot="attention-row"])[data-s-attention-row] {
     @apply hover:bg-muted/50 focus-visible:outline-none focus-visible:shadow-[var(--focus-halo)] disabled:cursor-default disabled:hover:bg-transparent;
