@@ -24,6 +24,11 @@ export interface CopyableDetailFieldProps extends Omit<WrapperProps, "children">
   copyName?: string;
   /** What stands in when there is no value. */
   fallback?: string;
+  /**
+   * Draws the copy control at once instead of on hover and focus: for a row the reader is there to
+   * copy from, such as an address a dialog shows once.
+   */
+  copyShown?: boolean;
 }
 
 /**
@@ -65,7 +70,7 @@ export function copyControlName(label: unknown, generic: string, named: (label: 
  *
  * @param props the value, plus whatever {@link DetailFieldWrapper} takes
  */
-export function CopyableDetailField({ value, fallback, children, copyName, ...wrapper }: CopyableDetailFieldProps) {
+export function CopyableDetailField({ value, fallback, children, copyName, copyShown = false, ...wrapper }: CopyableDetailFieldProps) {
   const { t } = useTranslation(PACKAGE_NAMESPACE + "/features");
   const copy = useCopyToClipboard();
   const controlName = copyControlName(copyName ?? wrapper.label, t("clipboard.copyAction"), (label) => t("clipboard.copyNamed", { label }));
@@ -74,8 +79,10 @@ export function CopyableDetailField({ value, fallback, children, copyName, ...wr
 
   return (
     <DetailFieldWrapper {...wrapper}>
-      <span className="inline-flex min-w-0 items-start" {...slotAttributes(copyableFieldStyle, {})}>
-        <span className="min-w-0 break-words">
+      <span className="inline-flex min-w-0 items-start" {...slotAttributes(copyableFieldStyle, { control: copyShown ? "shown" : "quiet" })}>
+        {/* `wrap-anywhere` counts in the narrowest width the row asks for and `break-words` does not: under the latter a
+            long address held the row wider than a dialog, with the copy control past its edge. */}
+        <span className="min-w-0 wrap-anywhere">
           {hasValue ? (children ?? value) : <EmptyValue>{fallback}</EmptyValue>}
         </span>
         {hasValue && (

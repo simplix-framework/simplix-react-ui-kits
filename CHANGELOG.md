@@ -14,6 +14,7 @@ version and date, then opens a fresh `Unreleased` section for the following deve
 ### Added
 
 - **console-core**: the `unit` of a `number` field of `RecordForm` may be a function of the amount it stands beside (`RecordFieldUnit`), for a language whose unit words follow the number: `1 day`, `2 days`. The box, the value held before, the review step and the limits of the field each ask it for their own amount.
+- **console-core**: `copyShown` on `CopyableDetailField` draws the copy control at once instead of on hover and focus, for a row the reader is there to copy from.
 
 ### Fixed
 
@@ -21,6 +22,7 @@ version and date, then opens a fresh `Unreleased` section for the following deve
 - **console-core**: a value whose entry left the list while the form stood open keeps the name it was drawn by, marked as no longer on the list, in the `tree`, `treeMulti` and `multi` fields of `RecordForm`. A tree told it by its id, and a list of several choices drew no chip for it, so nobody could take it out.
 - **console-core**: a move or a reorder of a tree row that failed is told, whatever failed: the read the move needs first and a refusal that names fields were told by nobody, and the dialog closed as after a move that went through. `useRecordTreeMoves` runs the whole of a write as a mutation of its own (`meta.noForm`), which `createConsoleQueryClient` tells in the dialog with the fields' sentences, and takes `onFailed`, by which a generated tree screen reads the tree again. It needs a `QueryClientProvider` over it, which every console has.
 - **console-core**: a refused reorder of a list or a tree, or a refused move, no longer stands in the browser's log as an error nobody handled.
+- **console-core**: the copy control of `CopyableDetailField` stays inside its row beside a long address. The address asked for the width of its longest unbroken part, which pushed the control past the edge of a dialog.
 - **console-core**: a badge that is the whole of a value goes on over more lines where it is longer than a record's field. It kept one line, and on a phone the end of its words was cut at the edge of the record. A badge in a list's cell or beside a text keeps one line.
 - **console-core**: a chip of the `multi` and `treeMulti` fields of `RecordForm` goes on over more lines where it is longer than the field, with its remove control in sight. Kept on one line, a long name pushed the mark of a value that left its list and the control off a phone's screen.
 - **site-core**: a Vimeo video no longer fails because one command was refused. Vimeo reports the refusal as the player's own `error`, with the command beside it, so a start the browser held back had `vimeoSource` load the video again and then say that it could not be played. It reports `error` for a video that is private, needs a password or cannot be played
