@@ -110,6 +110,18 @@ describe("a field of several values, one of which left its list while the form s
   });
 });
 
+// On a phone a long name pushed the mark of a gone value and the button that takes it out off the screen (F-S-533).
+describe("a chip longer than its field", () => {
+  it.each([
+    ["multi", { kind: "multi" as const, options: [SALES] }],
+    ["treeMulti", { kind: "treeMulti" as const, nodes: HQ([SALES]) }],
+  ])("stands in the slot that lets it go on over more lines, in a %s field", async (_kind, field) => {
+    await draw({ ...field, value: ["0a1b"] });
+    expect(chipNodes()).toHaveLength(1);
+    expect(chipNodes()[0]?.closest('[data-slot="console-chip-field"]')).not.toBeNull();
+  });
+});
+
 describe("the name a gone value of a tree of several keeps", () => {
   it("is what it was called once chosen, with the rows above it", async () => {
     const floor: RecordTreeChoice = { value: "f3", label: "3F", chosenLabel: "Main · 3F" };

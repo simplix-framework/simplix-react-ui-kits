@@ -7,7 +7,7 @@ import { partAttributes, slotAttributes } from "@simplix-react/ui/design";
 import { PACKAGE_NAMESPACE } from "./locales";
 import { RecordFieldInfoButton } from "./record-field-info";
 import { languageName } from "./record-contract-values";
-import { choiceFieldStyle, fullRowFieldStyle, repeatRowStyle, tickFieldStyle } from "./record-form.style";
+import { chipFieldStyle, choiceFieldStyle, fullRowFieldStyle, repeatRowStyle, tickFieldStyle } from "./record-form.style";
 import { RecordFieldOwnerContext } from "./record-form-busy";
 import { RecordPreviousValue } from "./record-form-changes";
 import { recordFieldMarkStyle } from "./record-form-changes.style";
@@ -174,7 +174,11 @@ function MultiField({ field, common, value, onChange, placeholder }: { readonly 
   const gone = useGoneNames(value, (one) => field.options.find((option) => option.value === one)?.label);
   // One the list never held is the field's own to tell: it knows why it leaves a value out.
   const named = gone.flatMap(({ value: key, label }) => (label === undefined ? [] : [{ value: key, label }]));
-  return <FormFields.MultiSelectField {...(common as { label: string })} value={[...value]} onChange={onChange} options={[...field.options, ...named]} placeholder={placeholder} />;
+  return (
+    <div {...slotAttributes(chipFieldStyle, {})}>
+      <FormFields.MultiSelectField {...(common as { label: string })} value={[...value]} onChange={onChange} options={[...field.options, ...named]} placeholder={placeholder} />
+    </div>
+  );
 }
 
 /** The nodes of a hierarchy, and after them those of its values that it no longer holds. One taken out is offered no more. */
@@ -216,23 +220,25 @@ function TreeField({ field, common, value, onChange }: { readonly field: Extract
 function TreeMultiField({ field, common, value, onChange }: { readonly field: Extract<RecordFormField, { kind: "treeMulti" }>; readonly common: object; readonly value: readonly string[]; readonly onChange: (value: unknown) => void }) {
   const nodes = useNodesWithGone(field, value);
   return (
-    <TreeMultiSelectField<RecordTreeChoice>
-      {...(common as { label: string })}
-      value={[...value]}
-      onChange={onChange}
-      treeData={nodes}
-      isLoading={field.loading}
-      unread={field.unread}
-      onRetry={field.onRetry}
-      config={{ idField: "value", childrenField: "children" }}
-      getDisplayName={(node) => node.label}
-      getChipLabel={(node, count) => (count === undefined ? node.chosenLabel ?? node.label : `${node.chosenLabel ?? node.label} ${count}${field.countUnit ?? ""}`)}
-      revealId={field.reveal}
-      placeholder={field.placeholder}
-      selectionMode={field.cascade ? "leaf-cascade" : "node"}
-      maxCount={field.limit}
-      {...treeChoiceRules}
-    />
+    <div {...slotAttributes(chipFieldStyle, {})}>
+      <TreeMultiSelectField<RecordTreeChoice>
+        {...(common as { label: string })}
+        value={[...value]}
+        onChange={onChange}
+        treeData={nodes}
+        isLoading={field.loading}
+        unread={field.unread}
+        onRetry={field.onRetry}
+        config={{ idField: "value", childrenField: "children" }}
+        getDisplayName={(node) => node.label}
+        getChipLabel={(node, count) => (count === undefined ? node.chosenLabel ?? node.label : `${node.chosenLabel ?? node.label} ${count}${field.countUnit ?? ""}`)}
+        revealId={field.reveal}
+        placeholder={field.placeholder}
+        selectionMode={field.cascade ? "leaf-cascade" : "node"}
+        maxCount={field.limit}
+        {...treeChoiceRules}
+      />
+    </div>
   );
 }
 
