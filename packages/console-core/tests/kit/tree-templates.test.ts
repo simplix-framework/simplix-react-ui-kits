@@ -161,6 +161,7 @@ describe("tree-crud-page.hbs row verbs", () => {
     expect(page).toContain("const record = storedRecord(await getUnitForEdit(id));");
     expect(page).toContain("data: { ...record, parentUnitId: parent }");
     expect(page).toContain("{moves.dialogs}");
+    expect(page).toContain("onFailed: invalidate,");
   });
 
   it("writes an order with the parent whose rows it orders, where the operation takes it", () => {

@@ -1,5 +1,6 @@
 /** A row's reorder in a tree is offered where the row has a sibling, and closed with the reason where it has none. */
 import { act, createElement } from "react";
+import { MutationCache, QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 
@@ -19,14 +20,20 @@ const root: Unit = { id: "company", parentId: null, name: "company", children: [
 
 let mounted: Root | undefined;
 const onMove = vi.fn();
+const onFailed = vi.fn();
+/** What the application hears of a failed mutation. */
+const heard = vi.fn();
+const client = new QueryClient({ mutationCache: new MutationCache({ onError: (error, _variables, _result, mutation) => void heard((error as Error).message, mutation.meta) }) });
 // The runner's own process: this package declares no node types.
 const node = (globalThis as unknown as { readonly process: Record<"on" | "off", (event: string, listener: () => void) => void> }).process;
 let moves: ReturnType<typeof useRecordTreeMoves<Unit>> | undefined;
 
 function Probe() {
-  moves = useRecordTreeMoves<Unit>({ rows: [root], idField: "id", childrenField: "children", parentField: "parentId", orderField: "name", nameOf: (row) => row.name, onReorder: vi.fn(), onMove, labels: { reorder: "Reorder", move: "Move" } });
+  moves = useRecordTreeMoves<Unit>({ rows: [root], idField: "id", childrenField: "children", parentField: "parentId", orderField: "name", nameOf: (row) => row.name, onReorder: vi.fn(), onMove, onFailed, labels: { reorder: "Reorder", move: "Move" } });
   return moves.dialogs;
 }
+
+const drawn = () => createElement(QueryClientProvider, { client }, createElement(Probe));
 
 beforeAll(() => {
   (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
@@ -40,18 +47,18 @@ afterEach(() => {
 describe("useRecordTreeMoves", () => {
   it("closes the reorder of a row that stands alone at its level", () => {
     mounted = createRoot(document.createElement("div"));
-    act(() => mounted?.render(createElement(Probe)));
+    act(() => mounted?.render(drawn()));
     const reorder = moves?.actions.find((one) => one.type === "reorder");
     expect(reorder?.disabled?.(root)).toBe("recordTree.reorderAlone");
     expect(reorder?.disabled?.(root.children[0]!)).toBeUndefined();
   });
 
-  it("closes the dialog of a move the server refused and leaves the telling to the application", async () => {
+  it("closes the dialog of a move that failed, tells the application as of a write no form stands behind, and reads the tree again", async () => {
     const unhandled = vi.fn();
     node.on("unhandledRejection", unhandled);
     onMove.mockRejectedValue(new Error("circular"));
     mounted = createRoot(document.body.appendChild(document.createElement("div")));
-    act(() => mounted?.render(createElement(Probe)));
+    act(() => mounted?.render(drawn()));
     act(() => moves?.actions.find((one) => one.type === "move")?.onClick?.(root.children[0]!));
     const dialog = () => document.querySelector("[role=dialog]");
     const button = (name: RegExp) => [...(dialog()?.querySelectorAll("button") ?? [])].find((one) => name.test(one.textContent ?? ""));
@@ -62,5 +69,8 @@ describe("useRecordTreeMoves", () => {
     expect(onMove).toHaveBeenCalledExactlyOnceWith("it", null);
     expect(dialog()).toBeNull();
     expect(unhandled).not.toHaveBeenCalled();
+    // A read the move needs first fails outside every mutation of the page: this is the only one that tells it.
+    expect(heard).toHaveBeenCalledExactlyOnceWith("circular", { noForm: true });
+    expect(onFailed).toHaveBeenCalledOnce();
   });
 });

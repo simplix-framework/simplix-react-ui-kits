@@ -55,8 +55,9 @@ export function createConsoleQueryClient({ answered }: ConsoleQueryClientOptions
       // 401: boot auth already handles the redirect via `onRefreshFailure`.
       if (event.status === 401) return;
 
-      // Validation errors are handled by `useCrudFormSubmit` → field errors per field.
-      if (event.category === "validation") return;
+      // Validation errors are handled by `useCrudFormSubmit` → field errors per field. A write no form
+      // stands behind (a row moved in its tree) has no field to say them in, so the dialog lists them.
+      if (event.category === "validation" && !mutation.meta?.noForm) return;
 
       // A save refused because somebody else got there first is answered by the editor's own
       // conflict dialog, which shows the two versions side by side. The generic dialog would land

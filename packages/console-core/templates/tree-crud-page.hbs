@@ -133,6 +133,8 @@ export function {{EntityPascal}}CrudPage({ search, onNavigate }: {{EntityPascal}
 {{/if}}
     nameOf: (row) => nameOf(row),
     labels: { reorder: words.reorder, move: words.move },
+    // The read a move needs first fails for a record somebody deleted meanwhile, which the tree still draws.
+    onFailed: invalidate,
   });
 {{/if}}
 {{#if hasDelete}}

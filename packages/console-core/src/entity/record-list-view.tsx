@@ -31,6 +31,15 @@ export function orderUpdates<Row>(before: readonly Row[], after: readonly Row[],
   });
 }
 
+/** Waits for a write whose failure the application tells: the base library's reorder and move read no answer, so a rejection would stand in the browser's log as handled by nobody. */
+export async function settled(write: unknown): Promise<void> {
+  try {
+    await write;
+  } catch {
+    // Told by the application.
+  }
+}
+
 /**
  * The column a card is titled by and the columns that fill the card under it.
  *

@@ -1,10 +1,11 @@
 import { useState, type ReactNode } from "react";
+import { useMutation } from "@tanstack/react-query";
 import { getSiblings, TreeMoveDialog, TreeReorderDialog } from "@simplix-react/ui";
 import { useTranslation } from "@simplix-react/i18n/react";
 
 import { PACKAGE_NAMESPACE } from "./locales";
 import type { RecordAction } from "./record-list-types";
-import { orderUpdates } from "./record-list-view";
+import { orderUpdates, settled } from "./record-list-view";
 
 /** What {@link useRecordTreeMoves} reads. */
 export interface RecordTreeMovesOptions<Row> {
@@ -19,22 +20,18 @@ export interface RecordTreeMovesOptions<Row> {
   readonly nameOf: (row: Row) => string;
   /**
    * Writes the new places of the rows under one parent, `null` for the roots; absent, no reorder is offered.
-   * A write that failed is told by the application (its mutation's own handler): the dialog has closed by then and reads no answer.
+   * A failure is told by the application's handler of failed mutations, a refusal that names fields included: the dialog has closed by then and reads no answer.
    */
   readonly onReorder?: (updates: readonly Readonly<Record<string, unknown>>[], parentId: string | null) => unknown | Promise<unknown>;
-  /** Moves a row under another parent, or to the root with `null`; absent, no move is offered. A failure is told as that of `onReorder` is. */
+  /** Moves a row under another parent, or to the root with `null`; absent, no move is offered. A failure is told as that of `onReorder` is, one of a read the write needs included. */
   readonly onMove?: (id: string, parentId: string | null) => unknown | Promise<unknown>;
+  /** Reads the tree again after a write that failed: the row may stand elsewhere by now, or nowhere. */
+  readonly onFailed?: () => void;
   readonly labels: { readonly reorder: string; readonly move: string };
 }
 
-/** Waits for a write whose failure the application tells: the base library's dialogs read no answer, so a rejection would stand in the browser's log as handled by nobody. */
-async function settled(write: unknown): Promise<void> {
-  try {
-    await write;
-  } catch {
-    // Told by the application.
-  }
-}
+/** No form stands behind the change of a row's place, so the application's handler tells a refusal that names fields too. */
+const NO_FORM_META = { noForm: true } as const;
 
 /**
  * The two ways a row of a tree changes its place: among its siblings, and under another parent.
@@ -47,10 +44,16 @@ async function settled(write: unknown): Promise<void> {
  * @returns the row actions to offer and the dialogs to draw beside the tree
  */
 export function useRecordTreeMoves<Row>(options: RecordTreeMovesOptions<Row>): { readonly actions: RecordAction<Row>[]; readonly dialogs: ReactNode } {
-  const { rows, idField, childrenField, parentField, orderField, nameOf, onReorder, onMove, labels } = options;
+  const { rows, idField, childrenField, parentField, orderField, nameOf, onReorder, onMove, onFailed, labels } = options;
   const { t } = useTranslation(PACKAGE_NAMESPACE + "/features");
   const [reordering, setReordering] = useState<{ readonly parentId: string | null } | null>(null);
   const [moving, setMoving] = useState<{ readonly id: string; readonly parentId: string | null } | null>(null);
+  // A mutation around the whole of a write: what the write reads first fails as the write itself does, and
+  // the application's handler tells either. One the write's own mutation told already is told once.
+  const { mutateAsync } = useMutation({ mutationFn: async (write: () => unknown) => ((await write()) as unknown) ?? null, meta: NO_FORM_META, onError: onFailed });
+  const written = async (write: () => unknown): Promise<void> => {
+    await settled(mutateAsync(write));
+  };
   const parentOf = (row: Row): string | null => {
     const parent = row[parentField];
     return parent === null || parent === undefined || parent === "" ? null : String(parent);
@@ -83,7 +86,7 @@ export function useRecordTreeMoves<Row>(options: RecordTreeMovesOptions<Row>): {
               // The places the siblings held are handed out again in the new sequence; a sequence
               // left as it was writes nothing.
               const updates = orderUpdates(siblings, items, idField, orderField as keyof Row & string);
-              if (updates.length > 0) await settled(onReorder(updates, reordering.parentId));
+              if (updates.length > 0) await written(() => onReorder(updates, reordering.parentId));
               setReordering(null);
             },
           }}
@@ -104,7 +107,7 @@ export function useRecordTreeMoves<Row>(options: RecordTreeMovesOptions<Row>): {
             parentIdField: parentField,
             getDisplayName: nameOf,
             onMove: async (id, parentId) => {
-              await settled(onMove(id, parentId));
+              await written(() => onMove(id, parentId));
               setMoving(null);
             },
           }}

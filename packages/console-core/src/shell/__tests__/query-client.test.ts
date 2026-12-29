@@ -48,6 +48,16 @@ describe("createConsoleQueryClient", () => {
     expect(dispatched).toHaveBeenCalledTimes(2);
   });
 
+  it("leaves a refusal that names fields to the form, and tells it where no form stands behind the write", () => {
+    const client = createConsoleQueryClient();
+    const refused = Object.assign(new Error("invalid"), { status: 400, body: JSON.stringify({ type: "ERROR", errorCode: "VAL_VALIDATION_FAILED", errorDetail: [{ field: "website", message: "Enter a web address." }] }) });
+    const fail = (meta: object | undefined) => client.getMutationCache().config.onError?.(refused, undefined, undefined, { meta } as never, {} as never);
+    fail(undefined);
+    expect(dispatched).not.toHaveBeenCalled();
+    fail({ noForm: true });
+    expect(dispatched).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ category: "validation" }));
+  });
+
   it("tries a failed read once more, and never one the product answered", () => {
     const retry = retryOf(createConsoleQueryClient({ answered }));
     if (typeof retry !== "function") throw new Error("the retry rule is a function when the product answers failures");

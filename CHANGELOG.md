@@ -13,7 +13,8 @@ version and date, then opens a fresh `Unreleased` section for the following deve
 
 ### Fixed
 
-- **console-core**: a move or a reorder of a tree row that the server refused no longer stands in the browser's log as an error nobody handled: `useRecordTreeMoves` closes the dialog and leaves the telling to the application's own mutation.
+- **console-core**: a move or a reorder of a tree row that failed is told, whatever failed: the read the move needs first and a refusal that names fields were told by nobody, and the dialog closed as after a move that went through. `useRecordTreeMoves` runs the whole of a write as a mutation of its own (`meta.noForm`), which `createConsoleQueryClient` tells in the dialog with the fields' sentences, and takes `onFailed`, by which a generated tree screen reads the tree again. It needs a `QueryClientProvider` over it, which every console has.
+- **console-core**: a refused reorder of a list or a tree, or a refused move, no longer stands in the browser's log as an error nobody handled.
 
 ## [0.1.11] - 2026-12-29
 
