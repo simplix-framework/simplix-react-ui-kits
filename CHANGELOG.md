@@ -11,6 +11,10 @@ version and date, then opens a fresh `Unreleased` section for the following deve
 
 ## [0.1.12] - Unreleased
 
+### Fixed
+
+- **console-core**: a move or a reorder of a tree row that the server refused no longer stands in the browser's log as an error nobody handled: `useRecordTreeMoves` closes the dialog and leaves the telling to the application's own mutation.
+
 ## [0.1.11] - 2026-12-29
 
 ### Added

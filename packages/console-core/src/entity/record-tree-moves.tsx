@@ -17,11 +17,23 @@ export interface RecordTreeMovesOptions<Row> {
   /** The field that holds a row's place among its siblings. */
   readonly orderField?: string;
   readonly nameOf: (row: Row) => string;
-  /** Writes the new places of the rows under one parent, `null` for the roots; absent, no reorder is offered. */
+  /**
+   * Writes the new places of the rows under one parent, `null` for the roots; absent, no reorder is offered.
+   * A write that failed is told by the application (its mutation's own handler): the dialog has closed by then and reads no answer.
+   */
   readonly onReorder?: (updates: readonly Readonly<Record<string, unknown>>[], parentId: string | null) => unknown | Promise<unknown>;
-  /** Moves a row under another parent, or to the root with `null`; absent, no move is offered. */
+  /** Moves a row under another parent, or to the root with `null`; absent, no move is offered. A failure is told as that of `onReorder` is. */
   readonly onMove?: (id: string, parentId: string | null) => unknown | Promise<unknown>;
   readonly labels: { readonly reorder: string; readonly move: string };
+}
+
+/** Waits for a write whose failure the application tells: the base library's dialogs read no answer, so a rejection would stand in the browser's log as handled by nobody. */
+async function settled(write: unknown): Promise<void> {
+  try {
+    await write;
+  } catch {
+    // Told by the application.
+  }
 }
 
 /**
@@ -71,7 +83,7 @@ export function useRecordTreeMoves<Row>(options: RecordTreeMovesOptions<Row>): {
               // The places the siblings held are handed out again in the new sequence; a sequence
               // left as it was writes nothing.
               const updates = orderUpdates(siblings, items, idField, orderField as keyof Row & string);
-              if (updates.length > 0) await onReorder(updates, reordering.parentId);
+              if (updates.length > 0) await settled(onReorder(updates, reordering.parentId));
               setReordering(null);
             },
           }}
@@ -92,7 +104,7 @@ export function useRecordTreeMoves<Row>(options: RecordTreeMovesOptions<Row>): {
             parentIdField: parentField,
             getDisplayName: nameOf,
             onMove: async (id, parentId) => {
-              await onMove(id, parentId);
+              await settled(onMove(id, parentId));
               setMoving(null);
             },
           }}
