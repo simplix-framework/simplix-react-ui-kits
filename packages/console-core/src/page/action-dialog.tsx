@@ -62,11 +62,17 @@ export interface ActionDialogProps {
    */
   readonly leaveQuestion?: { readonly title: string; readonly description: string; readonly confirmLabel: string; readonly cancelLabel: string };
   /**
+   * Whether what the server refused the decision over is known to have changed since, by a read the
+   * screen made after the refusal. The refusal then goes, or it would stand beside a screen that says
+   * something else. A refusal that marks fields stays with them.
+   */
+  readonly refusalSettled?: boolean;
+  /** The word on the button that closes without acting; the default is the common 「취소」, which a cancel command's own label would echo. */
+  readonly closeLabel?: string;
+  /**
    * The button that finishes the dialog, drawn last: it checks the required fields and hands the
    * entered values over, and the dialog closes when it returns.
    */
-  /** The word on the button that closes without acting; the default is the common 「취소」, which a cancel command's own label would echo. */
-  readonly closeLabel?: string;
   readonly submit?: {
     readonly label: string;
     readonly kind?: "primary" | "danger";
@@ -172,6 +178,7 @@ function ActionDialogBody({
   closeLabel,
   guardInput = true,
   leaveQuestion,
+  refusalSettled,
   onValuesChange,
   derive,
   pending,
@@ -214,6 +221,10 @@ function ActionDialogBody({
     };
   });
   const { refusal, refuse, clear: clearRefusal } = useSubmitRefusal(form.values);
+  const settled = refusalSettled === true && refusal !== undefined && refusalStandsAlone(refusal);
+  useEffect(() => {
+    if (settled) clearRefusal();
+  }, [settled, clearRefusal]);
   const noticeKeys = standingNoticeKeys(notices);
   // A file on its way or one that could not be uploaded is in no value yet, so the decision would go out without it.
   const unsettled = form.uploading ? t("recordForm.uploadHold") : form.failedKeys.size > 0 ? t("recordForm.errors.uploadFailed") : undefined;

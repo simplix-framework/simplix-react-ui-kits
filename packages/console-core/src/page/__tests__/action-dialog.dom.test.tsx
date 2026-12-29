@@ -112,6 +112,38 @@ describe("a decision with an input", () => {
   });
 });
 
+describe("a refusal the screen read past", () => {
+  const props = (refusalSettled: boolean, onSubmit: () => Promise<unknown>) => ({ title: "Confirm arrival", open: true, onOpenChange: () => undefined, fields: reasonField, refusalSettled, submit: { label: "Confirm", onSubmit } });
+  const draw = (settled: boolean, onSubmit: () => Promise<unknown>) => act(() => root?.render(createElement(UIProvider, { children: createElement(ActionDialog, props(settled, onSubmit)) })));
+
+  it("goes once what it was judged over has changed, and what was typed stays", async () => {
+    const refused = () => Promise.reject(new Error("No grant covers the day"));
+    mount({});
+    draw(false, refused);
+    type(dialog().querySelector("input") as HTMLInputElement, "Came early");
+    press(named("Confirm"));
+    await settle();
+    draw(false, refused);
+    expect(dialog().textContent).toContain("No grant covers the day");
+    draw(true, refused);
+    expect(dialog().textContent).not.toContain("No grant covers the day");
+    expect((dialog().querySelector("input") as HTMLInputElement).value).toBe("Came early");
+    // It is over, so a read that says the same again brings no old refusal back.
+    draw(false, refused);
+    expect(dialog().textContent).not.toContain("No grant covers the day");
+  });
+
+  it("leaves a refusal that marks a field with that field", async () => {
+    const refused = () => Promise.reject(Object.assign(new Error("Validation failed"), { status: 400, errors: [{ field: "reason", message: "Say more" }] }));
+    mount({});
+    draw(false, refused);
+    press(named("Confirm"));
+    await settle();
+    draw(true, refused);
+    expect(dialog().textContent).toContain("Say more");
+  });
+});
+
 describe("a decision refused over what was typed", () => {
   it("names the field once, goes to it, and drops the message when it changes", async () => {
     mount({ fields: reasonField, submit: { label: "Revoke", onSubmit: () => Promise.reject(Object.assign(new Error("Validation failed"), { status: 400, errors: [{ field: "reason", message: "Say more" }] })) } });
