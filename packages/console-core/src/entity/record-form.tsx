@@ -20,6 +20,7 @@ import { formFoldAllStyle } from "./record-form-fold.style";
 import { RecordSettingRow, RecordSettingRows } from "./record-form-setting-row";
 import { RecordFormReview, type RecordFormStepOptions } from "./record-form-steps";
 import { stepFlowStyle } from "./record-form-steps.style";
+import { isSessionExpiry } from "./session-expiry";
 import { failureKind, failureSentence, useSubmitRefusal } from "./submit-refusal";
 import { useUnsavedInput } from "./unsaved-input";
 import { fieldShown, firstMissingRequired, formFieldErrors, infoOf, initialFieldValue, missingRequired, requiredProgress, saidAtOnce, sectionFieldsDrawn, unitWord } from "./record-form-rules";
@@ -211,6 +212,8 @@ export interface SubmitRefusal {
    * refusal. What is said then is that the save could not be confirmed, not that it was refused.
    */
   readonly failure?: "unreachable" | "broken";
+  /** Set where the ended session refused it, which is over once the reader signs in again ({@link dropSignedOutRefusals}). */
+  readonly signedOut?: true;
   /** The refusal's own sentence, in the reader's language; absent when it marked fields of the form instead. */
   readonly message?: string;
   /** The server's message per refused field, keyed by the form field it belongs to. */
@@ -283,7 +286,7 @@ export function refusalOf(error: unknown, fieldKeys: readonly string[], fieldLab
   }
   const drawn = Object.keys(fields).some((key) => fieldKeys.includes(key));
   const named = [...new Set(invalid.map((one) => (one.label && one.label !== one.field ? `${one.label}: ${one.message}` : one.message)).filter((said) => said.length > 0))].join(" ");
-  return { source: isClientRefusal(error) ? "client" : "server", failure: failureKind(error), message: drawn ? undefined : named || failureSentence(error, t), fields, labels, paths, keys };
+  return { source: isClientRefusal(error) ? "client" : "server", failure: failureKind(error), ...(isSessionExpiry(error) ? { signedOut: true as const } : {}), message: drawn ? undefined : named || failureSentence(error, t), fields, labels, paths, keys };
 }
 
 /** The field key each unit key belongs to. */

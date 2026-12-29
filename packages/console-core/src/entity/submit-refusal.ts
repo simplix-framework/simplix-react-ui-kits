@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { getErrorMessage, getHttpStatus, isServerBreakdown, serverMessage, unansweredRequest } from "@simplix-react/api";
 import { useTranslation } from "@simplix-react/i18n/react";
 
@@ -117,6 +117,18 @@ export function standingRefusal(refusal: SubmitRefusal, sent: Values, values: Va
   return { ...refusal, fields, paths: Object.fromEntries(standing.map((path) => [path, refusal.paths[path]!])) };
 }
 
+/** Drops the refusal of each form on screen whose submit the ended session refused. */
+const signedOutHolders = new Set<() => void>();
+
+/**
+ * Drops the refusals that ask the reader to sign in again. For a screen that signs the reader in again
+ * over a form that still stands: the form then says nothing of a session that is back, and holds what
+ * was typed to be sent once more. Every other refusal stays.
+ */
+export function dropSignedOutRefusals(): void {
+  for (const drop of [...signedOutHolders]) drop();
+}
+
 /** The refusal of a form's last submit, without what the reader has changed since. */
 export interface HeldRefusal {
   readonly refusal: SubmitRefusal | undefined;
@@ -137,5 +149,13 @@ export function useSubmitRefusal(values: Values): HeldRefusal {
   const refusal = useMemo(() => (held ? standingRefusal(held.refusal, held.sent, values) : undefined), [held, values]);
   const refuse = useCallback((next: SubmitRefusal, sent: Values) => setHeld({ refusal: next, sent }), []);
   const clear = useCallback(() => setHeld(undefined), []);
+  const signedOut = refusal?.signedOut === true;
+  useEffect(() => {
+    if (!signedOut) return undefined;
+    signedOutHolders.add(clear);
+    return () => {
+      signedOutHolders.delete(clear);
+    };
+  }, [signedOut, clear]);
   return { refusal, refuse, clear };
 }

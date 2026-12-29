@@ -14,6 +14,7 @@ version and date, then opens a fresh `Unreleased` section for the following deve
 ### Added
 
 - **console-core**: the `unit` of a `number` field of `RecordForm` may be a function of the amount it stands beside (`RecordFieldUnit`), for a language whose unit words follow the number: `1 day`, `2 days`. The box, the value held before, the review step and the limits of the field each ask it for their own amount.
+- **console-core**: `dropSignedOutRefusals` drops the refusals that ask the reader to sign in again, for a screen that signs the reader in over a form that still stands.
 
 ### Fixed
 
