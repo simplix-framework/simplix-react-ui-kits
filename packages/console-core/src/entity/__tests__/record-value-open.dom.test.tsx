@@ -153,4 +153,10 @@ describe("a linked name longer than its field", () => {
     expect(link?.className).toContain("in-[[data-slot=field-detail-value]]:whitespace-normal");
     expect(link?.className.split(" ")).not.toContain("whitespace-normal");
   });
+
+  it("breaks an address inside itself, which holds no space to break at", () => {
+    const address = "https://www.example.com/watch?v=a-very-long-name-of-one-video";
+    const link = drawInRow({ link: address, href: address }).cell.querySelector<HTMLElement>("a");
+    expect(link?.className).toContain("in-[[data-slot=field-detail-value]]:wrap-anywhere");
+  });
 });
