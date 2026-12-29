@@ -145,7 +145,7 @@ describe("a RecordValue badge in a categorical hue", () => {
 
   it("draws the badge inside the hue slot, neutral underneath so the hue wins over its tone", () => {
     const html = draw({ badge: { label: "Building", tone: "info", hue: "blue" } });
-    expect(html).toMatch(/^<span[^>]*data-slot="console-record-badge-hue"[^>]*data-hue="blue"[^>]*><span[^>]*data-slot="status-badge"[^>]*data-tone="neutral"[^>]*><span>Building<\/span><\/span><\/span>$/);
+    expect(html).toMatch(/^<span[^>]*data-part="console-record-badges"[^>]*><span[^>]*data-slot="console-record-badge-hue"[^>]*data-hue="blue"[^>]*><span[^>]*data-slot="status-badge"[^>]*data-tone="neutral"[^>]*><span>Building<\/span><\/span><\/span><\/span>$/);
   });
 
   it("draws each badge of a row in its own hue", () => {
@@ -160,7 +160,7 @@ describe("a RecordValue badge in a categorical hue", () => {
   });
 
   it("leaves a badge without a hue as it was", () => {
-    expect(draw({ badge: { label: "Active", tone: "success" } })).toMatch(/^<span class="whitespace-nowrap"><span[^>]*data-slot="status-badge"[^>]*data-tone="success"[^>]*><span>Active<\/span><\/span><\/span>$/);
+    expect(draw({ badge: { label: "Active", tone: "success" } })).toMatch(/^<span class="whitespace-nowrap" data-part="console-record-badges"[^>]*><span[^>]*data-slot="status-badge"[^>]*data-tone="success"[^>]*><span>Active<\/span><\/span><\/span>$/);
   });
 });
 
@@ -175,5 +175,21 @@ describe("a RecordValue text with its icon in a hue", () => {
     const html = renderToStaticMarkup(createElement(RecordValueView, { value: { text: "Main building", icon: createElement("svg") } }));
     expect(html).toContain("console-record-value-icon");
     expect(html).not.toContain("console-record-icon-tile");
+  });
+});
+
+// A badge longer than its field ran out of the record on a phone, the Japanese action of a business log among them (F-S-532).
+describe("a RecordValue badge that is the whole of its value", () => {
+  const draw = (value: Parameters<typeof RecordValueView>[0]["value"]) => renderToStaticMarkup(createElement(RecordValueView, { value }));
+  const WRAPS = 'data-part="console-record-badges"';
+
+  it("takes the part that lets it go on over more lines in a record's field, in a tone, in a hue and among several", () => {
+    expect(draw({ badge: { label: "Written in by staff" } })).toContain(WRAPS);
+    expect(draw({ badge: { label: "Written in by staff", hue: "blue" } })).toContain(WRAPS);
+    expect(draw({ badges: [{ label: "Written in by staff" }, { label: "Open" }] })).toContain(WRAPS);
+  });
+
+  it("keeps its words on one line beside a text, which gives way first", () => {
+    expect(draw({ text: "Main", badge: { label: "Out of use" } })).not.toContain(WRAPS);
   });
 });

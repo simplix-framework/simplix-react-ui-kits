@@ -22,7 +22,7 @@ import { RecordExcerpt } from "./record-excerpt";
 import { useReferenceState } from "./reference-state";
 import { RecordMeter, type RecordMeterValue } from "./record-meter";
 import { recordFigureStyle } from "./record-excerpt.style";
-import { recordBadgeHueStyle, recordCodeDisplayStyle, recordIconTileStyle, recordLinesStyle, recordMarkStyle, recordProseBlockStyle, recordReferenceStyle, recordValueIconStyle } from "./record-value.style";
+import { recordBadgeHueStyle, recordBadgesStyle, recordCodeDisplayStyle, recordIconTileStyle, recordLinesStyle, recordMarkStyle, recordProseBlockStyle, recordReferenceStyle, recordValueIconStyle } from "./record-value.style";
 import { PACKAGE_NAMESPACE } from "./locales";
 import { useOverflows } from "./use-overflows";
 import type { FigureSign } from "./record-figure";
@@ -374,8 +374,8 @@ export function RecordValueView({ value, label }: { readonly value: RecordValue;
   if ("excerpt" in value) return value.excerpt === "" ? <EmptyValue /> : <RecordExcerpt text={value.excerpt} />;
   if ("badges" in value) {
     return (
-      // Badges wrap one by one inside the column; a badge's own words never break or ellipsize.
-      <Flex gap="xs" wrap className="[&>*]:whitespace-nowrap">
+      // Badges wrap one by one inside the column; a badge's own words break only where the badge alone is longer than a record's field.
+      <Flex gap="xs" wrap className="[&>*]:whitespace-nowrap" {...partAttributes(recordBadgesStyle, {})}>
         {shownBadges(value).map((badge, index) => (
           // Two badges may read the same (two files of one name), so the place in the row tells them apart.
           <RecordBadgeView key={`${index}:${badge.label}`} badge={badge} />
@@ -507,10 +507,9 @@ export function RecordValueView({ value, label }: { readonly value: RecordValue;
     );
   }
   if (value.badge.mark) return <RecordMark badge={value.badge} mark={value.badge.mark} />;
-  if (value.badge.hue) return <RecordBadgeView badge={value.badge} />;
   return (
-    <span className="whitespace-nowrap">
-      <StatusBadge tone={value.badge.tone ?? "neutral"} label={value.badge.label} />
+    <span className="whitespace-nowrap" {...partAttributes(recordBadgesStyle, {})}>
+      <RecordBadgeView badge={value.badge} />
     </span>
   );
 }
