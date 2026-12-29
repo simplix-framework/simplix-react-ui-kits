@@ -33,6 +33,8 @@
     "changeCount_one": "{{count, number}} change",
     "changeCount_other": "{{count, number}} changes",
     "clear": "Clear",
+    "treeMissing": "{{name}} (no longer on the list)",
+    "treeMissingUnnamed": "An entry no longer on the list",
     "unitOf": "{{label}} unit",
     "infoOf": "About {{label}}",
     "infoMet": "met",

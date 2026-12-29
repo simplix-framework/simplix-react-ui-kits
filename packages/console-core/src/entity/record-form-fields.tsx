@@ -49,7 +49,7 @@ import { UnitNumberField } from "./record-form-field-units";
 import { SealedFileField } from "./record-form-field-sealed-file";
 import { choicePrompt, encodeInstant, formatLocalDate, pad, parseLocalDate, parseTime, zoneClockDate } from "./record-form-field-values";
 import type { RecordPlace } from "./record-place";
-import type { RecordTreeChoice } from "./record-tree-choice";
+import { treeNodeOf, type RecordTreeChoice } from "./record-tree-choice";
 
 /** How a tree field reads the icon, folder, choosable and disabled data of its `RecordTreeChoice` nodes. */
 const treeChoiceRules = {
@@ -145,6 +145,97 @@ export function fieldErrorText(t: TranslateFunction, field: RecordFormField, val
   return t(`recordForm.errors.${code}`);
 }
 
+/**
+ * What the values a list no longer holds are drawn by. A value that left the list while the form stood open is somebody
+ * else's delete meanwhile: it keeps the name it was drawn by, marked as not on the list, and stays the reader's to take
+ * out. One no name was ever drawn for has none (`undefined`).
+ *
+ * @param values the values the field holds
+ * @param nameOf the name the list gives a value now, if it holds it
+ */
+function useGoneNames(values: readonly string[], nameOf: (value: string) => string | undefined): { readonly value: string; readonly label: string | undefined }[] {
+  const { t } = useTranslation(PACKAGE_NAMESPACE + "/features");
+  const drawn = useRef(new Map<string, string>());
+  const gone: { value: string; label: string | undefined }[] = [];
+  for (const value of values) {
+    const name = nameOf(value);
+    const was = drawn.current.get(value);
+    if (name !== undefined) drawn.current.set(value, name);
+    else gone.push({ value, label: was === undefined ? undefined : t("recordForm.treeMissing", { name: was }) });
+  }
+  return gone;
+}
+
+/**
+ * Several choices from a list. A choice that left the list stood in the value with no chip to take it out by, and a
+ * save that was refused for it was refused for ever.
+ */
+function MultiField({ field, common, value, onChange, placeholder }: { readonly field: Extract<RecordFormField, { kind: "multi" }>; readonly common: object; readonly value: readonly string[]; readonly onChange: (value: unknown) => void; readonly placeholder: string | undefined }) {
+  const gone = useGoneNames(value, (one) => field.options.find((option) => option.value === one)?.label);
+  // One the list never held is the field's own to tell: it knows why it leaves a value out.
+  const named = gone.flatMap(({ value: key, label }) => (label === undefined ? [] : [{ value: key, label }]));
+  return <FormFields.MultiSelectField {...(common as { label: string })} value={[...value]} onChange={onChange} options={[...field.options, ...named]} placeholder={placeholder} />;
+}
+
+/** The nodes of a hierarchy, and after them those of its values that it no longer holds. One taken out is offered no more. */
+function useNodesWithGone(field: Extract<RecordFormField, { kind: "tree" | "treeMulti" }>, values: readonly string[]): RecordTreeChoice[] {
+  const { t } = useTranslation(PACKAGE_NAMESPACE + "/features");
+  // A floor whose building is gone from its name could be any building's, so it keeps what it was called once chosen.
+  const gone = useGoneNames(values, (value) => {
+    const node = treeNodeOf(field.nodes, value);
+    return field.kind === "treeMulti" ? node?.chosenLabel ?? node?.label : node?.label;
+  });
+  // Before the tree was read nothing is known to be gone: the framework's field says that it waits, or that it failed.
+  if (field.loading || field.unread) return [...field.nodes];
+  return [...field.nodes, ...gone.map(({ value, label }) => ({ value, label: label ?? t("recordForm.treeMissingUnnamed"), disabled: field.kind === "tree" }))];
+}
+
+/** One node of a hierarchy. */
+function TreeField({ field, common, value, onChange }: { readonly field: Extract<RecordFormField, { kind: "tree" }>; readonly common: object; readonly value: string; readonly onChange: (value: unknown) => void }) {
+  const nodes = useNodesWithGone(field, value ? [value] : []);
+  return (
+    <TreeSelectField<RecordTreeChoice>
+      {...(common as { label: string })}
+      value={value || null}
+      onChange={(next) => onChange(next ?? "")}
+      treeData={nodes}
+      isLoading={field.loading}
+      unread={field.unread}
+      onRetry={field.onRetry}
+      config={{ idField: "value", childrenField: "children" }}
+      getDisplayName={(one) => one.label}
+      disabledItemId={field.disabledValue}
+      // With no prompt of its own the closed tree asks as the form's reference fields do: the framework's prompt.
+      placeholder={field.placeholder}
+      {...treeChoiceRules}
+    />
+  );
+}
+
+/** Several nodes of a hierarchy, each a chip. */
+function TreeMultiField({ field, common, value, onChange }: { readonly field: Extract<RecordFormField, { kind: "treeMulti" }>; readonly common: object; readonly value: readonly string[]; readonly onChange: (value: unknown) => void }) {
+  const nodes = useNodesWithGone(field, value);
+  return (
+    <TreeMultiSelectField<RecordTreeChoice>
+      {...(common as { label: string })}
+      value={[...value]}
+      onChange={onChange}
+      treeData={nodes}
+      isLoading={field.loading}
+      unread={field.unread}
+      onRetry={field.onRetry}
+      config={{ idField: "value", childrenField: "children" }}
+      getDisplayName={(node) => node.label}
+      getChipLabel={(node, count) => (count === undefined ? node.chosenLabel ?? node.label : `${node.chosenLabel ?? node.label} ${count}${field.countUnit ?? ""}`)}
+      revealId={field.reveal}
+      placeholder={field.placeholder}
+      selectionMode={field.cascade ? "leaf-cascade" : "node"}
+      maxCount={field.limit}
+      {...treeChoiceRules}
+    />
+  );
+}
+
 function FieldBody({ field, value, onChange, error, liveError, warning, errorsShown, serverError, values, refusedPaths, onUnitChange, controlId, describedBy, previous, tracksPrevious }: RecordFieldViewProps) {
   const { t, locale } = useTranslation(PACKAGE_NAMESPACE + "/features");
   const previousId = useId();
@@ -181,45 +272,11 @@ function FieldBody({ field, value, onChange, error, liveError, warning, errorsSh
       if (field.cards) return <ChoiceCardsField field={field} common={labelled} value={(value as string) ?? ""} onChange={onChange} />;
       return <FormFields.RadioGroupField {...common} description={cardsDescription(common.description, field.options)} direction="row" value={(value as string) ?? ""} onChange={onChange} options={field.options.map(({ value: key, label, description, disabled }) => ({ value: key, label, description, disabled: Boolean(disabled) }))} />;
     case "multi":
-      return <FormFields.MultiSelectField {...common} value={[...((value as string[]) ?? [])]} onChange={onChange} options={[...field.options]} placeholder={field.placeholder ?? choicePrompt(t, field.options, locale)} />;
+      return <MultiField field={field} common={common} value={(value as string[]) ?? []} onChange={onChange} placeholder={field.placeholder ?? choicePrompt(t, field.options, locale)} />;
     case "tree":
-      return (
-        <TreeSelectField<RecordTreeChoice>
-          {...common}
-          value={(value as string) || null}
-          onChange={(next) => onChange(next ?? "")}
-          treeData={[...field.nodes]}
-          isLoading={field.loading}
-          unread={field.unread}
-          onRetry={field.onRetry}
-          config={{ idField: "value", childrenField: "children" }}
-          getDisplayName={(node) => node.label}
-          disabledItemId={field.disabledValue}
-          // With no prompt of its own the closed tree asks as the form's reference fields do: the framework's prompt.
-          placeholder={field.placeholder}
-          {...treeChoiceRules}
-        />
-      );
+      return <TreeField field={field} common={common} value={(value as string) || ""} onChange={onChange} />;
     case "treeMulti":
-      return (
-        <TreeMultiSelectField<RecordTreeChoice>
-          {...common}
-          value={[...((value as string[]) ?? [])]}
-          onChange={onChange}
-          treeData={[...field.nodes]}
-          isLoading={field.loading}
-          unread={field.unread}
-          onRetry={field.onRetry}
-          config={{ idField: "value", childrenField: "children" }}
-          getDisplayName={(node) => node.label}
-          getChipLabel={(node, count) => (count === undefined ? node.chosenLabel ?? node.label : `${node.chosenLabel ?? node.label} ${count}${field.countUnit ?? ""}`)}
-          revealId={field.reveal}
-          placeholder={field.placeholder}
-          selectionMode={field.cascade ? "leaf-cascade" : "node"}
-          maxCount={field.limit}
-          {...treeChoiceRules}
-        />
-      );
+      return <TreeMultiField field={field} common={common} value={(value as string[]) ?? []} onChange={onChange} />;
     case "date":
       return <FormFields.DateField {...common} value={(value as string) || null} onChange={(next) => onChange(formatLocalDate(next ?? undefined) ?? "")} minDate={parseLocalDate(field.min)} maxDate={parseLocalDate(field.max)} dayState={field.dayState} placeholder={field.placeholder} />;
     case "switch":

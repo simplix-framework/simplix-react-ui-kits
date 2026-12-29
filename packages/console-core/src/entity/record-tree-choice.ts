@@ -20,6 +20,15 @@ export interface RecordTreeChoice {
   readonly children?: readonly RecordTreeChoice[];
 }
 
+/** The node of a hierarchy a value names, or nothing where it holds none. */
+export function treeNodeOf(nodes: readonly RecordTreeChoice[], value: string): RecordTreeChoice | undefined {
+  for (const node of nodes) {
+    const found = node.value === value ? node : treeNodeOf(node.children ?? [], value);
+    if (found) return found;
+  }
+  return undefined;
+}
+
 /**
  * The labels of the chosen nodes of a hierarchy, in the order they were chosen. A value the tree
  * does not hold is told as it is stored, so a choice made before the tree was read stays visible.

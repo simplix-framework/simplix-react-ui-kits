@@ -28,6 +28,8 @@
     "tabLacking": "確認する項目 {{count, number}}件",
     "changeCount": "変更 {{count, number}}件",
     "clear": "クリア",
+    "treeMissing": "{{name}}（一覧にありません）",
+    "treeMissingUnnamed": "一覧にない項目",
     "unitOf": "{{label}}の単位",
     "infoOf": "{{label}}の説明",
     "infoMet": "充足",
