@@ -22,7 +22,7 @@ import { RecordFormReview, type RecordFormStepOptions } from "./record-form-step
 import { stepFlowStyle } from "./record-form-steps.style";
 import { failureKind, failureSentence, useSubmitRefusal } from "./submit-refusal";
 import { useUnsavedInput } from "./unsaved-input";
-import { fieldShown, firstMissingRequired, formFieldErrors, infoOf, initialFieldValue, missingRequired, requiredProgress, saidAtOnce, sectionFieldsDrawn } from "./record-form-rules";
+import { fieldShown, firstMissingRequired, formFieldErrors, infoOf, initialFieldValue, missingRequired, requiredProgress, saidAtOnce, sectionFieldsDrawn, unitWord } from "./record-form-rules";
 import type { RecordFieldNotice, RecordFormField, RecordFormSection, RecordMarkTone } from "./record-form-types";
 
 export type { RecordFieldOffer, RecordFormField, RecordFormPart, RecordFormSection, RecordOption } from "./record-form-types";
@@ -85,7 +85,7 @@ export function changedFields(sections: readonly RecordFormSection[], baseline: 
 export function previousValueOf(field: RecordFormField, baseline: Readonly<Record<string, unknown>>): { readonly amount: number | null; readonly unit: string } | undefined {
   if (field.kind !== "number") return undefined;
   const amount = (baseline[field.key] as number | null | undefined) ?? null;
-  if (!field.units) return { amount, unit: field.unit ?? "" };
+  if (!field.units) return { amount, unit: unitWord(field.unit, amount) };
   const held = baseline[field.units.key];
   return { amount, unit: field.units.options.find((option) => option.value === held)?.label ?? String(held ?? "") };
 }

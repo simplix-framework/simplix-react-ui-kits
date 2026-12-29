@@ -6,7 +6,7 @@ import { Heading, Text } from "@simplix-react/ui";
 import { partAttributes, slotAttributes } from "@simplix-react/ui/design";
 
 import { PACKAGE_NAMESPACE } from "./locales";
-import { sectionFieldsDrawn } from "./record-form-rules";
+import { sectionFieldsDrawn, unitWord } from "./record-form-rules";
 import {
   stepReviewRowStyle,
   stepReviewRowsStyle,
@@ -72,7 +72,7 @@ export function reviewTextOf(
       return texts[locale] || Object.values(texts).find(Boolean) || unset;
     }
     case "number":
-      return field.unit ? `${String(value)} ${field.unit}` : String(value);
+      return [String(value), unitWord(field.unit, value as number)].filter(Boolean).join(" ");
     case "select":
     case "radio":
       return labelOf(field.options, value);

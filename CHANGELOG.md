@@ -11,8 +11,13 @@ version and date, then opens a fresh `Unreleased` section for the following deve
 
 ## [0.1.12] - Unreleased
 
+### Added
+
+- **console-core**: the `unit` of a `number` field of `RecordForm` may be a function of the amount it stands beside (`RecordFieldUnit`), for a language whose unit words follow the number: `1 day`, `2 days`. The box, the value held before, the review step and the limits of the field each ask it for their own amount.
+
 ### Fixed
 
+- **console-core**: an English sentence that counts one of a thing no longer sets a plural after it. A limit of one reads `Enter 1 or more` where it read `Enter 1 times or more`, and the rows and files of a review step, the unresolved items of a score sheet, the cells of a phone step with no reading and the one filter that emptied a list have a singular of their own.
 - **console-core**: a value whose entry left the list while the form stood open keeps the name it was drawn by, marked as no longer on the list, in the `tree`, `treeMulti` and `multi` fields of `RecordForm`. A tree told it by its id, and a list of several choices drew no chip for it, so nobody could take it out.
 - **console-core**: a move or a reorder of a tree row that failed is told, whatever failed: the read the move needs first and a refusal that names fields were told by nobody, and the dialog closed as after a move that went through. `useRecordTreeMoves` runs the whole of a write as a mutation of its own (`meta.noForm`), which `createConsoleQueryClient` tells in the dialog with the fields' sentences, and takes `onFailed`, by which a generated tree screen reads the tree again. It needs a `QueryClientProvider` over it, which every console has.
 - **console-core**: a refused reorder of a list or a tree, or a refused move, no longer stands in the browser's log as an error nobody handled.
