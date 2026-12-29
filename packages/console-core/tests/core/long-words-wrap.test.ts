@@ -22,6 +22,14 @@ describe("words longer than the box they stand in", () => {
     for (const word of badge.replace("@apply", "").replace(";", "").trim().split(/\s+/)) expect(word).toMatch(/^in-\[\[data-slot=field-detail-value\]\]:/);
   });
 
+  // The height is free, so the line decides it: the 20px a record's text stands on drew a badge of one line 26px high.
+  it("leave a badge of one line at its 22px in a record's field", () => {
+    const badge = rule("data-p-console-record-badges");
+    const step = (utility: string) => Number(new RegExp(`\\[data-slot=status-badge\\]\\]:!?${utility}-([\\d.]+)(?=\\s|;)`).exec(badge)?.[1]) * 4;
+    const border = 1;
+    expect(step("leading") + 2 * step("py") + 2 * border).toBe(step("min-h"));
+  });
+
   it("go on over more lines in a chip, whose remove control keeps its size", () => {
     const chip = rule("data-s-console-chip-field");
     for (const declared of ["!h-auto", "!min-h-5", "!max-w-full", "!shrink", "!whitespace-normal", "wrap-anywhere"]) {

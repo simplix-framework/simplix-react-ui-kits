@@ -96,14 +96,16 @@ export const recordBadgeHueStyle = defineSlotStyle({
 /**
  * The badges that are the whole of a value. In a record's field a badge longer than the column goes on over
  * more lines, as a text does: kept on one, the end of its words was cut at the edge of the record. Its corners
- * stay those of a badge of one line. In a list's cell, and beside a text, a badge keeps its words on one line.
+ * stay those of a badge of one line, and so does its height where one line holds its words: a 16px line, 2px over and
+ * under it and the border make the 22px every other badge has, where the record's own line height would make 26. In a
+ * list's cell, and beside a text, a badge keeps its words on one line.
  */
 export const recordBadgesStyle = defineSlotStyle({
   slot: "console-record-badges",
   as: "part",
   base:
     "in-[[data-slot=field-detail-value]]:max-w-full in-[[data-slot=field-detail-value]]:[&_[data-slot=console-record-badge-hue]]:max-w-full in-[[data-slot=field-detail-value]]:[&_[data-slot=status-badge]]:max-w-full " +
-    "in-[[data-slot=field-detail-value]]:[&_[data-slot=status-badge]]:!h-auto in-[[data-slot=field-detail-value]]:[&_[data-slot=status-badge]]:min-h-5.5 in-[[data-slot=field-detail-value]]:[&_[data-slot=status-badge]]:!py-0.5 in-[[data-slot=field-detail-value]]:[&_[data-slot=status-badge]]:!rounded-[0.6875rem] " +
+    "in-[[data-slot=field-detail-value]]:[&_[data-slot=status-badge]]:!h-auto in-[[data-slot=field-detail-value]]:[&_[data-slot=status-badge]]:min-h-5.5 in-[[data-slot=field-detail-value]]:[&_[data-slot=status-badge]]:!py-0.5 in-[[data-slot=field-detail-value]]:[&_[data-slot=status-badge]]:!leading-4 in-[[data-slot=field-detail-value]]:[&_[data-slot=status-badge]]:!rounded-[0.6875rem] " +
     "in-[[data-slot=field-detail-value]]:[&_[data-slot=status-badge]]:text-start in-[[data-slot=field-detail-value]]:[&_[data-slot=status-badge]]:!whitespace-normal in-[[data-slot=field-detail-value]]:[&_[data-slot=status-badge]]:wrap-anywhere",
   variants: {},
   defaultVariants: {},
