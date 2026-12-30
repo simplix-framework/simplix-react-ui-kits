@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { getErrorMessage, getHttpStatus, isServerBreakdown, serverMessage, unansweredRequest } from "@simplix-react/api";
 import { useTranslation } from "@simplix-react/i18n/react";
 
@@ -117,24 +117,77 @@ export function standingRefusal(refusal: SubmitRefusal, sent: Values, values: Va
   return { ...refusal, fields, paths: Object.fromEntries(standing.map((path) => [path, refusal.paths[path]!])) };
 }
 
-/** Drops the refusal of each form on screen whose submit the ended session refused. */
+/** Drops the refusal of each place on screen that shows one of the ended session. */
 const signedOutHolders = new Set<() => void>();
+
+/** How often the reader was signed in again over a screen that stood. */
+let signIns = 0;
 
 /**
  * Drops the refusals that ask the reader to sign in again. For a screen that signs the reader in again
  * over a form that still stands: the form then says nothing of a session that is back, and holds what
  * was typed to be sent once more. Every other refusal stays.
+ *
+ * <p>A command sent before that sign-in may fail only after it: a mutation answers once the reads its
+ * `onSettled` asked for are in, and those wait for the sign-in too. Its refusal of the ended session is
+ * not told either ({@link useSignedOutRefusal}).
  */
 export function dropSignedOutRefusals(): void {
+  signIns += 1;
   for (const drop of [...signedOutHolders]) drop();
+}
+
+/** Called as a command is sent; the answer says of its failure whether it is of a session the reader has since renewed. */
+function commandSent(): (error: unknown) => boolean {
+  const since = signIns;
+  return (error) => signIns !== since && isSessionExpiry(error);
+}
+
+/**
+ * For a screen that shows the refusal of a command in a place of its own, a question that stays open or
+ * a notice over a form: what the ended session refused is over once the reader is signed in again over
+ * that screen ({@link dropSignedOutRefusals}), whether the refusal stood by then or came after it.
+ * {@link useFailureSentence} words it meanwhile.
+ *
+ * ```ts
+ * const sent = useSignedOutRefusal(isSessionExpiry(refusal), () => setRefusal(undefined));
+ * const over = sent();
+ * save(values).catch((error) => (over(error) ? undefined : setRefusal(error)));
+ * ```
+ *
+ * @param standing whether the refusal on screen now is one of the ended session
+ * @param drop takes that refusal off the screen
+ * @returns called as a command is sent, it answers the question to ask of that command's failure:
+ *   whether the reader has signed in again since, so that nothing is to be told
+ */
+export function useSignedOutRefusal(standing: boolean, drop: () => void): () => (error: unknown) => boolean {
+  const latest = useRef(drop);
+  useEffect(() => {
+    latest.current = drop;
+  });
+  useEffect(() => {
+    if (!standing) return undefined;
+    const holder = () => latest.current();
+    signedOutHolders.add(holder);
+    return () => {
+      signedOutHolders.delete(holder);
+    };
+  }, [standing]);
+  return commandSent;
 }
 
 /** The refusal of a form's last submit, without what the reader has changed since. */
 export interface HeldRefusal {
   readonly refusal: SubmitRefusal | undefined;
-  /** Holds a refusal against the values the refused submit sent. */
+  /**
+   * Starts a submit: the refusal of the one before it goes. The answer holds what this submit was
+   * refused with against the values it sent, and tells nothing of a session the reader has renewed
+   * since it was sent.
+   */
+  readonly start: () => (error: unknown, refusal: SubmitRefusal, sent: Values) => void;
+  /** Holds what the form itself refused before anything was sent. */
   readonly refuse: (refusal: SubmitRefusal, sent: Values) => void;
-  /** Drops it: the next submit starts, or the reader moved to another step. */
+  /** Drops it: the reader moved to another step, or what it was refused over has changed. */
   readonly clear: () => void;
 }
 
@@ -149,13 +202,13 @@ export function useSubmitRefusal(values: Values): HeldRefusal {
   const refusal = useMemo(() => (held ? standingRefusal(held.refusal, held.sent, values) : undefined), [held, values]);
   const refuse = useCallback((next: SubmitRefusal, sent: Values) => setHeld({ refusal: next, sent }), []);
   const clear = useCallback(() => setHeld(undefined), []);
-  const signedOut = refusal?.signedOut === true;
-  useEffect(() => {
-    if (!signedOut) return undefined;
-    signedOutHolders.add(clear);
-    return () => {
-      signedOutHolders.delete(clear);
+  const sentNow = useSignedOutRefusal(refusal?.signedOut === true, clear);
+  const start = useCallback(() => {
+    clear();
+    const over = sentNow();
+    return (error: unknown, next: SubmitRefusal, sent: Values) => {
+      if (!over(error)) refuse(next, sent);
     };
-  }, [signedOut, clear]);
-  return { refusal, refuse, clear };
+  }, [clear, refuse, sentNow]);
+  return { refusal, start, refuse, clear };
 }

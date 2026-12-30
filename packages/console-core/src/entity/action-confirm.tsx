@@ -4,7 +4,8 @@ import { useTranslation } from "@simplix-react/i18n/react";
 import { ConfirmDialog } from "@simplix-react/ui";
 
 import { PACKAGE_NAMESPACE } from "./locales";
-import { failureKind, failureSentence } from "./submit-refusal";
+import { isSessionExpiry } from "./session-expiry";
+import { failureKind, failureSentence, useSignedOutRefusal } from "./submit-refusal";
 
 /**
  * A sentence the dialog draws, either fixed or written from the record it is about.
@@ -118,23 +119,32 @@ export function useActionConfirm<T>(config: ActionConfirmConfig<T>): ActionConfi
   const sent = useRef(false);
   sent.current = state.phase !== "asking";
 
+  // A question that stood under a sign-in of its own is asked again without the refusal that asked for that sign-in.
+  const sentNow = useSignedOutRefusal(state.phase === "asking" && state.signedOut === true, () => dispatch({ type: "signedIn" }));
+
   const request = useCallback((next: T) => dispatch({ type: "request", target: next }), []);
 
   const answer = useCallback(() => {
     const chosen = state.target;
     if (chosen === null || sent.current) return;
     sent.current = true;
+    const over = sentNow();
     const outcome = onConfirm(chosen);
     if (isThenable(outcome)) {
       dispatch({ type: "sent", follows: "promise" });
       outcome.then(
         () => dispatch({ type: "settled" }),
-        (error: unknown) => dispatch({ type: "refused", message: refusalNotice(refusalSentence(error, t), t(failureKind(error) ? "actionDialog.unconfirmed" : "actionDialog.refused")) }),
+        (error: unknown) =>
+          dispatch(
+            over(error)
+              ? { type: "refused" }
+              : { type: "refused", message: refusalNotice(refusalSentence(error, t), t(failureKind(error) ? "actionDialog.unconfirmed" : "actionDialog.refused")), ...(isSessionExpiry(error) ? { signedOut: true as const } : {}) },
+          ),
       );
     } else {
       dispatch({ type: "sent", follows: running === undefined ? "nothing" : "running", running });
     }
-  }, [onConfirm, running, state.target, t]);
+  }, [onConfirm, running, sentNow, state.target, t]);
 
   useEffect(() => {
     if (running !== undefined) dispatch({ type: "running", running });
@@ -199,7 +209,7 @@ export function refusalNotice(refusal: string, lead: string): string {
  * one whose verb rejected: it is open on the same record, ready for another press.
  */
 export type ConfirmState<T> =
-  | { readonly phase: "asking"; readonly target: T | null; readonly refusal?: string }
+  | { readonly phase: "asking"; readonly target: T | null; readonly refusal?: string; readonly signedOut?: true }
   | { readonly phase: "waiting"; readonly target: T; readonly follows: "promise" | "running"; readonly started: boolean };
 
 /** What moves a confirmation. */
@@ -208,7 +218,9 @@ export type ConfirmEvent<T> =
   | { readonly type: "sent"; readonly follows: "promise" | "running" | "nothing"; readonly running?: boolean }
   | { readonly type: "running"; readonly running: boolean }
   | { readonly type: "settled" }
-  | { readonly type: "refused"; readonly message: string }
+  /** Without a message the question is asked again and nothing is told: the session that refused is back. */
+  | { readonly type: "refused"; readonly message?: string; readonly signedOut?: true }
+  | { readonly type: "signedIn" }
   | { readonly type: "dismiss" };
 
 const IDLE: ConfirmState<never> = { phase: "asking", target: null };
@@ -243,7 +255,9 @@ export function confirmStep<T>(state: ConfirmState<T>, event: ConfirmEvent<T>): 
     case "settled":
       return state.phase === "waiting" && state.follows === "promise" ? IDLE : state;
     case "refused":
-      return state.phase === "waiting" && state.follows === "promise" ? { phase: "asking", target: state.target, refusal: event.message } : state;
+      return state.phase === "waiting" && state.follows === "promise" ? { phase: "asking", target: state.target, ...(event.message === undefined ? {} : { refusal: event.message }), ...(event.signedOut ? { signedOut: true as const } : {}) } : state;
+    case "signedIn":
+      return state.phase === "asking" && state.signedOut ? { phase: "asking", target: state.target } : state;
     case "dismiss":
       // A verb followed by `running` that has not reported itself running may never start (it can
       // refuse before calling anything), so the way out stays open until it does.

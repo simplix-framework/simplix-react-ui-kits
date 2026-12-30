@@ -781,7 +781,7 @@ export function RecordForm({ title, titleHidden = false, sections, notices, note
     told.current?.(form.values);
   }, [form.values]);
   // What the last submit was refused for, without what the reader has changed since.
-  const { refusal, refuse, clear: clearRefusal } = useSubmitRefusal(form.values);
+  const { refusal, start: startSubmit, refuse, clear: clearRefusal } = useSubmitRefusal(form.values);
   // Which of the form's two ways to finish is on its way, or neither.
   const [running, setRunning] = useState<{ readonly way: "submit" | "also"; readonly dialogs: number }>();
   const pending = running !== undefined;
@@ -920,7 +920,7 @@ export function RecordForm({ title, titleHidden = false, sections, notices, note
       form.showErrors();
       return;
     }
-    clearRefusal();
+    const refuseSent = startSubmit();
     form.attempt();
     const values = form.values;
     const sent = (way === "also" ? submitAlso?.onSubmit : onSubmit)?.(values);
@@ -929,7 +929,7 @@ export function RecordForm({ title, titleHidden = false, sections, notices, note
     (sent as Promise<unknown>)
       .catch((error: unknown) => {
         const refused = refusalOf(error, fieldKeys, fieldLabels, owners, t);
-        refuse(refused, values);
+        refuseSent(error, refused, values);
         // The first refused field, in drawing order, takes the reader: it regularly stands below
         // the fold, on another tab or in a folded section, where its message would not be met. A
         // refusal that marks no field is read in its notice, which takes the focus itself.
