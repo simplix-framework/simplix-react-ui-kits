@@ -10,7 +10,8 @@ import { PACKAGE_NAMESPACE } from "./locales";
 import type { Common, FieldOf } from "./record-form-field-parts";
 import { fileMark, fileTypeNames, imageFileRefusal, pictureByNameAlone, refusedOf } from "./record-form-file";
 import { FailedUploadActions, FileAction, FileDrop, FileRow, FileTile, HeldRemoval, type FailedUpload } from "./record-form-file-parts";
-import { useFieldBusy, useFieldFailed, useFieldHeld, uploadFailureText, uploadRefusesFile } from "./record-form-busy";
+import { useFieldBusy, useFieldFailed, useFieldHeld, uploadRefusesFile } from "./record-form-busy";
+import { useFileMessage } from "./use-file-message";
 import { useRecordFileApi } from "./use-record-file-api";
 import { imageInputStyle } from "./record-form.style";
 
@@ -54,7 +55,7 @@ export function ImageField({ field, common, value, onChange }: { readonly field:
   const [failed, setFailed] = useState<FailedUpload | null>(null);
   // The picture the record brought, once this edit took it out or put another in its place.
   const [held, setHeld] = useState<{ readonly id: string; readonly name: string } | null>(null);
-  const [refused, setRefused] = useState<string | null>(null);
+  const { message, say, ask } = useFileMessage();
   // What the upload answered, for the picture the field uploaded itself.
   const [stored, setStored] = useState<AttachmentRecord | null>(null);
   // The picked file of the picture the field uploaded itself, drawn from the reader's own copy: the
@@ -97,13 +98,14 @@ export function ImageField({ field, common, value, onChange }: { readonly field:
   const upload = (picked: File) => {
     const refusal = imageFileRefusal(picked, field.accept);
     if (refusal) {
-      setRefused(refusedOf(picked, refusal === "wrongType" && field.accept.typeRefusal ? field.accept.typeRefusal : t(`recordForm.image.${refusal}`, limits)));
+      say(refusedOf(picked, refusal === "wrongType" && field.accept.typeRefusal ? field.accept.typeRefusal : t(`recordForm.image.${refusal}`, limits)));
       return;
     }
     const controller = new AbortController();
     setUploading({ file: picked, controller });
     setFailed(null);
-    setRefused(null);
+    say("");
+    const told = ask(t("recordForm.image.uploadFailed"));
     const send = async () => {
       const byNameAlone = await pictureByNameAlone(picked);
       if (controller.signal.aborted) throw new DOMException("The upload was stopped.", "AbortError");
@@ -113,7 +115,7 @@ export function ImageField({ field, common, value, onChange }: { readonly field:
       (record) => {
         setUploading(null);
         if (!record) {
-          setRefused(refusedOf(picked, t("recordForm.file.notPicture", limits)));
+          say(refusedOf(picked, t("recordForm.file.notPicture", limits)));
           return;
         }
         // A picture uploaded in this edit and replaced by this one belongs to no record: nothing else would delete it.
@@ -127,13 +129,13 @@ export function ImageField({ field, common, value, onChange }: { readonly field:
         setUploading(null);
         if (controller.signal.aborted) return;
         setFailed({ file: picked, refused: uploadRefusesFile(reason) });
-        setRefused(uploadFailureText(reason, t("recordForm.image.uploadFailed"), t));
+        told(reason);
       },
     );
   };
 
   const disabled = Boolean(common.disabled);
-  const taking = disabled ? undefined : { onPick: upload, onSeveral: () => setRefused(t("recordForm.file.oneAtATime")) };
+  const taking = disabled ? undefined : { onPick: upload, onSeveral: () => say(t("recordForm.file.oneAtATime")) };
   // The picture as the reader knows it, whether this edit uploaded it or the record brought it.
   const record = known ?? (brought && brought.attachmentId === value ? brought : null);
   const name = record?.originalName ?? t("recordForm.image.stored");
@@ -158,28 +160,30 @@ export function ImageField({ field, common, value, onChange }: { readonly field:
   const remove = async () => {
     if (!known?.attachmentId) return;
     setDeleting(true);
+    const told = ask(t("recordForm.sealedFile.removeFailed"));
     try {
       await api.delete(known.attachmentId);
       setStored(null);
-      setRefused(null);
+      say("");
       onChange("");
     } catch (reason: unknown) {
-      setRefused(uploadFailureText(reason, t("recordForm.sealedFile.removeFailed"), t));
+      told(reason);
     } finally {
       setDeleting(false);
       setConfirming(false);
     }
   };
   const save = () => {
+    const told = ask(t("recordForm.file.downloadFailed"));
     fetchAttachmentBlob(address).then(
       (blob) => saveBlob(blob, savedFileName(blob, record?.originalName)),
-      (reason: unknown) => setRefused(uploadFailureText(reason, t("recordForm.file.downloadFailed"), t)),
+      (reason: unknown) => void told(reason),
     );
   };
 
   return (
     // While a picture stands here that could not be uploaded, the reason says more than the form's own word that it did not.
-    <FieldWrapper {...common} error={(failed ? refused : null) ?? common.error ?? refused ?? undefined}>
+    <FieldWrapper {...common} error={(failed ? message : "") || common.error || message || undefined}>
       <Stack gap="xs">
         {value ? (
           <FileRow mark={local && local.attachmentId === value ? <PictureThumbnail src={local.url} size="xs" /> : <AttachmentThumbnail address={address} size="xs" />} name={name} caption={record ? factsOf(record.originalName ?? undefined, record) : t("recordForm.image.kind")} taking={uploading ? undefined : taking}>
@@ -202,13 +206,13 @@ export function ImageField({ field, common, value, onChange }: { readonly field:
               onChoose={() => input.current?.click()}
               onDismiss={() => {
                 setFailed(null);
-                setRefused(null);
+                say("");
               }}
             />
           </FileRow>
         ) : null}
         {!value && !uploading && !failed ? (
-          <FileDrop name={t("recordForm.file.upload")} takes={t("recordForm.file.takes", limits)} disabled={disabled} taking={{ onPick: upload, onSeveral: () => setRefused(t("recordForm.file.oneAtATime")) }} onOpen={() => input.current?.click()} />
+          <FileDrop name={t("recordForm.file.upload")} takes={t("recordForm.file.takes", limits)} disabled={disabled} taking={{ onPick: upload, onSeveral: () => say(t("recordForm.file.oneAtATime")) }} onOpen={() => input.current?.click()} />
         ) : null}
         {held && held.id !== value ? <HeldRemoval name={held.name} onRestore={value || uploading || disabled ? undefined : () => onChange(held.id)} /> : null}
       </Stack>

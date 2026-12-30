@@ -8,7 +8,8 @@ import { PACKAGE_NAMESPACE } from "./locales";
 import type { Common, FieldOf } from "./record-form-field-parts";
 import { fileMark, fileTypeNames, heldAfterDelete, imageFileRefusal, offersUpload, pictureByNameAlone, refusedOf, sealedFieldError, sealedHeldId, sealedViewableId } from "./record-form-file";
 import { FailedUploadActions, FileAction, FileDrop, FileRow, FileTile, HeldRemoval, PickedFilePreview, type FailedUpload } from "./record-form-file-parts";
-import { useFieldBusy, useFieldFailed, useFieldHeld, uploadFailureText, uploadRefusesFile } from "./record-form-busy";
+import { useFieldBusy, useFieldFailed, useFieldHeld, uploadRefusesFile } from "./record-form-busy";
+import { useFileMessage } from "./use-file-message";
 import { useRecordFileApi } from "./use-record-file-api";
 import { imageInputStyle } from "./record-form.style";
 
@@ -37,7 +38,13 @@ export function SealedFileField({ field, common, value, onChange }: { readonly f
   const [own, setOwn] = useState<{ readonly attachmentId: string; readonly file: File } | null>(null);
   // The file the saved record named, once this edit took it out or put another in its place.
   const [heldOut, setHeldOut] = useState<{ readonly row: AttachmentRecord; readonly viewable: boolean } | null>(null);
-  const [message, setMessage] = useState("");
+  // How often the group was asked for again: a read the ended session refused is, once the reader is signed in.
+  const [again, setAgain] = useState(0);
+  const { message, say, ask } = useFileMessage(() => {
+    if (state !== "failed") return;
+    setState("loading");
+    setAgain((times) => times + 1);
+  });
   const [removing, setRemoving] = useState<AttachmentRecord | null>(null);
   const [deleting, setDeleting] = useState(false);
   const input = useRef<HTMLInputElement>(null);
@@ -55,6 +62,7 @@ export function SealedFileField({ field, common, value, onChange }: { readonly f
   useEffect(() => {
     if (!entityId) return;
     let cancelled = false;
+    const told = ask(t("recordForm.sealedFile.listFailed"));
     api.list().then(
       (listed) => {
         if (cancelled) return;
@@ -65,8 +73,8 @@ export function SealedFileField({ field, common, value, onChange }: { readonly f
       },
       (cause: unknown) => {
         if (cancelled) return;
-        setMessage(uploadFailureText(cause, t("recordForm.sealedFile.listFailed"), t));
-        setState("failed");
+        if (told(cause)) setState("failed");
+        else setAgain((times) => times + 1);
       },
     );
     return () => {
@@ -74,14 +82,14 @@ export function SealedFileField({ field, common, value, onChange }: { readonly f
     };
     // Read once for the record: the id is the one the form opened with.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [api, entityId]);
+  }, [api, entityId, again]);
 
   // What the server refuses after a message of the field's own is the newer word; a failed read
   // stays, because it alone explains why no upload is offered, and so does the reason a file here could
   // not be uploaded: what the form says of it is that it did not arrive.
   const refused = common.error;
   useEffect(() => {
-    if (refused && state !== "failed" && !failed) setMessage("");
+    if (refused && state !== "failed" && !failed) say("");
     // Keyed on the server's refusal alone: a later message of the field's own is not cleared by it.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [refused]);
@@ -99,16 +107,17 @@ export function SealedFileField({ field, common, value, onChange }: { readonly f
   const upload = async (picked: File, replaced?: AttachmentRecord) => {
     const refusal = imageFileRefusal(picked, field.accept);
     if (refusal) {
-      setMessage(refusedOf(picked, t(`recordForm.sealedFile.${refusal}`, limits)));
+      say(refusedOf(picked, t(`recordForm.sealedFile.${refusal}`, limits)));
       return;
     }
     const controller = new AbortController();
-    setMessage("");
+    const told = ask(t("recordForm.sealedFile.uploadFailed"));
+    say("");
     setFailed(null);
     setUploading({ name: picked.name, controller });
     try {
       if (await pictureByNameAlone(picked)) {
-        setMessage(refusedOf(picked, t("recordForm.file.notPicture", limits)));
+        say(refusedOf(picked, t("recordForm.file.notPicture", limits)));
         return;
       }
       if (controller.signal.aborted) return;
@@ -125,7 +134,7 @@ export function SealedFileField({ field, common, value, onChange }: { readonly f
     } catch (cause) {
       if (!controller.signal.aborted) {
         setFailed({ file: picked, refused: uploadRefusesFile(cause) });
-        setMessage(uploadFailureText(cause, t("recordForm.sealedFile.uploadFailed"), t));
+        told(cause);
       }
     } finally {
       setUploading(null);
@@ -139,7 +148,7 @@ export function SealedFileField({ field, common, value, onChange }: { readonly f
     if (viewable === target.attachmentId) setViewable(null);
     if (own?.attachmentId === target.attachmentId) setOwn(null);
     tell(heldAfterDelete(held.current, target.attachmentId ?? "", remaining));
-    setMessage("");
+    say("");
   };
 
   // The file the saved record named when the form opened is removed with the save, which commits
@@ -166,11 +175,12 @@ export function SealedFileField({ field, common, value, onChange }: { readonly f
     const target = removing;
     if (!target?.attachmentId) return;
     setDeleting(true);
+    const told = ask(t("recordForm.sealedFile.removeFailed"));
     try {
       await api.delete(target.attachmentId);
       drop(target);
     } catch (cause) {
-      setMessage(uploadFailureText(cause, t("recordForm.sealedFile.removeFailed"), t));
+      told(cause);
     } finally {
       setDeleting(false);
       setRemoving(null);
@@ -180,7 +190,7 @@ export function SealedFileField({ field, common, value, onChange }: { readonly f
   if (state === "loading") return null;
   const disabled = Boolean(common.disabled);
   const { onView } = field;
-  const several = () => setMessage(t("recordForm.file.oneAtATime"));
+  const several = () => say(t("recordForm.file.oneAtATime"));
   return (
     <FieldWrapper {...common} error={sealedFieldError(message, refused, state === "failed")}>
       <Stack gap="xs">
@@ -234,7 +244,7 @@ export function SealedFileField({ field, common, value, onChange }: { readonly f
               onChoose={() => input.current?.click()}
               onDismiss={() => {
                 setFailed(null);
-                setMessage("");
+                say("");
               }}
             >
               <PickedFilePreview file={failed.file} />
