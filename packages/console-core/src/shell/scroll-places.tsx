@@ -1,4 +1,4 @@
-import { type RefObject, useLayoutEffect } from "react";
+import { type RefObject, useCallback, useLayoutEffect, useState } from "react";
 import { useRouter, useRouterState } from "@tanstack/react-router";
 
 /** The part of a router's history the places are kept by. */
@@ -244,7 +244,11 @@ export function createScrollPlaces(history: ScreenHistory, region: () => HTMLEle
     /** Says that a screen of the present entry was drawn: a new one opens at its top, one gone back to where it was left. */
     drawn(view: StandingView = LIST): void {
       const { path, index } = entry();
-      if (standing?.path === path && standing.view.key === view.key) return;
+      if (standing?.path === path && standing.view.key === view.key) {
+        // A new form that was saved has its record now, whose row is in sight once the form is closed.
+        standing = { path, view };
+        return;
+      }
       const before = standing;
       const left = placeOf(path, view.key, index);
       standing = { path, view };
@@ -257,13 +261,20 @@ export function createScrollPlaces(history: ScreenHistory, region: () => HTMLEle
   };
 }
 
-/** What stands in the region of each router, said by the page that draws it and read by the region's places. */
-const VIEWS = new WeakMap<object, { view: StandingView; drawn?: () => void }>();
+/** What a page and the region its screens stand in say to each other. */
+interface Said {
+  /** What stands in the region, said by the page that draws it and read by the region's places. */
+  view: StandingView;
+  drawn?: () => void;
+  /** The trees that stand now, each told of a row to bring in sight. */
+  readonly trees: Set<(recordId: string) => void>;
+}
+const VIEWS = new WeakMap<object, Said>();
 
-function viewOf(history: object) {
+function viewOf(history: object): Said {
   const known = VIEWS.get(history);
   if (known) return known;
-  const made: { view: StandingView; drawn?: () => void } = { view: LIST };
+  const made: Said = { view: LIST, trees: new Set() };
   VIEWS.set(history, made);
   return made;
 }
@@ -291,6 +302,55 @@ export function useStandingView(key: string, recordId?: string): void {
       said.view = LIST;
     };
   }, [history, key, recordId]);
+}
+
+/**
+ * The record whose row a tree is to have in sight: the one that is open beside it, the one that stood in its place until
+ * it was drawn, or the last one a form or a dialog saved ({@link useShowSavedRow}).
+ */
+export function useRowInSight(activeRowId: string | null | undefined): string | undefined {
+  const router = useRouter({ warn: false }) as ReturnType<typeof useRouter> | undefined;
+  const history = router?.history;
+  // Read as the tree is drawn: the page says what stands there only after that.
+  const [row, setRow] = useState(() => activeRowId ?? (history ? VIEWS.get(history)?.view.recordId : undefined));
+  const [active, setActive] = useState(activeRowId);
+  if (active !== activeRowId) {
+    setActive(activeRowId);
+    // A record that closes is the one the reader is at, whichever was moved beside it meanwhile.
+    const at = activeRowId ?? active;
+    if (at) setRow(at);
+  }
+  useLayoutEffect(() => {
+    if (!history) return;
+    const { trees } = viewOf(history);
+    trees.add(setRow);
+    return () => void trees.delete(setRow);
+  }, [history]);
+  return row;
+}
+
+/**
+ * Answers how to say which record was just saved, for a form or a dialog that closes to the list or the tree and not to
+ * that record. A list or a tree the form had taken the place of comes back with that row in sight, and a tree that stands
+ * beside the form unfolds the way to the row and scrolls to it; a list beside the form is not moved to it. A form says
+ * it before it closes. A record that opens once it was saved needs no word, and `useRecordTreeMoves` says it of the row it
+ * moves.
+ */
+export function useShowSavedRow(): (recordId: string) => void {
+  const router = useRouter({ warn: false }) as ReturnType<typeof useRouter> | undefined;
+  const history = router?.history;
+  return useCallback(
+    (recordId) => {
+      if (!history) return;
+      const said = viewOf(history);
+      if (said.view.key !== LIST.key) {
+        said.view = { key: said.view.key, recordId };
+        said.drawn?.();
+      }
+      for (const show of said.trees) show(recordId);
+    },
+    [history],
+  );
 }
 
 /**

@@ -5,6 +5,7 @@ import { PageHeaderProvider, UIProvider } from "@simplix-react/ui";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { ConsoleContentColumn } from "../../shell/content-column";
+import { useShowSavedRow } from "../../shell/scroll-places";
 import { CrudPage, type CrudPageNavigation } from "../crud-page";
 import type { ConsoleSearch } from "../types";
 
@@ -40,6 +41,7 @@ let phone: boolean;
 /** The records in the order the server gives them now. */
 let order: string[];
 let nav: CrudPageNavigation;
+let showRow: (id: string) => void;
 let redraw: () => void;
 
 const column = () => host.querySelector("main") as HTMLElement;
@@ -69,6 +71,7 @@ function List() {
 }
 
 function Page() {
+  showRow = useShowSavedRow();
   return createElement(CrudPage, {
     spec: { title: "Visits" },
     search: Object.fromEntries(new URLSearchParams(useAddress().search)) as ConsoleSearch,
@@ -213,6 +216,18 @@ describe("a list whose record took its place", () => {
     order = ["16", ...order.filter((id) => id !== "16")];
     await does(redraw);
     expect(inSight("16")).toBe(true);
+  });
+
+  it("shows the row of a new record whose form closes to the list, which it says before it closes", async () => {
+    await open("/visits");
+    scrollTo(300);
+    await does(() => nav.showNew());
+    order = [...order, "new"];
+    await does(() => {
+      showRow("new");
+      nav.showList();
+    });
+    expect(inSight("new")).toBe(true);
   });
 
   it("is left alone once the reader moved it", async () => {

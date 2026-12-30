@@ -3,6 +3,7 @@ import { useMutation } from "@tanstack/react-query";
 import { getSiblings, TreeMoveDialog, TreeReorderDialog } from "@simplix-react/ui";
 import { useTranslation } from "@simplix-react/i18n/react";
 
+import { useShowSavedRow } from "../shell/scroll-places";
 import { PACKAGE_NAMESPACE } from "./locales";
 import type { RecordAction } from "./record-list-types";
 import { orderUpdates, settled } from "./record-list-view";
@@ -37,6 +38,8 @@ const NO_FORM_META = { noForm: true } as const;
  * The two ways a row of a tree changes its place: among its siblings, and under another parent.
  * Each is a row action that opens the base library's dialog over the tree as it is drawn.
  *
+ * <p>A row that was moved is in sight under its new parent, which the tree unfolds.
+ *
  * <p>A row with no sibling has no place to change, so its reorder is closed with the reason: the
  * dialog opened over one row and said only that there was nothing to reorder.
  *
@@ -54,12 +57,18 @@ export function useRecordTreeMoves<Row>(options: RecordTreeMovesOptions<Row>): {
   const written = async (write: () => unknown): Promise<void> => {
     await settled(mutateAsync(write));
   };
+  const showRow = useShowSavedRow();
   const parentOf = (row: Row): string | null => {
     const parent = row[parentField];
     return parent === null || parent === undefined || parent === "" ? null : String(parent);
   };
   const tree = { idField, childrenField };
-  const siblings = reordering ? getSiblings([...rows], reordering.parentId, tree) : [];
+  // The dialog starts anew with every other list it is given. The same rows read again in the same order are handed to it as
+  // they were, or the order the reader has under way would be lost to the answer of an earlier write.
+  const standing = reordering ? getSiblings([...rows], reordering.parentId, tree) : [];
+  const [siblings, setSiblings] = useState(standing);
+  const sequenceOf = (some: readonly Row[]) => some.map((row) => String(row[idField])).join("\n");
+  if (sequenceOf(standing) !== sequenceOf(siblings)) setSiblings(standing);
   const actions: RecordAction<Row>[] = [
     ...(onReorder && orderField ? [{
             type: "reorder" as const,
@@ -69,6 +78,8 @@ export function useRecordTreeMoves<Row>(options: RecordTreeMovesOptions<Row>): {
           }] : []),
     ...(onMove ? [{ type: "move" as const, label: labels.move, onClick: (row: Row) => setMoving({ id: String(row[idField]), parentId: parentOf(row) }) }] : []),
   ];
+  // Each dialog closes itself as it is pressed. Closed by the answer of its write, it would take along the one the reader
+  // opened meanwhile.
   const dialogs = (
     <>
       {reordering && onReorder && orderField ? (
@@ -87,7 +98,6 @@ export function useRecordTreeMoves<Row>(options: RecordTreeMovesOptions<Row>): {
               // left as it was writes nothing.
               const updates = orderUpdates(siblings, items, idField, orderField as keyof Row & string);
               if (updates.length > 0) await written(() => onReorder(updates, reordering.parentId));
-              setReordering(null);
             },
           }}
           getDisplayName={nameOf}
@@ -107,8 +117,10 @@ export function useRecordTreeMoves<Row>(options: RecordTreeMovesOptions<Row>): {
             parentIdField: parentField,
             getDisplayName: nameOf,
             onMove: async (id, parentId) => {
+              // Said ahead of the write, whose answer may wait until the tree was read again: the row is unfolded as it
+              // comes to stand under its new parent then, and the focus goes back to the button that opened the dialog.
+              showRow(id);
               await written(() => onMove(id, parentId));
-              setMoving(null);
             },
           }}
         />

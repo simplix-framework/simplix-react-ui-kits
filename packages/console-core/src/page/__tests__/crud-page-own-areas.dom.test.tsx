@@ -50,14 +50,14 @@ const board = () =>
     { "data-frame": "" },
     createElement(StageBoard, { label: "By stage", columns: ["a", "b", "c", "d"].map((key) => ({ key, label: key, count: rows, cards: cards(key), empty: "None" })) }),
   );
-const lanes = (label = "The day") =>
+const lanes = (label = "The day", date = "today") =>
   createElement(DayLanes, {
     label,
     lanes: Array.from({ length: rows }, (_, at) => ({ key: String(at), name: `Visitor ${at}`, accessibleName: `Visitor ${at}`, bars: [] })),
     scale: 24,
     heads: { name: "Visitor", time: "Time" },
     now: { minute: 720, label: "12:00" },
-    focus: { minute: 720, key: "today" },
+    focus: { minute: 720, key: date },
   } as never);
 
 function List() {
@@ -181,6 +181,22 @@ describe("an area of a list that scrolls by itself, once the record in the list'
     await press("7");
     expect(day()).toBeNull();
     await does(close);
+    expect([day().scrollTop, day().scrollLeft]).toEqual([1700, 40]);
+  });
+
+  it("another day's lanes stand where they open, and the first day's stay with the way back to them", async () => {
+    let date = "2026-12-30";
+    drawList = () => lanes("The day", date);
+    await open("/visits");
+    const opensAt = day().scrollLeft;
+    scroll(day(), 1700, 40);
+    await press("7");
+    date = "2026-12-31";
+    await does(() => nav.closePanel());
+    expect([day().scrollTop, day().scrollLeft]).toEqual([0, opensAt]);
+    date = "2026-12-30";
+    await does(() => history.back());
+    await does(() => history.back());
     expect([day().scrollTop, day().scrollLeft]).toEqual([1700, 40]);
   });
 
