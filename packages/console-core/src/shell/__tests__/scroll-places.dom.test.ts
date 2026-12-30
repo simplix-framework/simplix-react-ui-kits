@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { createScrollPlaces } from "../scroll-places";
 
@@ -104,7 +104,7 @@ describe("where a screen opens in the region that scrolls", () => {
     expect(region.scrollTop).toBe(800);
   });
 
-  it("waits for a screen that still reads its records, and moves nobody once it is reached", async () => {
+  it("waits for a screen that still reads its records, and is the reader's once they move the page", async () => {
     const screens = open("/policy");
     region.scrollTop = 1500;
     screens.push("/dashboard");
@@ -117,9 +117,43 @@ describe("where a screen opens in the region that scrolls", () => {
     expect(region.scrollTop).toBe(600);
     await grow(2000);
     expect(region.scrollTop).toBe(1500);
+    window.dispatchEvent(new Event("wheel"));
     region.scrollTop = 200;
     await grow(2400);
     expect(region.scrollTop).toBe(200);
+  });
+
+  it("is held a moment longer, over what the page draws above the screen and the browser makes up for, and no more after it", async () => {
+    vi.useFakeTimers();
+    const screens = open("/policy");
+    region.scrollTop = 1500;
+    screens.push("/dashboard");
+    screens.go(-1);
+    expect(region.style.overflowAnchor).toBe("none");
+    region.scrollTop = 1580;
+    await grow(2400);
+    expect(region.scrollTop).toBe(1500);
+    vi.advanceTimersByTime(1000);
+    expect(region.style.overflowAnchor).toBe("");
+    region.scrollTop = 1580;
+    await grow(2500);
+    expect(region.scrollTop).toBe(1580);
+    vi.useRealTimers();
+  });
+
+  it("is that of the box around the region while a stylesheet leaves the scrolling to it", () => {
+    const shell = document.createElement("div");
+    shell.style.overflowY = "auto";
+    document.body.append(shell);
+    shell.append(region);
+    const screens = open("/visits");
+    region.style.overflowY = "visible";
+    shell.scrollTop = 400;
+    screens.push("/dashboard");
+    expect(shell.scrollTop).toBe(0);
+    screens.go(-1);
+    expect(shell.scrollTop).toBe(400);
+    shell.remove();
   });
 
   it("is let go of once the reader moves the page before it is reached", async () => {

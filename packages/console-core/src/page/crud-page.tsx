@@ -6,6 +6,7 @@ import { RecordPaneContext } from "../layout/record-pane";
 import type { TileFilters } from "../layout";
 
 import { TileFacetsProvider, tileFacets } from "../entity/tile-facets";
+import { useStandingView } from "../shell/scroll-places";
 import { ConsolePage } from "./console-page";
 import type { DetailPresentationSwitchProps } from "./detail-presentation-switch";
 import { useDetailWidthLimits, type DetailWidth } from "./detail-width";
@@ -172,6 +173,10 @@ export function CrudPage({
   // record under an open dialog stays for the same reason (`useHoldRecordPlace`).
   const { narrow, asPage } = useRecordOnPhone(openFormOf(nav.view, nav.selectedId));
   const shown = asPage ? "page" : (presentation ?? defaults.detailPresentation);
+  // What is drawn in the list's place is a screen of its own to the region that scrolls: it opens at its top, and the
+  // list stands where it was left once it is closed, with the row of the record in sight.
+  const inPlaceOfList = shown === "page" && nav.view !== "list";
+  useStandingView(inPlaceOfList ? `${nav.view}:${nav.selectedId ?? ""}` : "", inPlaceOfList ? nav.selectedId : undefined);
   const widthLimits = useDetailWidthLimits(shown);
   // `?q=`, from a link that opens the list searched (the console's search): typed into the list's
   // search box once, so the rows are the search the link named.
