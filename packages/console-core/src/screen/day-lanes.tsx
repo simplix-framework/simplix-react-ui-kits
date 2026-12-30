@@ -147,7 +147,7 @@ export function DayLanes({ label, lanes, scale, heads, now, focus, selectedKey, 
         const frameTone = lane.frame?.look === "dashed" ? markColor(lane.frame.tone ?? "neutral") : undefined;
         const peeking = lane.key === peekKey;
         return (
-          <div role="row" key={lane.key} data-lane={lane.key} style={tracks} {...partAttributes(dayLaneRowStyle, { selected: selected ? "true" : "false" })}>
+          <div role="row" key={lane.key} data-lane={lane.key} data-focus-key={`day-lanes/${lane.key}`} style={tracks} {...partAttributes(dayLaneRowStyle, { selected: selected ? "true" : "false" })}>
             <Popover open={peeking && peek !== undefined} onOpenChange={(open) => (open ? undefined : onPeek?.(null))}>
               <PopoverAnchor asChild>
                 <button type="button" role="cell" aria-label={lane.accessibleName} aria-current={selected ? "true" : undefined} onClick={() => onOpen?.(lane.key)} {...partAttributes(dayLaneNameStyle, { pressable: "true", selected: selected ? "true" : "false" })}>

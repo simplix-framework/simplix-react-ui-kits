@@ -157,7 +157,7 @@ export function StageBoard({ label, columns, motionKey = 0 }: StageBoardProps) {
 
 function StageCardItem({ card }: { readonly card: StageCard }) {
   return (
-    <li className="shrink-0" {...slotAttributes(stageCardFrameStyle, { dimmed: Boolean(card.dimmed) })}>
+    <li className="shrink-0" data-focus-key={`stage-board/${card.key}`} {...slotAttributes(stageCardFrameStyle, { dimmed: Boolean(card.dimmed) })}>
       <button
         type="button"
         aria-current={card.selected ? "true" : undefined}

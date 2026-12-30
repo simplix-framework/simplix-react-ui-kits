@@ -92,6 +92,15 @@ function rowOf(column: HTMLElement | null, recordId: string): HTMLElement | unde
   return [...(column?.querySelectorAll<HTMLElement>("[data-testid]") ?? [])].find((one) => names.includes(one.dataset.testid ?? ""));
 }
 
+/**
+ * The row that holds the focus and names itself (`data-focus-key`), as the framework gives it back once the record it opened is
+ * closed: what was done in the record may have moved it away from the place its box is held at.
+ */
+function rowHeldIn(column: HTMLElement): HTMLElement | undefined {
+  const row = document.activeElement?.closest<HTMLElement>("[data-focus-key]");
+  return row && column.contains(row) ? row : undefined;
+}
+
 /** Whether any of a row shows in the box that scrolls it. */
 function showsIn(scroller: HTMLElement, row: HTMLElement): boolean {
   const [box, one] = [scroller.getBoundingClientRect(), row.getBoundingClientRect()];
@@ -203,6 +212,7 @@ export function createScrollPlaces(history: ScreenHistory, region: () => HTMLEle
     const settle = () => {
       const areas = holds.size > 1 ? areasOf(column) : undefined;
       for (const [name, hold] of holds) hold.settle(name === REGION ? (scrollerOf(column) ?? column) : areas?.get(name), whenOver);
+      rowHeldIn(column)?.scrollIntoView?.({ block: "nearest" });
     };
     const redrawn = new MutationObserver(settle);
     settle();
