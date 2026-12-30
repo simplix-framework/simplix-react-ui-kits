@@ -257,7 +257,9 @@ describe("the rows of an image field", () => {
     await vi.waitFor(() => expect(form.textContent).toContain("recordForm.file.notPicture"));
     expect(upload).not.toHaveBeenCalled();
     expect(form.querySelector('[data-state="uploading"]')).toBeNull();
-    expect(action(form, "upload")).not.toBeNull();
+    // The row offers another file in its place, or to be cleared.
+    expect(action(form, "replace")).not.toBeNull();
+    expect(action(form, "dismiss")).not.toBeNull();
     configureAttachmentTransport({ fetchBlob });
   });
 

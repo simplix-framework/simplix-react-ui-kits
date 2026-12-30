@@ -105,9 +105,15 @@ export function SealedFileField({ field, common, value, onChange }: { readonly f
   const limits = { types: fileTypeNames(field.accept.mimeTypes).join(" · "), size: formatBytes(field.accept.maxFileSize) };
   // `replaced` is the row a file was dropped on: the new file takes its place once it is stored, never before.
   const upload = async (picked: File, replaced?: AttachmentRecord) => {
+    // A file refused here stands in the field as one the server refused does: the reader gave it to the record, and a save
+    // sent past it would write the record without a word of it.
+    const refuse = (reason: string) => {
+      setFailed({ file: picked, refused: true });
+      say(refusedOf(picked, reason));
+    };
     const refusal = imageFileRefusal(picked, field.accept);
     if (refusal) {
-      say(refusedOf(picked, t(`recordForm.sealedFile.${refusal}`, limits)));
+      refuse(t(`recordForm.sealedFile.${refusal}`, limits));
       return;
     }
     const controller = new AbortController();
@@ -117,7 +123,7 @@ export function SealedFileField({ field, common, value, onChange }: { readonly f
     setUploading({ name: picked.name, controller });
     try {
       if (await pictureByNameAlone(picked)) {
-        say(refusedOf(picked, t("recordForm.file.notPicture", limits)));
+        refuse(t("recordForm.file.notPicture", limits));
         return;
       }
       if (controller.signal.aborted) return;
