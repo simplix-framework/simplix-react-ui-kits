@@ -1,5 +1,5 @@
 import { ArrowRightIcon, HistoryIcon, SearchIcon, TriangleAlertIcon } from "lucide-react";
-import { Fragment, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
+import { Fragment, useMemo, useState, type KeyboardEvent, type ReactNode } from "react";
 import { useTranslation } from "@simplix-react/i18n/react";
 import {
   Command,
@@ -259,21 +259,6 @@ export function ConsoleCommandPalette({ open, onOpenChange, commands, records, r
     onOpenChange(next);
   };
 
-  // The control that opened the palette, read before the dialog moves the focus into its field, so
-  // closing it puts the reader back where they were (the bar's field, the phone's glyph, a row).
-  const opener = useRef<HTMLElement | null>(null);
-  useLayoutEffect(() => {
-    if (!open) return;
-    const active = document.activeElement;
-    opener.current = active instanceof HTMLElement && active !== document.body ? active : null;
-  }, [open]);
-  const returnFocus = (event: Event) => {
-    const control = opener.current;
-    if (!control?.isConnected) return;
-    event.preventDefault();
-    control.focus();
-  };
-
   const go = (href: string) => (navigate ? navigate(href) : window.location.assign(href));
   // A new tab opens the address under the path the app is mounted at, which the router adapter knows.
   const router = useRouter();
@@ -350,7 +335,6 @@ export function ConsoleCommandPalette({ open, onOpenChange, commands, records, r
       <DialogContent
         flush
         showCloseButton={false}
-        onCloseAutoFocus={returnFocus}
         className="top-[12vh] w-[min(640px,92vw)] translate-y-0 sm:max-w-[640px]"
         {...partAttributes(paletteStyle, {})}
       >

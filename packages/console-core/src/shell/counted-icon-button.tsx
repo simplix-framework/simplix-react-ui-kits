@@ -1,10 +1,10 @@
-import type { ReactNode } from "react";
+import { type ComponentPropsWithoutRef, forwardRef, type ReactNode } from "react";
 import { Badge, Button } from "@simplix-react/ui";
 import { partAttributes } from "@simplix-react/ui/design";
 import { countedButtonStyle, countedCountStyle } from "./counted-icon-button.style";
 
 /** Props for {@link CountedIconButton}. */
-export interface CountedIconButtonProps {
+export interface CountedIconButtonProps extends Omit<ComponentPropsWithoutRef<"button">, "children" | "className" | "aria-label" | "onClick"> {
   /** How many are waiting. At zero the count is not drawn at all. */
   readonly count: number;
   /**
@@ -15,8 +15,8 @@ export interface CountedIconButtonProps {
   readonly partial?: boolean;
   /** What the control is called, for a reader who is not looking at the glyph. */
   readonly label: string;
-  /** What pressing it does. */
-  readonly onClick: () => void;
+  /** What pressing it does; left to the trigger of an overlay it is drawn as. */
+  readonly onClick?: ComponentPropsWithoutRef<"button">["onClick"];
   /** The glyph. */
   readonly children: ReactNode;
 }
@@ -43,14 +43,18 @@ export function countBadgeText(count: number, partial = false): string | undefin
  * <p><b>The chrome's own shape is not a prop.</b> The button is quiet and glyph-sized and the count
  * is destructive-red, because a count pinned to a mark in the chrome means 「this is waiting for
  * you」; a caller that wanted another shape would be asking for a different control.
+ *
+ * <p>It takes what the trigger of an overlay hands its child (`asChild`), the ref included, so it
+ * is the button that says that something opened, and the one the focus comes back to.
  */
-export function CountedIconButton({ count, partial = false, label, onClick, children }: CountedIconButtonProps) {
+export const CountedIconButton = forwardRef<HTMLButtonElement, CountedIconButtonProps>(({ count, partial = false, label, children, ...rest }, ref) => {
   const badge = countBadgeText(count, partial);
   return (
     <Button
+      ref={ref}
       variant="ghost"
       size="icon-sm"
-      onClick={onClick}
+      {...rest}
       aria-label={label}
       className="relative"
       {...partAttributes(countedButtonStyle, {})}
@@ -71,4 +75,6 @@ export function CountedIconButton({ count, partial = false, label, onClick, chil
       )}
     </Button>
   );
-}
+});
+
+CountedIconButton.displayName = "CountedIconButton";
