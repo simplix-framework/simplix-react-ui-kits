@@ -8,6 +8,7 @@ Object.assign(globalThis, {
   localStorage: { getItem: (k: string) => memory.get(k) ?? null, setItem: (k: string, v: string) => memory.set(k, v), removeItem: (k: string) => memory.delete(k) },
 });
 const { ConsolePage } = await import("../console-page");
+const { CrudPage } = await import("../crud-page");
 
 describe("the console page's order", () => {
   it("draws the figure tiles first and the notices directly under them", () => {
@@ -29,5 +30,21 @@ describe("the console page's order", () => {
     expect(cards).toBeGreaterThan(-1);
     expect(cards).toBeLessThan(notice);
     expect(notice).toBeLessThan(body);
+  });
+
+  it("draws the line over figures that could not be read again above the tiles, and no card a reader could put away", () => {
+    const html = renderToStaticMarkup(
+      createElement(CrudPage, {
+        spec: { title: "Jobs", tiles: [{ key: "failed", label: "Failed", value: 2, counted: false }] },
+        search: {},
+        onNavigate: () => {},
+        notices: [{ key: "figures-kept", kind: "warning", when: true, title: "Figures unread", kept: { at: 1_700_000_000_000 } }],
+        renderList: () => createElement("div", { "data-testid": "body" }, "rows"),
+        renderDetail: () => null,
+      }),
+    );
+    expect(html.indexOf('data-part="console-kept-read"')).toBeGreaterThan(-1);
+    expect(html.indexOf('data-part="console-kept-read"')).toBeLessThan(html.indexOf(">Failed<"));
+    expect(html).not.toContain("Figures unread");
   });
 });

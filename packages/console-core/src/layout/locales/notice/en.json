@@ -11,5 +11,11 @@
     "hide": "Hide the \"{{title}}\" card",
     "hideShort": "Hide",
     "show": "Show again"
+  },
+  "kept": {
+    "readAt": "This could not be refreshed. What you see was loaded at {{time}}.",
+    "readEarlier": "This could not be refreshed. What you see was loaded earlier.",
+    "refreshed": "Refreshed.",
+    "retry": "Try again"
   }
 }

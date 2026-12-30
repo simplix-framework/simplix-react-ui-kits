@@ -1,6 +1,7 @@
 import { useTranslation } from "@simplix-react/i18n/react";
 import type { UseCrudListResult } from "@simplix-react/ui";
 
+import type { KeptRead } from "../notice/kept-read-notice";
 import { listTotal, type ListTotalSource } from "./list-total";
 import { PACKAGE_NAMESPACE } from "./locales";
 import { useWaitedLong } from "./use-waited-long";
@@ -34,6 +35,18 @@ export function useListWait(list: ListWaitSource): ListWait {
     total: counting ? undefined : listTotal(list),
     totalPages: counting ? list.pagination.page : list.pagination.totalPages,
   };
+}
+
+/** What {@link keptRowsOf} reads of a list. */
+export type KeptRowsSource = Pick<UseCrudListResult<unknown>, "error" | "data" | "answeredAt" | "retry">;
+
+/**
+ * The rows a list still draws after a read of them failed, for the line that says so
+ * (`KeptReadNotice`); `undefined` while its last read answered. A list with no row to keep says the
+ * failure in the table's place.
+ */
+export function keptRowsOf(list: KeptRowsSource): KeptRead | undefined {
+  return list.error !== null && list.data.length > 0 ? { at: list.answeredAt, retry: list.retry } : undefined;
 }
 
 /**

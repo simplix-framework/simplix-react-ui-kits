@@ -37,6 +37,22 @@ One standard holds for every card list. A list drawn as cards (`presentation="ca
 
 A changed search, chip, sort or page keeps the rows the list had until the server answers, and `RecordList` says so once 300 ms have passed: the rows stand one step back and stay pressable, the total and the pages of the question before are drawn as unknown, and a screen reader hears one line. A turned page and a changed sort leave the total as it is, so it stands. An answer that comes sooner changes nothing on the way, and the same request sent again in the background is never told. The list reads it from `isReadingAnew` and `isCountingAnew` of `useCrudList`, so a screen passes nothing. A part of a screen's own that keeps what it had, such as a board, follows the same wait with `useWaitedLong(waiting)`.
 
+## When a list cannot be read again
+
+A read that fails over rows the list already holds leaves them in use, with their total and their pages, under one line: that they were not refreshed, when they were read, and `Try again`. A list with no row to keep says in the table's place that it could not be loaded. The line comes once the read has given up its own retries, so a background read that answers at its second attempt says nothing. It stands still while the read is asked again, goes with the answer, and is read out once. An entity's list and tree, the record beside them and the figures of `useFigureTiles` draw it by themselves.
+
+A part a screen reads by itself hands the failure on:
+
+| Part | What the screen passes |
+| --- | --- |
+| `RecordList` over `rows` | `rowsFailure={read.isError ? { onRetry: read.refetch, at: read.data ? read.dataUpdatedAt : undefined } : undefined}` |
+| `RecordTree` | `failure`, of the same form |
+| `DashboardReadState` | `kept={keptReadOf(read)}` |
+| A page whose figures come from one read | `kept: keptReadOf(read)` in its `spec` |
+| Anything else | `<KeptReadNotice read={keptReadOf(read, another)} />` over it, always mounted |
+
+`keptReadOf` counts the queries that failed with an answer to keep, takes the moment of the oldest and reads all of them again. A query that failed with nothing to draw is told by the screen itself.
+
 ## Columns the reader picks
 
 A list's filter bar offers a menu of its columns, which stays open while columns are pressed and whose last entry brings the list's first look back. The columns that name the row cannot be switched off: the ones the screen marks `hideable: false`, else the leading one. A product keeps what its readers change by giving the framework a store above the shell (`ColumnChoiceProvider` with `browserColumnChoices("<app>.columns:<account id>")`, both from `@simplix-react/ui`), and each list keeps its changes in it under its `viewKey`. Name every list of such a product: the key derived from the columns changes with them, and a release that adds a column would forget the reader's choice of that list.

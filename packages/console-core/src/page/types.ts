@@ -3,7 +3,7 @@ import type { CrudListFilters, CrudNavigateOptions, CrudSearch } from "@simplix-
 import type { PageTimeRangeSlot } from "../datetime/page-time-range";
 
 import type { SettingsTile, TileFilters } from "../layout";
-import type { DismissibleNoticeKind, NoticeCardAction } from "../notice";
+import type { DismissibleNoticeKind, KeptRead, NoticeCardAction } from "../notice";
 
 /**
  * What one page departs from the pattern in.
@@ -228,6 +228,12 @@ export interface PageSpec {
   readonly backParams?: Readonly<Record<string, string>>;
   /** The header's action buttons — the primary create, a save, an export. */
   readonly actions?: ReactNode;
+  /**
+   * Set while what the page draws under its header is an earlier answer, since the read after it failed
+   * (`keptReadOf` makes it from the queries): one line over the figures says as of when they stand and
+   * offers to read again. A read that failed with nothing to draw is a notice or a banner of the page.
+   */
+  readonly kept?: KeptRead;
   readonly tiles?: readonly SettingsTile[];
   /** The most tiles to a row; absent, the row holds as many as fit in the page column, up to five. */
   readonly tilesColumns?: 1 | 2 | 3 | 4 | 5;

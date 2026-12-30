@@ -35,7 +35,8 @@ import { missingTileFacets, useTileFacets } from "./tile-facets";
 import { namingColumnKeys, tableColumnsOf } from "./column-priority";
 import { quickSearchIconStyle } from "./list-quick-search.style";
 import { useRememberedView } from "./list-view-memory";
-import { ListWaitStatus, useListWait } from "./list-wait";
+import { KeptReadNotice } from "../notice/kept-read-notice";
+import { keptRowsOf, ListWaitStatus, useListWait } from "./list-wait";
 import {
   ACTION_CELL_INSET,
   ACTION_WIDTH,
@@ -85,9 +86,13 @@ const NO_ROWS: readonly never[] = [];
 /** The marked row of a list, drawn as a table row or as a card. */
 const ACTIVE_ROW = '[data-part-active="true"], [data-slot="crud-card"][data-active="true"]';
 
+/** What stands for the error of a read a screen made itself, of which the list is told that it failed and no more. */
+const ROWS_UNREAD = new Error("The rows could not be read");
+
 export function RecordList<Row>({
   rows = NO_ROWS,
   rowsLoading = false,
+  rowsFailure,
   list: serverList,
   columns,
   rowId,
@@ -132,7 +137,11 @@ export function RecordList<Row>({
   // A cursor window states no total, so neither the count nor the pager has anything true to say.
   const on = (feature: keyof RecordListFeatures) =>
     more !== undefined && (feature === "count" || feature === "pagination") ? false : features[feature] !== false;
-  const useRows = useMemo<ListHook<Row>>(() => () => ({ data: [...rows], total: rows.length, isLoading: rowsLoading, error: null }), [rows, rowsLoading]);
+  const { onRetry: readRows, at: rowsReadAt } = rowsFailure ?? {};
+  const useRows = useMemo<ListHook<Row>>(
+    () => () => ({ data: [...rows], total: rows.length, isLoading: rowsLoading, error: readRows ? ROWS_UNREAD : null, refetch: readRows, answeredAt: rowsReadAt }),
+    [rows, rowsLoading, readRows, rowsReadAt],
+  );
   const clientList = useCrudList(useRows, { stateMode: "client", filterMode: "immediate", defaultPageSize: more ? Number.MAX_SAFE_INTEGER : pageSize });
   const list = serverList ?? clientList;
   // A record opened from elsewhere (a notice, a link) marks its row wherever it stands in the page, which may be far
@@ -371,6 +380,7 @@ export function RecordList<Row>({
           );
         }}
       </CardModeAware>
+      <KeptReadNotice read={keptRowsOf(list)} place={nested ? "between" : "card"} />
       <CrudList.Table<Row>
         data={list.data}
         rowId={rowId}

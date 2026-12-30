@@ -1,6 +1,7 @@
 import { useMemo, useState, type ReactNode } from "react";
 import { ChipFilter, CrudTree, EmptyState, QueryFallback, useFilterBarState, type RowActionDef } from "@simplix-react/ui";
 
+import { KeptReadNotice } from "../notice/kept-read-notice";
 import { useConsoleOnAPhone } from "../shell/phone-window";
 import { useRowInSight } from "../shell/scroll-places";
 import { toRowAction, type RecordAction, type RecordColumn } from "./record-list";
@@ -64,9 +65,10 @@ export interface RecordTreeProps<Row> {
   /**
    * Set while the read of the rows failed. With no row read, the tree's place says that they could not
    * be loaded and offers to read again (`onRetry`, usually the query's `refetch`): an empty tree would
-   * say that there are none. Rows of an earlier answer stay drawn.
+   * say that there are none. Rows of an earlier answer stay drawn, under one line that says that they
+   * were not refreshed, and as of when they stand where `at` (the query's `dataUpdatedAt`) says it.
    */
-  readonly failure?: { readonly onRetry: () => void };
+  readonly failure?: { readonly onRetry: () => unknown; readonly at?: number };
   /** What a tree with no row says, once the read has answered. */
   readonly empty?: { readonly title: string; readonly description?: string };
 }
@@ -160,6 +162,7 @@ export function RecordTree<Row>({
         {on("search") ? <CrudTree.Search placeholder={searchPlaceholder} /> : null}
         {on("expand") ? <CrudTree.ExpandToggle /> : null}
       </CrudTree.Toolbar>
+      <KeptReadNotice read={failure && rows.length > 0 && !isLoading ? { at: failure.at, retry: failure.onRetry } : undefined} />
       <CrudTree.TableCard fill>
         {nothing ? (
           <EmptyState title={nothing.title} description={nothing.description} className="!border-0" />

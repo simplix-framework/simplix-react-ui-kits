@@ -164,13 +164,37 @@ describe("a record that is not there", () => {
     expect(button("common.close")).toBeTruthy();
   });
 
-  it("keeps what it had read under the notice when only a later read failed", async () => {
-    const read = vi.fn<Read>().mockResolvedValueOnce({ name: "Card 1" }).mockRejectedValue(answered(500));
+});
+
+describe("a record that was read and could not be read again", () => {
+  const keptLine = () => pane()?.querySelector('[data-part="console-kept-read"]');
+  async function openThenFail(status: number) {
+    const read = vi.fn<Read>().mockResolvedValueOnce({ name: "Card 1" }).mockRejectedValue(answered(status));
     await open(read, { mode: "view" });
+    expect(keptLine()).toBeNull();
     await act(async () => void (await pageClient.refetchQueries()));
     await settle();
+    return read;
+  }
+
+  it("stays with its sections and its verbs under the line that says so, with the retry, and never says it could not be read", async () => {
+    const read = await openThenFail(500);
     expect(title()).toBe("Card 1");
     expect(pane()?.textContent).toContain("About the card");
-    expect(pane()?.textContent).toContain("This card could not be read");
+    expect(button("Edit")).toBeTruthy();
+    expect(pane()?.textContent).not.toContain("This card could not be read");
+    expect(keptLine()?.textContent).toContain("kept.readAt");
+    read.mockResolvedValue({ name: "Card 1 again" });
+    await act(async () => button("kept.retry")?.click());
+    await settle();
+    expect(title()).toBe("Card 1 again");
+    expect(keptLine()).toBeNull();
+  });
+
+  it("offers no retry where the record is gone by now, which a second read answers the same", async () => {
+    await openThenFail(404);
+    expect(pane()?.textContent).toContain("About the card");
+    expect(keptLine()?.textContent).toContain("kept.readAt");
+    expect(button("kept.retry")).toBeUndefined();
   });
 });

@@ -4,6 +4,8 @@ export { MonoBlock } from "./mono-block";
 export type { MonoBlockProps } from "./mono-block";
 export { NoticeBox } from "./notice-box";
 export type { NoticeBoxProps, NoticeBoxTone } from "./notice-box";
+export { KeptReadNotice, keptReadOf } from "./kept-read-notice";
+export type { KeptRead, KeptReadNoticeProps, KeptReadSource } from "./kept-read-notice";
 export { NoticeCard } from "./notice-card";
 export { NoticeDeclaration } from "./notice-declaration";
 export type { DeclaredNotice, NoticeDeclarationProps } from "./notice-declaration";

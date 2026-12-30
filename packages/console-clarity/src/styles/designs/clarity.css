@@ -2499,6 +2499,15 @@
   :where([data-part="console-manual-zoom-title"])[data-part][data-p-console-manual-zoom-title] {
     @apply text-sm font-normal;
   }
+  :where([data-part="console-kept-read"])[data-part][data-p-console-kept-read] {
+    @apply min-w-0;
+  }
+  :where([data-part="console-kept-read"][data-part-place="over"])[data-part][data-p-console-kept-read] {
+    @apply pb-2.5;
+  }
+  :where([data-part="console-kept-read"][data-part-place="card"])[data-part][data-p-console-kept-read] {
+    @apply px-3 pb-2.5;
+  }
   :where([data-part="console-notice-box-card"])[data-part][data-p-console-notice-box-card] {
     @apply rounded-[var(--radius-control)] border p-3;
   }

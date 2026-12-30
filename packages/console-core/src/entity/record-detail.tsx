@@ -23,10 +23,11 @@ import { CountedTab } from "../layout/page-tabs";
 import { PACKAGE_NAMESPACE as LAYOUT_NAMESPACE } from "../layout/locales";
 import { PeekTitleContext } from "../layout/peek-body";
 import { useLowPhoneWindow } from "../layout/low-phone-window";
-import { RecordPaneContext, useUnreadRead } from "../layout/record-pane";
+import { RecordPaneContext, useKeptRecordRead, useUnreadRead } from "../layout/record-pane";
 import { UnreadableRecord } from "../layout/unreadable-record";
 import { useSteadyDialogHeight } from "../layout/use-steady-dialog-height";
-import { READ_FAILED_NOTICE_KEY, raisedRecordNotices, RecordNote, RecordNoticeMenu, RecordNotices, RecordVerbButton, RecordVerbs, standingNoticeKeys, verbAsBarAction, type RecordVerb } from "./record-blocks";
+import { KeptReadNotice } from "../notice/kept-read-notice";
+import { READ_FAILED_NOTICE_KEY, raisedRecordNotices, RecordNote, RecordNoticeMenu, RecordNotices, RecordVerbButton, RecordVerbs, standingNoticeKeys, verbAsBarAction, type RecordNotice, type RecordVerb } from "./record-blocks";
 import { RecordComparison } from "./record-comparison";
 import { PermissionMatrix } from "./permission-matrix";
 import {
@@ -246,7 +247,8 @@ function oneLineFoot(foot: ReactNode, oneLine: boolean): ReactNode {
  *
  * <p>A record whose read failed (a notice keyed `read-failed`) and left nothing to draw is its title,
  * the reason (not there, out of the reader's range, or not read, with the retry) and the way back,
- * with no section and no action. One that holds an earlier answer keeps it under the notice.
+ * with no section and no action. One that holds an earlier answer keeps it, with its verbs, under one
+ * line that says as of when it stands.
  */
 export function RecordDetail({
   title,
@@ -278,9 +280,15 @@ export function RecordDetail({
   const zone = useScreenTimeZone();
   const { t: tTiles } = useTranslation(LAYOUT_NAMESPACE + "/tiles");
   // A record that was never read has nothing under its sections: it says why instead of listing their titles.
-  const unreadRead = useUnreadRead(useContext(RecordPaneContext)?.recordId);
+  const recordId = useContext(RecordPaneContext)?.recordId;
+  const unreadRead = useUnreadRead(recordId);
+  const keptRead = useKeptRecordRead(recordId);
   // A notice its screen gave an action of its own keeps its words and that action.
-  const unread = raisedRecordNotices(notices).some((notice) => notice.key === READ_FAILED_NOTICE_KEY && !notice.action) ? unreadRead : undefined;
+  const saysUnread = (notice: RecordNotice) => notice.key === READ_FAILED_NOTICE_KEY && !notice.action;
+  const readFailed = raisedRecordNotices(notices).some(saysUnread);
+  const unread = readFailed ? unreadRead : undefined;
+  // Over what an earlier read answered, "could not be loaded" is not true: the line says as of when it stands.
+  const kept = readFailed ? keptRead : undefined;
   // Read over another screen, the record can stand in a dialog titled by its very name: the head
   // then draws what the title does not say (the status, the figures) and not the name again. A
   // dialog titled by other words, or by none, leaves the name where it is.
@@ -426,7 +434,8 @@ export function RecordDetail({
     >
       <Stack gap="sm" {...partAttributes(recordBodyStyle, {})}>
         {/* Above the body whether or not tabs follow: a notice explains the fields under it, so it is read first. */}
-        <RecordNotices notices={notices} />
+        <KeptReadNotice read={kept} />
+        <RecordNotices notices={kept ? notices?.filter((notice) => !saysUnread(notice)) : notices} />
         <FieldEnumsProvider value={fieldEnums}>{body}</FieldEnumsProvider>
         <Flex justify="end">
           <RecordVerbs verbs={verbs} end />

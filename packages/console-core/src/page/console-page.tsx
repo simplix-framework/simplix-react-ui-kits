@@ -12,7 +12,7 @@ import {
 import { Badge, Button, Flex } from "@simplix-react/ui";
 import { Container, Heading } from "@simplix-react/ui";
 import { PageTimeRange } from "../datetime/page-time-range";
-import { NoticeCard, UnbuiltTab } from "../notice";
+import { KeptReadNotice, NoticeCard, UnbuiltTab } from "../notice";
 import { PhoneScreenColumn, useConsoleOnAPhone } from "../shell";
 import { usePageBackLink } from "./page-back";
 import { PageMeta } from "./page-meta";
@@ -223,6 +223,7 @@ export function ConsolePage({
 
   return capped(
     <Stack flex={!flowing} gap="md">
+      <KeptReadNotice read={spec.kept} />
       {tiles}
       {/* The notices sit directly under the figures: a notice reads as being about the figures it
           follows, never as a banner the figures hang under. */}
