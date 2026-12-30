@@ -306,10 +306,12 @@ const BADGE_WRAPS = "in-data-[record-cell=wrap]:flex-wrap";
 
 /**
  * A linked name in a record's field, which wraps as the text of the field does. A button keeps its words on
- * one line, so a long name ran out of the record, where a list's cell cuts it with an ellipsis.
+ * one line, so a long name ran out of the record, where a list's cell cuts it with an ellipsis. An address holds no
+ * space to break at: `wrap-anywhere` counts in the narrowest width the button's text asks for and `break-words` does
+ * not, under which a long address stood over the field's name and past the record's edge on a phone.
  */
 const LINK_WRAPS =
-  "in-[[data-slot=field-detail-value]]:min-w-0 in-[[data-slot=field-detail-value]]:max-w-full in-[[data-slot=field-detail-value]]:shrink in-[[data-slot=field-detail-value]]:text-start in-[[data-slot=field-detail-value]]:whitespace-normal in-[[data-slot=field-detail-value]]:break-words";
+  "in-[[data-slot=field-detail-value]]:min-w-0 in-[[data-slot=field-detail-value]]:max-w-full in-[[data-slot=field-detail-value]]:shrink in-[[data-slot=field-detail-value]]:text-start in-[[data-slot=field-detail-value]]:whitespace-normal in-[[data-slot=field-detail-value]]:wrap-anywhere";
 
 /**
  * A long text read as prose, on the verbatim block's surface: a region named by the field's label,
