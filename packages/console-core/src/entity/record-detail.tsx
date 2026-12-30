@@ -1,4 +1,4 @@
-import { useContext, useId, useRef, useState, type ReactNode } from "react";
+import { useContext, useId, useRef, type ReactNode } from "react";
 import { useTranslation } from "@simplix-react/i18n/react";
 import {
   ActionBarStackProvider,
@@ -52,8 +52,10 @@ import { RecordHistoryLayout, useHistoryAside } from "./record-history-layout";
 import { ChangeHistoryTable, FieldEnumsProvider } from "../identity/change-history";
 import { ScoreSheet } from "../screen/score-sheet";
 import { useCrudPresentation } from "../page/crud-page";
+import { useKeptRecordState } from "../page/kept-record-state";
+import { RecordPresentationSwitch } from "../page/record-presentation-switch";
 import { useScreenTimeZone } from "../datetime/screen-time-zone";
-import { DetailPresentationSwitch, type DetailPresentationSwitchProps } from "../page/detail-presentation-switch";
+import type { DetailPresentationSwitchProps } from "../page/detail-presentation-switch";
 import type { RecordDetailProps, RecordField, RecordSection, RecordTab, RecordTabContent, RecordTabToggle } from "./record-detail-types";
 import { SubList } from "./record-detail-sublist";
 import { TabLists, tabListCount, tabListsCount } from "./record-tab-lists";
@@ -226,7 +228,7 @@ function withHeadControls(head: ReactNode, noticeKeys: readonly string[], presen
       {head}
       <Flex align="center" gap="xs" shrink={false}>
         <RecordNoticeMenu keys={noticeKeys} />
-        {presentationSwitch ? <DetailPresentationSwitch {...presentationSwitch} /> : null}
+        {presentationSwitch ? <RecordPresentationSwitch {...presentationSwitch} /> : null}
       </Flex>
     </Flex>
   );
@@ -295,7 +297,8 @@ export function RecordDetail({
   // record with no tabs), headed as the sections above it are.
   const inlineHistory = history && !aside.wide ? ({ history: { nodes: history.nodes }, historyTitle: history.title } as const) : undefined;
   const tabs = inlineHistory && declaredTabs && declaredTabs.length > 0 ? declaredTabs.map((tab, index) => (index === 0 ? { ...tab, ...inlineHistory } : tab)) : declaredTabs;
-  const [openTab, setOpenTab] = useState(defaultTab ?? tabs?.[0]?.key ?? "");
+  // The tab the reader is on stays open where the record is drawn in another place.
+  const [openTab, setOpenTab] = useKeptRecordState("open-tab", defaultTab ?? tabs?.[0]?.key ?? "");
   const tabsRef = useRef<HTMLDivElement>(null);
   useSteadyDialogHeight(tabsRef, !unread && tabs !== undefined && tabs.length > 1);
   const crud = useCrudPresentation();

@@ -79,6 +79,8 @@ export { RecordTree } from "./record-tree";
 export { useRecordTreeMoves, type RecordTreeMovesOptions } from "./record-tree-moves";
 export type { RecordTreeFeatures, RecordTreeProps } from "./record-tree";
 export { holdsUnsavedInput, useUnsavedInput } from "./unsaved-input";
+export type { UnsavedInputOptions } from "./unsaved-input";
+export { useKeptRecordState } from "../page/kept-record-state";
 export { changedFields, ClientRefusal, isClientRefusal, RecordForm, RecordFormSections, SettingsForm, useRecordFormValues } from "./record-form";
 export { reviewTextOf } from "./record-form-steps";
 export type { RecordFormStepOptions } from "./record-form-steps";

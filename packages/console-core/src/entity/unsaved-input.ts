@@ -1,7 +1,13 @@
 import { useEffect } from "react";
 
-/** The forms on screen that hold input nobody saved. */
-const holders = new Set<symbol>();
+/** The forms on screen that hold input nobody saved, each with whether the input outlives a change of the record's presentation. */
+const holders = new Map<symbol, boolean>();
+
+/** Options for {@link useUnsavedInput}. */
+export interface UnsavedInputOptions {
+  /** Whether the input is held in `useKeptRecordState`, which the switch between a record's presentations leaves as it is. */
+  readonly kept?: boolean;
+}
 
 /**
  * Says that a form on screen holds input nobody saved, for as long as it does. `RecordForm` and
@@ -13,15 +19,15 @@ const holders = new Set<symbol>();
  *
  * @param held whether the form holds unsaved input
  */
-export function useUnsavedInput(held: boolean): void {
+export function useUnsavedInput(held: boolean, { kept = false }: UnsavedInputOptions = {}): void {
   useEffect(() => {
     if (!held) return undefined;
     const holder = Symbol("unsaved input");
-    holders.add(holder);
+    holders.set(holder, kept);
     return () => {
       holders.delete(holder);
     };
-  }, [held]);
+  }, [held, kept]);
 }
 
 /**
@@ -30,4 +36,9 @@ export function useUnsavedInput(held: boolean): void {
  */
 export function holdsUnsavedInput(): boolean {
   return holders.size > 0;
+}
+
+/** Whether a form on screen holds input that a change of the record's presentation would drop. */
+export function dropsInputOnSwitch(): boolean {
+  return [...holders.values()].some((kept) => !kept);
 }
