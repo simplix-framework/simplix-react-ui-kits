@@ -1,3 +1,5 @@
+import { useRouterState } from "@tanstack/react-router";
+
 import { ScreenErrorPage, ScreenLoadErrorPage, ServerErrorPage, WindowScreen } from "../error";
 
 /**
@@ -45,6 +47,21 @@ export function RouteFailure({ error, reset }: { error: Error; reset?: () => voi
   const failure = routeFailureOf(error);
   if (failure.kind === "server") return <ServerErrorPage reset={reset} code={failure.code} />;
   return failure.kind === "load" ? <ScreenLoadErrorPage /> : <ScreenErrorPage reset={reset} />;
+}
+
+/**
+ * What a route draws while its screen's file has not come: the router's `defaultPendingComponent`, where
+ * `defaultPendingMs` is how long the application waits for the answer of a read. An `import()` has no limit
+ * of its own, so a file that neither came nor failed left the reader on the screen before it for a minute
+ * with no word of it. The wait is told as the failure of a screen is, with the way to try again beside it,
+ * and the screen opens by itself where its file comes after all.
+ *
+ * <p>The router draws the same component for a part of an open screen that waits for its own code. That
+ * is no screen that did not come, so nothing is said there: such a part states its own waiting.
+ */
+export function RouteLate() {
+  const waits = useRouterState({ select: (state) => state.matches.some((match) => match.status === "pending") });
+  return waits ? <ScreenLoadErrorPage late /> : null;
 }
 
 /**

@@ -5,6 +5,7 @@ import { useTranslation } from "@simplix-react/i18n/react";
 import { browserStorage } from "@simplix-react/headless";
 import { Button } from "@simplix-react/ui";
 
+import { holdsUnsavedInput } from "../entity/unsaved-input";
 import { FailurePage } from "./error-pages";
 import { PACKAGE_NAMESPACE } from "./locales";
 
@@ -70,31 +71,42 @@ export function holdFailedScreenLoads(): () => void {
   return () => window.removeEventListener("vite:preloadError", hold);
 }
 
+/** Props for {@link ScreenLoadErrorPage}. */
+export interface ScreenLoadErrorPageProps {
+  /**
+   * The file was not refused: it has only not come yet. The page is not loaded anew by itself as this appears,
+   * since a file still on its way opens the screen on its own, and a load would ask for it from the start.
+   */
+  readonly late?: boolean;
+}
+
 /**
  * A screen whose file could not be loaded: a deploy replaced it, or the connection dropped. The page is
  * loaded anew, which is what fetches the file, only once its address answers: by itself as the page
- * appears (once a minute at most) and as the connection returns, and on the reader's press.
+ * appears (once a minute at most) and as the connection returns, and on the reader's press. While a form
+ * on screen holds input nobody saved, nothing but that press loads it.
  */
-export function ScreenLoadErrorPage() {
+export function ScreenLoadErrorPage({ late = false }: ScreenLoadErrorPageProps) {
   const { t } = useTranslation(PACKAGE_NAMESPACE + "/features");
   const offline = useOffline();
   // Online, the address is asked before anything is said: after a deploy the page is loaded anew at once.
-  const [state, setState] = useState<"asking" | "silent" | "answers">(() => (navigator.onLine === false ? "silent" : "asking"));
+  const [state, setState] = useState<"asking" | "silent" | "answers">(() => (navigator.onLine === false ? "silent" : late ? "answers" : "asking"));
   const gone = useRef(false);
 
-  const loadAnew = useCallback(async (asked: boolean) => {
+  const loadAnew = useCallback(async (by: "press" | "connection" | "itself") => {
     setState("asking");
     const answers = await addressAnswers();
     if (gone.current) return;
-    if (answers && (asked || takeOwnLoad())) window.location.reload();
+    if (answers && (by === "press" || (!holdsUnsavedInput() && (by === "connection" || takeOwnLoad())))) window.location.reload();
     else setState(answers ? "answers" : "silent");
   }, []);
 
   const wasOffline = useRef<boolean | undefined>(undefined);
   useEffect(() => {
-    if (!offline && wasOffline.current !== false) void loadAnew(wasOffline.current === true);
+    if (!offline && wasOffline.current) void loadAnew("connection");
+    else if (!offline && wasOffline.current === undefined && !late) void loadAnew("itself");
     wasOffline.current = offline;
-  }, [offline, loadAnew]);
+  }, [offline, late, loadAnew]);
   useEffect(() => {
     gone.current = false;
     return () => {
@@ -118,7 +130,7 @@ export function ScreenLoadErrorPage() {
               {t("error.goHome")}
             </Button>
           </Link>
-          <Button loading={asking} onClick={() => void loadAnew(true)}>
+          <Button loading={asking} onClick={() => void loadAnew("press")}>
             <RefreshCw />
             {t("error.tryAgain")}
           </Button>

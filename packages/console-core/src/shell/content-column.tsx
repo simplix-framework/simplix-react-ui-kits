@@ -1,8 +1,10 @@
 import { type ReactNode, useRef } from "react";
+import { useRouter } from "@tanstack/react-router";
 import { Stack } from "@simplix-react/ui";
 
 import { RESTING_ROOM, useScrollEndRoom } from "../layout";
 import { ConsolePageHeader } from "./page-header";
+import { ScrollPlaces } from "./scroll-places";
 import { SelfAccessNotice } from "./self-access-notice";
 import { useConsoleOnAPhone } from "./phone-window";
 import { CONSOLE_CONTENT_ID } from "./skip-to-content";
@@ -37,6 +39,9 @@ export interface ConsoleContentColumnProps {
  * height, and on a screen with a detail open — where nothing scrolls — that is the panel being made
  * shorter to leave a band of nothing over the status strip.
  *
+ * <p>The region stays while the screens in it change, so it says itself where a screen opens
+ * ({@link ScrollPlaces}): at its top, and where it was left on the way back.
+ *
  * <p><b>What wraps it is the caller's</b>: a console puts the notice registry around it, an app
  * with no menu column puts the page-header store there. Both are context and draw no box, so
  * neither belongs inside this one.
@@ -52,6 +57,8 @@ export function ConsoleContentColumn({ children }: ConsoleContentColumnProps) {
   // (user request of 2026-12-17). It is hidden and not taken out of the tree: an element that comes
   // and goes is a change of the content the room is judged by, and the judgement answered itself.
   const phone = useConsoleOnAPhone();
+  // A mockup may draw the column with no router, whose types say that there always is one.
+  const router = useRouter({ warn: false }) as ReturnType<typeof useRouter> | undefined;
 
   return (
     // The scroll owner is a `<main>` rather than a `div`, and `Stack` renders a `div` and takes no
@@ -75,6 +82,7 @@ export function ConsoleContentColumn({ children }: ConsoleContentColumnProps) {
         {children}
         <div ref={spacer} aria-hidden hidden={phone && room === RESTING_ROOM} className={`${room} shrink-0 pointer-events-none`} />
       </Stack>
+      {router ? <ScrollPlaces region={content} /> : null}
     </main>
   );
 }
