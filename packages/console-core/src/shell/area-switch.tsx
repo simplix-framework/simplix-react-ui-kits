@@ -42,8 +42,10 @@ interface InkBox {
  *
  * <p><b>The rule is one element that moves.</b> It is measured against the current tab after every
  * layout and slides to the next tab when the reader picks one, so the eye follows the change
- * instead of finding the mark again. Left and right arrows move along the strip as they do along
- * any tab list, and only the current tab is in the page's tab order.
+ * instead of finding the mark again. Left and right arrows, Home and End move along the strip, and
+ * Enter or Space opens the area they stand on: an area is a screen that takes the focus once it is
+ * opened, so an arrow that opened it left the strip at every step. Only the current tab is in the
+ * page's tab order.
  *
  * <p><b>It wraps rather than scrolling sideways.</b> An area carried out of view behind a scrollbar
  * is a destination the reader cannot see they have, and the console's whole top level lives in this
@@ -77,15 +79,16 @@ export function ConsoleAreaSwitch({ areas, current, onSelect }: ConsoleAreaSwitc
     return () => observer.disconnect();
   }, [current, areas]);
 
+  // An arrow moves along the strip and opens nothing: an area is a screen, which takes the focus once it is opened.
   const onKeyDown = (event: KeyboardEvent<HTMLButtonElement>) => {
-    if (event.key !== "ArrowRight" && event.key !== "ArrowLeft") return;
     const tabs = Array.from(strip.current?.querySelectorAll<HTMLButtonElement>('[role="tab"]') ?? []);
     const at = tabs.indexOf(event.currentTarget);
     if (at < 0) return;
-    const next = tabs[(at + (event.key === "ArrowRight" ? 1 : tabs.length - 1)) % tabs.length];
+    const last = tabs.length - 1;
+    const to = { ArrowRight: at === last ? 0 : at + 1, ArrowLeft: at === 0 ? last : at - 1, Home: 0, End: last }[event.key];
+    if (to === undefined) return;
     event.preventDefault();
-    next.click();
-    next.focus();
+    tabs[to].focus();
   };
 
   return (

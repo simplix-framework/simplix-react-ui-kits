@@ -27,6 +27,7 @@ version and date, then opens a fresh `Unreleased` section for the following deve
 
 ### Fixed
 
+- **console-core**: the arrow keys move along the area tabs of the console and open nothing; Enter or Space opens the area. An opened screen takes the focus, so an arrow that opened its area left the strip at every step, and the last area stood several screens away. Home and End reach the ends.
 - **console-core**: a lane of `DayLanes` draws its keyboard focus inside itself, since the lane under it covered the ring, and an unchosen card of a choice (`choice-cards`) takes the edge of a control (`--input`) in place of the page's faintest line.
 - **console-core**: the menu sheet of a phone (`ConsolePhoneMenuSheet`) opens with the focus on the destination that is open, or on the sheet. It stood on the first control that is no link, which was the language at the far end of the sheet.
 - **console-core**: a record that is open while a colleague deletes it, or takes it out of the reader's reach, says so once it is read again (`ended` of `KeptRead`). The line said only that it could not be refreshed, as for a lost connection.
