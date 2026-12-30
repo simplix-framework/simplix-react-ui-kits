@@ -1,4 +1,4 @@
-import { useRef, useState, type ReactNode } from "react";
+import { useId, useRef, useState, type ReactNode } from "react";
 import {
   Badge,
   Button,
@@ -192,7 +192,7 @@ export function ReferenceField({ field, common, value, onChange }: { readonly fi
         peekKind ? (
           <>
             {value ? (
-              <Button type="button" size="icon-sm" variant="ghost" aria-label={t("recordForm.peek", { target: name ?? "" })} onClick={() => peek.open({ kind: peekKind, target: { id: value, name } })}>
+              <Button type="button" size="icon-sm" variant="ghost" aria-label={name ? t("recordForm.peek", { label: field.label, target: name }) : t("recordForm.peekUnread", { label: field.label })} onClick={() => peek.open({ kind: peekKind, target: { id: value, name } })}>
                 <EyeIcon />
               </Button>
             ) : null}
@@ -207,6 +207,7 @@ export function ReferenceMultiField({ field, common, value, onChange }: { readon
   const { t } = useTranslation(PACKAGE_NAMESPACE + "/features");
   // A search moves on to other pages, so the names of what was picked are kept as they were seen.
   const names = useRef(new Map<string, string>());
+  const listId = useId();
   for (const option of field.search.options) names.current.set(option.value, option.label);
   return (
     <Stack gap="xs">
@@ -215,6 +216,7 @@ export function ReferenceMultiField({ field, common, value, onChange }: { readon
         value=""
         // The list stays open while records are picked, marks them, and a second press takes one back.
         picked={value}
+        describedBy={value.map((_, index) => `${listId}-${index}`).join(" ") || undefined}
         onChange={(id) => {
           if (id) onChange(value.includes(id) ? value.filter((other) => other !== id) : [...value, id]);
         }}
@@ -224,14 +226,14 @@ export function ReferenceMultiField({ field, common, value, onChange }: { readon
       />
       {value.length > 0 ? (
         <Flex gap="xs" wrap>
-          {value.map((id) => (
+          {value.map((id, index) => (
             // A name longer than the field (the sentence of an exam question on a phone) goes on over more lines: kept on
             // one it ran out of the window with its remove control, and the window scrolled sideways.
             <Badge key={id} variant="secondary" className="h-auto min-w-0 max-w-full whitespace-normal">
-              <span className="min-w-0 break-words">{names.current.get(id) ?? id}</span>
+              <span id={`${listId}-${index}`} className="min-w-0 break-words">{names.current.get(id) ?? id}</span>
               {/* A locked list offers no remove control at all, rather than one that does nothing. */}
               {common.disabled ? null : (
-                <Button type="button" size="icon-xs" variant="ghost" aria-label={t("recordForm.remove")} onClick={() => onChange(value.filter((other) => other !== id))}>
+                <Button type="button" size="icon-xs" variant="ghost" aria-label={t("recordForm.remove", { name: names.current.get(id) ?? id })} onClick={() => onChange(value.filter((other) => other !== id))}>
                   <XIcon />
                 </Button>
               )}

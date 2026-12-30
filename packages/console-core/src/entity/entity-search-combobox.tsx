@@ -14,6 +14,8 @@ interface EntitySearchComboboxProps {
    * marks what is picked, and reports a picked record again when it is pressed again.
    */
   picked?: readonly string[];
+  /** The ids of what the caller draws of the picked records beside the field, read as its description. */
+  describedBy?: string;
   /** The search state a {@link createEntitySearch} hook returns. */
   search: EntitySearch;
   error?: string;
@@ -52,7 +54,7 @@ interface EntitySearchComboboxProps {
  * label resolved whether or not that row is in the latest result page. For a bounded
  * catalogue use {@link EntityCombobox} instead — one request, filtered in the browser.
  */
-export function EntitySearchCombobox({ label, value, onChange, picked, search, error, placeholder, emptyMessage, description, required, disabled, suffixControl, suffixReads, className, layout }: EntitySearchComboboxProps) {
+export function EntitySearchCombobox({ label, value, onChange, picked, describedBy, search, error, placeholder, emptyMessage, description, required, disabled, suffixControl, suffixReads, className, layout }: EntitySearchComboboxProps) {
   const { t } = useTranslation("simplix/ui");
 
   return (
@@ -61,6 +63,7 @@ export function EntitySearchCombobox({ label, value, onChange, picked, search, e
       value={value || null}
       onChange={(v) => onChange(v ?? "")}
       picked={picked}
+      describedBy={describedBy}
       options={search.options}
       serverSearch
       onSearch={search.onSearch}

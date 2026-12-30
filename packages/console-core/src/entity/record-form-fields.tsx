@@ -308,7 +308,7 @@ function FieldBody({ field, value, onChange, error, liveError, warning, errorsSh
       const clear = field.clearable ? (
         <>
           {value ? (
-            <Button type="button" size="icon-sm" variant="ghost" aria-label={t("recordForm.clear")} disabled={disabled} onClick={() => onChange(null)}>
+            <Button type="button" size="icon-sm" variant="ghost" aria-label={t("recordForm.clear", { label: field.label })} disabled={disabled} onClick={() => onChange(null)}>
               <XIcon />
             </Button>
           ) : null}
