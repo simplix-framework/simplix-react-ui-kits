@@ -37,6 +37,7 @@ version and date, then opens a fresh `Unreleased` section for the following deve
 - **console-core**: a badge that is the whole of a value goes on over more lines where it is longer than a record's field. It kept one line, and on a phone the end of its words was cut at the edge of the record. A badge in a list's cell or beside a text keeps one line.
 - **console-core**: a chip of the `multi` and `treeMulti` fields of `RecordForm` goes on over more lines where it is longer than the field, with its remove control in sight. Kept on one line, a long name pushed the mark of a value that left its list and the control off a phone's screen.
 - **site-core**: a Vimeo video no longer fails because one command was refused. Vimeo reports the refusal as the player's own `error`, with the command beside it, so a start the browser held back had `vimeoSource` load the video again and then say that it could not be played. It reports `error` for a video that is private, needs a password or cannot be played
+- **console-core**: on a phone a `CrudPage` list stands where it was left once its record or form is closed, by a button or by the phone's back, and the row of the record is in sight where a save moved it. The record takes the list's place there, and the list drawn anew stood at one place near its top: it is drawn as a table before it knows how narrow it is, and the browser held the scroll to that table's height. A record and a form open at their own top. The same holds where records open as a page on a wide window.
 
 ## [0.1.11] - 2026-12-29
 
