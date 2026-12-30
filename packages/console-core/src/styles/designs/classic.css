@@ -1640,7 +1640,7 @@
     @apply bg-destructive;
   }
   [data-slot="console-target-label"][data-slot][data-s-console-target-label] {
-    @apply min-w-0 truncate text-sm;
+    @apply min-w-0 break-words text-sm;
   }
   [data-slot="console-target-legend"][data-slot][data-s-console-target-legend] {
     @apply col-span-full flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted-foreground;
