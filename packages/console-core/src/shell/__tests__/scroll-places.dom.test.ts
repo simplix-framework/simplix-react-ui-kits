@@ -189,6 +189,23 @@ describe("where a screen opens in the region that scrolls", () => {
     expect(region.scrollTop).toBe(0);
   });
 
+  it("is kept for the hundred entries around the present one", () => {
+    const screens = open("/a");
+    region.scrollTop = 700;
+    screens.push("/b");
+    region.scrollTop = 300;
+    for (let at = 0; at < 101; at++) screens.push(`/c${at}`);
+    screens.go(-102);
+    expect(region.scrollTop).toBe(0);
+    screens.go(1);
+    expect(region.scrollTop).toBe(0);
+    screens.go(1);
+    region.scrollTop = 500;
+    screens.go(1);
+    screens.go(-1);
+    expect(region.scrollTop).toBe(500);
+  });
+
   it("is not that of an address that led on before its screen was drawn", () => {
     const screens = open("/a");
     region.scrollTop = 700;
