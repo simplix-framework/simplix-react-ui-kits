@@ -26,6 +26,7 @@ version and date, then opens a fresh `Unreleased` section for the following deve
 
 ### Fixed
 
+- **console-core**: on a phone every `RecordTree` holds the actions of a row in one menu, whose button is the size of a card's. A tree of one column whose names go on over more lines kept a button for each of them, 26px wide, and left the names the rest.
 - **console-core**: a list inside a record offers `Try again` beside the sentence of a read that failed or waits for the connection, as a list on a screen of its own does. `RecordList` drew its compact sentence there without the control it was handed, `PanelList` did not hand it on, and the change history of a record said that it could not be loaded and no more, so a reader had to leave the record to ask again.
 - **console-core**: a submit, a decision or a confirmed verb that the ended session refused says nothing of it once the reader was signed in again over the screen (`dropSignedOutRefusals`), also where its promise rejects only afterwards. A mutation answers once the reads its `onSettled` asked for are in, which wait for the sign-in too, so the refusal came up anew over a form whose session was back.
 - **console-core**: no blank stands after a sentence that ends in a full-width mark (`。`), which holds its own room: in the notice of a refused verb, the refusals of several fields, a failed upload, a sealed file's failed read, the end of a phone step and a value that could not be copied. A Japanese screen showed one between them.

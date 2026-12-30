@@ -89,7 +89,7 @@ const href = { to: "/jobs", search: { filters } };
 
 ## 행 동작
 
-`RecordList`와 `RecordTree`는 `actions`를 행 안의 아이콘 묶음으로 그리고, 카드에도 같은 묶음으로 그립니다. 동작을 실행할 수 없는 행에서는 비활성 상태와 그 사유를 표시합니다. 프레임워크 유형에 글리프가 없는 동사는 kit이 이름과 고유 글리프를 제공합니다(`retry`, `reset`, `test`, `reprocess`, `enable`, `disable`, `suspend`, `reinstate`, `cancel`, `revoke`, `upload`, `grant`, `adjust`, `approve`, `reject`). 그래서 화면이 재시도에 `duplicate`를 빌려 쓰지 않습니다.
+`RecordList`와 `RecordTree`는 `actions`를 행 안의 아이콘 묶음으로 그리고, 카드에도 같은 묶음으로 그립니다. 동작을 실행할 수 없는 행에서는 비활성 상태와 그 사유를 표시합니다. 휴대폰에서는 `RecordTree`가 행마다 메뉴 하나에 동작을 모읍니다. 프레임워크 유형에 글리프가 없는 동사는 kit이 이름과 고유 글리프를 제공합니다(`retry`, `reset`, `test`, `reprocess`, `enable`, `disable`, `suspend`, `reinstate`, `cancel`, `revoke`, `upload`, `grant`, `adjust`, `approve`, `reject`). 그래서 화면이 재시도에 `duplicate`를 빌려 쓰지 않습니다.
 
 행의 상태에 따라 뒤바뀌는 동사는 동작 하나로 선언합니다. `type`과 `label`을 행의 함수로 지정하세요.
 

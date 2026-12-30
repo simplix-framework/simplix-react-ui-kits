@@ -1,6 +1,7 @@
 import { useMemo, useState, type ReactNode } from "react";
 import { ChipFilter, CrudTree, EmptyState, QueryFallback, useFilterBarState, type RowActionDef } from "@simplix-react/ui";
 
+import { useConsoleOnAPhone } from "../shell/phone-window";
 import { useRowInSight } from "../shell/scroll-places";
 import { toRowAction, type RecordAction, type RecordColumn } from "./record-list";
 import { rowNameOf } from "./record-list-view";
@@ -83,7 +84,7 @@ function pruned<Row>(rows: readonly Row[], childrenField: keyof Row & string, ke
 
 /**
  * A tree of records: the organization tree a console draws, with search, a chip row, the
- * expand control, the count and row actions.
+ * expand control, the count and row actions. On a phone the actions of a row stand in one 「⋯」 menu.
  */
 export function RecordTree<Row>({
   rows,
@@ -109,6 +110,7 @@ export function RecordTree<Row>({
   const on = (feature: keyof RecordTreeFeatures) => features[feature] !== false;
   const [openedAt] = useState(activeRowId);
   const inSight = useRowInSight(activeRowId);
+  const onAPhone = useConsoleOnAPhone();
   const chipState = useFilterBarState();
   const lit = (chipState.committedValues[CHIP_FIELD] as string[] | undefined) ?? [];
   const shown = useMemo(() => {
@@ -173,6 +175,7 @@ export function RecordTree<Row>({
             onRowClick={onRowClick}
             rowName={(row: Row) => rowNameOf(columns, row)}
             actions={rowActions.length > 0 ? rowActions : undefined}
+            folded={onAPhone}
           >
             {columns.map((column) => (
               <CrudTree.Column<Row> key={column.key} field={column.field} header={column.header} width={column.width} minWidth={column.width}>
