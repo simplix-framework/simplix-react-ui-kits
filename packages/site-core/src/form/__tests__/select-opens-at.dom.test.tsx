@@ -86,3 +86,30 @@ describe("a SiteSelect a screen closes itself (a phone's back)", () => {
     expect(heard).toEqual([true]);
   });
 });
+
+describe("the first pick of a SiteSelect", () => {
+  it("is shown in the trigger that had the focus, which keeps it, and a value taken back shows the placeholder", async () => {
+    let clear = () => {};
+    function Field() {
+      const [value, setValue] = useState<string | null>(null);
+      clear = () => setValue(null);
+      return createElement(SiteSelect<string>, { label: "Year", placeholder: "Year", options: YEARS, value, onValueChange: setValue });
+    }
+    host = document.createElement("div");
+    document.body.append(host);
+    root = createRoot(host);
+    act(() => root?.render(createElement(UIProvider, { children: createElement(Field) })));
+    const trigger = document.querySelector<HTMLButtonElement>('[role="combobox"]');
+    trigger?.focus();
+    const press = async (on: Element | null) => {
+      await act(async () => void on?.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true })));
+      await act(async () => new Promise((done) => setTimeout(done, 30)));
+    };
+    await press(trigger);
+    await press(document.activeElement);
+    expect(trigger?.textContent).toBe("2026");
+    expect(document.activeElement).toBe(trigger);
+    act(() => clear());
+    expect(trigger?.textContent).toBe("Year");
+  });
+});
