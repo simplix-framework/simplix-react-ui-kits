@@ -136,6 +136,36 @@ describe("a RecordForm with a file that could not be uploaded", () => {
     }
   });
 
+  it("holds it for a file the field refused before it was sent, as for one the server refused, until another was chosen or it was cleared", async () => {
+    const refused = [
+      [image, new File(["x"], "a.pdf", { type: "application/pdf" }), "a.pdf: recordForm.image.wrongType"],
+      [image, new File(["no picture"], "b.png", { type: "image/png" }), "b.png: recordForm.file.notPicture"],
+      [image, new File([PNG, "x".repeat(2000)], "c.png", { type: "image/png" }), "c.png: recordForm.image.tooLarge"],
+      [sealed, new File([PNG], "d.png", { type: "image/png" }), "d.png: recordForm.sealedFile.wrongType"],
+    ] as const;
+    for (const [one, picked, reason] of refused) {
+      const onSubmit = vi.fn();
+      await mount([name, one], { onSubmit });
+      const input = field(one.key).querySelector<HTMLInputElement>('input[type="file"]')!;
+      Object.defineProperty(input, "files", { configurable: true, value: [picked] });
+      await act(async () => void input.dispatchEvent(new Event("change", { bubbles: true })));
+      await vi.waitFor(() => expect(field(one.key).textContent).toContain(reason));
+      expect(upload).not.toHaveBeenCalled();
+      expect(host.textContent).toContain("recordForm.progressFix");
+      await submit();
+      await frame();
+      expect(onSubmit).not.toHaveBeenCalled();
+      // The same file is refused again, so the row offers another one and no second try.
+      expect(again()).toBeNull();
+      expect(document.activeElement).toBe(control(/\.replace$/));
+      await press(field(one.key).querySelector<HTMLButtonElement>('button[aria-label="recordForm.file.dismiss"]'));
+      await submit();
+      expect(onSubmit).toHaveBeenCalledTimes(1);
+      act(() => root?.unmount());
+      host.remove();
+    }
+  });
+
   it("holds the save for a picture in a row of a repeated field, whichever row it failed in", async () => {
     const onSubmit = vi.fn();
     answers = [refuse, take("f2")];

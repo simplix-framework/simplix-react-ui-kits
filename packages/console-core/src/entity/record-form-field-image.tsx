@@ -42,7 +42,8 @@ function readGroup(key: string, list: () => Promise<AttachmentRecord[]>): Promis
  * list of the group gives for a picture the record brought (a list that cannot be read leaves it a
  * registered picture without them), opened large in place and saved from its row. An upload on its way can be
  * stopped, and one that failed stays as a row to send again, or to choose another for where the server
- * refused it. Taking away the picture the saved record named when the form opened only clears the id,
+ * refused it; a file the field refuses before it is sent stays the same way, and either holds the save until
+ * the reader chose another or cleared the row. Taking away the picture the saved record named when the form opened only clears the id,
  * and the save removes it, which the field says with the way back; a picture uploaded
  * in this edit is deleted at once, after a confirmation.
  */
@@ -96,9 +97,15 @@ export function ImageField({ field, common, value, onChange }: { readonly field:
   // What the field takes, for a refusal to say again.
   const limits = { types: fileTypeNames(field.accept.mimeTypes).join(" · "), size: formatBytes(field.accept.maxFileSize) };
   const upload = (picked: File) => {
+    // A file refused here stands in the field as one the server refused does: the reader gave it to the record, and a save
+    // sent past it would write the record without a word of it.
+    const refuse = (reason: string) => {
+      setFailed({ file: picked, refused: true });
+      say(refusedOf(picked, reason));
+    };
     const refusal = imageFileRefusal(picked, field.accept);
     if (refusal) {
-      say(refusedOf(picked, refusal === "wrongType" && field.accept.typeRefusal ? field.accept.typeRefusal : t(`recordForm.image.${refusal}`, limits)));
+      refuse(refusal === "wrongType" && field.accept.typeRefusal ? field.accept.typeRefusal : t(`recordForm.image.${refusal}`, limits));
       return;
     }
     const controller = new AbortController();
@@ -115,7 +122,7 @@ export function ImageField({ field, common, value, onChange }: { readonly field:
       (record) => {
         setUploading(null);
         if (!record) {
-          say(refusedOf(picked, t("recordForm.file.notPicture", limits)));
+          refuse(t("recordForm.file.notPicture", limits));
           return;
         }
         // A picture uploaded in this edit and replaced by this one belongs to no record: nothing else would delete it.
