@@ -10,20 +10,45 @@ vi.mock("@simplix-react/i18n/react", async (original) => ({ ...(await original<o
 const showRow = vi.hoisted(() => vi.fn());
 vi.mock("../../shell/scroll-places", () => ({ useShowSavedRow: () => showRow }));
 
+// The order is changed by dragging, which jsdom has no layout for: the dialog is one press that turns the order round, and
+// closes itself with it as the real one does.
+interface Reorder {
+  readonly siblings: Unit[];
+  readonly parentId: string | null;
+  readonly config: { readonly onReorder: (parentId: string | null, items: Unit[]) => unknown };
+  readonly onOpenChange: (open: boolean) => void;
+}
+let reorder: Reorder | undefined;
+vi.mock("@simplix-react/ui", async (original) => ({
+  ...(await original<object>()),
+  TreeReorderDialog: (props: Reorder) => {
+    reorder = props;
+    const turned = () => {
+      props.config.onReorder(props.parentId, [...props.siblings].reverse());
+      props.onOpenChange(false);
+    };
+    return createElement("div", { role: "dialog" }, createElement("button", { onClick: turned }, "reorder"));
+  },
+}));
+
 import { useRecordTreeMoves } from "../record-tree-moves";
 
 interface Unit {
   readonly id: string;
   readonly parentId: string | null;
   readonly name: string;
+  readonly order?: number;
   readonly children: readonly Unit[];
 }
 
 const leaf = (id: string, parentId: string): Unit => ({ id, parentId, name: id, children: [] });
 const root: Unit = { id: "company", parentId: null, name: "company", children: [leaf("it", "company"), leaf("hr", "company")] };
 
+/** The tree as it was last read. */
+let read = [root];
 let mounted: Root | undefined;
 const onMove = vi.fn();
+const onReorder = vi.fn();
 const onFailed = vi.fn();
 /** What the application hears of a failed mutation. */
 const heard = vi.fn();
@@ -33,7 +58,7 @@ const node = (globalThis as unknown as { readonly process: Record<"on" | "off", 
 let moves: ReturnType<typeof useRecordTreeMoves<Unit>> | undefined;
 
 function Probe() {
-  moves = useRecordTreeMoves<Unit>({ rows: [root], idField: "id", childrenField: "children", parentField: "parentId", orderField: "name", nameOf: (row) => row.name, onReorder: vi.fn(), onMove, onFailed, labels: { reorder: "Reorder", move: "Move" } });
+  moves = useRecordTreeMoves<Unit>({ rows: read, idField: "id", childrenField: "children", parentField: "parentId", orderField: "order", nameOf: (row) => row.name, onReorder, onMove, onFailed, labels: { reorder: "Reorder", move: "Move" } });
   return moves.dialogs;
 }
 
@@ -46,6 +71,7 @@ afterEach(() => {
   act(() => mounted?.unmount());
   mounted = undefined;
   moves = undefined;
+  read = [root];
 });
 
 describe("useRecordTreeMoves", () => {
@@ -90,5 +116,33 @@ describe("useRecordTreeMoves", () => {
     await act(async () => new Promise((resolve) => setTimeout(resolve, 20)));
     expect(document.querySelector("[role=dialog]")).toBeNull();
     expect(showRow).toHaveBeenCalledExactlyOnceWith("it");
+  });
+
+  it.each(["move", "reorder"] as const)("leaves the dialog the reader opened before the first %s was answered", async (kind) => {
+    const answers: (() => void)[] = [];
+    const slow = () => new Promise<void>((resolve) => void answers.push(resolve));
+    onMove.mockImplementation(slow);
+    onReorder.mockImplementation(slow);
+    mounted = createRoot(document.body.appendChild(document.createElement("div")));
+    act(() => mounted?.render(drawn()));
+    const open = (row: Unit) => act(() => moves?.actions.find((one) => one.type === kind)?.onClick?.(row));
+    const dialog = () => document.querySelector("[role=dialog]");
+    const press = (name: RegExp) => act(async () => [...(dialog()?.querySelectorAll("button") ?? [])].find((one) => name.test(one.textContent ?? ""))?.click());
+    open(root.children[0]!);
+    if (kind === "move") await press(/root/i);
+    await press(kind === "move" ? /^(tree\.move|move)$/i : /reorder/);
+    expect(answers).toHaveLength(1);
+    expect(dialog()).toBeNull();
+    open(root.children[1]!);
+    expect(dialog()).not.toBeNull();
+    const given = reorder?.siblings;
+    await act(async () => answers[0]!());
+    await act(async () => new Promise((resolve) => setTimeout(resolve, 20)));
+    // The write was followed by a read, whose rows are none of the objects drawn before.
+    read = structuredClone(read);
+    act(() => mounted?.render(drawn()));
+    expect(dialog()).not.toBeNull();
+    // Another list would have the real dialog drop the order the reader has under way.
+    expect(reorder?.siblings).toBe(given);
   });
 });
