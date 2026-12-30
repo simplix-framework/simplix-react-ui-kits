@@ -36,7 +36,7 @@ import { namingColumnKeys, tableColumnsOf } from "./column-priority";
 import { quickSearchIconStyle } from "./list-quick-search.style";
 import { useRememberedView } from "./list-view-memory";
 import { KeptReadNotice } from "../notice/kept-read-notice";
-import { keptRowsOf, ListWaitStatus, useListWait } from "./list-wait";
+import { keptRowsOf, ListStatus, useListWait } from "./list-wait";
 import {
   ACTION_CELL_INSET,
   ACTION_WIDTH,
@@ -321,7 +321,7 @@ export function RecordList<Row>({
   return (
     // `data-pager="off"` marks a pager the caller turned off, so a check can tell it from a lost one.
     <div ref={rootRef} className="@container/record-list" data-pager={on("pagination") ? undefined : "off"} {...slotAttributes(recordListStyle, { nested })}>
-    <ListWaitStatus reading={reading} />
+    <ListStatus list={list} reading={reading} />
     <TableCardFrameContext.Provider value={listFrame}>
     <CrudList listKey={listKey} defaultViewMode={openView} onViewModeChange={viewToggle ? remembered.remember : undefined}>
       {/* The sort menu stands only over cards, which the list knows inside its own context: over a

@@ -11,6 +11,7 @@ import ja from "../locales/features/ja.json";
 import ko from "../locales/features/ko.json";
 import { RecordList, type RecordColumn } from "../record-list";
 import { NOTICED_WAIT_MS } from "../use-waited-long";
+import { ANSWER_PAUSE_MS } from "../list-wait";
 
 /**
  * A changed search, chip, sort or page keeps the rows it had until the server answers. A wait long
@@ -209,5 +210,60 @@ describe("a list whose changed question has not been answered", () => {
 
   it("has its line in every language of the kit", () => {
     for (const words of [ko, en, ja]) expect(words.recordList.readingAnew).toBeTruthy();
+  });
+});
+
+describe("the answer to a changed question", () => {
+  const base = listOf();
+  const pages = (total: number, page = 1) => ({ ...base.pagination, total, page, totalPages: Math.max(1, Math.ceil(total / 20)) });
+  const searched = (search: string, state: Partial<UseCrudListResult<Row>> = {}) => ({ ...state, filters: { ...base.filters, search } }) as State;
+  const turned = (page: number, state: Partial<UseCrudListResult<Row>> = {}) => ({ ...state, pagination: pages(45, page) }) as State;
+
+  it("is said once it was read, by its number and its page, and nothing of the first draw", () => {
+    draw();
+    pass(ANSWER_PAUSE_MS * 2);
+    expect(said()).toBe("");
+    draw(searched("al", NARROWED));
+    pass(ANSWER_PAUSE_MS);
+    expect(said()).toBe(en.recordList.readingAnew);
+    draw(searched("al", { data: [rows[0]!], pagination: pages(1) }));
+    expect(said()).toBe("");
+    pass(ANSWER_PAUSE_MS);
+    expect(said()).toBe("1 result");
+    draw(turned(2));
+    pass(ANSWER_PAUSE_MS);
+    expect(said()).toBe("Page 2 of 3, 45 results");
+  });
+
+  it("is said of a changed sort too, whose number is the same", () => {
+    draw(turned(1));
+    draw({ ...turned(1), sort: { ...base.sort, field: "name" } } as State);
+    pass(ANSWER_PAUSE_MS);
+    expect(said()).toBe("Page 1 of 3, 45 results");
+    draw({ ...turned(1), sort: { ...base.sort, field: "name", direction: "desc" } } as State);
+    expect(said()).toBe("");
+    pass(ANSWER_PAUSE_MS);
+    expect(said()).toBe("Page 1 of 3, 45 results");
+  });
+
+  it("is said of the last word alone while the reader types", () => {
+    draw();
+    draw(searched("a", { pagination: pages(12) }));
+    pass(ANSWER_PAUSE_MS - 100);
+    draw(searched("al", { data: [], emptyReason: "no-search", pagination: pages(0) }));
+    pass(ANSWER_PAUSE_MS - 100);
+    expect(said()).toBe("");
+    pass(100);
+    expect(said()).toBe("No results.");
+  });
+
+  it("is not said of the same question read again, nor of a read that failed", () => {
+    draw();
+    draw({ pagination: pages(46) } as State);
+    pass(ANSWER_PAUSE_MS * 2);
+    expect(said()).toBe("");
+    draw(searched("al", { data: [], error: new Error("HTTP 500"), emptyReason: "error" }));
+    pass(ANSWER_PAUSE_MS * 2);
+    expect(said()).toBe("");
   });
 });

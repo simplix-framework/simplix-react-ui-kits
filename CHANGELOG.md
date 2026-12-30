@@ -60,6 +60,8 @@ version and date, then opens a fresh `Unreleased` section for the following deve
 - **console-core**: `ConsoleContentColumn` keeps the focus on its screen when the control that held it leaves with what a command changed (`useScreenFocus` of the framework): a request that was decided, a verb a record offers no more, a form that was saved and drawn anew. The focus fell to the page, and the next `Tab` began at the first control of the window.
 - **console-core**: the bell of `ConsoleTopBar` says that its list is open, and `Escape` in the list gives it the focus back. The list was opened from the box around the button, which takes no focus. `CountedIconButton` takes what the trigger of an overlay hands its child, the ref included.
 - **console-core**: a button inside a field of `RecordForm` is called by its field or its record for a screen reader: the button that empties a time, the one that opens the picked record, and the one that takes a record out of several ("Remove Kim"). The names of the records picked in a field of several are read as its description. They were called "Clear" and "Remove", and "View" for a record whose name was not read.
+- **console-core**: a screen opened from the menu, or by a link, takes the focus on its heading in `ConsoleContentColumn`, so a screen reader says where the reader is. The focus stayed on the menu, and the way into the screen was every entry after it.
+- **console-core**: a `RecordList` and a `PanelList` say for a screen reader how many rows a changed search, filter, sort or page left, and which page of how many is drawn, once the answer is there. Nothing was said after the line that the list is being read.
 
 ## [0.1.11] - 2026-12-29
 
