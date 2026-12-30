@@ -1,6 +1,6 @@
-import { type ReactNode, useRef } from "react";
-import { useRouter } from "@tanstack/react-router";
-import { Stack, useScreenFocus } from "@simplix-react/ui";
+import { type ReactNode, type RefObject, useRef } from "react";
+import { useRouter, useRouterState } from "@tanstack/react-router";
+import { Stack, useOpenedScreen, useScreenFocus } from "@simplix-react/ui";
 
 import { RESTING_ROOM, useScrollEndRoom } from "../layout";
 import { ConsolePageHeader } from "./page-header";
@@ -15,6 +15,12 @@ import { partAttributes, slotAttributes } from "@simplix-react/ui/design";
 export interface ConsoleContentColumnProps {
   /** The routed screen, drawn under the header this column already carries. */
   readonly children: ReactNode;
+}
+
+/** Hands the focus to each screen that is opened. A part of its own, so a column shown without a router does without it. */
+function OpenedScreen({ region }: { readonly region: RefObject<HTMLElement | null> }) {
+  useOpenedScreen(region, useRouterState({ select: (state) => state.matches.at(-1)?.pathname }));
+  return null;
 }
 
 /**
@@ -42,7 +48,8 @@ export interface ConsoleContentColumnProps {
  * <p>The region stays while the screens in it change, so it says itself where a screen opens
  * ({@link ScrollPlaces}): at its top, and where it was left on the way back. For the same reason it
  * keeps the focus (`useScreenFocus`): what a command takes away with the control that held it hands
- * the focus to what stands in its place, whatever screen it was on.
+ * the focus to what stands in its place, whatever screen it was on. A screen that is opened takes it on its heading
+ * (`useOpenedScreen`).
  *
  * <p><b>What wraps it is the caller's</b>: a console puts the notice registry around it, an app
  * with no menu column puts the page-header store there. Both are context and draw no box, so
@@ -85,7 +92,12 @@ export function ConsoleContentColumn({ children }: ConsoleContentColumnProps) {
         {children}
         <div ref={spacer} aria-hidden hidden={phone && room === RESTING_ROOM} className={`${room} shrink-0 pointer-events-none`} />
       </Stack>
-      {router ? <ScrollPlaces region={content} /> : null}
+      {router ? (
+        <>
+          <ScrollPlaces region={content} />
+          <OpenedScreen region={content} />
+        </>
+      ) : null}
     </main>
   );
 }

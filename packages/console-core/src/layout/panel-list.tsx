@@ -8,7 +8,7 @@ import {
 } from "@simplix-react/ui";
 
 import { filteredEmptySlots } from "../entity/filtered-empty-slots";
-import { ListWaitStatus, useListWait } from "../entity/list-wait";
+import { ListStatus, useListWait } from "../entity/list-wait";
 
 /** Props for {@link PanelList}. */
 export interface PanelListProps<T> {
@@ -94,7 +94,7 @@ export function PanelList<T>({
   const { reading, total, totalPages } = useListWait(list);
   return (
     <CrudList ref={rootRef}>
-      <ListWaitStatus reading={reading} />
+      <ListStatus list={list} reading={reading} />
       <CrudList.FilterBar
         maxBadges={3}
         count={total}

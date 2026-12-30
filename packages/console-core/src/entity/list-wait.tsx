@@ -1,3 +1,4 @@
+import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "@simplix-react/i18n/react";
 import type { UseCrudListResult } from "@simplix-react/ui";
 
@@ -49,15 +50,50 @@ export function keptRowsOf(list: KeptRowsSource): KeptRead | undefined {
   return list.error !== null && list.data.length > 0 ? { at: list.answeredAt, retry: list.retry } : undefined;
 }
 
+/** What {@link ListStatus} reads of a list. */
+export type ListStatusSource = ListWaitSource & Pick<UseCrudListResult<unknown>, "filters" | "sort">;
+
+/** How long after the answer its number is said, so a reader who types on hears that of the last word alone. */
+export const ANSWER_PAUSE_MS = 500;
+
 /**
- * The line a screen reader hears while a changed list is read, once per wait. It stands outside the
- * table: what a busy region says is held back until it is no longer busy.
+ * What a list says of the answer to a changed search, filter, sort or page: how many rows there are, and which page of how
+ * many is drawn. Nothing of the first draw, which its heading says, and nothing of the same question read again.
  */
-export function ListWaitStatus({ reading }: { readonly reading: boolean }) {
+function useAnswerWords(list: ListStatusSource): string {
   const { t } = useTranslation(PACKAGE_NAMESPACE + "/features");
+  const { filters, sort, pagination } = list;
+  const { page, pageSize, totalPages } = pagination;
+  const question = JSON.stringify([filters.search, filters.committedValues, sort.field, sort.direction, page, pageSize]);
+  const total = list.isReadingAnew || list.error ? undefined : listTotal(list);
+  const words = total === undefined ? "" : total === 0 ? t("recordList.answeredNone") : totalPages > 1 ? t("recordList.answeredPage", { count: total, page, pages: totalPages }) : t("recordList.answered", { count: total });
+  const heard = useRef<string | undefined>(undefined);
+  const [said, setSaid] = useState({ question: "", words: "" });
+  useEffect(() => {
+    if (words === "" || heard.current === question) return;
+    if (heard.current === undefined) {
+      heard.current = question;
+      return;
+    }
+    const pause = setTimeout(() => {
+      heard.current = question;
+      setSaid({ question, words });
+    }, ANSWER_PAUSE_MS);
+    return () => clearTimeout(pause);
+  }, [question, words]);
+  return said.question === question && said.words === words ? words : "";
+}
+
+/**
+ * The line a screen reader hears of a list, one for each: that a changed question is being read, once per wait, and then
+ * how many rows answered it. It stands outside the table: what a busy region says is held back until it is no longer busy.
+ */
+export function ListStatus({ list, reading }: { readonly list: ListStatusSource; readonly reading: boolean }) {
+  const { t } = useTranslation(PACKAGE_NAMESPACE + "/features");
+  const answer = useAnswerWords(list);
   return (
     <span role="status" className="sr-only">
-      {reading ? t("recordList.readingAnew") : ""}
+      {reading ? t("recordList.readingAnew") : answer}
     </span>
   );
 }
