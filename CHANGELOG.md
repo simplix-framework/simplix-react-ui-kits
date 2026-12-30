@@ -27,6 +27,7 @@ version and date, then opens a fresh `Unreleased` section for the following deve
 
 ### Fixed
 
+- **console-core**: a list of a record's tab with more rows than one page holds is the main table with its pager, however few the rows are. With 11 or 12 rows read ten at a time it took the compact form, which has no pager, and ended at the tenth row with nothing to say so.
 - **console-core**: the arrow keys move along the area tabs of the console and open nothing; Enter or Space opens the area. An opened screen takes the focus, so an arrow that opened its area left the strip at every step, and the last area stood several screens away. Home and End reach the ends.
 - **console-core**: a lane of `DayLanes` draws its keyboard focus inside itself, since the lane under it covered the ring, and an unchosen card of a choice (`choice-cards`) takes the edge of a control (`--input`) in place of the page's faintest line.
 - **console-core**: the menu sheet of a phone (`ConsolePhoneMenuSheet`) opens with the focus on the destination that is open, or on the sheet. It stood on the first control that is no link, which was the language at the far end of the sheet.

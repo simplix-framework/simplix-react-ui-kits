@@ -58,4 +58,12 @@ describe("a sub-list's form", () => {
     draw(40, 40);
     expect(kind()).toBe("full");
   });
+
+  it("is the main table where its rows go on over a second page, since the compact form has no pager", () => {
+    expect(sublistKind(12, 12, 10)).toBe("full");
+    expect(sublistKind(10, 10, 10)).toBe("compact");
+    expect(sublistKind(12, 12, 20)).toBe("compact");
+    expect(sublistKind(13, 13, 20)).toBe("full");
+    expect(sublistKind(12, undefined)).toBe("compact");
+  });
 });

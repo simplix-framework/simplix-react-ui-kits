@@ -26,10 +26,17 @@ import { RecordValueView, type RecordValue } from "./record-value";
  */
 const COMPACT_LIMIT = 12;
 
-/** Which of the two in-detail list forms a tab's rows take. */
-export function sublistKind(rows: number, count: number | undefined): "compact" | "full" {
+/**
+ * Which of the two in-detail list forms a tab's rows take.
+ *
+ * @param rows how many rows the list has in all
+ * @param count what the tab counts, where it states a number
+ * @param page how many of them one page holds, for a list that is read page by page: the compact form has no pager, so a
+ *   list whose rows go on over a second page is the main table however few they are
+ */
+export function sublistKind(rows: number, count: number | undefined, page = COMPACT_LIMIT): "compact" | "full" {
   const complete = count === undefined || count === rows;
-  return complete && rows <= COMPACT_LIMIT ? "compact" : "full";
+  return complete && rows <= Math.min(COMPACT_LIMIT, page) ? "compact" : "full";
 }
 
 /**
@@ -204,7 +211,7 @@ export function SubList({ list, count }: { readonly list: RecordListProps<any>; 
   const columns = list.rowRecord ? columnsOpeningRecord<any>(list.columns, recordOf, openRecord, nameOf, rowsNow) : list.columns;
   // A cursor window grows as it is read, so it is the main table from its first page: its shape does
   // not change under the reader when a press brings the row count past the compact limit.
-  const decided = list.more ? "full" : sublistKind(list.list?.pagination.total ?? list.rows?.length ?? 0, count);
+  const decided = list.more ? "full" : sublistKind(list.list?.pagination.total ?? list.rows?.length ?? 0, count, list.list?.pagination.pageSize);
   // The form is decided from the rows the list holds, and a search narrows them: a list that was the main
   // table with its search box must not fall back to the compact form (which has none) under the reader's
   // first typed character, so once it has been the main table it stays one.
