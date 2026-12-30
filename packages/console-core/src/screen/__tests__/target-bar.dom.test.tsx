@@ -4,7 +4,7 @@ import { UIProvider } from "@simplix-react/ui";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 
 import { TargetBar, type TargetBarProps } from "../target-bar";
-import { targetBarsStyle, targetFiguresStyle, targetLegendStyle, targetRowStyle } from "../target-bar.style";
+import { targetBarsStyle, targetFiguresStyle, targetLabelStyle, targetLegendStyle, targetRowStyle } from "../target-bar.style";
 
 let root: Root | undefined;
 let host: HTMLElement;
@@ -36,6 +36,11 @@ const bars = () => host.querySelector('[data-slot="console-target-bars"]') as HT
 const rows = [{ key: "a", label: "Access log", value: 12, target: 24, unit: "mo" }];
 
 describe("TargetBar", () => {
+  it("wraps a name longer than its column in both layouts, and cuts none", () => {
+    expect(targetLabelStyle.base).not.toMatch(/truncate|line-clamp/);
+    expect(targetLabelStyle.base).toContain("break-words");
+  });
+
   it("default: draws today's figures, image name and fill", () => {
     render({ rows });
     expect(host.textContent).toContain("12mo / 24mo");

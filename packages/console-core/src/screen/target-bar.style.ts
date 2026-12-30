@@ -88,10 +88,10 @@ export const targetRowStyle = defineSlotStyle({
   defaultVariants: {},
 });
 
-/** The label of a row on the comparison markup. */
+/** The label of a row on the comparison markup. A name longer than its column takes another line: cut, nothing on the screen said the rest. */
 export const targetLabelStyle = defineSlotStyle({
   slot: "console-target-label",
-  base: "min-w-0 truncate text-sm",
+  base: "min-w-0 break-words text-sm",
   variants: {},
   defaultVariants: {},
 });
