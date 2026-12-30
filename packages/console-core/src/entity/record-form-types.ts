@@ -130,6 +130,8 @@ export interface RecordTreeRead {
   readonly unread?: OptionsUnread;
   /** Reads the tree again, usually the query's `refetch`: the press beside the sentence of a failed read. */
   readonly onRetry?: () => void;
+  /** What the open tree says where a search finds nothing, for a tree that holds some of the records a reader knows: which ones. */
+  readonly emptyText?: string;
 }
 
 /**

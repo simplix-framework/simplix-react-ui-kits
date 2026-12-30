@@ -67,4 +67,15 @@ describe("a closed tree field of a record form with nothing picked", () => {
     expect(closedTree()).toBe("Pick a team");
     expect(closedTreeMulti()).toBe("Pick teams");
   });
+
+  it("says in the open tree what a search that found nothing means, where the field names it", async () => {
+    await draw([{ key: "approver", kind: "tree", label: "Approver", value: "", nodes: TEAMS, emptyText: "Only people who may approve can be picked." }]);
+    await act(async () => host?.querySelector<HTMLElement>('[role="combobox"]')?.click());
+    const search = document.body.querySelector<HTMLInputElement>('input[type="search"]');
+    await act(async () => {
+      Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")?.set?.call(search, "nobody");
+      search?.dispatchEvent(new Event("input", { bubbles: true }));
+    });
+    expect(document.body.textContent).toContain("Only people who may approve can be picked.");
+  });
 });

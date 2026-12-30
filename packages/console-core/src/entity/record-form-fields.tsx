@@ -209,6 +209,7 @@ function TreeField({ field, common, value, onChange }: { readonly field: Extract
       isLoading={field.loading}
       unread={field.unread}
       onRetry={field.onRetry}
+      emptyMessage={field.emptyText}
       config={{ idField: "value", childrenField: "children" }}
       getDisplayName={(one) => one.label}
       disabledItemId={field.disabledValue}
@@ -232,6 +233,7 @@ function TreeMultiField({ field, common, value, onChange }: { readonly field: Ex
         isLoading={field.loading}
         unread={field.unread}
         onRetry={field.onRetry}
+        emptyMessage={field.emptyText}
         config={{ idField: "value", childrenField: "children" }}
         getDisplayName={(node) => node.label}
         getChipLabel={(node, count) => (count === undefined ? node.chosenLabel ?? node.label : `${node.chosenLabel ?? node.label} ${count}${field.countUnit ?? ""}`)}
