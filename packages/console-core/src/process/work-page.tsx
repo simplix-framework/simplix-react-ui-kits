@@ -8,7 +8,7 @@ import { partAttributes, slotAttributes } from "@simplix-react/ui/design";
 import { BoundedDialogContent } from "../layout/bounded-dialog-content";
 import { PageTabStrip } from "../layout/page-tab-strip";
 import { useCrudPresentation } from "../page/crud-page";
-import { DetailPresentationSwitch } from "../page/detail-presentation-switch";
+import { RecordPresentationSwitch } from "../page/record-presentation-switch";
 import { PACKAGE_NAMESPACE } from "./locales";
 import { workEmptyStyle, workLocationPathStyle, workLocationStepStyle, workLocationStyle, workPageHeadStyle, workRailBarStyle, workRailBodyStyle, workRailStyle } from "./work-page.style";
 import { WHOLE_VIEW_METRICS } from "./whole-view";
@@ -103,7 +103,7 @@ export function WorkPage({ kind, title, stage, onClose, backLabel, turn, procedu
           </span>
         </Stack>
         {stage ? <StatusBadge tone={stage.tone ?? "processing"} label={stage.label} appearance="filled" /> : null}
-        {crud?.presentationSwitch ? <DetailPresentationSwitch {...crud.presentationSwitch} /> : null}
+        {crud?.presentationSwitch ? <RecordPresentationSwitch {...crud.presentationSwitch} /> : null}
         {asPage ? null : (
           <Button size="sm" variant="ghost" onClick={onClose} aria-label={t("close")} className="shrink-0" data-work-close>
             <XIcon aria-hidden className="size-4" />

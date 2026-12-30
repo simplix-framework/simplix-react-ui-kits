@@ -12,6 +12,7 @@ import type { DetailPresentationSwitchProps } from "./detail-presentation-switch
 import { useDetailWidthLimits, type DetailWidth } from "./detail-width";
 import type { DetailWidthSetting } from "./detail-width-memory";
 import { listFillClasses } from "./crud-page-fill";
+import { KeptRecordStateContext, useKeptRecordStateOf } from "./kept-record-state";
 import { searchToType } from "./crud-page-search";
 import { RecordPaneFallback, UndrawnPanel } from "./record-pane-fallback";
 import type { ConsoleSearch, PageNoticeSpec, PageSpec } from "./types";
@@ -65,9 +66,16 @@ const CrudPresentationContext = createContext<CrudPresentation | undefined>(unde
 
 /**
  * Hands a record the presentation it is drawn in, for a host that mounts a record component itself
- * (a story, a screen with its own modal) instead of through a {@link CrudPage}.
+ * (a story, a screen with its own modal) instead of through a {@link CrudPage}. Such a record holds
+ * its own state, apart from that of the record it may stand over.
  */
-export const CrudPresentationProvider = CrudPresentationContext.Provider;
+export function CrudPresentationProvider({ value, children }: { readonly value: CrudPresentation | undefined; readonly children?: ReactNode }) {
+  return (
+    <CrudPresentationContext.Provider value={value}>
+      <KeptRecordStateContext.Provider value={undefined}>{children}</KeptRecordStateContext.Provider>
+    </CrudPresentationContext.Provider>
+  );
+}
 
 /**
  * The presentation of the record being drawn, so one record component can serve every
@@ -96,8 +104,9 @@ export interface CrudPageProps {
   /** Where a picked record opens; the installation's `UIProvider` default when absent. */
   readonly presentation?: CrudPagePresentation;
   /**
-   * Lets the reader switch the presentation from the record's head. The page draws the switch and
-   * keeps no choice: `value` and `onChange` come from whatever holds the setting, `remember` from
+   * Lets the reader switch the presentation from the record's head. The open tab and what a part of
+   * the record holds in `useKeptRecordState` stay as they were, and input that would go with the
+   * switch is asked about first. The page draws the switch and keeps no choice: `value` and `onChange` come from whatever holds the setting, `remember` from
    * {@link useDetailPresentationMemory} or the product's own preference store.
    */
   readonly presentationSwitch?: DetailPresentationSwitchProps;
@@ -189,6 +198,8 @@ export function CrudPage({
     setSearch(text);
   }, [search.q, setSearch]);
   const { state, fade, closePanel } = useCrudPageState(shown, nav);
+  // While a record gives way to the next one, the one still on screen is the one that is faded out.
+  const keptState = useKeptRecordStateOf(`${state.view}:${(state.view === "detail" ? fade.displayedId : state.selectedId) ?? ""}`);
   const handed: CrudPageNavigation = {
     selectedId: nav.selectedId,
     showList: nav.showList,
@@ -206,6 +217,7 @@ export function CrudPage({
     // in none of the switch's places, and in a window narrowed since, every place looks the same and
     // a press would only drop what was typed.
     <CrudPresentationContext.Provider value={{ presentation: shown, close: handed.closePanel, presentationSwitch: narrow || asPage ? undefined : presentationSwitch }}>
+    <KeptRecordStateContext.Provider value={keptState}>
     {/* A form that returns only its loading or missing state is drawn in a frame with the page's title and a way back. */}
     <RecordPaneContext.Provider value={{ title: spec.title, recordId: nav.selectedId, close: handed.closePanel }}>
     <QueryFallbackPaneProvider value={RecordPaneFallback}>
@@ -218,6 +230,7 @@ export function CrudPage({
     />
     </QueryFallbackPaneProvider>
     </RecordPaneContext.Provider>
+    </KeptRecordStateContext.Provider>
     </CrudPresentationContext.Provider>
   );
 
