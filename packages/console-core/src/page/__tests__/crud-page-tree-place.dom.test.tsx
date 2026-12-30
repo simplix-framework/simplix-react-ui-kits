@@ -1,10 +1,12 @@
-import { act, createElement, useMemo, useSyncExternalStore } from "react";
+import { act, createElement, Fragment, useMemo, useSyncExternalStore } from "react";
 import { createRoot, type Root } from "react-dom/client";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { createMemoryHistory } from "@tanstack/react-router";
 import { createTanstackListPlaces, ListPlaceProvider, PageHeaderProvider, UIProvider } from "@simplix-react/ui";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 
 import { RecordTree } from "../../entity/record-tree";
+import { useRecordTreeMoves } from "../../entity/record-tree-moves";
 import { ConsoleContentColumn } from "../../shell/content-column";
 import { useShowSavedRow } from "../../shell/scroll-places";
 import { CrudPage, type CrudPageNavigation } from "../crud-page";
@@ -52,7 +54,10 @@ let scrolls: ReturnType<typeof vi.fn<() => void>>;
 
 function Page() {
   showRow = useShowSavedRow();
-  return createElement(CrudPage, {
+  // The tree is read again before the write answers, as it is where a mutation waits for what it made stale.
+  const onMove = async (id: string, parent: string | null) => answered(within(parent!, id));
+  const moves = useRecordTreeMoves<Unit>({ rows: units, idField: "id", childrenField: "children", parentField: "name", nameOf: (row) => row.name, onMove, labels: { reorder: "Reorder", move: "Move" } });
+  const page = createElement(CrudPage, {
     spec: { title: "Units" },
     search: Object.fromEntries(new URLSearchParams(useAddress().search)) as ConsoleSearch,
     onNavigate: (search) => {
@@ -62,7 +67,7 @@ function Page() {
     presentation: "panel",
     renderList: (handed) => {
       nav = handed;
-      return createElement(RecordTree<Unit>, { rows: units, columns: [{ key: "name", field: "name", header: "Name" }], idField: "id", childrenField: "children", searchFields: ["name"], viewKey: "unit", activeRowId: handed.selectedId });
+      return createElement(RecordTree<Unit>, { rows: units, columns: [{ key: "name", field: "name", header: "Name" }], idField: "id", childrenField: "children", searchFields: ["name"], viewKey: "unit", activeRowId: handed.selectedId, actions: moves.actions });
     },
     renderDetail: (id, handed) => {
       nav = handed;
@@ -73,6 +78,7 @@ function Page() {
       return createElement("form", null, "New");
     },
   });
+  return createElement(Fragment, null, page, moves.dialogs);
 }
 function Console() {
   const places = useMemo(() => createTanstackListPlaces(history), []);
@@ -84,7 +90,8 @@ const does = async (what: () => void) => {
   await act(async () => what());
   await act(async () => void (await new Promise((done) => setTimeout(done, 0))));
 };
-const drawn = () => createElement(UIProvider, { children: createElement(PageHeaderProvider, null, createElement(Console)) });
+const client = new QueryClient();
+const drawn = () => createElement(QueryClientProvider, { client }, createElement(UIProvider, { children: createElement(PageHeaderProvider, null, createElement(Console)) }));
 async function open(address: string) {
   history = createMemoryHistory({ initialEntries: [address] });
   root = createRoot(host);
@@ -274,6 +281,37 @@ it("scrolls to the record that closes beside the tree, whichever was moved while
   await does(() => showRow("crew"));
   await does(() => nav.closePanel());
   expect(await scrolledTo()).toEqual(["line"]);
+});
+
+it("gives the focus back to the button of the record that was moved under a folded one, and scrolls to it", async () => {
+  phone = false;
+  await open("/units");
+  await fold("company");
+  expect(rows()).toBe("company partner office");
+  const opener = () => [...host.querySelectorAll<HTMLElement>('[data-testid="tree-row-office"] button')].at(-1)!;
+  const pressed = opener();
+  pressed.focus();
+  await does(() => pressed.click());
+  const press = (name: RegExp) => does(() => [...document.querySelectorAll<HTMLElement>("[role=dialog] button")].find((one) => name.test(one.textContent ?? ""))!.click());
+  await press(/^company$/);
+  scrolls.mockClear();
+  await press(/move$/i);
+  expect(document.querySelector("[role=dialog]")).toBeNull();
+  expect(rows()).toBe("company sales team crew plant line office partner");
+  expect(opener()).toBe(pressed);
+  expect(document.activeElement).toBe(pressed);
+  expect((scrolls.mock.contexts.at(-1) as HTMLElement).dataset.testid).toBe("tree-row-office");
+});
+
+it("scrolls to the record of the address where the page is opened at it, and not on the way back", async () => {
+  phone = false;
+  await open("/units?id=squad");
+  expect(scrolls.mock.contexts.map((row) => (row as HTMLElement).dataset.testid)).toContain("tree-row-squad");
+  await does(() => history.push("/dashboard"));
+  scrolls.mockClear();
+  await does(() => history.back());
+  expect(rows()).toContain("squad");
+  expect(await scrolledTo()).toEqual([]);
 });
 
 it("leaves the fold over the open record alone on the way back from another screen", async () => {

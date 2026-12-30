@@ -332,9 +332,9 @@ export function useRowInSight(activeRowId: string | null | undefined): string | 
 /**
  * Answers how to say which record was just saved, for a form or a dialog that closes to the list or the tree and not to
  * that record. A list or a tree the form had taken the place of comes back with that row in sight, and a tree that stands
- * beside the form unfolds the way to the row and scrolls to it; a list beside the form stays where the reader has it. A
- * form says it before it closes. A record that opens once it was saved needs no word, and `useRecordTreeMoves` says it
- * of the row it moved.
+ * beside the form unfolds the way to the row and scrolls to it; a list beside the form is not moved to it. A form says
+ * it before it closes. A record that opens once it was saved needs no word, and `useRecordTreeMoves` says it of the row it
+ * moves.
  */
 export function useShowSavedRow(): (recordId: string) => void {
   const router = useRouter({ warn: false }) as ReturnType<typeof useRouter> | undefined;

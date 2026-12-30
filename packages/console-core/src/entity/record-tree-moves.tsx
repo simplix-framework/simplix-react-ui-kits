@@ -111,10 +111,10 @@ export function useRecordTreeMoves<Row>(options: RecordTreeMovesOptions<Row>): {
             parentIdField: parentField,
             getDisplayName: nameOf,
             onMove: async (id, parentId) => {
-              await written(async () => {
-                await onMove(id, parentId);
-                showRow(id);
-              });
+              // Said ahead of the write, whose answer may wait until the tree was read again: the row is unfolded as it
+              // comes to stand under its new parent then, and the focus goes back to the button that opened the dialog.
+              showRow(id);
+              await written(() => onMove(id, parentId));
               setMoving(null);
             },
           }}

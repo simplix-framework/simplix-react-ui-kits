@@ -76,11 +76,11 @@ describe("useRecordTreeMoves", () => {
     // A read the move needs first fails outside every mutation of the page: this is the only one that tells it.
     expect(heard).toHaveBeenCalledExactlyOnceWith("circular", { noForm: true });
     expect(onFailed).toHaveBeenCalledOnce();
-    expect(showRow).not.toHaveBeenCalled();
   });
 
-  it("has the row in sight once it was moved", async () => {
-    onMove.mockResolvedValue(undefined);
+  it("has the row in sight under its new parent, named before the tree can be read again", async () => {
+    showRow.mockClear();
+    onMove.mockImplementation(async () => void expect(showRow).toHaveBeenCalledExactlyOnceWith("it"));
     mounted = createRoot(document.body.appendChild(document.createElement("div")));
     act(() => mounted?.render(drawn()));
     act(() => moves?.actions.find((one) => one.type === "move")?.onClick?.(root.children[0]!));
