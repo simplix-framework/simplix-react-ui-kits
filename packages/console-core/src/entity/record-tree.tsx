@@ -1,6 +1,7 @@
-import { useMemo, type ReactNode } from "react";
+import { useMemo, useState, type ReactNode } from "react";
 import { ChipFilter, CrudTree, EmptyState, QueryFallback, useFilterBarState, type RowActionDef } from "@simplix-react/ui";
 
+import { useRecordStoodHere } from "../shell/scroll-places";
 import { toRowAction, type RecordAction, type RecordColumn } from "./record-list";
 import { rowNameOf } from "./record-list-view";
 import { RecordValueView } from "./record-value";
@@ -42,8 +43,18 @@ export interface RecordTreeProps<Row> {
   readonly actions?: readonly RecordAction<Row>[];
   /** The count beside the toolbar, as a sentence (a tree counts more than its rows). */
   readonly count?: string;
-  /** How deep the tree opens. */
+  /**
+   * How deep the tree opens. The row of the record the page was opened at is in sight as well, however deep it
+   * stands: beside its record, and once a record that took the tree's place is closed.
+   */
   readonly initialExpandedDepth?: number;
+  /**
+   * What names this tree among the lists of the product. The tree of a page that has one stands as the reader left
+   * it, with the rows they had unfolded and the words they had searched for, once they come back to it: from another
+   * screen, or from a record that took its place on a phone. It is kept where the product keeps the places of its
+   * lists (`ListPlaceProvider`). Leave it out for a tree inside a record.
+   */
+  readonly viewKey?: string;
   readonly features?: RecordTreeFeatures;
   readonly leading?: ReactNode;
   /** Whether the rows are still being read: the table says so instead of drawing an empty tree. */
@@ -87,6 +98,7 @@ export function RecordTree<Row>({
   actions = [],
   count,
   initialExpandedDepth = 2,
+  viewKey,
   features = {},
   leading,
   isLoading,
@@ -94,6 +106,8 @@ export function RecordTree<Row>({
   empty,
 }: RecordTreeProps<Row>) {
   const on = (feature: keyof RecordTreeFeatures) => features[feature] !== false;
+  const stoodHere = useRecordStoodHere();
+  const [openedAt] = useState(() => activeRowId ?? stoodHere);
   const chipState = useFilterBarState();
   const lit = (chipState.committedValues[CHIP_FIELD] as string[] | undefined) ?? [];
   const shown = useMemo(() => {
@@ -116,7 +130,7 @@ export function RecordTree<Row>({
 
   if (failure && rows.length === 0 && !isLoading)
     return (
-      <CrudTree>
+      <CrudTree placeKey={viewKey}>
         <CrudTree.TableCard fill>
           <QueryFallback isLoading={false} isError onRetry={failure.onRetry} />
         </CrudTree.TableCard>
@@ -128,7 +142,7 @@ export function RecordTree<Row>({
   const nothing = empty && rows.length === 0 && !isLoading ? empty : undefined;
 
   return (
-    <CrudTree>
+    <CrudTree placeKey={viewKey}>
       <CrudTree.Toolbar
         count={on("count") ? count : undefined}
         leading={
@@ -150,7 +164,7 @@ export function RecordTree<Row>({
           <CrudTree.Table<Row>
             data={shown}
             isLoading={isLoading}
-            tree={{ idField, childrenField, initialExpandedDepth }}
+            tree={{ idField, childrenField, initialExpandedDepth, initialRevealedId: openedAt }}
             searchFields={searchFields ? [...searchFields] : undefined}
             searchPredicate={searchPredicate}
             density="compact"

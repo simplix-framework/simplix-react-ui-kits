@@ -1,4 +1,4 @@
-import { type RefObject, useLayoutEffect } from "react";
+import { type RefObject, useLayoutEffect, useState } from "react";
 import { useRouter, useRouterState } from "@tanstack/react-router";
 
 /** The part of a router's history the places are kept by. */
@@ -291,6 +291,16 @@ export function useStandingView(key: string, recordId?: string): void {
       said.view = LIST;
     };
   }, [history, key, recordId]);
+}
+
+/**
+ * The record that stood in the place of the list or the tree that is being drawn now, so that a tree opens with its row
+ * in sight. It is read once, as the part is drawn: the page says what stands there only after that.
+ */
+export function useRecordStoodHere(): string | undefined {
+  const router = useRouter({ warn: false }) as ReturnType<typeof useRouter> | undefined;
+  const [recordId] = useState(() => (router ? VIEWS.get(router.history)?.view.recordId : undefined));
+  return recordId;
 }
 
 /**

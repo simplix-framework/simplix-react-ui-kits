@@ -127,6 +127,7 @@ export function {{EntityPascal}}Tree({ tree, activeRowId, onRowClick, actions }:
       isLoading={tree.isLoading}
       failure={tree.isError ? { onRetry: tree.retry } : undefined}
       columns={generated}
+      viewKey="{{entity}}"
       idField="{{rowIdField}}"
       childrenField={CHILDREN_FIELD}
       searchFields={SEARCH_FIELDS}
