@@ -43,10 +43,18 @@ describe("a tree whose read failed", () => {
     expect(onRetry).toHaveBeenCalledOnce();
   });
 
-  it("keeps the rows of an earlier answer", () => {
-    const drawn = draw({ failure: { onRetry: () => {} }, rows: [{ id: "a", name: "Main gate" }] });
+  it("keeps the rows of an earlier answer, under the line that says as of when they stand", () => {
+    const onRetry = vi.fn();
+    const drawn = draw({ failure: { onRetry, at: Date.now() }, rows: [{ id: "a", name: "Main gate" }] });
     expect(drawn.querySelector('[role="alert"]')).toBeNull();
     expect(drawn.textContent).toContain("Main gate");
+    expect(drawn.querySelector('[role="status"]')?.textContent).toBe("kept.readAt");
+    act(() => drawn.querySelector<HTMLButtonElement>('[data-slot="alert-banner"] button')?.click());
+    expect(onRetry).toHaveBeenCalledOnce();
+  });
+
+  it("draws no line over rows its last read answered", () => {
+    expect(draw({ rows: [{ id: "a", name: "Main gate" }] }).querySelector('[data-slot="alert-banner"]')).toBeNull();
   });
 
   it("says that there is none only for a read that answered, in the place of the table", () => {

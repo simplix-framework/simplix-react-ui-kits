@@ -26,6 +26,12 @@ describe("listTotal", () => {
     expect(listTotal(answered({ error: new Error("HTTP 500") }))).toBeUndefined();
   });
 
+  it("keeps the total of rows an earlier read answered when the read after it failed", () => {
+    const kept = { data: [{}], pagination: { ...answered().pagination, total: 45 } };
+    expect(listTotal(answered({ ...kept, error: new Error("HTTP 500"), failureCount: 2 }))).toBe(45);
+    expect(listTotal(answered({ ...kept, error: new Error("HTTP 500") }), { enabled: false })).toBeUndefined();
+  });
+
   it("knows no total while a stalled or retrying read has returned nothing", () => {
     expect(listTotal(answered({ isPaused: true }))).toBeUndefined();
     expect(listTotal(answered({ failureCount: 1 }))).toBeUndefined();

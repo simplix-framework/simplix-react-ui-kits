@@ -19,6 +19,10 @@ export interface ListTotalOptions {
  * drawn (the total badge, the filter bar's count, the pager, a tab's count) reads it here, so all of
  * them draw the unknown mark in the same moments.
  *
+ * <p><b>Rows of an earlier answer keep their total.</b> A read that fails after one that answered leaves
+ * those rows drawn, under a line that says as of when they stand, and the total is theirs: an unknown
+ * mark over them, and a pager that says of no page how many there are, take away what is still known.
+ *
  * <p><b>A list that is not read has no total either.</b> A query held back (a reader the rule
  * refuses, a record that has not answered) is idle with no data, which the list engine reports as an
  * empty answered list. The screen that holds the read back says so with `enabled: false`.
@@ -29,7 +33,7 @@ export interface ListTotalOptions {
  */
 export function listTotal(list: ListTotalSource, options: ListTotalOptions = {}): number | undefined {
   if (options.enabled === false) return undefined;
-  if (list.isLoading || list.error !== null) return undefined;
-  if (list.data.length === 0 && (list.isPaused || list.failureCount > 0)) return undefined;
+  if (list.isLoading) return undefined;
+  if (list.data.length === 0 && (list.error !== null || list.isPaused || list.failureCount > 0)) return undefined;
   return list.pagination.total;
 }

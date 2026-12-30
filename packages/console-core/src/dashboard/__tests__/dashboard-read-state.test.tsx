@@ -35,6 +35,15 @@ describe("DashboardReadState", () => {
     expect(html).toContain("No calls in these 14 days");
     expect(html).not.toContain('data-testid="block"');
   });
+  it("draws the block of an earlier answer, or its empty sentence, under the line that it was not refreshed, and never beside a failure or a skeleton", () => {
+    const kept = { at: 1_700_000_000_000, retry: () => undefined };
+    const over = (props: Parameters<typeof DashboardReadState>[0]) => draw({ ...props, kept }).includes('data-part="console-kept-read"');
+    expect(over({ children: block })).toBe(true);
+    expect(draw({ kept, children: block })).toContain('data-testid="block"');
+    expect(over({ empty: "No calls in these 14 days", children: block })).toBe(true);
+    expect(over({ failed: "Could not read the usage", children: block })).toBe(false);
+    expect(over({ loading: true, children: block })).toBe(false);
+  });
   it("draws the block once the reads answered", () => {
     expect(draw({ loading: false, failed: false, empty: false, children: block })).toContain('data-testid="block"');
   });

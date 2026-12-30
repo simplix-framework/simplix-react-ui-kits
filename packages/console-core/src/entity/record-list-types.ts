@@ -222,6 +222,13 @@ export interface RecordListProps<Row> {
    */
   readonly rowsLoading?: boolean;
   /**
+   * Set while the read behind {@link rows} failed. With no row the table's place says that they could not be loaded and
+   * offers to read again (`onRetry`, usually the query's `refetch`). Rows of an earlier answer stay drawn, under one line that says
+   * that they were not refreshed, and as of when they stand where `at` (the query's `dataUpdatedAt`) says it. A {@link list}
+   * says both by itself.
+   */
+  readonly rowsFailure?: { readonly onRetry: () => unknown; readonly at?: number };
+  /**
    * A list the server pages: a `useCrudList` result in `"server"` mode. The search, the filters, the
    * sort and the pager then drive its request instead of the rows in memory, and the count is the
    * server's total.

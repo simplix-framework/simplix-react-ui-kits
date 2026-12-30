@@ -1,7 +1,9 @@
 import { createContext, useContext, useEffect, type ReactNode } from "react";
-import { QueryClientContext, type Query, type QueryKey } from "@tanstack/react-query";
+import { QueryClientContext, type Query, type QueryClient, type QueryKey } from "@tanstack/react-query";
 import { recordIsAbsent, recordIsOutOfScope } from "@simplix-react/api";
 import { QueryFallbackPaneProvider } from "@simplix-react/ui";
+
+import type { KeptRead } from "../notice/kept-read-notice";
 
 /** The pane a page opened a record or its form in, whatever its presentation. */
 export interface RecordPane {
@@ -69,6 +71,20 @@ export interface UnreadRead {
 /** A failure a second read can change: not a record that is absent or out of the reader's range. */
 const canBeRetried = (query: Query) => !recordIsAbsent(query.state.error) && !recordIsOutOfScope(query.state.error);
 
+/** The failed reads on screen that name the record, or every failed one where the record is not known. */
+const failedReads = (client: QueryClient, recordId: string | undefined) =>
+  client.getQueryCache().findAll({ type: "active", predicate: (query) => query.state.status === "error" && (recordId === undefined || keyNamesRecord(query.queryKey, recordId)) });
+
+/** Of failed reads the one the pane waits for: the record's own, or the latest to fail where the record is not known. */
+const ownRead = (failed: readonly Query[], recordId: string | undefined) =>
+  [...failed].sort((a, b) => (recordId === undefined ? b.state.errorUpdatedAt - a.state.errorUpdatedAt : a.queryHash.length - b.queryHash.length))[0];
+
+/** Reads again those of the failed reads that a second read can change. */
+const readAgain = (client: QueryClient, failed: readonly Query[]) => {
+  const again = new Set(failed.filter(canBeRetried).map((query) => query.queryHash));
+  return client.refetchQueries({ type: "active", predicate: (query) => again.has(query.queryHash) });
+};
+
 /**
  * The failed read behind a pane that has nothing to draw, or undefined where no read on screen failed
  * or a failed one still holds an earlier answer.
@@ -83,10 +99,29 @@ const canBeRetried = (query: Query) => !recordIsAbsent(query.state.error) && !re
 export function useUnreadRead(recordId: string | undefined): UnreadRead | undefined {
   const client = useContext(QueryClientContext);
   if (!client) return undefined;
-  const failed = client.getQueryCache().findAll({ type: "active", predicate: (query) => query.state.status === "error" && (recordId === undefined || keyNamesRecord(query.queryKey, recordId)) });
+  const failed = failedReads(client, recordId);
   if (failed.some((query) => query.state.data !== undefined)) return undefined;
-  const [own] = [...failed].sort((a, b) => (recordId === undefined ? b.state.errorUpdatedAt - a.state.errorUpdatedAt : a.queryHash.length - b.queryHash.length));
+  const own = ownRead(failed, recordId);
   if (!own) return undefined;
-  const again = new Set(failed.filter(canBeRetried).map((query) => query.queryHash));
-  return { error: own.state.error, retry: () => void client.refetchQueries({ type: "active", predicate: (query) => again.has(query.queryHash) }) };
+  return { error: own.state.error, retry: () => void readAgain(client, failed) };
+}
+
+/**
+ * The earlier answer a pane still draws after a read of its record failed, for the line that says so
+ * (`KeptReadNotice`), or undefined where no failed read on screen holds one, or the record's own holds none.
+ *
+ * <p>Of several reads that kept an answer the moment is that of the oldest. A record that is gone, or
+ * out of the reader's range by now, answers the same a second time and is offered no retry. Read as it
+ * is drawn, as {@link useUnreadRead} is.
+ */
+export function useKeptRecordRead(recordId: string | undefined): KeptRead | undefined {
+  const client = useContext(QueryClientContext);
+  if (!client) return undefined;
+  const failed = failedReads(client, recordId);
+  const kept = failed.filter((query) => query.state.data !== undefined);
+  if (kept.length === 0 || (recordId !== undefined && ownRead(failed, recordId)?.state.data === undefined)) return undefined;
+  return {
+    at: Math.min(...kept.map((query) => query.state.dataUpdatedAt)),
+    ...(failed.some(canBeRetried) ? { retry: () => readAgain(client, failed) } : {}),
+  };
 }

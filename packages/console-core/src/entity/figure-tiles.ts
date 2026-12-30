@@ -5,6 +5,7 @@ import type { CrudListFilters, StatusTone } from "@simplix-react/ui";
 import { useRecordContract, recordValueText, type ContractField } from "./record-contract";
 import { aggregateValue, statusTiles, useStatusCounts } from "./status-counts";
 import type { SettingsTile } from "../layout/settings-tiles";
+import { keptReadOf } from "../notice/kept-read-notice";
 import type { CrudPageNotice } from "../page/crud-page";
 import { PACKAGE_NAMESPACE } from "./locales";
 import type { TileFilter } from "./tile-filter";
@@ -15,6 +16,9 @@ export interface FigureQuery {
   readonly isLoading?: boolean;
   /** Whether the read failed, so the page can say its figures are unread. */
   readonly isError?: boolean;
+  /** When the data was read and how to read it again, for figures that outlived a read that failed. */
+  readonly dataUpdatedAt?: number;
+  readonly refetch?: () => unknown;
 }
 
 /** What a list page counts and sums by default, as its entity's SimpliX Meta states it. */
@@ -195,7 +199,8 @@ export function statusFieldOf(status: NonNullable<FigureTilesSpec["status"]>): {
  *
  * <p><b>A figure that could not be read says so on the page.</b> The tile draws a dash, which alone
  * reads as "nothing to count"; when either read failed, `notices` holds the warning that the figures
- * are unread, for the page to draw beside its own. The reads carry `RECORD_READ_META`, so the
+ * are unread, for the page to draw beside its own. Figures of an earlier answer stay in their tiles, and
+ * the notice then says as of when they stand (`CrudPageNotice.kept`). The reads carry `RECORD_READ_META`, so the
  * console's error dialog does not also land over the page.
  *
  * @param entity the entity the labels are read for
@@ -216,11 +221,16 @@ export function useFigureTiles(
   const { t } = useTranslation(PACKAGE_NAMESPACE + "/features");
   // Every declared value is present in the answer, a value no row counts as 0.
   const counts = useStatusCounts(spec.status?.query ?? {}, { options: spec.status ? statusFieldOf(spec.status).values : [] });
-  const unread = Boolean(spec.status?.query.isError || spec.aggregates?.query.isError);
+  const queries = [spec.status?.query, spec.aggregates?.query];
+  const unread = queries.some((query) => query?.isError && query.data === undefined);
+  const kept = keptReadOf(...queries);
   return {
     tiles: figureTiles(spec, contract, counts),
     loading: Boolean(spec.status?.query.isLoading),
     counts,
-    notices: unread ? [{ key: "figures-unread", kind: "warning", when: true, title: t("figureTiles.unreadTitle"), hint: t("figureTiles.unreadHint") }] : [],
+    notices: [
+      ...(unread ? [{ key: "figures-unread", kind: "warning", when: true, title: t("figureTiles.unreadTitle"), hint: t("figureTiles.unreadHint") } as const] : []),
+      ...(kept ? [{ key: "figures-kept", kind: "warning", when: true, title: t("figureTiles.unreadTitle"), kept } as const] : []),
+    ],
   };
 }

@@ -6,6 +6,7 @@ import { RecordPaneContext } from "../layout/record-pane";
 import type { TileFilters } from "../layout";
 
 import { TileFacetsProvider, tileFacets } from "../entity/tile-facets";
+import type { KeptRead } from "../notice/kept-read-notice";
 import { useStandingView } from "../shell/scroll-places";
 import { ConsolePage } from "./console-page";
 import type { DetailPresentationSwitchProps } from "./detail-presentation-switch";
@@ -24,15 +25,20 @@ import type { ConsoleSearch, PageNoticeSpec, PageSpec } from "./types";
 export interface CrudPageNotice extends PageNoticeSpec {
   /** Whether the state the notice is about holds now. A count still being read is `false`. */
   readonly when: boolean;
+  /**
+   * Set where the notice is about figures of an earlier answer: the page then draws its one line over the
+   * figures (`PageSpec.kept`) in place of a card, which a reader could put away for good.
+   */
+  readonly kept?: KeptRead;
 }
 
 /**
- * The notices whose state holds, in their declared order.
+ * The cards of the notices whose state holds, in their declared order.
  *
  * @param notices every notice the page can raise
  */
 export function raisedNotices(notices: readonly CrudPageNotice[] | undefined): PageNoticeSpec[] {
-  return (notices ?? []).filter((one) => one.when).map(({ when: _when, ...notice }) => notice);
+  return (notices ?? []).filter((one) => one.when && !one.kept).map(({ when: _when, kept: _kept, ...notice }) => notice);
 }
 
 /** The list state a {@link CrudPage} reads: what its figures narrow, and the search box an address fills. */
@@ -267,6 +273,7 @@ export function CrudPage({
   const declared = spec.notice === undefined ? [] : Array.isArray(spec.notice) ? spec.notice : [spec.notice];
   const listSpec: Omit<PageSpec, "body"> = {
     ...spec,
+    kept: spec.kept ?? notices?.find((one) => one.when && one.kept)?.kept,
     notice: raised.length > 0 ? [...declared, ...raised] : spec.notice,
     tilesFilters: spec.tilesFilters ?? tileFilters,
   };

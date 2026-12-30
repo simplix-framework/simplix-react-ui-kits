@@ -81,4 +81,10 @@ describe("useFigureTiles", () => {
     });
     expect(failed.map((notice) => notice.key)).toEqual(["figures-unread"]);
   });
+
+  it("calls figures of an earlier answer kept and not unread, as of when they were read", () => {
+    const kept = noticesFor({ status: { query: { isError: true, data: [{ value: "FAILED", count: 3 }], dataUpdatedAt: 1_700_000_000_000 }, field: status }, rowsLabel: "Jobs" });
+    expect(kept).toHaveLength(1);
+    expect(kept[0]).toMatchObject({ key: "figures-kept", when: true, kept: { at: 1_700_000_000_000 } });
+  });
 });
