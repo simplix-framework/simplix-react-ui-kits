@@ -123,6 +123,23 @@ describe("where a screen opens in the region that scrolls", () => {
     expect(region.scrollTop).toBe(200);
   });
 
+  it("leaves the row in sight that took the focus back, where it stands elsewhere by then", async () => {
+    const screens = open("/desk");
+    region.scrollTop = 800;
+    screens.push("/dashboard");
+    screens.go(-1);
+    const row = region.appendChild(Object.assign(document.createElement("div"), { innerHTML: '<button type="button">Hong</button>' }));
+    row.scrollIntoView = vi.fn();
+    row.querySelector("button")!.focus();
+    // Any other control stays where it is: the place the screen was left at is the reader's.
+    await grow(2000);
+    expect(row.scrollIntoView).not.toHaveBeenCalled();
+    row.dataset.focusKey = "day-lanes/p1";
+    await grow(2000);
+    expect(region.scrollTop).toBe(800);
+    expect(row.scrollIntoView).toHaveBeenCalledWith({ block: "nearest" });
+  });
+
   it("is held a moment longer, over what the page draws above the screen and the browser makes up for, and no more after it", async () => {
     vi.useFakeTimers();
     const screens = open("/policy");

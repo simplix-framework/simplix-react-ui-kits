@@ -1,10 +1,11 @@
 import { act, createElement, useState } from "react";
 import { createRoot, type Root } from "react-dom/client";
-import { Dialog, DialogContent, DialogTitle, UIProvider } from "@simplix-react/ui";
+import { Dialog, DialogContent, DialogTitle, Popover, PopoverContent, PopoverTrigger, UIProvider } from "@simplix-react/ui";
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { RecordDetail } from "../../entity/record-detail";
 import { PeekHost, usePeekHost } from "../../peek";
+import { DayLanes, StageBoard } from "../../screen";
 import { ConsoleCommandPalette } from "../../shell/command-palette";
 import { CrudPage, type CrudPagePresentation } from "../crud-page";
 import type { ConsoleSearch } from "../types";
@@ -139,5 +140,106 @@ describe("the keyboard and the record of a list page", () => {
     await press("Peek at 2");
     await press("Open the record");
     expect(held()).toBe("Card 2");
+  });
+});
+
+/** What a page draws that is no list: its rows are named by something else than the record they open. */
+interface Visitor {
+  readonly key: string;
+  readonly visit: string;
+  readonly name: string;
+  readonly state: string;
+}
+const VISITORS: readonly Visitor[] = [
+  { key: "p1", visit: "v1", name: "Hong", state: "Expected" },
+  { key: "p2", visit: "v2", name: "Kim", state: "On site" },
+  { key: "p3", visit: "v2", name: "Lee", state: "On site" },
+];
+let visitors: (next: readonly Visitor[]) => void;
+function Desk({ shape }: { readonly shape: "lanes" | "board" }) {
+  const [search, setSearch] = useState<ConsoleSearch>({});
+  const [rows, setRows] = useState(VISITORS);
+  const [waiting, setWaiting] = useState(false);
+  visitors = setRows;
+  return (
+    <UIProvider>
+      <CrudPage
+        spec={{ title: "Desk" }}
+        search={search}
+        onNavigate={setSearch}
+        renderList={(nav) => (
+          <>
+            <Popover open={waiting} onOpenChange={setWaiting}>
+              <PopoverTrigger asChild><button type="button" data-focus-key="task/desk">Waiting</button></PopoverTrigger>
+              <PopoverContent>
+                <div data-focus-key="task/desk">
+                  <button type="button" onClick={() => { setWaiting(false); nav.showDetail("v1"); }}>Hong waits</button>
+                </div>
+              </PopoverContent>
+            </Popover>
+            {shape === "lanes" ? (
+              <DayLanes
+                label="Today"
+                scale={12}
+                heads={{ name: "Visitor", time: "Plan" }}
+                lanes={rows.map(({ key: lane, name, state }) => ({ key: lane, name, bars: [], accessibleName: `${state} ${name}` }))}
+                onOpen={(lane) => nav.showDetail(rows.find((one) => one.key === lane)!.visit)}
+              />
+            ) : (
+              <StageBoard label="Visits" columns={["Expected", "On site", "Gone"].map((state) => ({ key: state, label: state, count: null, empty: "None", cards: rows.filter((one) => one.state === state).map(({ visit, name, key: card }) => ({ key: card, title: name, onOpen: () => nav.showDetail(visit) })) }))} />
+            )}
+          </>
+        )}
+        renderDetail={(id) => <RecordDetail title={`Visit ${id}`} sections={[]} />}
+      />
+    </UIProvider>
+  );
+}
+/** The control of a visitor: the first one of a lane, or a card. */
+const rowOf = (name: string) => [...document.querySelectorAll<HTMLElement>("[data-focus-key] button")].find((one) => (one.getAttribute("aria-label") ?? one.textContent ?? "").includes(name))!;
+const open = async (name: string) => {
+  act(() => rowOf(name).focus());
+  await key("Enter");
+  act(() => rowOf(name).click());
+  await later();
+};
+
+describe.each(["lanes", "board"] as const)("the keyboard and the record of a page of %s, on a phone", (shape) => {
+  beforeEach(() => {
+    phone = true;
+    act(() => root?.render(createElement(Desk, { shape })));
+  });
+
+  it("comes back to the visitor of the visit it was opened from, and not to another one of it", async () => {
+    await open("Lee");
+    expect(held()).toBe("Visit v2");
+    expect(rowOf("Lee")).toBeUndefined();
+    await key("Escape");
+    expect(document.activeElement).toBe(rowOf("Lee"));
+  });
+
+  it("finds the visitor where they stand by then, under another state, and brings them in sight", async () => {
+    await open("Hong");
+    act(() => visitors([VISITORS[1]!, VISITORS[2]!, { ...VISITORS[0]!, state: "Gone" }]));
+    const shown = vi.mocked(Element.prototype.scrollIntoView);
+    shown.mockClear();
+    await key("Escape");
+    expect(document.activeElement).toBe(rowOf("Hong"));
+    expect(shown.mock.contexts).toContain(rowOf("Hong"));
+  });
+
+  it("goes to the row in their place where they are shown no more", async () => {
+    await open("Kim");
+    act(() => visitors([VISITORS[0]!, VISITORS[2]!]));
+    await key("Escape");
+    expect(document.activeElement).toBe(rowOf("Lee"));
+  });
+
+  it("goes to the tile whose list closed as the visit was opened from it", async () => {
+    await press("Waiting");
+    await press("Hong waits");
+    expect(held()).toBe("Visit v1");
+    await key("Escape");
+    expect(held()).toBe("Waiting");
   });
 });
