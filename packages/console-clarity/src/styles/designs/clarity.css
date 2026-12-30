@@ -664,6 +664,9 @@
   [data-slot="console-choice-card"][data-chosen="true"][data-s-console-choice-card] {
     @apply border-2 px-2.75 py-2.25 border-foreground;
   }
+  [data-slot="console-choice-card"][data-chosen="false"][data-s-console-choice-card] {
+    @apply border-[var(--border-strong)];
+  }
   [data-slot="console-choice-card-title"][data-slot][data-s-console-choice-card-title] {
     @apply flex flex-wrap items-center gap-1.5;
   }
@@ -2602,7 +2605,7 @@
     @apply relative min-w-0;
   }
   :where([data-part="console-day-lane-axis"][data-part-pressable="true"])[data-part][data-p-console-day-lane-axis] {
-    @apply cursor-pointer focus-visible:outline-none focus-visible:shadow-[var(--focus-halo)];
+    @apply cursor-pointer focus-visible:outline-none focus-visible:shadow-[var(--focus-halo-inset)];
   }
   :where([data-part="console-day-lane-axis"][data-part-pressable="false"])[data-part][data-p-console-day-lane-axis] {
     @apply h-8;
@@ -2653,7 +2656,7 @@
     @apply sticky left-0 z-10 flex min-w-0 items-center gap-2 border-r bg-card px-3 text-left;
   }
   :where([data-part="console-day-lane-name"][data-part-pressable="true"])[data-part][data-p-console-day-lane-name] {
-    @apply cursor-pointer hover:bg-muted/60 focus-visible:outline-none focus-visible:shadow-[var(--focus-halo)];
+    @apply cursor-pointer hover:bg-muted/60 focus-visible:outline-none focus-visible:shadow-[var(--focus-halo-inset)];
   }
   :where([data-part="console-day-lane-name"][data-part-pressable="false"])[data-part][data-p-console-day-lane-name] {
     @apply h-8 justify-between;

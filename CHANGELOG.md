@@ -27,6 +27,7 @@ version and date, then opens a fresh `Unreleased` section for the following deve
 
 ### Fixed
 
+- **console-core**: a lane of `DayLanes` draws its keyboard focus inside itself, since the lane under it covered the ring, and an unchosen card of a choice (`choice-cards`) takes the edge of a control (`--input`) in place of the page's faintest line.
 - **console-core**: the menu sheet of a phone (`ConsolePhoneMenuSheet`) opens with the focus on the destination that is open, or on the sheet. It stood on the first control that is no link, which was the language at the far end of the sheet.
 - **console-core**: a record that is open while a colleague deletes it, or takes it out of the reader's reach, says so once it is read again (`ended` of `KeptRead`). The line said only that it could not be refreshed, as for a lost connection.
 - **site-core**: the trigger of a `SiteSelect` shows the first option that is picked. It started without a value of its own and kept no words once it was handed one, so a screen had to mount it again for the first pick, and the keyboard lost its place with the old trigger.

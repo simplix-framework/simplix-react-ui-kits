@@ -30,7 +30,7 @@ export const dayLaneNameStyle = defineSlotStyle({
   base: "sticky left-0 z-10 flex min-w-0 items-center gap-2 border-r bg-card px-3 text-left",
   variants: {
     /** A lane's name cell opens its record. */
-    pressable: { true: "cursor-pointer hover:bg-muted/60 focus-visible:outline-none focus-visible:shadow-[var(--focus-halo)]", false: "h-8 justify-between" },
+    pressable: { true: "cursor-pointer hover:bg-muted/60 focus-visible:outline-none focus-visible:shadow-[var(--focus-halo-inset)]", false: "h-8 justify-between" },
     selected: { true: "bg-accent", false: "" },
   },
   defaultVariants: { pressable: "false", selected: "false" },
@@ -64,7 +64,7 @@ export const dayLaneAxisStyle = defineSlotStyle({
   base: "relative min-w-0",
   variants: {
     /** A lane's axis is pressed to look at its bar. */
-    pressable: { true: "cursor-pointer focus-visible:outline-none focus-visible:shadow-[var(--focus-halo)]", false: "h-8" },
+    pressable: { true: "cursor-pointer focus-visible:outline-none focus-visible:shadow-[var(--focus-halo-inset)]", false: "h-8" },
   },
   defaultVariants: { pressable: "false" },
 });

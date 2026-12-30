@@ -250,7 +250,7 @@ export const choiceCardsStyle = defineSlotStyle({
 export const choiceCardStyle = defineSlotStyle({
   slot: "console-choice-card",
   base: "relative flex cursor-pointer flex-col gap-0.5 rounded-md border bg-card px-3 py-2.5 has-[:focus-visible]:shadow-[var(--focus-halo)] has-[:disabled]:cursor-not-allowed has-[:disabled]:opacity-50",
-  variants: { chosen: { true: "border-2 border-foreground px-2.75 py-2.25", false: "hover:bg-muted/40" } },
+  variants: { chosen: { true: "border-2 border-foreground px-2.75 py-2.25", false: "border-input hover:bg-muted/40" } },
   defaultVariants: { chosen: false },
 });
 
