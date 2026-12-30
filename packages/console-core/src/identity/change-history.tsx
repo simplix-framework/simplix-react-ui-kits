@@ -1,7 +1,7 @@
 import { createContext, useContext } from "react";
 import { AlertTriangleIcon, HistoryIcon, LockIcon } from "lucide-react";
 import { useEntityTranslation, useLocale, useTranslation } from "@simplix-react/i18n/react";
-import { CrudList, EMPTY_VALUE_TEXT, EmptyState, EmptyValue, Flex, InstantText, SearchOperator, Stack, Text } from "@simplix-react/ui";
+import { Button, CrudList, EMPTY_VALUE_TEXT, EmptyState, EmptyValue, Flex, InstantText, SearchOperator, Stack, Text } from "@simplix-react/ui";
 
 import { EnumBadge } from "../badge";
 import type { ChangeHistoryEvent } from "./change-history-source";
@@ -233,13 +233,18 @@ export function ChangeHistoryTable({
 
   // A read that failed is not a history with nothing in it, and drawn as an empty list the
   // failure reads as "this record was never changed", the one conclusion an audit trail must never
-  // invite when it is simply unreachable.
+  // invite when it is simply unreachable. It is asked for again here: the tab has no other control.
   if (history.isError) {
     return (
       <EmptyState
         size="sm"
         icon={<AlertTriangleIcon />}
         title={t("history.loadFailed")}
+        action={
+          <Button type="button" variant="outline" size="sm" onClick={() => void history.refresh()}>
+            {tUi("common.retry")}
+          </Button>
+        }
       />
     );
   }

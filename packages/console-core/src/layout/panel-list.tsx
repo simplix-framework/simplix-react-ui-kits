@@ -110,6 +110,7 @@ export function PanelList<T>({
         isLoading={list.isLoading}
         busy={reading}
         emptyReason={list.emptyReason}
+        onRetry={list.retry}
         emptyState={emptyState}
         // A list narrowed to nothing is not an empty collection, and the two read identically
         // unless the reader is told which one they are looking at.

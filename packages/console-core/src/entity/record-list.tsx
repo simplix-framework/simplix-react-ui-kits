@@ -114,6 +114,7 @@ export function RecordList<Row>({
   more,
 }: RecordListProps<Row>) {
   const { t } = useTranslation(PACKAGE_NAMESPACE + "/features");
+  const { t: tUi } = useTranslation("simplix/ui");
   // A chip states its count as the list states its own beside it: grouped in the language the screen is read in.
   const grouped = useGroupedFigure();
   // A product that tones its chips dots each one in the tone its value's badge takes in the column
@@ -410,7 +411,8 @@ export function RecordList<Row>({
         actionVariant={labelled ? "outline" : undefined}
         actionColumnWidth={labelled ? actionCell : undefined}
         // With no rows the table says why: the page's own empty state, or inside a record (where the
-        // list is one part of the panel) the compact sentence centred in the list's place.
+        // list is one part of the panel) the compact sentence centred in the list's place. A read that
+        // failed is asked for again from either: a reader inside a record would have to leave it otherwise.
         emptyReason={list.emptyReason}
         onRetry={list.retry}
         isLoading={list.isLoading}
@@ -422,7 +424,20 @@ export function RecordList<Row>({
             ? {
                 empty: ({ reason }) => {
                   const declared = reason === "no-data" ? empty : reason === "no-filter" ? filteredEmpty : undefined;
-                  return declared ? <EmptyState size="sm" title={declared.title} description={declared.description} /> : <CrudList.Empty reason={reason} />;
+                  if (declared) return <EmptyState size="sm" title={declared.title} description={declared.description} />;
+                  const again = reason === "error" || reason === "unavailable" ? list.retry : undefined;
+                  return (
+                    <CrudList.Empty
+                      reason={reason}
+                      action={
+                        again ? (
+                          <Button type="button" variant="outline" size="sm" onClick={again}>
+                            {tUi("common.retry")}
+                          </Button>
+                        ) : undefined
+                      }
+                    />
+                  );
                 },
               }
             : undefined
