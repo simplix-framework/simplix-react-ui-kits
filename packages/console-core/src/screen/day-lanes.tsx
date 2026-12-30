@@ -121,7 +121,7 @@ export function DayLanes({ label, lanes, scale, heads, now, focus, selectedKey, 
     </>
   );
   return (
-    <div ref={box} role="table" aria-label={label} className="flex flex-col" {...partAttributes(dayLanesStyle, {})}>
+    <div ref={box} role="table" aria-label={label} data-scroll-place="day-lanes" className="flex flex-col" {...partAttributes(dayLanesStyle, {})}>
       <div role="row" style={tracks} {...partAttributes(dayLaneRowStyle, { head: "true" })}>
         <div ref={nameHead} role="columnheader" {...partAttributes(dayLaneNameStyle, {})}>
           <span>{heads.name}</span>

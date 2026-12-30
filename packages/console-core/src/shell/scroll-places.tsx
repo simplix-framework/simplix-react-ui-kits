@@ -17,6 +17,23 @@ export interface StandingView {
 
 const LIST: StandingView = { key: "" };
 
+/** Where a box that scrolls stands. The region has no `left`: it scrolls down alone. */
+interface Spot {
+  readonly left?: number;
+  readonly top: number;
+}
+
+/** Where a screen was left: the region, and by name each area of the screen that scrolls by itself. */
+interface Place {
+  readonly path: string;
+  readonly view: string;
+  readonly top: number;
+  readonly areas: ReadonlyMap<string, Spot>;
+}
+
+/** How many entries of the history keep a place. The one farthest from the present entry gives its place up first. */
+const PLACES_KEPT = 100;
+
 /** What a reader does to a page that settles where it stands: content that comes later moves it no more. */
 const READER_ACTS = ["wheel", "touchstart", "pointerdown", "keydown"] as const;
 
@@ -26,14 +43,47 @@ const READER_ACTS = ["wheel", "touchstart", "pointerdown", "keydown"] as const;
  */
 const HELD_FOR = 1_000;
 
+const SCROLLS: readonly string[] = ["auto", "scroll"];
+
 /**
  * The box that scrolls what stands in the column. The column scrolls itself, except where a stylesheet takes its
  * scrolling away and leaves it to the shell around it, as a phone does under the pinned actions of a record.
  */
 function scrollerOf(column: HTMLElement | null): HTMLElement | null {
-  const scrolls = (one: HTMLElement) => ["auto", "scroll"].includes(getComputedStyle(one).overflowY);
-  for (let one = column; one; one = one.parentElement) if (scrolls(one)) return one;
+  for (let one = column; one; one = one.parentElement) if (SCROLLS.includes(getComputedStyle(one).overflowY)) return one;
   return column;
+}
+
+/**
+ * What names an area of a screen that scrolls by itself. A part or a screen names its own with `data-scroll-place`; the
+ * others are the framework's: the list beside its record, a record's body, a table wider than its pane, a chip row that
+ * keeps to one line.
+ */
+const AREAS = '[data-scroll-place], [data-slot="crud-list-detail-list"], [data-slot="crud-detail-body"], [data-slot="table-container"], [data-slot="crud-chip-filter-chip"]:first-child';
+
+/**
+ * The areas of the screen that scroll by themselves now, by name. The box of an area is the named element, or the frame
+ * around it that scrolls it: a stage board keeps its width, and the frame it is put in moves it sideways.
+ */
+function areasOf(column: HTMLElement): Map<string, HTMLElement> {
+  const areas = new Map<string, HTMLElement>();
+  const taken = new Set<HTMLElement>();
+  for (const named of column.querySelectorAll<HTMLElement>(AREAS)) {
+    let box: HTMLElement | null = named;
+    while (box && box !== column) {
+      const { overflowX, overflowY } = getComputedStyle(box);
+      if (SCROLLS.includes(overflowX) || SCROLLS.includes(overflowY)) break;
+      box = box.parentElement;
+    }
+    if (!box || box === column || taken.has(box)) continue;
+    taken.add(box);
+    const name = named.dataset.scrollPlace ?? named.dataset.slot ?? "";
+    // Two of one name are told apart by their order.
+    let key = name;
+    for (let next = 2; areas.has(key); next++) key = `${name} ${next}`;
+    areas.set(key, box);
+  }
+  return areas;
 }
 
 /** The row of a record in the list that stands in the column: a table's and a card's share a test id, a tree has its own. */
@@ -49,6 +99,54 @@ function showsIn(scroller: HTMLElement, row: HTMLElement): boolean {
 }
 
 /**
+ * Holds one box at the place it was left at. It is set there again at each change of the screen, until a moment after it
+ * got there: what it holds may still be read, and a part may set a place of its own as it is drawn.
+ *
+ * @param settled what is done once the box was set, with the box
+ */
+function createHold(spot: Spot, settled?: (box: HTMLElement) => void) {
+  let reached = false;
+  let over = false;
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  let steady: HTMLElement | undefined;
+  // The browser would move the box by what is drawn above the place, which the place already counts.
+  const keepSteady = (box: HTMLElement | undefined) => {
+    if (steady === box) return;
+    if (steady) steady.style.overflowAnchor = "";
+    steady = box;
+    if (box) box.style.overflowAnchor = "none";
+  };
+  const stop = () => {
+    clearTimeout(timer);
+    over = true;
+    keepSteady(undefined);
+  };
+  return {
+    /** The place it still waits for, while its content is too short for it or not there yet. */
+    waitsFor: () => (reached ? undefined : spot),
+    isOver: () => over,
+    settle(box: HTMLElement | undefined, whenOver: () => void) {
+      if (over || !box) return;
+      keepSteady(box);
+      box.scrollTop = spot.top;
+      if (spot.left !== undefined) box.scrollLeft = spot.left;
+      if (!reached && box.scrollTop >= spot.top - 1 && (spot.left === undefined || box.scrollLeft >= spot.left - 1)) {
+        reached = true;
+        timer = setTimeout(() => {
+          stop();
+          whenOver();
+        }, HELD_FOR);
+      }
+      settled?.(box);
+    },
+    stop,
+  };
+}
+
+/** The name the region itself is held under. */
+const REGION = "";
+
+/**
  * Where each screen of the history was left, in a region that outlives the screens it holds.
  *
  * <p>A place belongs to an entry of the history and lives in memory alone. Another address of one path (a
@@ -56,59 +154,72 @@ function showsIn(scroller: HTMLElement, row: HTMLElement): boolean {
  *
  * <p>A record that takes the list's place, as every record does on a phone, is a screen of its own: it opens at its
  * top, and the list it is closed to stands where it was left, whether the reader went back to it or a button opened it.
+ *
+ * <p>An area of a screen that scrolls by itself ({@link AREAS}) is kept and given back with the region, by the same rules:
+ * a day's lanes and the stages of a board stand still in a region that does not scroll at all.
  */
 export function createScrollPlaces(history: ScreenHistory, region: () => HTMLElement | null) {
   const entry = () => ({ path: history.location.pathname, index: (history.location.state as { __TSR_index?: number }).__TSR_index ?? 0 });
-  const places = new Map<number, { readonly path: string; readonly view: string; readonly top: number }>();
+  const places = new Map<number, Place>();
   let last = entry();
   /** The screen that stands in the region. */
   let standing: { readonly path: string; readonly view: StandingView } | undefined;
-  /** A place that is held: its screen is still too short for it, or was drawn a moment ago. */
-  let held: { readonly top: () => number; readonly stop: () => void } | undefined;
+  /** The boxes that are held at their places: a screen is still too short for them, or was drawn a moment ago. */
+  let held: { readonly waitsFor: (name: string) => Spot | undefined; readonly names: () => Iterable<string>; readonly stop: () => void } | undefined;
 
-  const topNow = () => scrollerOf(region())?.scrollTop ?? 0;
+  /** Where the standing screen is. A box that still waits for its place was left at that one. */
+  const placeNow = (path: string, view: string): Place => {
+    const column = region();
+    const areas = new Map<string, Spot>();
+    for (const [name, box] of column ? areasOf(column) : []) areas.set(name, { left: box.scrollLeft, top: box.scrollTop });
+    for (const name of held?.names() ?? []) {
+      const waited = held?.waitsFor(name);
+      if (waited && name !== REGION) areas.set(name, waited);
+    }
+    return { path, view, top: held?.waitsFor(REGION)?.top ?? scrollerOf(column)?.scrollTop ?? 0, areas };
+  };
 
-  const stand = (column: HTMLElement, left: number | undefined, recordId: string | undefined) => {
-    const top = left ?? 0;
-    let reached = false;
-    let timer: ReturnType<typeof setTimeout> | undefined;
-    const settle = () => {
-      const scroller = scrollerOf(column) ?? column;
-      scroller.scrollTop = top;
-      if (!reached && scroller.scrollTop >= top - 1) {
-        reached = true;
-        timer = setTimeout(() => stop(), HELD_FOR);
-      }
-      // The row may stand elsewhere by now: a save moved it, or no list was left to come back to. One that was
-      // pressed while the edge of the region cut it stays cut, since the list stands as it was left.
-      const row = recordId === undefined ? undefined : rowOf(column, recordId);
-      if (row && !(left !== undefined && showsIn(scroller, row))) row.scrollIntoView?.({ block: "nearest" });
-    };
-    const redrawn = new MutationObserver(settle);
+  const stand = (column: HTMLElement, left: Place | undefined, recordId: string | undefined) => {
+    const holds = new Map<string, ReturnType<typeof createHold>>();
+    holds.set(
+      REGION,
+      createHold({ top: left?.top ?? 0 }, (scroller) => {
+        // The row may stand elsewhere by now: a save moved it, or no list was left to come back to. One that was
+        // pressed while the edge of the region cut it stays cut, since the list stands as it was left.
+        const row = recordId === undefined ? undefined : rowOf(column, recordId);
+        if (row && !(left !== undefined && showsIn(scroller, row))) row.scrollIntoView?.({ block: "nearest" });
+      }),
+    );
+    for (const [name, spot] of left?.areas ?? []) holds.set(name, createHold(spot));
     const stop = () => {
-      clearTimeout(timer);
+      for (const hold of holds.values()) hold.stop();
       redrawn.disconnect();
-      column.style.overflowAnchor = "";
       for (const act of READER_ACTS) window.removeEventListener(act, stop, true);
       held = undefined;
     };
+    const whenOver = () => {
+      if ([...holds.values()].every((hold) => hold.isOver())) stop();
+    };
+    const settle = () => {
+      const areas = holds.size > 1 ? areasOf(column) : undefined;
+      for (const [name, hold] of holds) hold.settle(name === REGION ? (scrollerOf(column) ?? column) : areas?.get(name), whenOver);
+    };
+    const redrawn = new MutationObserver(settle);
     settle();
     // A new screen stands at its top by that alone, and a form in it may open at a field further down.
-    if (top === 0 && recordId === undefined) return stop();
-    // The browser would move the region by what is drawn above the rows, which the place already counts.
-    column.style.overflowAnchor = "none";
+    if (holds.size === 1 && !left?.top && recordId === undefined) return stop();
     redrawn.observe(column, { childList: true, subtree: true, characterData: true });
     for (const act of READER_ACTS) window.addEventListener(act, stop, { capture: true, passive: true });
-    held = { top: () => (reached ? topNow() : top), stop };
+    held = { waitsFor: (name) => holds.get(name)?.waitsFor(), names: () => holds.keys(), stop };
   };
 
   /** Where the screen of the present entry was left; `undefined` for one that is new. */
-  const placeOf = (path: string, view: string, index: number): number | undefined => {
+  const placeOf = (path: string, view: string, index: number): Place | undefined => {
     const own = places.get(index);
-    if (own?.path === path && own.view === view) return own.top;
+    if (own?.path === path && own.view === view) return own;
     // A record is closed by an entry of its own, so the list it is closed to is an earlier one of the same path.
     if (view !== LIST.key || standing?.path !== path) return undefined;
-    for (let at = index - 1; places.get(at)?.path === path; at--) if (places.get(at)?.view === view) return places.get(at)?.top;
+    for (let at = index - 1; places.get(at)?.path === path; at--) if (places.get(at)?.view === view) return places.get(at);
     return undefined;
   };
 
@@ -119,9 +230,10 @@ export function createScrollPlaces(history: ScreenHistory, region: () => HTMLEle
       const stopFollowing = history.subscribe(({ action }) => {
         const next = entry();
         // The address moves on before the screen goes away. One that was never drawn leaves no place.
-        if (standing && last.path === standing.path) places.set(last.index, { path: last.path, view: standing.view.key, top: held?.top() ?? topNow() });
+        if (standing && last.path === standing.path) places.set(last.index, placeNow(last.path, standing.view.key));
         // A new entry drops the ones the reader had gone back from.
         if (action.type === "PUSH") for (const index of places.keys()) if (index >= next.index) places.delete(index);
+        if (places.size > PLACES_KEPT) places.delete([...places.keys()].reduce((far, one) => (Math.abs(one - next.index) > Math.abs(far - next.index) ? one : far)));
         last = next;
       });
       return () => {
@@ -188,6 +300,9 @@ export function useStandingView(key: string, recordId?: string): void {
  * as far down as the one before it had been read. The router's own `scrollRestoration` does not serve such a
  * region: it moves once, as the screen is drawn, when a screen that still reads its records is too short to
  * reach the place, and where any other element of the screen was scrolled it leaves the region as it stood.
+ *
+ * <p>An area of a screen that scrolls by itself is kept with it once it is named: the kit's lanes and stage board name
+ * their own, and a screen names a box of its own with the attribute `data-scroll-place`.
  *
  * <p>It is a layout effect of the commit that draws the screen, so a form that opens at a field, which it does in
  * an effect, has the last word. Drawn as a part of its own, so a column shown without a router does without it.

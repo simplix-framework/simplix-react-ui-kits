@@ -110,12 +110,14 @@ function placeOf(index: number, count: number): "first" | "middle" | "last" | "o
  * called, when it is due, whom it belongs to and what it is about, and opens the item; what is
  * left to do on it is read in the item itself. A view that leaves a card out fades it in place, so
  * the columns keep their order and their length while the reader switches views. The columns keep
- * a least width, and the frame the board is put in scrolls sideways under it.
+ * a least width, and the frame the board is put in scrolls sideways under it. The board names that
+ * frame and each stage's list as areas that scroll, so a board a record took the place of comes back
+ * at the stage and the card it was left at.
  */
 export function StageBoard({ label, columns, motionKey = 0 }: StageBoardProps) {
   return (
     // raw layout: an ordered list of stage columns of equal width
-    <ol aria-label={label} className="grid min-h-min flex-1 list-none grid-flow-col auto-cols-fr" {...slotAttributes(stageBoardStyle, {})}>
+    <ol aria-label={label} data-scroll-place="stage-board" className="grid min-h-min flex-1 list-none grid-flow-col auto-cols-fr" {...slotAttributes(stageBoardStyle, {})}>
       {columns.map((column, index) => {
         const shade = shadeOf(index, columns.length);
         return (
@@ -134,7 +136,7 @@ export function StageBoard({ label, columns, motionKey = 0 }: StageBoardProps) {
             </div>
             {/* raw layout: the cards are a list that scrolls within the column; size containment
                 keeps the cards out of its least height, so the board is as tall as its frame */}
-            <ul aria-label={column.label} className="flex flex-1 list-none flex-col overflow-y-auto overscroll-contain contain-size" {...slotAttributes(stageListStyle, { shade })}>
+            <ul aria-label={column.label} data-scroll-place={`stage:${column.key}`} className="flex flex-1 list-none flex-col overflow-y-auto overscroll-contain contain-size" {...slotAttributes(stageListStyle, { shade })}>
               {column.cards.length === 0 ? <li className="flex shrink-0 grow flex-col items-center justify-center" {...slotAttributes(stageEmptyStyle, {})}>{column.empty}</li> : column.cards.map((card) => <StageCardItem key={card.key} card={card} />)}
               {column.foot ? (
                 <li className="flex shrink-0 flex-col items-center" {...slotAttributes(stageFootStyle, {})}>
