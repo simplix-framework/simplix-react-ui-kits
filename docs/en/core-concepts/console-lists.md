@@ -43,7 +43,7 @@ A list's filter bar offers a menu of its columns, which stays open while columns
 
 The tree of a page takes a `viewKey` too. Where the product keeps the places of its lists (`ListPlaceProvider` of `@simplix-react/ui`), a `RecordTree` that has one comes back with the rows the reader had unfolded and the words they had searched for: from another screen, or from a record that took its place on a phone. Leave it out for a tree inside a record.
 
-A `RecordTree` unfolds the way to a record that is opened, made or moved, and what the reader folds after that stays folded. A form that closes to the tree and not to the record it made names the row before it moves the address: `const showRow = useShowSavedRow()` of `./page`, then `showRow(id)`.
+A `RecordTree` unfolds the way to a record that is opened, made or moved and scrolls to its row where it is out of sight, and what the reader folds after that stays folded. A form that closes to the tree and not to the record it made names the row before it moves the address: `const showRow = useShowSavedRow()` of `./page`, then `showRow(id)`.
 
 ## List filters
 

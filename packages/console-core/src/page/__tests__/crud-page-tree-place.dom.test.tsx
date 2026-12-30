@@ -48,6 +48,7 @@ let nav: CrudPageNavigation;
 /** What the server answers, and how a page says what it saved. */
 let units: Unit[];
 let showRow: (id: string) => void;
+let scrolls: ReturnType<typeof vi.fn<() => void>>;
 
 function Page() {
   showRow = useShowSavedRow();
@@ -108,8 +109,9 @@ beforeEach(() => {
   units = UNITS;
   host = document.createElement("div");
   document.body.append(host);
-  // jsdom has no layout to bring a row into.
-  HTMLElement.prototype.scrollIntoView = () => undefined;
+  // jsdom has no layout to bring a row into: which one was asked for is all there is to tell.
+  scrolls = vi.fn<() => void>();
+  HTMLElement.prototype.scrollIntoView = scrolls;
   vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
   vi.stubGlobal("ResizeObserver", class { observe() {} unobserve() {} disconnect() {} });
   vi.stubGlobal("matchMedia", (query: string) => ({ matches: phone && query.includes("max-width: 767px"), media: query, addEventListener: () => undefined, removeEventListener: () => undefined }));
@@ -229,6 +231,49 @@ it.each(Object.entries(saves))("shows the row of a new record beside the tree on
   await fold("team");
   await does(() => answered([...units]));
   expect(rows()).toBe("company sales team crew shift plant partner office");
+});
+
+/** The rows that are scrolled to over the next frames, which is where the list stands when its width is back. */
+const scrolledTo = async () => {
+  scrolls.mockClear();
+  await act(async () => void (await new Promise((done) => setTimeout(done, 60))));
+  return [...new Set(scrolls.mock.contexts.map((row) => (row as HTMLElement).dataset.testid!.replace("tree-row-", "")))];
+};
+
+it("scrolls to the row of a new record whose form closes to the tree beside it, not to the record opened before", async () => {
+  phone = false;
+  await open("/units");
+  await does(() => nav.showDetail("office"));
+  await does(() => nav.closePanel());
+  expect(await scrolledTo()).toEqual(["office"]);
+  await does(() => nav.showNew());
+  scrolls.mockClear();
+  await does(() => saves.tree("made", "team"));
+  expect(scrolls.mock.contexts.some((row) => (row as HTMLElement).dataset.testid === "tree-row-made")).toBe(true);
+  expect(await scrolledTo()).toEqual(["made"]);
+});
+
+it.each([
+  ["beside the tree", false],
+  ["on a phone", true],
+])("scrolls once to a record that was moved %s", async (_, narrow) => {
+  phone = narrow;
+  await open("/units");
+  scrolls.mockClear();
+  await does(() => showRow("office"));
+  await does(() => answered(within("team", "office")));
+  // Named under its old parent, and moved once the tree was read again.
+  expect(scrolls.mock.contexts.map((row) => (row as HTMLElement).dataset.testid)).toEqual(["tree-row-office", "tree-row-office"]);
+  expect(await scrolledTo()).toEqual([]);
+});
+
+it("scrolls to the record that closes beside the tree, whichever was moved while it was open", async () => {
+  phone = false;
+  await open("/units");
+  await does(() => nav.showDetail("line"));
+  await does(() => showRow("crew"));
+  await does(() => nav.closePanel());
+  expect(await scrolledTo()).toEqual(["line"]);
 });
 
 it("leaves the fold over the open record alone on the way back from another screen", async () => {

@@ -316,7 +316,9 @@ export function useRowInSight(activeRowId: string | null | undefined): string | 
   const [active, setActive] = useState(activeRowId);
   if (active !== activeRowId) {
     setActive(activeRowId);
-    if (activeRowId) setRow(activeRowId);
+    // A record that closes is the one the reader is at, whichever was moved beside it meanwhile.
+    const at = activeRowId ?? active;
+    if (at) setRow(at);
   }
   useLayoutEffect(() => {
     if (!history) return;
@@ -329,8 +331,10 @@ export function useRowInSight(activeRowId: string | null | undefined): string | 
 
 /**
  * Answers how to say which record was just saved, for a form or a dialog that closes to the list or the tree and not to
- * that record: its row is in sight then, in a tree however deep it stands. A form says it before it closes. A record that
- * opens once it was saved needs no word, and `useRecordTreeMoves` says it of the row it moved.
+ * that record. A list or a tree the form had taken the place of comes back with that row in sight, and a tree that stands
+ * beside the form unfolds the way to the row and scrolls to it; a list beside the form stays where the reader has it. A
+ * form says it before it closes. A record that opens once it was saved needs no word, and `useRecordTreeMoves` says it
+ * of the row it moved.
  */
 export function useShowSavedRow(): (recordId: string) => void {
   const router = useRouter({ warn: false }) as ReturnType<typeof useRouter> | undefined;
