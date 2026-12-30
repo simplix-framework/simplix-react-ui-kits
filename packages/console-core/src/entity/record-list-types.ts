@@ -1,3 +1,4 @@
+import type { ReadersQuestion } from "./list-wait";
 import type { ReactNode } from "react";
 import { type ActionType, type CrudListFilters, type EntityFacet, SearchOperator, type StatusTone, type UseCrudListResult } from "@simplix-react/ui";
 
@@ -233,7 +234,7 @@ export interface RecordListProps<Row> {
    * sort and the pager then drive its request instead of the rows in memory, and the count is the
    * server's total.
    */
-  readonly list?: UseCrudListResult<Row> & ForcedBy;
+  readonly list?: UseCrudListResult<Row> & ForcedBy & ReadersQuestion;
   readonly columns: readonly RecordColumn<Row>[];
   /** The value that names a row, in the address and in the open panel. */
   readonly rowId: (row: Row) => string;

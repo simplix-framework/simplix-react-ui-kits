@@ -257,6 +257,29 @@ describe("the answer to a changed question", () => {
     expect(said()).toBe("No results.");
   });
 
+  it("is not said of a filter that moved by itself, as a cutoff does that follows the clock", () => {
+    const at = (minute: number, asked = "silent") => ({ readersQuestion: asked, filters: { ...base.filters, committedValues: { before: String(minute) } } }) as State;
+    draw(at(10));
+    draw(at(11));
+    pass(ANSWER_PAUSE_MS * 2);
+    expect(said()).toBe("");
+    draw(at(11, "every kiosk"));
+    pass(ANSWER_PAUSE_MS);
+    expect(said()).toBe("Page 1 of 3, 45 results");
+  });
+
+  it("is not said again where rows come and go by themselves, or a read failed once", () => {
+    draw();
+    draw(searched("al"));
+    pass(ANSWER_PAUSE_MS);
+    expect(said()).toBe("Page 1 of 3, 45 results");
+    draw(searched("al", { pagination: pages(46) }));
+    expect(said()).toBe("");
+    draw(searched("al"));
+    pass(ANSWER_PAUSE_MS * 2);
+    expect(said()).toBe("");
+  });
+
   it("is not said of the same question read again, nor of a read that failed", () => {
     draw();
     draw({ pagination: pages(46) } as State);

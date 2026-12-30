@@ -50,8 +50,19 @@ export function keptRowsOf(list: KeptRowsSource): KeptRead | undefined {
   return list.error !== null && list.data.length > 0 ? { at: list.answeredAt, retry: list.retry } : undefined;
 }
 
+/** What a list says of its question beside its filters. */
+export interface ReadersQuestion {
+  /**
+   * What the reader asked, as text, for a list whose filters move by themselves, as a cutoff does that follows the clock:
+   * the answer is read out when this changes. Left out, the search, the filters, the sort and the page are compared.
+   */
+  readonly readersQuestion?: string;
+}
+
 /** What {@link ListStatus} reads of a list. */
-export type ListStatusSource = ListWaitSource & Pick<UseCrudListResult<unknown>, "filters" | "sort">;
+export type ListStatusSource = ListWaitSource & Pick<UseCrudListResult<unknown>, "filters" | "sort"> & ReadersQuestion;
+
+const NOTHING_SAID = { question: "", words: "" };
 
 /** How long after the answer its number is said, so a reader who types on hears that of the last word alone. */
 export const ANSWER_PAUSE_MS = 500;
@@ -64,11 +75,13 @@ function useAnswerWords(list: ListStatusSource): string {
   const { t } = useTranslation(PACKAGE_NAMESPACE + "/features");
   const { filters, sort, pagination } = list;
   const { page, pageSize, totalPages } = pagination;
-  const question = JSON.stringify([filters.search, filters.committedValues, sort.field, sort.direction, page, pageSize]);
+  const question = list.readersQuestion ?? JSON.stringify([filters.search, filters.committedValues, sort.field, sort.direction, page, pageSize]);
   const total = list.isReadingAnew || list.error ? undefined : listTotal(list);
   const words = total === undefined ? "" : total === 0 ? t("recordList.answeredNone") : totalPages > 1 ? t("recordList.answeredPage", { count: total, page, pages: totalPages }) : t("recordList.answered", { count: total });
   const heard = useRef<string | undefined>(undefined);
-  const [said, setSaid] = useState({ question: "", words: "" });
+  const [said, setSaid] = useState(NOTHING_SAID);
+  // Taken back once they are no longer true: rows that come and go by themselves would say them again.
+  if (said !== NOTHING_SAID && (said.question !== question || said.words !== words)) setSaid(NOTHING_SAID);
   useEffect(() => {
     if (words === "" || heard.current === question) return;
     if (heard.current === undefined) {
@@ -81,7 +94,7 @@ function useAnswerWords(list: ListStatusSource): string {
     }, ANSWER_PAUSE_MS);
     return () => clearTimeout(pause);
   }, [question, words]);
-  return said.question === question && said.words === words ? words : "";
+  return said.words;
 }
 
 /**
