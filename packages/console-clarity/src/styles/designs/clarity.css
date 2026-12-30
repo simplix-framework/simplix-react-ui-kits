@@ -2932,7 +2932,7 @@
     @apply [&>dd]:m-0 [&>dd]:font-bold [&>dd]:text-foreground;
   }
   :where([data-slot="console-copyable-field"])[data-s-console-copyable-field] {
-    @apply [&>[data-slot=button]]:size-[22px] [&>[data-slot=button]]:text-muted-foreground [&>[data-slot=button]_svg]:size-3.5;
+    @apply [&>[data-slot=button]]:size-5.5 [&>[data-slot=button]]:text-muted-foreground [&>[data-slot=button]_svg]:size-3.5;
   }
   :where([data-slot="console-copyable-field"][data-control="quiet"])[data-s-console-copyable-field] {
     @apply [&>[data-slot=button]]:opacity-0 [&>[data-slot=button]]:transition-opacity [&>[data-slot=button]]:duration-[var(--dur-fast)] hover:[&>[data-slot=button]]:opacity-100 focus-within:[&>[data-slot=button]]:opacity-100 [@media(hover:none)]:[&>[data-slot=button]]:opacity-100;
@@ -3061,7 +3061,7 @@
     @apply first:border-t-0 @xl:grid-cols-2 @3xl:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)_minmax(0,20rem)];
   }
   :where([data-slot="console-chip-field"])[data-s-console-chip-field] {
-    @apply [&_[data-part=field-multiselect-chip]]:!h-auto [&_[data-part=field-multiselect-chip]]:!min-h-5 [&_[data-part=field-multiselect-chip]]:!max-w-full [&_[data-part=field-multiselect-chip]]:!min-w-0 [&_[data-part=field-multiselect-chip]]:!shrink [&_[data-part=field-multiselect-chip]]:!py-px [&_[data-part=field-multiselect-chip]]:!rounded-[0.625rem] [&_[data-part=field-multiselect-chip]]:text-start [&_[data-part=field-multiselect-chip]]:!whitespace-normal [&_[data-part=field-multiselect-chip]]:wrap-anywhere [&_[data-slot=field-multiselect-remove]]:shrink-0;
+    @apply [&_[data-part=field-multiselect-chip]]:!h-auto [&_[data-part=field-multiselect-chip]]:!min-h-5 [&_[data-part=field-multiselect-chip]]:!max-w-full [&_[data-part=field-multiselect-chip]]:!min-w-0 [&_[data-part=field-multiselect-chip]]:!shrink [&_[data-part=field-multiselect-chip]]:!py-px [&_[data-part=field-multiselect-chip]]:!rounded-[calc(var(--spacing)*2.5)] [&_[data-part=field-multiselect-chip]]:text-start [&_[data-part=field-multiselect-chip]]:!whitespace-normal [&_[data-part=field-multiselect-chip]]:wrap-anywhere [&_[data-slot=field-multiselect-remove]]:shrink-0;
   }
   :where([data-slot="console-choice-card"])[data-s-console-choice-card] {
     @apply has-[:focus-visible]:shadow-[var(--focus-halo)] has-[:disabled]:cursor-not-allowed has-[:disabled]:opacity-50;

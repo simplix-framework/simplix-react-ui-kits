@@ -7,7 +7,7 @@ import { defineSlotStyle } from "@simplix-react/ui/design";
  */
 export const copyableFieldStyle = defineSlotStyle({
   slot: "console-copyable-field",
-  base: "gap-1 [&>[data-slot=button]]:size-[22px] [&>[data-slot=button]]:text-muted-foreground [&>[data-slot=button]_svg]:size-3.5",
+  base: "gap-1 [&>[data-slot=button]]:size-5.5 [&>[data-slot=button]]:text-muted-foreground [&>[data-slot=button]_svg]:size-3.5",
   variants: {
     control: {
       quiet: "[&>[data-slot=button]]:opacity-0 [&>[data-slot=button]]:transition-opacity [&>[data-slot=button]]:duration-[var(--dur-fast)] hover:[&>[data-slot=button]]:opacity-100 focus-within:[&>[data-slot=button]]:opacity-100 [@media(hover:none)]:[&>[data-slot=button]]:opacity-100",

@@ -326,7 +326,7 @@ export const chipFieldStyle = defineSlotStyle({
   slot: "console-chip-field",
   base:
     "[&_[data-part=field-multiselect-chip]]:!h-auto [&_[data-part=field-multiselect-chip]]:!min-h-5 [&_[data-part=field-multiselect-chip]]:!max-w-full [&_[data-part=field-multiselect-chip]]:!min-w-0 [&_[data-part=field-multiselect-chip]]:!shrink " +
-    "[&_[data-part=field-multiselect-chip]]:!py-px [&_[data-part=field-multiselect-chip]]:!rounded-[0.625rem] [&_[data-part=field-multiselect-chip]]:text-start [&_[data-part=field-multiselect-chip]]:!whitespace-normal [&_[data-part=field-multiselect-chip]]:wrap-anywhere " +
+    "[&_[data-part=field-multiselect-chip]]:!py-px [&_[data-part=field-multiselect-chip]]:!rounded-[calc(var(--spacing)*2.5)] [&_[data-part=field-multiselect-chip]]:text-start [&_[data-part=field-multiselect-chip]]:!whitespace-normal [&_[data-part=field-multiselect-chip]]:wrap-anywhere " +
     "[&_[data-slot=field-multiselect-remove]]:shrink-0",
   variants: {},
   defaultVariants: {},
