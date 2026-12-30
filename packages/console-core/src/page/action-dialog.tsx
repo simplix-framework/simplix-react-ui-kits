@@ -220,7 +220,7 @@ function ActionDialogBody({
       requestClose.current = undefined;
     };
   });
-  const { refusal, refuse, clear: clearRefusal } = useSubmitRefusal(form.values);
+  const { refusal, start: startSubmit, clear: clearRefusal } = useSubmitRefusal(form.values);
   const settled = refusalSettled === true && refusal !== undefined && refusalStandsAlone(refusal);
   useEffect(() => {
     if (settled) clearRefusal();
@@ -270,7 +270,7 @@ function ActionDialogBody({
           {(() => {
             const run = () => {
               if (!submit) return;
-              clearRefusal();
+              const refuse = startSubmit();
               const values = form.values;
               // The render that switches the guard off happens before the decision runs.
               flushSync(() => setDeciding(true));
@@ -282,7 +282,7 @@ function ActionDialogBody({
                   setDeciding(false);
                   const keys = fields.flatMap((section) => section.fields.map((field) => field.key));
                   const refused = refusalOf(error, keys, fieldLabelsOf(fields), undefined, t);
-                  refuse(refused, values);
+                  refuse(error, refused, values);
                   // The first field to change takes the reader, as in a form.
                   const first = keys.find((key) => refused.fields[key] !== undefined);
                   if (first !== undefined) form.reveal(first);

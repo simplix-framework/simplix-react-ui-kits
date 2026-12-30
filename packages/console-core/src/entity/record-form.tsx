@@ -23,7 +23,7 @@ import { stepFlowStyle } from "./record-form-steps.style";
 import { isSessionExpiry } from "./session-expiry";
 import { failureKind, failureSentence, useSubmitRefusal } from "./submit-refusal";
 import { useUnsavedInput } from "./unsaved-input";
-import { fieldShown, firstMissingRequired, formFieldErrors, infoOf, initialFieldValue, missingRequired, requiredProgress, saidAtOnce, sectionFieldsDrawn, unitWord } from "./record-form-rules";
+import { fieldShown, firstMissingRequired, formFieldErrors, infoOf, initialFieldValue, missingRequired, requiredProgress, saidAtOnce, sectionFieldsDrawn, sentencesTogether, unitWord } from "./record-form-rules";
 import type { RecordFieldNotice, RecordFormField, RecordFormSection, RecordMarkTone } from "./record-form-types";
 
 export type { RecordFieldOffer, RecordFormField, RecordFormPart, RecordFormSection, RecordOption } from "./record-form-types";
@@ -285,7 +285,7 @@ export function refusalOf(error: unknown, fieldKeys: readonly string[], fieldLab
     if (one.label && !labels[key]) labels[key] = one.label;
   }
   const drawn = Object.keys(fields).some((key) => fieldKeys.includes(key));
-  const named = [...new Set(invalid.map((one) => (one.label && one.label !== one.field ? `${one.label}: ${one.message}` : one.message)).filter((said) => said.length > 0))].join(" ");
+  const named = sentencesTogether([...new Set(invalid.map((one) => (one.label && one.label !== one.field ? `${one.label}: ${one.message}` : one.message)).filter((said) => said.length > 0))]);
   return { source: isClientRefusal(error) ? "client" : "server", failure: failureKind(error), ...(isSessionExpiry(error) ? { signedOut: true as const } : {}), message: drawn ? undefined : named || failureSentence(error, t), fields, labels, paths, keys };
 }
 
@@ -781,7 +781,7 @@ export function RecordForm({ title, titleHidden = false, sections, notices, note
     told.current?.(form.values);
   }, [form.values]);
   // What the last submit was refused for, without what the reader has changed since.
-  const { refusal, refuse, clear: clearRefusal } = useSubmitRefusal(form.values);
+  const { refusal, start: startSubmit, refuse, clear: clearRefusal } = useSubmitRefusal(form.values);
   // Which of the form's two ways to finish is on its way, or neither.
   const [running, setRunning] = useState<{ readonly way: "submit" | "also"; readonly dialogs: number }>();
   const pending = running !== undefined;
@@ -920,7 +920,7 @@ export function RecordForm({ title, titleHidden = false, sections, notices, note
       form.showErrors();
       return;
     }
-    clearRefusal();
+    const refuseSent = startSubmit();
     form.attempt();
     const values = form.values;
     const sent = (way === "also" ? submitAlso?.onSubmit : onSubmit)?.(values);
@@ -929,7 +929,7 @@ export function RecordForm({ title, titleHidden = false, sections, notices, note
     (sent as Promise<unknown>)
       .catch((error: unknown) => {
         const refused = refusalOf(error, fieldKeys, fieldLabels, owners, t);
-        refuse(refused, values);
+        refuseSent(error, refused, values);
         // The first refused field, in drawing order, takes the reader: it regularly stands below
         // the fold, on another tab or in a folded section, where its message would not be met. A
         // refusal that marks no field is read in its notice, which takes the focus itself.

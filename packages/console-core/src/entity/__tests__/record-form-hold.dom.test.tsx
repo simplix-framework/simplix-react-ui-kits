@@ -94,6 +94,7 @@ const t = (key: string) => key;
 describe("uploadFailureText", () => {
   it("leads with the field's own sentence and adds what the server said when it said more", () => {
     expect(uploadFailureText(new Error("Internal server error"), "The file could not be uploaded.", t)).toBe("The file could not be uploaded. Internal server error");
+    expect(uploadFailureText(new Error("容量が大きすぎます。"), "ファイルをアップロードできませんでした。", t)).toBe("ファイルをアップロードできませんでした。容量が大きすぎます。");
     expect(uploadFailureText(new Error("  "), "The file could not be uploaded.", t)).toBe("The file could not be uploaded.");
     expect(uploadFailureText(new TypeError("Failed to fetch"), "The file could not be uploaded.", t)).toBe("The file could not be uploaded. failure.unreachable");
     expect(uploadFailureText("timeout", "The file could not be uploaded.", t)).toBe("The file could not be uploaded.");
