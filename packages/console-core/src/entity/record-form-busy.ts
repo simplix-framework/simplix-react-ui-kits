@@ -1,6 +1,7 @@
 import { createContext, useContext, useEffect, useId } from "react";
 import { getHttpStatus } from "@simplix-react/api";
 
+import { sentencesTogether } from "./record-form-rules";
 import { failureSentence } from "./submit-refusal";
 
 /**
@@ -94,5 +95,5 @@ export function uploadRefusesFile(cause: unknown): boolean {
  */
 export function uploadFailureText(cause: unknown, own: string, t: (key: string) => string): string {
   const said = failureSentence(cause, t);
-  return said !== undefined && said !== own ? `${own} ${said}` : own;
+  return said !== undefined && said !== own ? sentencesTogether([own, said]) : own;
 }

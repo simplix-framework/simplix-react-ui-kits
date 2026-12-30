@@ -6,6 +6,7 @@ import { partAttributes, slotAttributes } from "@simplix-react/ui/design";
 import { EvidenceGrid } from "../attachment/evidence-grid";
 import type { RecordSection } from "../entity/record-detail";
 import { RecordFormSections, useRecordFormValues } from "../entity/record-form";
+import { sentencesTogether } from "../entity/record-form-rules";
 import type { RecordFormSection } from "../entity/record-form-types";
 import type { RecordVerb } from "../entity/record-blocks";
 import { RecordValueView } from "../entity/record-value";
@@ -175,7 +176,7 @@ export function PhoneStep({ shell, steps, primary, onSubmit, offline, back, comp
           <PhoneScreenBody>
             <PhoneEmptyState
               title={completedTitle ?? t("phoneStep.completed")}
-              body={[completedBody, phase.kind === "pendingSync" ? t("phoneStep.pendingSyncBody") : undefined].filter(Boolean).join(" ") || undefined}
+              body={sentencesTogether([completedBody ?? "", phase.kind === "pendingSync" ? t("phoneStep.pendingSyncBody") : ""].filter((said) => said !== "")) || undefined}
             />
             {phase.kind === "pendingSync" && (
               <Flex justify="center">

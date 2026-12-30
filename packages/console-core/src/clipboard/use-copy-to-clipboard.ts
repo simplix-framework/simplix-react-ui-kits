@@ -3,6 +3,7 @@ import { addToast } from "@simplix-react/ui";
 import { useTranslation } from "@simplix-react/i18n/react";
 
 import { copyText } from "@simplix-react/headless";
+import { sentencesTogether } from "../entity/record-form-rules";
 import { PACKAGE_NAMESPACE } from "./locales";
 
 /** What a screen may say instead of the shared wording. */
@@ -45,7 +46,7 @@ export function useCopyToClipboard(): (value: string, messages?: CopyMessages) =
       }
       addToast({
         type: "error",
-        message: `${outcome === "unsupported" ? t("clipboard.unsupported") : t("clipboard.failed")} ${t("clipboard.value", { value })}`,
+        message: sentencesTogether([outcome === "unsupported" ? t("clipboard.unsupported") : t("clipboard.failed"), t("clipboard.value", { value })]),
       });
       return false;
     },

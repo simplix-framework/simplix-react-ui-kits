@@ -70,6 +70,7 @@ describe("sealedFieldError", () => {
 
   it("keeps a failed read beside what the server refused", () => {
     expect(sealedFieldError("The files could not be read.", "Refused.", true)).toBe("The files could not be read. Refused.");
+    expect(sealedFieldError("ファイルを読み込めませんでした。", "受け付けられませんでした。", true)).toBe("ファイルを読み込めませんでした。受け付けられませんでした。");
   });
 
   it("draws no line with nothing to say", () => {

@@ -23,7 +23,7 @@ import { stepFlowStyle } from "./record-form-steps.style";
 import { isSessionExpiry } from "./session-expiry";
 import { failureKind, failureSentence, useSubmitRefusal } from "./submit-refusal";
 import { useUnsavedInput } from "./unsaved-input";
-import { fieldShown, firstMissingRequired, formFieldErrors, infoOf, initialFieldValue, missingRequired, requiredProgress, saidAtOnce, sectionFieldsDrawn, unitWord } from "./record-form-rules";
+import { fieldShown, firstMissingRequired, formFieldErrors, infoOf, initialFieldValue, missingRequired, requiredProgress, saidAtOnce, sectionFieldsDrawn, sentencesTogether, unitWord } from "./record-form-rules";
 import type { RecordFieldNotice, RecordFormField, RecordFormSection, RecordMarkTone } from "./record-form-types";
 
 export type { RecordFieldOffer, RecordFormField, RecordFormPart, RecordFormSection, RecordOption } from "./record-form-types";
@@ -285,7 +285,7 @@ export function refusalOf(error: unknown, fieldKeys: readonly string[], fieldLab
     if (one.label && !labels[key]) labels[key] = one.label;
   }
   const drawn = Object.keys(fields).some((key) => fieldKeys.includes(key));
-  const named = [...new Set(invalid.map((one) => (one.label && one.label !== one.field ? `${one.label}: ${one.message}` : one.message)).filter((said) => said.length > 0))].join(" ");
+  const named = sentencesTogether([...new Set(invalid.map((one) => (one.label && one.label !== one.field ? `${one.label}: ${one.message}` : one.message)).filter((said) => said.length > 0))]);
   return { source: isClientRefusal(error) ? "client" : "server", failure: failureKind(error), ...(isSessionExpiry(error) ? { signedOut: true as const } : {}), message: drawn ? undefined : named || failureSentence(error, t), fields, labels, paths, keys };
 }
 

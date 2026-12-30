@@ -43,6 +43,10 @@ describe("refusalNotice", () => {
     expect(refusalNotice("The voice is in use", "The server did not accept this.")).toBe("The server did not accept this. The voice is in use");
   });
 
+  it("sets no blank between two sentences that end in a full-width mark", () => {
+    expect(refusalNotice("この音声は使用中です。", "サーバーが受け付けませんでした。")).toBe("サーバーが受け付けませんでした。この音声は使用中です。");
+  });
+
   it("leaves out a part that is empty", () => {
     expect(refusalNotice("", "The server did not accept this.")).toBe("The server did not accept this.");
     expect(refusalNotice("The voice is in use", "")).toBe("The voice is in use");
@@ -69,5 +73,7 @@ describe("refusalSentence", () => {
   it("joins the messages of the fields the server named, when it named any, in place of its general sentence", () => {
     const named = { data: { message: "Validation failed", errorDetail: [{ field: "reason", message: "Give a reason." }, { field: "until", message: "Pick a later day." }] } };
     expect(refusalSentence(named, t)).toBe("Give a reason. Pick a later day.");
+    const japanese = { data: { message: "Validation failed", errorDetail: [{ field: "reason", message: "理由を入力してください。" }, { field: "until", message: "後の日付を選択してください。" }] } };
+    expect(refusalSentence(japanese, t)).toBe("理由を入力してください。後の日付を選択してください。");
   });
 });

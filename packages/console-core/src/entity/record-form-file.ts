@@ -1,5 +1,7 @@
 import type { AttachmentRecord } from "@simplix-react/ui";
 
+import { sentencesTogether } from "./record-form-rules";
+
 /** Where a form's file is stored: the record's attachment endpoints, by the framework's attachment address. */
 export interface RecordFileSource {
   /** The base of the record's attachment endpoints, such as `/api/v1/agreement/document`. */
@@ -211,7 +213,7 @@ export function offersUpload(state: "loading" | "failed" | "ready", count: numbe
  * its latest word.
  */
 export function sealedFieldError(own: string, refused: string | undefined, listFailed: boolean): string | undefined {
-  if (listFailed) return [own, refused].filter(Boolean).join(" ") || undefined;
+  if (listFailed) return sentencesTogether([own, refused ?? ""].filter((said) => said !== "")) || undefined;
   return own || refused || undefined;
 }
 

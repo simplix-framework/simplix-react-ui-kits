@@ -4,6 +4,7 @@ import { useTranslation } from "@simplix-react/i18n/react";
 import { ConfirmDialog } from "@simplix-react/ui";
 
 import { PACKAGE_NAMESPACE } from "./locales";
+import { sentencesTogether } from "./record-form-rules";
 import { isSessionExpiry } from "./session-expiry";
 import { failureKind, failureSentence, useSignedOutRefusal } from "./submit-refusal";
 
@@ -187,7 +188,7 @@ export function useActionConfirm<T>(config: ActionConfirmConfig<T>): ActionConfi
  */
 export function refusalSentence(error: unknown, t: (key: string) => string): string {
   const named = (getValidationErrors(error) ?? []).map((one) => one.message).filter((message) => message.length > 0);
-  return named.length > 0 ? named.join(" ") : (failureSentence(error, t) ?? "");
+  return named.length > 0 ? sentencesTogether(named) : (failureSentence(error, t) ?? "");
 }
 
 /**
@@ -200,7 +201,7 @@ export function refusalSentence(error: unknown, t: (key: string) => string): str
  * @param lead the words that say what became of the press
  */
 export function refusalNotice(refusal: string, lead: string): string {
-  return [lead, refusal].filter((part) => part.length > 0).join(" ");
+  return sentencesTogether([lead, refusal].filter((part) => part.length > 0));
 }
 
 /**
