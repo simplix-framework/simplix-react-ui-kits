@@ -191,10 +191,10 @@ describe("a record that was read and could not be read again", () => {
     expect(keptLine()).toBeNull();
   });
 
-  it("offers no retry where the record is gone by now, which a second read answers the same", async () => {
-    await openThenFail(404);
+  it.each([404, 403])("says that a record a colleague deleted or took out of reach is gone (%s), and offers no retry", async (status) => {
+    await openThenFail(status);
     expect(pane()?.textContent).toContain("About the card");
-    expect(keptLine()?.textContent).toContain("kept.readAt");
+    expect(keptLine()?.textContent).toContain("kept.endedReadAt");
     expect(button("kept.retry")).toBeUndefined();
   });
 });

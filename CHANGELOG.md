@@ -27,6 +27,7 @@ version and date, then opens a fresh `Unreleased` section for the following deve
 
 ### Fixed
 
+- **console-core**: a record that is open while a colleague deletes it, or takes it out of the reader's reach, says so once it is read again (`ended` of `KeptRead`). The line said only that it could not be refreshed, as for a lost connection.
 - **site-core**: the trigger of a `SiteSelect` shows the first option that is picked. It started without a value of its own and kept no words once it was handed one, so a screen had to mount it again for the first pick, and the keyboard lost its place with the old trigger.
 - **console-core**: on a phone every `RecordTree` holds the actions of a row in one menu, whose button is the size of a card's. A tree of one column whose names go on over more lines kept a button for each of them, 26px wide, and left the names the rest.
 - **console-core**: the switch between a record's presentations drops nothing without a question. The record stays on the tab the reader was on, a draft held in `useKeptRecordState` stays as it is, and where a form in the record holds input the switch would drop, the reader is asked in the words of the question on closing it. The switch mounted the record anew, so a grid of permissions being edited was gone with every box ticked in it, and the record stood on its first tab. A form that hands the page's switch on with a question of its own is asked about once, as before.

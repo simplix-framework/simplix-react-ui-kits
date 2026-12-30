@@ -111,17 +111,20 @@ export function useUnreadRead(recordId: string | undefined): UnreadRead | undefi
  * (`KeptReadNotice`), or undefined where no failed read on screen holds one, or the record's own holds none.
  *
  * <p>Of several reads that kept an answer the moment is that of the oldest. A record that is gone, or
- * out of the reader's range by now, answers the same a second time and is offered no retry. Read as it
- * is drawn, as {@link useUnreadRead} is.
+ * out of the reader's range by now, is told as that and offered no retry, since it answers the same a
+ * second time. Read as it is drawn, as {@link useUnreadRead} is.
  */
 export function useKeptRecordRead(recordId: string | undefined): KeptRead | undefined {
   const client = useContext(QueryClientContext);
   if (!client) return undefined;
   const failed = failedReads(client, recordId);
   const kept = failed.filter((query) => query.state.data !== undefined);
-  if (kept.length === 0 || (recordId !== undefined && ownRead(failed, recordId)?.state.data === undefined)) return undefined;
+  const own = ownRead(failed, recordId);
+  if (kept.length === 0 || (recordId !== undefined && own?.state.data === undefined)) return undefined;
   return {
     at: Math.min(...kept.map((query) => query.state.dataUpdatedAt)),
+    // Told of the record's own read alone: a list behind the record that is refused says nothing about the record.
+    ...(recordId !== undefined && own !== undefined && !canBeRetried(own) ? { ended: true } : {}),
     ...(failed.some(canBeRetried) ? { retry: () => readAgain(client, failed) } : {}),
   };
 }

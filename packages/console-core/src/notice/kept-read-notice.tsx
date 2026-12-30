@@ -12,6 +12,8 @@ import { keptReadStyle } from "./kept-read-notice.style";
 export interface KeptRead {
   /** When the answer was read, in milliseconds. Left out, the line says only that it is an earlier one. */
   readonly at?: number;
+  /** Whether the read answered that the record is gone, or out of the reader's range by now: the line says that then. */
+  readonly ended?: boolean;
   /** Reads again, usually the query's `refetch`. The button waits for what it answers. */
   readonly retry?: () => unknown;
 }
@@ -88,7 +90,7 @@ export function KeptReadNotice({ read, place = "between" }: KeptReadNoticeProps)
 
   const at = read?.at === undefined ? undefined : new Date(read.at);
   const time = at && (isSameZoneDay(zone, at, new Date()) ? zoneClockOf(zone, at) : zoneDateTimeText(zone, at, locale));
-  const sentence = !read ? "" : time ? t("kept.readAt", { time }) : t("kept.readEarlier");
+  const sentence = !read ? "" : time ? t(read.ended ? "kept.endedReadAt" : "kept.readAt", { time }) : t(read.ended ? "kept.endedReadEarlier" : "kept.readEarlier");
   const retry = read?.retry;
 
   return (

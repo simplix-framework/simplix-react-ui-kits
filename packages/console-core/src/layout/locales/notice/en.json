@@ -15,6 +15,8 @@
   "kept": {
     "readAt": "This could not be refreshed. What you see was loaded at {{time}}.",
     "readEarlier": "This could not be refreshed. What you see was loaded earlier.",
+    "endedReadAt": "This record was deleted or can no longer be viewed. What you see was loaded at {{time}}.",
+    "endedReadEarlier": "This record was deleted or can no longer be viewed. What you see was loaded earlier.",
     "refreshed": "Refreshed.",
     "retry": "Try again"
   }
