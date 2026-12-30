@@ -54,6 +54,8 @@ version and date, then opens a fresh `Unreleased` section for the following deve
 - **console-core**: `DayLanes` that come back with another day open at that day's own hour. They were set to the row and the hour the first day had been left at, since the lanes of every day were kept under one name; each day is kept under its own (`key` of `focus`).
 - **console-core**: a move or a reorder dialog of `useRecordTreeMoves` stays open, with the order under way in it, where the reader opened it before the write of the one before was answered. That answer closed whichever dialog was open.
 
+- **console-core**: a record opened from the command palette, or by a verb of a peek, keeps the focus its heading took. The palette and `PeekHost` each remembered what they had been opened from and gave it the focus once they were gone; the framework's dialog does that itself, for peeks that were stacked too, and leaves a focus alone that went elsewhere. A `CrudPage` moves the focus with the record it opens beside its list or in the list's place, as `ListDetail` does.
+
 ## [0.1.11] - 2026-12-29
 
 ### Added
