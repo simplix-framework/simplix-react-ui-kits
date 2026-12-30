@@ -482,7 +482,9 @@ export function RecordFormSections({
     : undefined;
   const sectionsDrawn = sections.filter((section) => section.fields.some((field) => fieldShown(field, form.values)));
   const firstFoldable = sectionsDrawn.find((section) => section.foldable)?.key;
-  const errorsNow = shownErrors && Object.keys(shownErrors).length > 0 ? shownErrors : refusal && !refusalStandsAlone(refusal) ? refusal.fields : undefined;
+  const refusedFields = refusal && !refusalStandsAlone(refusal) ? refusal.fields : undefined;
+  // What the form's own check says and what the save was refused for are both the reader's to put right, so the summary names both.
+  const errorsNow = (shownErrors && Object.keys(shownErrors).length > 0) || refusedFields ? { ...refusedFields, ...shownErrors } : undefined;
   // Where one field is all there is, its own message stands right there, and a summary over it would say it twice.
   const drawnKeys = sectionsDrawn.flatMap((section) => sectionFieldsDrawn(section, form.values).map((field) => field.key));
   // A server names what it refused in an order of its own; the summary leads through the form from its top, and names what the form does not draw last.
@@ -692,6 +694,15 @@ export interface RecordFormProps {
    */
   readonly fieldErrors?: (values: Readonly<Record<string, unknown>>) => Readonly<Record<string, string | undefined>>;
   /**
+   * The screen's check of the whole save, run at each press to finish beside the form's own check (a
+   * required field, a number out of its bounds, a file that was not uploaded): what either refuses is
+   * marked at once, and nothing is sent while either does. Each problem names its field, or a cell of it
+   * (`options[1].text`), as a {@link ClientRefusal} does, and goes once that value changes. A
+   * {@link ClientRefusal} thrown by `onSubmit` is met only after the form's own check passes, so it is
+   * for what a read made at the save finds. A stepped form runs this on its review.
+   */
+  readonly submitCheck?: (values: Readonly<Record<string, unknown>>) => ClientRefusal["errors"];
+  /**
    * Draws an open-all and a close-all button above the foldable sections, as icon-only verbs (the
    * chevrons pointing apart and together) named by the kit's words, which their tooltips show.
    */
@@ -768,7 +779,7 @@ export interface RecordFormProps {
  * fields, the messages that explain them, and the finishing verbs. Required fields left empty are
  * marked when the reader tries to finish, and nothing is sent until they are filled.
  */
-export function RecordForm({ title, titleHidden = false, sections, notices, note, submitLabel, runningLabel, onSubmit, submitAlso, onCancel, actions = [], remove, children, fieldNotices, derive, onValuesChange, written, steps, tabs, openAt, markChanges, fieldErrors, foldAll, footer = "inline", submitWhen = "always", submitDisabled }: RecordFormProps) {
+export function RecordForm({ title, titleHidden = false, sections, notices, note, submitLabel, runningLabel, onSubmit, submitAlso, onCancel, actions = [], remove, children, fieldNotices, derive, onValuesChange, written, steps, tabs, openAt, markChanges, fieldErrors, submitCheck, foldAll, footer = "inline", submitWhen = "always", submitDisabled }: RecordFormProps) {
   const { t: tUi } = useTranslation("simplix/ui");
   const { t } = useTranslation(PACKAGE_NAMESPACE + "/features");
   const form = useRecordFormValues(sections, derive, written, fieldErrors);
@@ -910,14 +921,20 @@ export function RecordForm({ title, titleHidden = false, sections, notices, note
       goTo(step + 1);
       return;
     }
-    if (form.missing.length > 0) {
-      if (stepped) {
+    const problems = submitCheck?.(form.values) ?? [];
+    if (form.missing.length > 0 || problems.length > 0) {
+      const refused = problems.length > 0 ? refusalOf(new ClientRefusal(problems), fieldKeys, fieldLabels, owners, t) : undefined;
+      // The first field either check refuses, in drawing order, takes the reader.
+      const first = fieldKeys.find((key) => form.missing.includes(key) || refused?.fields[key] !== undefined);
+      if (stepped && first !== undefined) {
         // The review found a step still unanswered (a choice changed under a later field): back to it.
-        const first = sections.findIndex((section) => section.fields.some((field) => form.missing.includes(field.key)));
-        goTo(Math.max(0, first));
+        goTo(Math.max(0, sections.findIndex((section) => section.fields.some((field) => field.key === first))));
       }
-      toTabOf(form.missing[0]);
-      form.showErrors();
+      if (refused) refuse(refused, form.values);
+      const own = first !== undefined && form.missing.includes(first);
+      toTabOf(first);
+      if (form.missing.length > 0) form.showErrors(own ? undefined : []);
+      if (!own && first !== undefined) form.reveal(first);
       return;
     }
     const refuseSent = startSubmit();

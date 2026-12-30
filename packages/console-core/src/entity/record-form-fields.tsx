@@ -612,7 +612,7 @@ function RepeatField({ field, common, checked, errorsShown, refused, value, onCh
     // A refusal said of the list as a whole (the rows together are not accepted) stands whatever it holds.
     // A refusal said of a cell is drawn on its row; the list says what the server said of the list
     // or of a part of it no cell stands for.
-    <FieldWrapper {...common} error={checked && value.length > 0 ? undefined : serverSaid && !checked ? saidOfList : common.error}>
+    <FieldWrapper {...common} error={(checked && value.length > 0) || (serverSaid && !checked) ? saidOfList : common.error}>
       <Stack gap="sm" ref={host}>
         {rows}
         <Flex>
