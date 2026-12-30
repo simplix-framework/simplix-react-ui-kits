@@ -92,7 +92,9 @@ export function SiteSelect<T extends string>({ options, value, onValueChange, la
   ));
   return (
     <Select
-      value={chosen?.value}
+      // An empty text is the select's own word for nothing chosen. Left out, the select kept its state itself until the
+      // first pick, and a control that is handed one afterwards showed no words.
+      value={chosen?.value ?? ""}
       disabled={disabled}
       open={open}
       onOpenChange={(opens) => {
