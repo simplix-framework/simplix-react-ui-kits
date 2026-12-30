@@ -3,6 +3,7 @@ import { useMutation } from "@tanstack/react-query";
 import { getSiblings, TreeMoveDialog, TreeReorderDialog } from "@simplix-react/ui";
 import { useTranslation } from "@simplix-react/i18n/react";
 
+import { useShowSavedRow } from "../shell/scroll-places";
 import { PACKAGE_NAMESPACE } from "./locales";
 import type { RecordAction } from "./record-list-types";
 import { orderUpdates, settled } from "./record-list-view";
@@ -37,6 +38,8 @@ const NO_FORM_META = { noForm: true } as const;
  * The two ways a row of a tree changes its place: among its siblings, and under another parent.
  * Each is a row action that opens the base library's dialog over the tree as it is drawn.
  *
+ * <p>A row that was moved is in sight under its new parent, which the tree unfolds.
+ *
  * <p>A row with no sibling has no place to change, so its reorder is closed with the reason: the
  * dialog opened over one row and said only that there was nothing to reorder.
  *
@@ -54,6 +57,7 @@ export function useRecordTreeMoves<Row>(options: RecordTreeMovesOptions<Row>): {
   const written = async (write: () => unknown): Promise<void> => {
     await settled(mutateAsync(write));
   };
+  const showRow = useShowSavedRow();
   const parentOf = (row: Row): string | null => {
     const parent = row[parentField];
     return parent === null || parent === undefined || parent === "" ? null : String(parent);
@@ -107,7 +111,10 @@ export function useRecordTreeMoves<Row>(options: RecordTreeMovesOptions<Row>): {
             parentIdField: parentField,
             getDisplayName: nameOf,
             onMove: async (id, parentId) => {
-              await written(() => onMove(id, parentId));
+              await written(async () => {
+                await onMove(id, parentId);
+                showRow(id);
+              });
               setMoving(null);
             },
           }}

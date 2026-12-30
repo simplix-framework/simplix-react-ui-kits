@@ -23,6 +23,7 @@ export type { CrudPageBlocks } from "./crud-page-blocks";
 export type { CrudNavigateOptions } from "@simplix-react/ui";
 export { countNotice } from "./count-notice";
 export type { CountNoticeNarrowing, CountNoticeSpec } from "./count-notice";
+export { useShowSavedRow } from "../shell/scroll-places";
 export { PageBackProvider, usePageBackLink } from "./page-back";
 export type { PageBackTarget } from "./page-back";
 export type {

@@ -1,7 +1,7 @@
 import { useMemo, useState, type ReactNode } from "react";
 import { ChipFilter, CrudTree, EmptyState, QueryFallback, useFilterBarState, type RowActionDef } from "@simplix-react/ui";
 
-import { useRecordStoodHere } from "../shell/scroll-places";
+import { useRowInSight } from "../shell/scroll-places";
 import { toRowAction, type RecordAction, type RecordColumn } from "./record-list";
 import { rowNameOf } from "./record-list-view";
 import { RecordValueView } from "./record-value";
@@ -44,8 +44,9 @@ export interface RecordTreeProps<Row> {
   /** The count beside the toolbar, as a sentence (a tree counts more than its rows). */
   readonly count?: string;
   /**
-   * How deep the tree opens. The row of the record the page was opened at is in sight as well, however deep it
-   * stands: beside its record, and once a record that took the tree's place is closed.
+   * How deep the tree opens. The row of a record is in sight as well, however deep it stands: once the record is opened
+   * beside the tree, once one that took the tree's place is closed, and once it was made or moved. A row the reader
+   * folds after that stays folded, and so does every other.
    */
   readonly initialExpandedDepth?: number;
   /**
@@ -106,8 +107,8 @@ export function RecordTree<Row>({
   empty,
 }: RecordTreeProps<Row>) {
   const on = (feature: keyof RecordTreeFeatures) => features[feature] !== false;
-  const stoodHere = useRecordStoodHere();
-  const [openedAt] = useState(() => activeRowId ?? stoodHere);
+  const [openedAt] = useState(activeRowId);
+  const inSight = useRowInSight(activeRowId);
   const chipState = useFilterBarState();
   const lit = (chipState.committedValues[CHIP_FIELD] as string[] | undefined) ?? [];
   const shown = useMemo(() => {
@@ -164,7 +165,7 @@ export function RecordTree<Row>({
           <CrudTree.Table<Row>
             data={shown}
             isLoading={isLoading}
-            tree={{ idField, childrenField, initialExpandedDepth, initialRevealedId: openedAt }}
+            tree={{ idField, childrenField, initialExpandedDepth, initialRevealedId: openedAt, revealedId: inSight }}
             searchFields={searchFields ? [...searchFields] : undefined}
             searchPredicate={searchPredicate}
             density="compact"

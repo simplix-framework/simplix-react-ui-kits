@@ -6,6 +6,10 @@ import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 
 vi.mock("@simplix-react/i18n/react", async (original) => ({ ...(await original<object>()), useTranslation: () => ({ t: (key: string) => key, locale: "en", exists: () => true }) }));
 
+// The page's word for the row that was moved.
+const showRow = vi.hoisted(() => vi.fn());
+vi.mock("../../shell/scroll-places", () => ({ useShowSavedRow: () => showRow }));
+
 import { useRecordTreeMoves } from "../record-tree-moves";
 
 interface Unit {
@@ -72,5 +76,19 @@ describe("useRecordTreeMoves", () => {
     // A read the move needs first fails outside every mutation of the page: this is the only one that tells it.
     expect(heard).toHaveBeenCalledExactlyOnceWith("circular", { noForm: true });
     expect(onFailed).toHaveBeenCalledOnce();
+    expect(showRow).not.toHaveBeenCalled();
+  });
+
+  it("has the row in sight once it was moved", async () => {
+    onMove.mockResolvedValue(undefined);
+    mounted = createRoot(document.body.appendChild(document.createElement("div")));
+    act(() => mounted?.render(drawn()));
+    act(() => moves?.actions.find((one) => one.type === "move")?.onClick?.(root.children[0]!));
+    const button = (name: RegExp) => [...document.querySelectorAll<HTMLElement>("[role=dialog] button")].find((one) => name.test(one.textContent ?? ""));
+    await act(async () => button(/root/i)?.click());
+    await act(async () => button(/^(tree\.move|move)$/i)?.click());
+    await act(async () => new Promise((resolve) => setTimeout(resolve, 20)));
+    expect(document.querySelector("[role=dialog]")).toBeNull();
+    expect(showRow).toHaveBeenCalledExactlyOnceWith("it");
   });
 });

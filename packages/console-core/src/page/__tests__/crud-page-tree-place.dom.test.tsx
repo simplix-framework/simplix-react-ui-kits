@@ -6,6 +6,7 @@ import { afterEach, beforeEach, expect, it, vi } from "vitest";
 
 import { RecordTree } from "../../entity/record-tree";
 import { ConsoleContentColumn } from "../../shell/content-column";
+import { useShowSavedRow } from "../../shell/scroll-places";
 import { CrudPage, type CrudPageNavigation } from "../crud-page";
 import type { ConsoleSearch } from "../types";
 
@@ -36,12 +37,20 @@ const unit = (id: string, ...children: Unit[]): Unit => ({ id, name: id, childre
 /** Two levels stand open at first, so the squads of the teams do not. */
 const UNITS = [unit("company", unit("sales", unit("team", unit("squad")), unit("crew", unit("shift"))), unit("plant", unit("line"))), unit("partner", unit("office"))];
 
+/** The units with `child` under `parent`, taken away from where it stood before. */
+const within = (parent: string, child: string, units: Unit[] = UNITS): Unit[] =>
+  units.filter(({ id }) => id !== child).map((one) => ({ ...one, children: [...within(parent, child, one.children), ...(one.id === parent ? [unit(child)] : [])] }));
+
 let root: Root | undefined;
 let host: HTMLElement;
 let phone: boolean;
 let nav: CrudPageNavigation;
+/** What the server answers, and how a page says what it saved. */
+let units: Unit[];
+let showRow: (id: string) => void;
 
 function Page() {
+  showRow = useShowSavedRow();
   return createElement(CrudPage, {
     spec: { title: "Units" },
     search: Object.fromEntries(new URLSearchParams(useAddress().search)) as ConsoleSearch,
@@ -52,11 +61,15 @@ function Page() {
     presentation: "panel",
     renderList: (handed) => {
       nav = handed;
-      return createElement(RecordTree<Unit>, { rows: UNITS, columns: [{ key: "name", field: "name", header: "Name" }], idField: "id", childrenField: "children", searchFields: ["name"], viewKey: "unit", activeRowId: handed.selectedId });
+      return createElement(RecordTree<Unit>, { rows: units, columns: [{ key: "name", field: "name", header: "Name" }], idField: "id", childrenField: "children", searchFields: ["name"], viewKey: "unit", activeRowId: handed.selectedId });
     },
     renderDetail: (id, handed) => {
       nav = handed;
       return createElement("article", null, `Record ${id}`);
+    },
+    renderNew: (handed) => {
+      nav = handed;
+      return createElement("form", null, "New");
     },
   });
 }
@@ -70,10 +83,11 @@ const does = async (what: () => void) => {
   await act(async () => what());
   await act(async () => void (await new Promise((done) => setTimeout(done, 0))));
 };
+const drawn = () => createElement(UIProvider, { children: createElement(PageHeaderProvider, null, createElement(Console)) });
 async function open(address: string) {
   history = createMemoryHistory({ initialEntries: [address] });
   root = createRoot(host);
-  await does(() => root?.render(createElement(UIProvider, { children: createElement(PageHeaderProvider, null, createElement(Console)) })));
+  await does(() => root?.render(drawn()));
 }
 const rows = () => [...host.querySelectorAll<HTMLElement>('[data-testid^="tree-row-"]')].map((row) => row.dataset.testid!.replace("tree-row-", "")).join(" ");
 const fold = (id: string) => does(() => host.querySelector<HTMLElement>(`[data-testid="tree-row-${id}"] button`)!.click());
@@ -83,8 +97,15 @@ const CLOSES: [string, () => void][] = [
   ["the phone's back", () => history.back()],
 ];
 
+/** The server has another answer, and the page is drawn again with it. */
+const answered = (next: Unit[]) => {
+  units = next;
+  root?.render(drawn());
+};
+
 beforeEach(() => {
   phone = true;
+  units = UNITS;
   host = document.createElement("div");
   document.body.append(host);
   // jsdom has no layout to bring a row into.
@@ -146,4 +167,76 @@ it("shows the row of that record beside it where the two stand side by side, and
   expect(row).not.toBeNull();
   await does(() => nav.closePanel());
   expect(host.querySelector('[data-testid="tree-row-squad"]')).toBe(row);
+});
+
+/** How a record is saved: made or moved under `parent`, the page going on to the record or straight to the tree. */
+const saves = {
+  record: (id: string, parent: string) => {
+    nav.showDetail(id);
+    answered(within(parent, id));
+  },
+  read: (id: string, parent: string) => {
+    answered(within(parent, id));
+    nav.showDetail(id);
+  },
+  tree: (id: string, parent: string) => {
+    showRow(id);
+    nav.showList();
+    answered(within(parent, id));
+  },
+};
+
+it.each([
+  ["made", "team", "crew"],
+  ["made where nobody had unfolded", "line", "crew"],
+])("shows the row of a record that was %s once its record is closed on a phone, and leaves the other folds alone", async (_, parent, folded) => {
+  await open("/units");
+  await fold("plant");
+  await fold(folded);
+  const left = "company sales team crew shift plant partner office";
+  expect(rows()).toBe(left);
+  await does(() => nav.showNew());
+  await does(() => saves.record("made", parent));
+  await does(() => nav.closePanel());
+  expect(rows()).toBe(parent === "team" ? left.replace("team", "team squad made") : left.replace("plant", "plant line made"));
+});
+
+it("shows the row of a record that was moved under a folded one, and of a new one whose form closes to the tree", async () => {
+  await open("/units");
+  await fold("plant");
+  await does(() => nav.showDetail("office"));
+  await does(() => saves.record("office", "crew"));
+  await does(() => nav.closePanel());
+  expect(rows()).toBe("company sales team crew shift office plant partner");
+  await does(() => nav.showNew());
+  await does(() => saves.tree("made", "plant"));
+  expect(rows()).toBe("company sales team crew shift plant line made partner office");
+  // A fold made by hand stands from then on, whichever record is closed.
+  await fold("plant");
+  await does(() => nav.showDetail("sales"));
+  await does(() => nav.closePanel());
+  expect(rows()).toBe("company sales team crew shift plant partner office");
+});
+
+it.each(Object.entries(saves))("shows the row of a new record beside the tree on a wide window, saved by way of the %s", async (_, save) => {
+  phone = false;
+  await open("/units");
+  await fold("crew");
+  await fold("plant");
+  await does(() => nav.showNew());
+  await does(() => save("made", "team"));
+  expect(rows()).toBe("company sales team squad made crew shift plant partner office");
+  await fold("team");
+  await does(() => answered([...units]));
+  expect(rows()).toBe("company sales team crew shift plant partner office");
+});
+
+it("leaves the fold over the open record alone on the way back from another screen", async () => {
+  phone = false;
+  await open("/units");
+  await does(() => nav.showDetail("line"));
+  await fold("plant");
+  await does(() => history.push("/dashboard"));
+  await does(() => history.back());
+  expect(rows()).toBe("company sales team crew plant partner office");
 });
