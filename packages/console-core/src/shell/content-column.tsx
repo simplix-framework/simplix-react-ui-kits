@@ -1,6 +1,6 @@
 import { type ReactNode, useRef } from "react";
 import { useRouter } from "@tanstack/react-router";
-import { Stack } from "@simplix-react/ui";
+import { Stack, useScreenFocus } from "@simplix-react/ui";
 
 import { RESTING_ROOM, useScrollEndRoom } from "../layout";
 import { ConsolePageHeader } from "./page-header";
@@ -40,7 +40,9 @@ export interface ConsoleContentColumnProps {
  * shorter to leave a band of nothing over the status strip.
  *
  * <p>The region stays while the screens in it change, so it says itself where a screen opens
- * ({@link ScrollPlaces}): at its top, and where it was left on the way back.
+ * ({@link ScrollPlaces}): at its top, and where it was left on the way back. For the same reason it
+ * keeps the focus (`useScreenFocus`): what a command takes away with the control that held it hands
+ * the focus to what stands in its place, whatever screen it was on.
  *
  * <p><b>What wraps it is the caller's</b>: a console puts the notice registry around it, an app
  * with no menu column puts the page-header store there. Both are context and draw no box, so
@@ -52,6 +54,7 @@ export function ConsoleContentColumn({ children }: ConsoleContentColumnProps) {
   const content = useRef<HTMLElement>(null);
   const spacer = useRef<HTMLDivElement>(null);
   const room = useScrollEndRoom(content, spacer);
+  useScreenFocus(content);
   // A phone has no status strip to keep clear of: where nothing scrolls the screen ends at the foot
   // of the window, and the spacer with the gap before it left a 28px band under a record's footer
   // (user request of 2026-12-17). It is hidden and not taken out of the tree: an element that comes

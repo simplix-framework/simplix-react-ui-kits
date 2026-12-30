@@ -370,15 +370,13 @@ function NotificationsButton({
   readonly notifications: ConsoleTopBarNotifications;
   readonly onOpenChange: (open: boolean) => void;
 }) {
-  const open = notifications.open ?? false;
   return (
-    <Popover open={open} onOpenChange={onOpenChange}>
+    <Popover open={notifications.open ?? false} onOpenChange={onOpenChange}>
+      {/* The button itself is the trigger: it says that the list is open, and Escape in the list gives it the focus back. */}
       <PopoverTrigger asChild>
-        <span>
-          <CountedIconButton count={notifications.count ?? 0} partial={notifications.waitingUnread !== undefined} label={notifications.label} onClick={() => onOpenChange(!open)}>
-            <BellIcon />
-          </CountedIconButton>
-        </span>
+        <CountedIconButton count={notifications.count ?? 0} partial={notifications.waitingUnread !== undefined} label={notifications.label}>
+          <BellIcon />
+        </CountedIconButton>
       </PopoverTrigger>
       {/* Under the bell and aligned to its right edge, as wide as a message needs, so a title and its
           first lines read whole: the side menu's flyout opened beside the bell at a menu's width. */}
