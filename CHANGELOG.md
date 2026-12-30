@@ -27,6 +27,7 @@ version and date, then opens a fresh `Unreleased` section for the following deve
 
 ### Fixed
 
+- **console-core**: the menu sheet of a phone (`ConsolePhoneMenuSheet`) opens with the focus on the destination that is open, or on the sheet. It stood on the first control that is no link, which was the language at the far end of the sheet.
 - **console-core**: a record that is open while a colleague deletes it, or takes it out of the reader's reach, says so once it is read again (`ended` of `KeptRead`). The line said only that it could not be refreshed, as for a lost connection.
 - **site-core**: the trigger of a `SiteSelect` shows the first option that is picked. It started without a value of its own and kept no words once it was handed one, so a screen had to mount it again for the first pick, and the keyboard lost its place with the old trigger.
 - **console-core**: on a phone every `RecordTree` holds the actions of a row in one menu, whose button is the size of a card's. A tree of one column whose names go on over more lines kept a button for each of them, 26px wide, and left the names the rest.

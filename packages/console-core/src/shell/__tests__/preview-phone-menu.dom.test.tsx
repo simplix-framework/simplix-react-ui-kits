@@ -51,6 +51,11 @@ describe("the preview's phone menu", () => {
     expect(navigate).toHaveBeenCalledExactlyOnceWith("/requests");
     expect(close).toHaveBeenCalledWith(false);
   });
+  // Every destination is a link, and the sheet left to itself gives the focus to its first control that is none.
+  it("opens with the focus on the destination that is open", () => {
+    mount();
+    expect(document.activeElement?.getAttribute("href")).toBe("/tasks");
+  });
   it("does not leave menu links in the document while closed", () => {
     mount(false);
     expect(document.querySelector('a[href="/requests"]')).toBeNull();
