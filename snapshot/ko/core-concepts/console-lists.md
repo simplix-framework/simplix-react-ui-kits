@@ -37,9 +37,29 @@
 
 검색어, 칩, 정렬, 페이지를 바꾸면 서버가 응답할 때까지 이전 행을 그대로 표시합니다. 300ms가 지나면 `RecordList`가 다시 불러오는 중이라고 알립니다. 행은 한 단계 흐려지지만 계속 누를 수 있고, 이전 조건의 총 건수와 페이지 번호는 알 수 없는 값으로 표시하며, 스크린 리더는 안내 문장을 한 번 읽습니다. 페이지나 정렬만 바꾸면 총 건수는 달라지지 않으므로 그대로 둡니다. 응답이 그보다 먼저 오면 화면에 아무 변화가 없고, 같은 요청을 백그라운드에서 다시 보낼 때도 알리지 않습니다. 목록은 `useCrudList`의 `isReadingAnew`와 `isCountingAnew`를 읽으므로 화면이 따로 전달할 값은 없습니다. 보드처럼 화면이 직접 그리면서 이전 내용을 남기는 부분은 `useWaitedLong(waiting)`으로 같은 시간을 적용하세요.
 
+## 목록을 새로 불러오지 못했을 때
+
+행을 이미 표시한 목록에서 다시 불러오기가 실패하면 행과 총 건수, 페이지를 그대로 두고 위에 한 줄로 알립니다. 새로 불러오지 못했다는 사실과 표시한 내용을 불러온 시각을 적고 「다시 시도」를 제공합니다. 표시할 행이 없는 목록은 표 자리에서 불러오지 못했다고 알립니다. 이 줄은 자동 재시도까지 모두 실패한 뒤에 나타나므로, 백그라운드 요청이 두 번째 시도에 성공하면 아무것도 알리지 않습니다. 다시 요청하는 동안에는 그대로 있다가 응답이 오면 사라지고, 스크린 리더는 문장을 한 번만 읽습니다. 엔티티의 목록과 트리, 옆에 연 레코드, `useFigureTiles`의 수치는 화면이 전달하는 값 없이 이 줄을 표시합니다.
+
+화면이 직접 불러온 부분에는 실패를 전달하세요.
+
+| 부분 | 화면이 전달하는 값 |
+| --- | --- |
+| `rows`를 받는 `RecordList` | `rowsFailure={read.isError ? { onRetry: read.refetch, at: read.data ? read.dataUpdatedAt : undefined } : undefined}` |
+| `RecordTree` | 같은 형식의 `failure` |
+| `DashboardReadState` | `kept={keptReadOf(read)}` |
+| 요청 하나로 수치를 그리는 페이지 | `spec`의 `kept: keptReadOf(read)` |
+| 그 밖의 부분 | 위에 항상 마운트해 두는 `<KeptReadNotice read={keptReadOf(read, another)} />` |
+
+`keptReadOf`는 실패했지만 이전 응답이 남은 쿼리만 셉니다. 시각은 그 가운데 가장 오래된 응답의 것이고, 다시 시도하면 모두 다시 요청합니다. 실패했고 표시할 내용도 없는 쿼리는 화면이 직접 알립니다.
+
 ## 사용자가 고르는 컬럼
 
 목록의 필터 바에는 컬럼을 켜고 끄는 메뉴가 있습니다. 이 메뉴는 컬럼을 누르는 동안 닫히지 않으며, 맨 끝 항목으로 처음 모습으로 되돌립니다. 행의 이름을 보여 주는 컬럼은 끌 수 없습니다. 화면이 `hideable: false`로 표시한 컬럼이며, 표시한 컬럼이 없으면 첫 컬럼입니다. 사용자가 바꾼 내용을 다음 방문 때도 유지하려면 셸 위에서 프레임워크에 저장소를 제공하세요(`ColumnChoiceProvider`에 `browserColumnChoices("<app>.columns:<계정 ID>")` 지정. 둘 다 `@simplix-react/ui`가 제공). 각 목록은 자신의 `viewKey`로 저장합니다. 이런 제품에서는 모든 목록에 `viewKey`를 지정하세요. 컬럼에서 계산한 키는 컬럼이 바뀌면 함께 바뀌므로, 컬럼을 추가한 릴리스에서는 그 목록에 대한 사용자의 선택이 사라집니다.
+
+페이지의 트리에도 `viewKey`를 지정하세요. 제품이 목록의 위치를 보관하면(`@simplix-react/ui`의 `ListPlaceProvider`) `viewKey`가 있는 `RecordTree`는 사용자가 펼친 행과 검색어를 그대로 두고 돌아옵니다. 다른 화면에서 돌아올 때와, 휴대폰에서 트리를 대신해 열린 기록을 닫을 때가 그렇습니다. 기록 안의 트리에는 지정하지 마세요.
+
+`RecordTree`는 기록을 열거나 만들거나 옮기면 그 행까지 펼치고, 행이 화면 밖에 있으면 그 행으로 스크롤합니다. 그 뒤에 사용자가 접은 행은 접힌 채로 둡니다. 만든 기록을 열지 않고 트리로 돌아가는 폼은 주소를 바꾸기 전에 행을 알려야 합니다. `./page`의 `useShowSavedRow()`가 반환하는 함수에 기록의 ID를 전달하세요.
 
 ## 목록 필터
 
@@ -85,7 +105,7 @@ const href = { to: "/jobs", search: { filters } };
 
 ## 행 동작
 
-`RecordList`와 `RecordTree`는 `actions`를 행 안의 아이콘 묶음으로 그리고, 카드에도 같은 묶음으로 그립니다. 동작을 실행할 수 없는 행에서는 비활성 상태와 그 사유를 표시합니다. 프레임워크 유형에 글리프가 없는 동사는 kit이 이름과 고유 글리프를 제공합니다(`retry`, `reset`, `test`, `reprocess`, `enable`, `disable`, `suspend`, `reinstate`, `cancel`, `revoke`, `upload`, `grant`, `adjust`, `approve`, `reject`). 그래서 화면이 재시도에 `duplicate`를 빌려 쓰지 않습니다.
+`RecordList`와 `RecordTree`는 `actions`를 행 안의 아이콘 묶음으로 그리고, 카드에도 같은 묶음으로 그립니다. 동작을 실행할 수 없는 행에서는 비활성 상태와 그 사유를 표시합니다. 휴대폰에서는 `RecordTree`가 행마다 메뉴 하나에 동작을 모읍니다. 프레임워크 유형에 글리프가 없는 동사는 kit이 이름과 고유 글리프를 제공합니다(`retry`, `reset`, `test`, `reprocess`, `enable`, `disable`, `suspend`, `reinstate`, `cancel`, `revoke`, `upload`, `grant`, `adjust`, `approve`, `reject`). 그래서 화면이 재시도에 `duplicate`를 빌려 쓰지 않습니다.
 
 행의 상태에 따라 뒤바뀌는 동사는 동작 하나로 선언합니다. `type`과 `label`을 행의 함수로 지정하세요.
 
